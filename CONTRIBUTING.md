@@ -1,3 +1,7 @@
+<p align="center">
+  <b>🇺🇸 English</b> · <a href="CONTRIBUTING.es.md">🇨🇴 Español</a>
+</p>
+
 # Contributing
 
 Thank you for helping. This project is young: issues and small pull requests are the best way to start.
@@ -10,7 +14,7 @@ go vet ./...
 go test ./...
 ```
 
-- **Code, comments and docs are in English.**
+- **Code and comments are in English.** Docs are in English and Spanish: when you change one, change the other.
 - **Keep the engine agnostic.** If what you add names a trade or a site, it belongs in a toolset or a definition, not
   in Go. `mapping/agnostic_test.go` checks this.
 - **Read only.** The engine does not sign in, buy, book or send. Changes that make it do so will not be merged.

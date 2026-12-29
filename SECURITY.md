@@ -1,3 +1,7 @@
+<p align="center">
+  <b>🇺🇸 English</b> · <a href="SECURITY.es.md">🇨🇴 Español</a>
+</p>
+
 # Security
 
 ## Reporting a problem

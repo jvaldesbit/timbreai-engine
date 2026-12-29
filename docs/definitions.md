@@ -1,3 +1,7 @@
+<p align="center">
+  <b>🇺🇸 English</b> · <a href="definitions.es.md">🇨🇴 Español</a>
+</p>
+
 # Writing definitions
 
 A **definition** is everything the engine knows about one site, as data. The engine interprets it and never runs

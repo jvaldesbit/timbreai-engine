@@ -1,3 +1,7 @@
+<p align="center">
+  <b>🇺🇸 English</b> · <a href="architecture.es.md">🇨🇴 Español</a>
+</p>
+
 # Architecture
 
 The engine has three kinds of data and one interpreter.

@@ -1,0 +1,113 @@
+<p align="center">
+  <a href="definitions.md">🇺🇸 English</a> · <b>🇨🇴 Español</b>
+</p>
+
+# Escribir definiciones
+
+Una **definición** es todo lo que el motor sabe de un sitio, como dato. El motor la interpreta y nunca ejecuta nada
+escrito en ella.
+
+Tres piezas trabajan juntas:
+
+| Pieza | Dónde | Qué dice |
+|---|---|---|
+| **Herramientas** | [`spec/toolsets/{tipo}.json`](../spec/toolsets) | Qué piden, qué pasos siguen, qué devuelven y qué lecturas necesitan |
+| **Definición** | la tuya, una por sitio | Cómo se lee ese sitio: direcciones, y qué campo suyo es cada dato |
+| **Motor** | `mapping` | Los pasos y las funciones |
+
+Un sitio solo ofrece las herramientas cuyas lecturas sabe responder: si define `seats`, recibe `get_free_seats`.
+
+## Campos
+
+| Campo | Qué es |
+|---|---|
+| `site`, `name`, `category` | Dominio sin `www`, nombre y una de las categorías de `spec.CatalogCategories`. Obligatorios |
+| `address`, `also` | Host que abre, si no es el dominio solo; otros dominios que la gente escribe para este sitio |
+| `hidden` | `true` lo saca de las listas sin borrarlo |
+| `example` | Una búsqueda que sí da resultados. Obligatoria en una tienda; no va si el sitio tiene lecturas o trámites |
+| `sells`, `general` | Palabras de lo que vende; `true` si vende de todo |
+| `color`, `logo` | `#dc0000`; la ruta de su ícono |
+| `home` | Dirección `https` del sitio. Va con `procedures` o con `reads` |
+| `procedures` | Trámites en páginas oficiales: `name`, `summary`, `url`, y si hace falta `source` (página que se lee en su lugar) y `booking` (dónde se pide la cita) |
+| `note`, `prices`, `near` | Lo que un agente debe saber; una página con precios en imagen; si los horarios llevan la dirección del lugar |
+| `reads` | El mapeo: cómo responde este sitio cada lectura que piden las herramientas |
+| `tries` | Con qué datos se prueba cada herramienta, si los que trae la herramienta no sirven aquí. Acepta `{expresión}` con `today` |
+
+**Una tienda** solo necesita `site`, `name`, `category` y `example`. **Una entidad pública** necesita `home` y
+`procedures`, que es la forma corta de escribir las lecturas `procedures`, `procedure_page` y `bookings`.
+
+## Lecturas (`reads`)
+
+Cada lectura tiene de 1 a 4 consultas; sus filas se suman. Qué campos tiene una lectura, y cuáles son obligatorios,
+lo fija su archivo de herramientas.
+
+| Clave | Qué hace |
+|---|---|
+| `when` | La consulta solo se hace si se cumple |
+| `request` | `url` y, si es POST, `body`. La respuesta se llama `root`. Sin ella, las filas salen de lo que la herramienta recibió, como el enlace de una página de rastreo |
+| `request.format` | `json` si no se dice; `script` y `next` sacan los datos incrustados en la página; `html` con `marks` toma lo que escoge cada selector CSS; `lines` toma el texto de la página, línea por línea |
+| `request.watch` | Para páginas que solo muestran sus datos en un navegador: se abre como cualquier visitante y se escuchan sus consultas. Necesita `engine.WithWatcher` |
+| `absent` | `true` si una página que no existe significa «no hay», como una ruta que la transportadora no cubre |
+| `also` | Hasta 3 consultas más, cada una con nombre (`as`); `optional` si puede fallar |
+| `let` | Valores con nombre que se calculan una vez |
+| `each` | Las listas que se abren, de afuera hacia adentro: `root.data as t`, `t.items as x`. `x_at` es la posición |
+| `where` | Condiciones que debe cumplir una fila |
+| `detail` | Una consulta más por fila, hasta 40 |
+| `fields` | Campo → expresión |
+
+## Cómo se escribe un valor
+
+- **Una expresión** del lenguaje [expr](https://expr-lang.org/docs/language-definition): `day(s.starts_at)`,
+  `filter(rows, .free)`. Un dato que falta da vacío, no un error.
+- **Un texto con expresiones adentro**, si empieza por `=`: `=https://site.example/p/{key(m.slug)}`. En una dirección,
+  si falta un valor no hay enlace, y ningún valor puede cambiar a dónde va la consulta.
+- Las funciones del motor están en [`mapping/functions.go`](../mapping/functions.go): textos (`texts`, `slug`,
+  `before`, `after`, `mentions`, `singular`, `escape`), fechas y horas (`day`, `hour`, `msday`, `nearday`), filtros de
+  seguridad (`key`, `uuid`, `positive`, `phone`), páginas (`cells`, `foundAll`) y números (`num`, `money`, `amount`).
+  Agrega las tuyas con `mapping.Register`.
+
+## Un archivo de herramientas
+
+- `reads`: los campos de cada lectura, cuáles son obligatorios (`need`), cuál identifica una fila (`unique`) y qué
+  recibe (`given`).
+- `guide`: lo que un agente debe saber antes de usar estas herramientas.
+- `rank`: orden de sus herramientas en un sitio que tiene de varios tipos; primero el menor.
+- `blocks`: pasos que comparten varias herramientas.
+- `tools`: `name`, `title`, `description`, `input`, `output` y `ways`. Se usa la primera forma (`way`) que el sitio
+  puede cumplir.
+
+| Paso | Qué hace |
+|---|---|
+| `{"as": "x", "read": "movies", "with": {…}}` | Lee el sitio |
+| `{"as": "x", "let": "…"}` | Calcula: filtra, elige, agrupa, suma |
+| `{"ask": "date", "when": "…", "say": "…"}` | Se detiene y le pregunta al agente por ese dato |
+| `{"use": "movie"}` | Sigue los pasos de un bloque |
+
+`return` arma la respuesta, `message` es lo que el agente debe saber y `tries` dice con qué datos se prueba. Lo que la
+persona pidió se llama `asked`. `"like": "otra"` copia los pasos de otra herramienta del mismo archivo.
+
+`texts` tiene las palabras para la gente, en `es` y `en`. `show` dice qué líneas dibuja una interfaz con la respuesta
+(`each`, `title`, `detail`, `side`, `href`), así una página puede mostrar cualquier herramienta sin conocerla.
+
+**Un sector nuevo** es un archivo de herramientas y una definición por sitio, sin Go.
+
+## Una plataforma
+
+[`spec/platforms/{shopify,vtex,woocommerce}.json`](../spec/platforms) dice cómo se leen todas las tiendas hechas con
+el mismo sistema. Una tienda no necesita lecturas propias: se reconoce por la dirección con la que responde su
+búsqueda (`matches`), y las lecturas escriben `https://HOST/…` donde va el sitio.
+
+Las tiendas Shopify se leen por su entrada oficial para agentes (UCP, `/api/ucp/mcp`), que pregunta quién llama:
+publica tu propio perfil UCP y pon su dirección en `spec.AgentProfile`.
+
+## Lo que se rechaza
+
+Direcciones fuera del sitio, sin `https` o con puerto; encabezados y llaves; funciones, nombres o campos que no
+existen; y un valor del sitio que intente cambiar la dirección de una consulta.
+
+## Revisar tu trabajo
+
+```sh
+timbre check mi-sitio.json    # ¿está bien escrita?
+timbre try   mi-sitio.json    # lee el sitio real y dice qué respondió
+```

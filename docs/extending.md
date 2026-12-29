@@ -1,3 +1,7 @@
+<p align="center">
+  <b>🇺🇸 English</b> · <a href="extending.es.md">🇨🇴 Español</a>
+</p>
+
 # Extending the engine
 
 ## A new site

@@ -1,3 +1,7 @@
+<p align="center">
+  <b>🇺🇸 English</b> · <a href="roadmap.es.md">🇨🇴 Español</a>
+</p>
+
 # Roadmap
 
 The engine was extracted from a product that serves Colombia, and some of that still shows. This list says what is
