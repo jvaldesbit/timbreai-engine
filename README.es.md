@@ -199,6 +199,24 @@ sitio diga que no. El motor no evade bloqueos ni CAPTCHAs, y no se va a modifica
 - [Hoja de ruta](docs/roadmap.es.md)
 - [Contribuir](CONTRIBUTING.es.md)
 
+## Colaborar
+
+Toda ayuda cuenta, y no hace falta saber Go: los archivos de herramientas y de plataformas son JSON.
+
+- Empieza por un [`good first issue`](https://github.com/jvaldesbit/timbreai-engine/labels/good%20first%20issue).
+- Lee la [guía para contribuir](CONTRIBUTING.es.md): preparar el entorno, hacer un cambio y las reglas de la casa.
+- Pregunta o propón ideas en [Discussions](https://github.com/jvaldesbit/timbreai-engine/discussions), en español o en inglés.
+
+Cómo se decide en el proyecto está en [GOVERNANCE.md](GOVERNANCE.md). Si te sirve, una ⭐ ayuda a que más gente lo encuentre.
+
+## Colaboradores
+
+Gracias a todas las personas que han aportado.
+
+<a href="https://github.com/jvaldesbit/timbreai-engine/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=jvaldesbit/timbreai-engine" alt="Colaboradores">
+</a>
+
 ## Licencia
 
 [Licencia Apache 2.0](LICENSE).

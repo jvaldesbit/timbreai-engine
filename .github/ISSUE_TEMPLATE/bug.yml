@@ -1,0 +1,23 @@
+name: Bug report
+description: Something does not work as the docs say
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How to reproduce it
+      description: A definition and the call you made, as small as you can. Use a made-up site if the real one is not yours.
+      render: json
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version
+      description: Output of `timbre version` or the commit you use, and `go version`.
+    validations:
+      required: true

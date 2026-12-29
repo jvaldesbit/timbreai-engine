@@ -4,34 +4,80 @@
 
 # Contribuir
 
-Gracias por ayudar. El proyecto es joven: los issues y los pull requests pequeños son la mejor forma de empezar.
+Gracias por ayudar. Toda ayuda cuenta: reportar un error, mejorar una frase de la documentación, escribir las
+herramientas de un sector que nadie ha cubierto o arreglar el intérprete.
 
-## Antes de abrir un pull request
+## Formas de ayudar
+
+| Tienes | Haz esto |
+|---|---|
+| 5 minutos | Dale una estrella al repo, reporta un error, corrige un texto |
+| Una hora | Toma un issue marcado [`good first issue`](https://github.com/jvaldesbit/timbreai-engine/labels/good%20first%20issue) |
+| Una tarde | Escribe un archivo de herramientas o de plataforma. Son JSON: no hace falta Go |
+| Más | Elige algo de la [hoja de ruta](docs/roadmap.es.md) y abre primero una discusión |
+
+Las preguntas y las ideas van en [Discussions](https://github.com/jvaldesbit/timbreai-engine/discussions). Los errores
+y las propuestas concretas van en [Issues](https://github.com/jvaldesbit/timbreai-engine/issues). Puedes escribir en
+español o en inglés.
+
+## Preparar el entorno
+
+Necesitas Go 1.26 o posterior.
 
 ```sh
-gofmt -l .          # no imprime nada
-go vet ./...
-go test ./...
+git clone https://github.com/TU-USUARIO/timbreai-engine
+cd timbreai-engine
+make check        # formato, revisión y pruebas: lo mismo que corre el CI
 ```
 
-- **El código y sus comentarios van en inglés.** La documentación está en inglés y en español: si cambias una,
-  cambia la otra.
+Las pruebas nunca tocan la red, así que corren en cualquier parte.
+
+## Hacer un cambio
+
+1. **Di qué vas a hacer.** Comenta en el issue, o abre uno. Para algo más grande que un arreglo pequeño, espera a que
+   un mantenedor esté de acuerdo con el enfoque antes de escribir código.
+2. **Crea una rama** desde `main`: `git switch -c fix-tracking-dates`.
+3. **Haz el cambio, con su prueba.** Un arreglo trae una prueba que antes fallaba.
+4. **Corre `make check`.**
+5. **Abre un pull request.** Di qué cambia y por qué. Los pull requests pequeños se revisan más rápido.
+
+Un mantenedor responde en máximo una semana. Si nadie lo hace, dilo en el pull request: está bien preguntar.
+
+### Mensajes de commit
+
+Una línea en inglés que diga qué hace el cambio, en imperativo: `Read prices written with a comma`. Agrega un cuerpo
+cuando el porqué no sea obvio. No se exigen prefijos.
+
+## Reglas de la casa
+
+- **El código y sus comentarios van en inglés.** La documentación está en inglés y en español: si cambias una, cambia
+  la otra, o di en el pull request que necesitas ayuda con la traducción.
 - **El motor no conoce sectores.** Si lo que agregas nombra un sector o un sitio, va en un archivo de herramientas o
   en una definición, no en Go. `mapping/agnostic_test.go` lo revisa.
 - **Solo lectura.** El motor no inicia sesión, no compra, no reserva y no envía. No se aceptan cambios que lo hagan.
 - **Sin evadir bloqueos.** Nada de resolver CAPTCHAs, esconder quién pregunta o ignorar a un sitio que dice que no.
-- Agrega una prueba de lo que cambias. Las pruebas no deben tocar la red: en `engine_test.go` hay un `Sender` que
-  responde desde un mapa.
+- **Las pruebas no tocan la red.** En `engine_test.go` hay un `Sender` que responde desde un mapa.
+- **Los cambios en la API pública** llevan una línea en `CHANGELOG.md`.
 
 ## Definiciones de sitios reales
 
 Las definiciones de ejemplo de este repositorio son de sitios inventados, o de sitios que publican una API abierta o
 dieron permiso. Si propones una, di en el pull request cuál es el caso y enlaza las condiciones del sitio.
 
-## Reportar un problema de seguridad
+## Reconocimiento
 
-No abras un issue público. Mira [SECURITY.es.md](SECURITY.es.md).
+Toda persona a la que se le acepta un pull request aparece en los [colaboradores](README.es.md#colaboradores) del
+README y en las notas de la siguiente versión.
+
+## Seguridad
+
+No abras un issue público para una vulnerabilidad. Mira [SECURITY.es.md](SECURITY.es.md).
+
+## Conducta
+
+Al participar aceptas el [Código de conducta](CODE_OF_CONDUCT.md).
 
 ## Licencia
 
-Al contribuir aceptas que tu trabajo queda bajo la [Licencia Apache 2.0](LICENSE).
+Al contribuir aceptas que tu trabajo queda bajo la [Licencia Apache 2.0](LICENSE), la misma del proyecto. Conservas
+los derechos de autor de lo que escribes.

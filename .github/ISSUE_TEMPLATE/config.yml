@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/jvaldesbit/timbreai-engine/discussions
+    about: Ask how to do something, or talk an idea over before writing code.
+  - name: Security problem
+    url: https://github.com/jvaldesbit/timbreai-engine/security/advisories/new
+    about: Report it in private, not in an issue.

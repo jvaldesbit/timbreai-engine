@@ -1,0 +1,20 @@
+name: New toolset or platform
+description: A trade or a shop system the engine should know
+labels: [toolset]
+body:
+  - type: input
+    attributes:
+      label: Trade or platform
+      description: For example "hotels", or "PrestaShop".
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Tools it would give
+      description: Names, what each one asks and what it answers.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Sites it would serve
+      description: Only sites with an open API, your own, or ones that allow it.

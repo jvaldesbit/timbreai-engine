@@ -197,6 +197,24 @@ a site says no. The engine does not get around blocks or CAPTCHAs, and it will n
 - [Roadmap](docs/roadmap.md)
 - [Contributing](CONTRIBUTING.md)
 
+## Contributing
+
+Every kind of help counts, and you do not need Go: toolsets and platform files are JSON.
+
+- Start with a [`good first issue`](https://github.com/jvaldesbit/timbreai-engine/labels/good%20first%20issue).
+- Read the [contributing guide](CONTRIBUTING.md): set up, making a change and the rules of the house.
+- Ask or propose ideas in [Discussions](https://github.com/jvaldesbit/timbreai-engine/discussions), in English or Spanish.
+
+How the project decides is in [GOVERNANCE.md](GOVERNANCE.md). If it is useful to you, a ⭐ helps others find it.
+
+## Contributors
+
+Thanks to everyone who has helped.
+
+<a href="https://github.com/jvaldesbit/timbreai-engine/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=jvaldesbit/timbreai-engine" alt="Contributors">
+</a>
+
 ## License
 
 [Apache License 2.0](LICENSE).
