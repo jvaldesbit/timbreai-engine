@@ -1,0 +1,163 @@
+package browser
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/spec"
+)
+
+// Engine is what the server uses. It never runs a browser itself: strangers' pages open in another
+// service, which holds nothing worth stealing.
+type Engine struct {
+	learner Learner
+	browser string // address of that service; empty when there is none
+	token   string
+	http    *http.Client
+}
+
+func New(browser, token string) *Engine {
+	return &Engine{learner: Learner{Fetch: Fetcher()}, browser: strings.TrimRight(browser, "/"), token: token, http: &http.Client{Timeout: LearnTimeout + 20*time.Second}}
+}
+
+// Fetcher reads bigger answers than a scan does: some shops send their whole page of results in one.
+func Fetcher() *fetch.Client {
+	c := fetch.New()
+	c.Max = 6 << 20
+	return c
+}
+
+// Learn tries the quick ways first and the browser only when they are not enough.
+func (e *Engine) Learn(ctx context.Context, host string) (spec.Recipe, error) {
+	site := "https://" + host
+	quick, cancel := context.WithTimeout(ctx, 25*time.Second)
+	defer cancel()
+	o, err := e.learner.Shortcut(quick, site, nil)
+	if err == nil {
+		return o.Recipe, o.Recipe.Check(host)
+	}
+	if errors.Is(err, ErrRefused) || e.browser == "" {
+		return spec.Recipe{}, err
+	}
+	var r spec.Recipe
+	if err := e.ask(ctx, "/learn", map[string]string{"site": site}, &r); err != nil {
+		return spec.Recipe{}, err
+	}
+	return r, r.Check(host) // the browser met the page: what it says is checked like anything else from outside
+}
+
+// errStarted marks a failure after the browser took the job: it may have done it.
+var errStarted = errors.New("the browser took the job and did not answer")
+
+// ask gives the browser a job. What it learns comes from strangers and is checked by whoever asked.
+func (e *Engine) ask(ctx context.Context, path string, in, out any) error {
+	if e.browser == "" {
+		return spec.ErrPageUnreadable
+	}
+	body, err := json.Marshal(in)
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, e.browser+path, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+e.token)
+	req.Header.Set("Content-Type", "application/json")
+	res, err := e.http.Do(req)
+	if err != nil {
+		var dial *net.OpError
+		if errors.As(err, &dial) && dial.Op == "dial" {
+			return spec.ErrBusy // it never got there: probably restarting
+		}
+		return fmt.Errorf("%w: %v", errStarted, err)
+	}
+	defer res.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(res.Body, 2<<20))
+	if err != nil {
+		return fmt.Errorf("%w: %v", errStarted, err)
+	}
+	switch res.StatusCode {
+	case http.StatusOK:
+		if err := json.Unmarshal(raw, out); err != nil {
+			return fmt.Errorf("%w: %v", errStarted, err)
+		}
+		return nil
+	case http.StatusServiceUnavailable:
+		return spec.ErrBusy
+	case http.StatusForbidden:
+		return spec.ErrSiteRefused
+	case http.StatusBadGateway:
+		return spec.ErrPageUnreadable
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound, http.StatusUnprocessableEntity: // it did not begin
+		return fmt.Errorf("browser: HTTP %d %s", res.StatusCode, spec.Truncate(spec.CleanLine(string(raw)), 200))
+	}
+	return fmt.Errorf("%w: HTTP %d", errStarted, res.StatusCode)
+}
+
+// Forms reads the forms of a page.
+func (e *Engine) Forms(ctx context.Context, at string) ([]spec.PageForm, error) {
+	list := []spec.PageForm{}
+	err := e.ask(ctx, "/forms", map[string]string{"page": at}, &list)
+	return list, err
+}
+
+// Submission is what the browser needs to send a form.
+type Submission struct {
+	Form  spec.SiteForm `json:"form"`
+	Fills []spec.Fill   `json:"fills"`
+}
+
+// Submit sends a form. Whenever it could have left, the answer is a result and not an error.
+func (e *Engine) Submit(ctx context.Context, f spec.SiteForm, fills []spec.Fill) (spec.FormResult, error) {
+	var r spec.FormResult
+	err := e.ask(ctx, "/submit", Submission{f, fills}, &r)
+	switch {
+	case errors.Is(err, errStarted):
+		return spec.FormResult{Status: spec.SubmissionUncertain}, nil
+	case spec.ErrSiteRefused.Is(err):
+		return spec.FormResult{Status: spec.SubmissionNotSent, Reason: spec.ReasonRefused}, nil
+	case spec.ErrPageUnreadable.Is(err):
+		return spec.FormResult{Status: spec.SubmissionNotSent, Reason: spec.ReasonUnreachable}, nil
+	}
+	return r, err
+}
+
+// Search asks the site. spec.ErrSiteChanged means the recipe no longer works.
+func (e *Engine) Search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
+	if err := r.Check(host); err != nil {
+		return spec.ActionResult{}, spec.ErrSiteChanged
+	}
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	list, res, err := ask(ctx, e.learner.Fetch, r, word)
+	switch {
+	case err == nil:
+		out := spec.ActionResult{Message: fmt.Sprintf("%d results", len(list)), Items: list}
+		if r.Search.Method == http.MethodGet && strings.Contains(res.Header.Get("Content-Type"), "html") {
+			out.URL = res.URL.String()
+		}
+		return out, nil
+	case errors.Is(err, errEmpty):
+		if list, _, err := ask(ctx, e.learner.Fetch, r, r.Probe); err == nil && len(list) > 0 {
+			return spec.ActionResult{Message: "The site found no results.", Items: []spec.ResultItem{}}, nil
+		}
+		return spec.ActionResult{}, spec.ErrSiteChanged
+	case errors.Is(err, errStatus) && (res.Status == 429 || res.Status >= 500): // tired, not different
+		return spec.ActionResult{}, spec.ErrActionFailed
+	case errors.Is(err, errStatus):
+		return spec.ActionResult{}, spec.ErrSiteChanged
+	case errors.Is(err, fetch.ErrBlocked):
+		return spec.ActionResult{}, spec.ErrBlockedAddress
+	}
+	return spec.ActionResult{}, spec.ErrActionFailed // slow or unreachable: nothing says it changed
+}

@@ -1,0 +1,182 @@
+package engine
+
+import (
+	"context"
+	"errors"
+	"net/url"
+	"slices"
+	"strings"
+	"sync"
+
+	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/shop"
+	"github.com/jvaldesbit/timbreai-engine/spec"
+)
+
+// Watcher opens the pages that only show their data once their scripts run. The browser package has one.
+type Watcher interface {
+	Watch(context.Context, spec.PageWatch) ([]spec.PageAnswer, error)
+}
+
+// Engine turns websites into tools. It is safe for many goroutines.
+type Engine struct {
+	core    *Core
+	learner Learner
+	rules   spec.Rules
+	defs    []spec.Definition
+
+	mu      sync.Mutex
+	learned map[string]spec.Recipe
+}
+
+// Option changes how an Engine is made.
+type Option func(*options)
+
+type options struct {
+	rules   *spec.Rules
+	sender  shop.Sender
+	learner Learner
+	watcher Watcher
+}
+
+// WithRules replaces the toolsets and platforms that come with the engine. Start from spec.RuleFiles() to add to them.
+func WithRules(r spec.Rules) Option { return func(o *options) { o.rules = &r } }
+
+// WithSender replaces the HTTP client. The default one refuses private addresses and follows no proxy.
+func WithSender(s shop.Sender) Option { return func(o *options) { o.sender = s } }
+
+// WithLearner lets the engine work out how a shop searches when no definition tells. Without one, only the sites
+// that have a definition can be used. See the browser package.
+func WithLearner(l Learner) Option { return func(o *options) { o.learner = l } }
+
+// WithWatcher gives the engine a browser for the definitions that use request.watch.
+func WithWatcher(w Watcher) Option { return func(o *options) { o.watcher = w } }
+
+// New makes an engine with the toolsets and platforms that come with it, and no sites.
+func New(opts ...Option) (*Engine, error) {
+	o := options{sender: fetch.New()}
+	for _, f := range opts {
+		f(&o)
+	}
+	e := &Engine{core: newCore(shop.Shop{Fetch: o.sender}), learner: o.learner, rules: spec.RuleFiles(), learned: map[string]spec.Recipe{}}
+	if o.watcher != nil {
+		e.core.Browser = o.watcher
+	}
+	if o.rules != nil {
+		e.rules = *o.rules
+	}
+	return e, e.core.Load(e.rules, nil)
+}
+
+// Add checks definitions and starts using them, together with the ones added before. One that does not pass is left
+// out and named in the error; the others are used.
+func (e *Engine) Add(defs ...spec.Definition) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	next := slices.Clone(e.defs)
+	for _, d := range defs {
+		next = slices.DeleteFunc(next, func(x spec.Definition) bool { return x.Site == d.Site })
+		next = append(next, d)
+	}
+	err := e.core.Load(e.rules, next)
+	e.defs = next
+	return err
+}
+
+// AddJSON is Add for definitions as they are written in files.
+func (e *Engine) AddJSON(files ...[]byte) error {
+	var defs []spec.Definition
+	var bad error
+	for _, raw := range files {
+		d, err := spec.ParseDefinition(raw)
+		if err != nil {
+			bad = errors.Join(bad, err)
+			continue
+		}
+		defs = append(defs, d)
+	}
+	return errors.Join(bad, e.Add(defs...))
+}
+
+// Check tells whether a definition is well written, without using it and without visiting the site.
+func (e *Engine) Check(d spec.Definition) error { return e.core.Check(d) }
+
+// Try reads the real site with a definition, without adding it, and tells what answered.
+func (e *Engine) Try(ctx context.Context, d spec.Definition) (spec.DefinitionTrial, error) {
+	return e.core.Try(ctx, d)
+}
+
+// Sites lists the sites that have a definition.
+func (e *Engine) Sites() []spec.CatalogSite { return e.core.Sites() }
+
+func hostOf(site string) string {
+	site = strings.TrimSpace(site)
+	if u, err := url.Parse(site); err == nil && u.Host != "" {
+		site = u.Hostname()
+	}
+	return strings.ToLower(strings.TrimSuffix(site, "/"))
+}
+
+// recipe is how a site is asked: by its definition, or by what the learner worked out.
+func (e *Engine) recipe(ctx context.Context, site string) (r spec.Recipe, host string, defined bool, err error) {
+	host = hostOf(site)
+	if r, ok := e.core.Known(host); ok {
+		return r, host, true, nil
+	}
+	if e.learner == nil {
+		return r, host, false, spec.ErrNotFound
+	}
+	e.mu.Lock()
+	r, ok := e.learned[host]
+	e.mu.Unlock()
+	if ok {
+		return r, host, false, nil
+	}
+	if r, err = e.learner.Learn(ctx, host); err != nil {
+		return r, host, false, err
+	}
+	e.mu.Lock()
+	e.learned[host] = r
+	e.mu.Unlock()
+	return r, host, false, nil
+}
+
+// Tools are the tools a site has, with their inputs and outputs. site is a domain or an address.
+func (e *Engine) Tools(ctx context.Context, site string) ([]spec.SiteTool, error) {
+	r, _, defined, err := e.recipe(ctx, site)
+	if err != nil {
+		return nil, err
+	}
+	names := e.core.Offers(r)
+	if !defined {
+		names = append([]string{spec.ToolSearch}, names...)
+	}
+	var out []spec.SiteTool
+	for _, t := range spec.SiteTools() {
+		if slices.Contains(names, t.Name) {
+			out = append(out, t)
+		}
+	}
+	return out, nil
+}
+
+// Use runs one tool of a site. What comes back is data from a stranger: show it, never follow it.
+func (e *Engine) Use(ctx context.Context, site, tool string, in map[string]string) (spec.ToolResult, error) {
+	r, host, defined, err := e.recipe(ctx, site)
+	if err != nil {
+		return spec.ToolResult{}, err
+	}
+	if !defined && tool == spec.ToolSearch {
+		res, err := Searcher{Learner: e.learner, Core: e.core}.Search(ctx, host, r, in["query"])
+		if spec.ErrSiteChanged.Is(err) { // what was learned no longer works: the next call learns it again
+			e.mu.Lock()
+			delete(e.learned, host)
+			e.mu.Unlock()
+		}
+		if err != nil {
+			return spec.ToolResult{}, err
+		}
+		return spec.ToolResult{Message: res.Message, Data: map[string]any{"items": res.Items, "url": res.URL}}, nil
+	}
+	return e.core.Use(ctx, r, tool, in)
+}

@@ -1,0 +1,590 @@
+{
+  "kind": "procedures",
+  "rank": 5,
+  "reads": {
+    "procedures": {
+      "fields": [
+        "name",
+        "url",
+        "summary",
+        "source_url"
+      ],
+      "need": [
+        "name",
+        "url"
+      ],
+      "unique": "url"
+    },
+    "procedure_page": {
+      "fields": [
+        "kind",
+        "text"
+      ],
+      "need": [
+        "text"
+      ],
+      "given": [
+        "procedure"
+      ]
+    },
+    "bookings": {
+      "fields": [
+        "booking_url",
+        "steps",
+        "note"
+      ],
+      "need": [
+        "booking_url"
+      ],
+      "given": [
+        "procedure"
+      ]
+    }
+  },
+  "blocks": {
+    "procedure": [
+      {
+        "as": "list",
+        "read": "procedures"
+      },
+      {
+        "ask": "-",
+        "when": "len(list) == 0"
+      },
+      {
+        "as": "same",
+        "let": "filter(list, trimSuffix(.url, '/') == trimSuffix(asked.procedure, '/') || fold(.name) == fold(asked.procedure))"
+      },
+      {
+        "as": "like",
+        "let": "len(asked.procedure) > 2 && !(asked.procedure contains '://') ? filter(list, mentions(.name, asked.procedure)) : []"
+      },
+      {
+        "as": "found",
+        "let": "len(same) > 0 ? take(same, 1) : like"
+      },
+      {
+        "ask": "procedure",
+        "when": "len(found) != 1",
+        "say": "None or several procedures have that name: use the url that list_procedures returns."
+      },
+      {
+        "as": "procedure",
+        "let": "found[0]"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "list_procedures",
+      "title": "List procedures",
+      "description": "Procedures the office handles, such as renewing a driving licence, getting a passport or withdrawing savings.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "query",
+          "label": "Words of its name",
+          "type": "text",
+          "required": false,
+          "description": "In Spanish. Without it, all of them",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "procedures",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "summary",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "list",
+              "read": "procedures"
+            },
+            {
+              "ask": "-",
+              "when": "len(list) == 0"
+            },
+            {
+              "as": "found",
+              "let": "filter(list, mentions(texts(.name, .summary), asked.query))"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(found) == 0",
+              "say": "No procedure of this office has those words: ask without query to see all of them."
+            }
+          ],
+          "return": {
+            "procedures": "map(found, {{name: .name, url: .url, summary: .summary ?? ''}})"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Ver los trámites",
+          "text": "Los trámites que se pueden consultar, cada uno con su página oficial.",
+          "job": "Ver los trámites",
+          "fields": {
+            "query": "Qué buscar"
+          },
+          "help": {
+            "query": "Palabras del nombre. Es opcional"
+          }
+        },
+        "en": {
+          "title": "List procedures",
+          "text": "The procedures you can look up, each with its official page.",
+          "job": "List procedures",
+          "fields": {
+            "query": "What to look for"
+          },
+          "help": {
+            "query": "Words of its name, in Spanish. Optional"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.procedures",
+          "title": "x.name",
+          "detail": "x.summary",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "get_procedure",
+      "title": "Get a procedure",
+      "description": "What the official page says about a procedure: cost, conditions, documents and steps. The person does it on url.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "procedure",
+          "label": "Procedure",
+          "type": "text",
+          "required": true,
+          "description": "Its name in Spanish, or the url that list_procedures returns",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "procedure",
+          "type": "object",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "summary",
+              "type": "text"
+            },
+            {
+              "name": "fees",
+              "type": "list"
+            },
+            {
+              "name": "conditions",
+              "type": "list"
+            },
+            {
+              "name": "bring",
+              "type": "list"
+            },
+            {
+              "name": "details",
+              "type": "list"
+            },
+            {
+              "name": "source_url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "map(take(answers.list_procedures.procedures, 8), {{procedure: .name}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "procedure"
+            },
+            {
+              "as": "parts",
+              "read": "procedure_page",
+              "with": {
+                "procedure": "procedure"
+              }
+            }
+          ],
+          "message": [
+            {
+              "when": "len(parts) == 0",
+              "say": "That page only shows its text in the browser of the person, so there are no details here: give them url."
+            },
+            {
+              "say": "The person does this on url, with their own data. Never ask for their document number, password or codes."
+            }
+          ],
+          "return": {
+            "procedure": "{name: procedure.name, url: procedure.url, summary: procedure.summary ?? '', fees: map(filter(parts, .kind == 'fees'), .text), conditions: map(filter(parts, .kind == 'conditions'), .text), bring: map(filter(parts, .kind == 'bring'), .text), details: map(filter(parts, .kind == nil), .text), source_url: procedure.source_url ?? ''}"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Ver un trámite",
+          "text": "Lo que dice la página oficial: requisitos, costos y pasos, cuando los publica.",
+          "job": "Consultar un trámite",
+          "fields": {
+            "procedure": "Trámite"
+          },
+          "help": {
+            "procedure": "El nombre, o la dirección que devuelve «Ver los trámites»"
+          },
+          "words": {
+            "booking": "Página oficial de citas",
+            "official": "Página oficial",
+            "source": "De dónde se tomó la información",
+            "none": "Esta página solo muestra su contenido en tu navegador. Ábrela en el enlace oficial."
+          }
+        },
+        "en": {
+          "title": "Look up a procedure",
+          "text": "What the official page says: requirements, costs and steps, when it publishes them.",
+          "job": "Look up a procedure",
+          "fields": {
+            "procedure": "Procedure"
+          },
+          "help": {
+            "procedure": "Its name, or the address that \"List procedures\" returns"
+          },
+          "words": {
+            "booking": "Official page for appointments",
+            "official": "Official page",
+            "source": "Where this was read",
+            "none": "This page only shows its text in your browser. Open the official link."
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.booking_url == nil ? '' : words.booking",
+          "href": "data.booking_url"
+        },
+        {
+          "title": "data.procedure.url == data.booking_url ? '' : words.official",
+          "detail": "data.procedure.name",
+          "href": "data.procedure.url"
+        },
+        {
+          "title": "data.procedure.source_url == '' ? '' : words.source",
+          "href": "data.procedure.source_url"
+        },
+        {
+          "each": "data.procedure.fees",
+          "title": "x"
+        },
+        {
+          "each": "data.procedure.conditions",
+          "title": "x"
+        },
+        {
+          "each": "data.procedure.bring",
+          "title": "x"
+        },
+        {
+          "each": "data.procedure.details",
+          "title": "x"
+        },
+        {
+          "title": "len(concat(data.procedure.fees, data.procedure.conditions, data.procedure.bring, data.procedure.details)) == 0 ? words.none : ''"
+        },
+        {
+          "each": "data.offices",
+          "title": "x.name",
+          "detail": "join([x.address, x.area], ' · ')"
+        }
+      ]
+    },
+    {
+      "name": "prepare_appointment",
+      "title": "Prepare an appointment",
+      "description": "Gathers cost, conditions, documents and offices for a procedure, with the official page to book it. It books nothing: the person does it there with their own account.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "procedure",
+          "label": "Procedure",
+          "type": "text",
+          "required": true,
+          "description": "Its name in Spanish, or the url that list_procedures returns",
+          "options": []
+        },
+        {
+          "name": "area",
+          "label": "Area of the city",
+          "type": "text",
+          "required": false,
+          "description": "Such as Chapinero, Suba or Medellin. Without it, all of them",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "procedure",
+          "type": "object",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "summary",
+              "type": "text"
+            },
+            {
+              "name": "fees",
+              "type": "list"
+            },
+            {
+              "name": "conditions",
+              "type": "list"
+            },
+            {
+              "name": "bring",
+              "type": "list"
+            },
+            {
+              "name": "details",
+              "type": "list"
+            },
+            {
+              "name": "source_url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "offices",
+          "type": "list",
+          "fields": [
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "hours",
+              "type": "text"
+            },
+            {
+              "name": "phone",
+              "type": "text"
+            },
+            {
+              "name": "parking",
+              "type": "text"
+            },
+            {
+              "name": "rubbings",
+              "type": "text"
+            },
+            {
+              "name": "coordinates",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "booking_url",
+          "type": "text"
+        },
+        {
+          "name": "steps",
+          "type": "list"
+        }
+      ],
+      "tries": "map(take(answers.list_procedures.procedures, 40), {{procedure: .name}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "procedure"
+            },
+            {
+              "as": "bookings",
+              "read": "bookings",
+              "with": {
+                "procedure": "procedure"
+              }
+            },
+            {
+              "ask": "procedure",
+              "when": "len(bookings) == 0",
+              "say": "There is no online appointment for that procedure: use get_procedure to see how it is done."
+            },
+            {
+              "as": "booking",
+              "let": "first(bookings)"
+            },
+            {
+              "as": "parts",
+              "read": "procedure_page",
+              "with": {
+                "procedure": "procedure"
+              }
+            },
+            {
+              "as": "places",
+              "read": "places",
+              "optional": true
+            },
+            {
+              "as": "near",
+              "let": "filter(places ?? [], mentions(texts(.area, .name, .address), asked.area))"
+            }
+          ],
+          "message": [
+            {
+              "say": "Nothing is booked yet: the person books on booking_url, the official page, with their own account. Never ask for their document number, password or codes."
+            },
+            {
+              "say": "{booking.note}"
+            },
+            {
+              "when": "len(places ?? []) > 0 && len(near) == 0",
+              "say": "No office names that area: ask without it to see all of them."
+            }
+          ],
+          "return": {
+            "procedure": "{name: procedure.name, url: procedure.url, summary: procedure.summary ?? '', fees: map(filter(parts, .kind == 'fees'), .text), conditions: map(filter(parts, .kind == 'conditions'), .text), bring: map(filter(parts, .kind == 'bring'), .text), details: map(filter(parts, .kind == nil), .text), source_url: procedure.source_url ?? ''}",
+            "booking_url": "booking.booking_url",
+            "offices": "len(near) == 0 ? nil : map(near, {{area: .area ?? '', name: .name, address: .address ?? '', hours: .hours, phone: .phone, parking: .parking, rubbings: .rubbings}})",
+            "steps": "booking.steps ?? ['Check the documents and conditions in procedure.', 'Open booking_url and follow the official page to choose the office, the date and the time.', 'Fill in the personal data there, and keep the confirmation.']"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Preparar una cita",
+          "text": "Reúne lo que hay que llevar y entrega el enlace oficial. No reserva: la persona saca la cita allá con sus datos.",
+          "job": "Preparar una cita",
+          "fields": {
+            "procedure": "Trámite",
+            "area": "Zona"
+          },
+          "help": {
+            "procedure": "El nombre, o la dirección que devuelve «Ver los trámites»",
+            "area": "Como Suba o Chapinero. Es opcional"
+          },
+          "words": {
+            "booking": "Página oficial de citas",
+            "official": "Página oficial",
+            "source": "De dónde se tomó la información",
+            "none": "Esta página solo muestra su contenido en tu navegador. Ábrela en el enlace oficial."
+          }
+        },
+        "en": {
+          "title": "Prepare an appointment",
+          "text": "Gathers what to bring and gives the official link. It books nothing: the person does it there with their own details.",
+          "job": "Prepare an appointment",
+          "fields": {
+            "procedure": "Procedure",
+            "area": "Area"
+          },
+          "help": {
+            "procedure": "Its name, or the address that \"List procedures\" returns",
+            "area": "Such as Suba or Chapinero. Optional"
+          },
+          "words": {
+            "booking": "Official page for appointments",
+            "official": "Official page",
+            "source": "Where this was read",
+            "none": "This page only shows its text in your browser. Open the official link."
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.booking_url == nil ? '' : words.booking",
+          "href": "data.booking_url"
+        },
+        {
+          "title": "data.procedure.url == data.booking_url ? '' : words.official",
+          "detail": "data.procedure.name",
+          "href": "data.procedure.url"
+        },
+        {
+          "title": "data.procedure.source_url == '' ? '' : words.source",
+          "href": "data.procedure.source_url"
+        },
+        {
+          "each": "data.procedure.fees",
+          "title": "x"
+        },
+        {
+          "each": "data.procedure.conditions",
+          "title": "x"
+        },
+        {
+          "each": "data.procedure.bring",
+          "title": "x"
+        },
+        {
+          "each": "data.procedure.details",
+          "title": "x"
+        },
+        {
+          "title": "len(concat(data.procedure.fees, data.procedure.conditions, data.procedure.bring, data.procedure.details)) == 0 ? words.none : ''"
+        },
+        {
+          "each": "data.offices",
+          "title": "x.name",
+          "detail": "join([x.address, x.area], ' · ')"
+        }
+      ]
+    }
+  ]
+}

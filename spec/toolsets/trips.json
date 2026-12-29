@@ -1,0 +1,324 @@
+{
+  "kind": "trips",
+  "rank": 1,
+  "reads": {
+    "trips": {
+      "fields": [
+        "id",
+        "day",
+        "departs",
+        "arrives_day",
+        "arrives",
+        "minutes",
+        "from_place",
+        "to_place",
+        "company",
+        "class",
+        "price",
+        "free",
+        "stops",
+        "amenities",
+        "url"
+      ],
+      "need": [
+        "day",
+        "departs",
+        "price"
+      ],
+      "given": [
+        "from",
+        "to",
+        "date",
+        "people"
+      ],
+      "unique": "id"
+    }
+  },
+  "tools": [
+    {
+      "name": "search_trips",
+      "title": "Search trips",
+      "description": "Departures between two cities on a day, with hour, length, class, price for each person and free seats. It reserves and buys nothing: the person chooses and pays on buy_url.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "from",
+          "label": "From",
+          "type": "text",
+          "required": true,
+          "description": "City it leaves from, such as Bogota",
+          "options": []
+        },
+        {
+          "name": "to",
+          "label": "To",
+          "type": "text",
+          "required": true,
+          "description": "City it goes to, such as Medellin",
+          "options": []
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text",
+          "required": false,
+          "description": "As 2026-12-31. Without it, today",
+          "options": []
+        },
+        {
+          "name": "after",
+          "label": "Leaving after",
+          "type": "text",
+          "required": false,
+          "description": "Such as 6:00 PM. Without it, the whole day",
+          "options": []
+        },
+        {
+          "name": "passengers",
+          "label": "Passengers",
+          "type": "number",
+          "required": false,
+          "description": "Between 1 and 6; 1 without it",
+          "options": []
+        }
+      ],
+      "rules": {
+        "date": {
+          "as": "date"
+        },
+        "after": {
+          "as": "clock"
+        },
+        "passengers": {
+          "as": "number",
+          "least": 1,
+          "most": 6,
+          "default": 1,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "from",
+          "type": "text"
+        },
+        {
+          "name": "to",
+          "type": "text"
+        },
+        {
+          "name": "date",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "buy_url",
+          "type": "text"
+        },
+        {
+          "name": "passengers",
+          "type": "number"
+        },
+        {
+          "name": "trips",
+          "type": "list",
+          "fields": [
+            {
+              "name": "departs",
+              "type": "text"
+            },
+            {
+              "name": "arrives",
+              "type": "text"
+            },
+            {
+              "name": "arrives_day",
+              "type": "text"
+            },
+            {
+              "name": "minutes",
+              "type": "number"
+            },
+            {
+              "name": "from_place",
+              "type": "text"
+            },
+            {
+              "name": "to_place",
+              "type": "text"
+            },
+            {
+              "name": "company",
+              "type": "text"
+            },
+            {
+              "name": "class",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "total",
+              "type": "text"
+            },
+            {
+              "name": "free_seats",
+              "type": "number"
+            },
+            {
+              "name": "stops",
+              "type": "number"
+            },
+            {
+              "name": "amenities",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "date",
+              "let": "either(asked.date, today)"
+            },
+            {
+              "ask": "date",
+              "when": "date < today",
+              "say": "That day has passed."
+            },
+            {
+              "as": "all",
+              "read": "trips",
+              "with": {
+                "from": "asked.from",
+                "to": "asked.to",
+                "date": "date",
+                "people": "asked.passengers"
+              }
+            },
+            {
+              "as": "day",
+              "let": "filter(all, .day == date)"
+            },
+            {
+              "as": "room",
+              "let": "filter(day, (.free ?? 1) >= asked.passengers)"
+            },
+            {
+              "as": "found",
+              "let": "sortBy(filter(room, asked.after == nil || clock(.departs) >= asked.after), clock(.departs))"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 40)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(all) == 0",
+              "say": "No trips came out for those cities on that day: this company may not cover them, or give them another name. Check the cities, try another day or another company; do not guess."
+            },
+            {
+              "when": "len(all) > 0 && len(found) == 0",
+              "say": "There are trips that day, but none with those seats and that hour: try without after, or with fewer passengers."
+            },
+            {
+              "when": "len(found) > 0",
+              "say": "Trips as the company shows them now; seats and prices change as others buy. price is for one person and total for all the passengers; the page may add a fee when paying. Nothing is reserved: the person chooses the trip and the seats, and pays on buy_url."
+            },
+            {
+              "when": "any(found, .arrives_day != nil && .arrives_day != date)",
+              "say": "The ones with arrives_day arrive another day: say so."
+            },
+            {
+              "when": "len(found) > 40",
+              "say": "These are 40 of {len(found)}: give after to see the later ones."
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "from": "asked.from",
+            "to": "asked.to",
+            "date": "date",
+            "currency": "'COP'",
+            "passengers": "asked.passengers",
+            "buy_url": "first(all).url",
+            "trips": "map(shown, {{departs: .departs, arrives: .arrives, arrives_day: .arrives_day == date ? nil : .arrives_day, minutes: num(.minutes), from_place: .from_place, to_place: .to_place, company: .company, class: .class, price: plain(.price), total: plain(.price * asked.passengers), free_seats: .free, stops: .stops, amenities: .amenities}})"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Buscar viajes en bus",
+          "text": "Salidas entre dos ciudades, con hora, duración, precio y sillas libres. No reserva: eliges y pagas en la página de la empresa.",
+          "job": "Buscar viajes",
+          "fields": {
+            "from": "Desde",
+            "to": "Hasta",
+            "date": "Fecha",
+            "after": "Que salga después de",
+            "passengers": "Pasajeros"
+          },
+          "help": {
+            "from": "Ciudad de salida, como Bogotá",
+            "to": "Ciudad de llegada, como Medellín",
+            "date": "Como 2026-12-31. Es opcional: sin ella, hoy",
+            "after": "Como 6:00 PM. Es opcional",
+            "passengers": "De 1 a 6. Es opcional: sin este dato, 1"
+          },
+          "words": {
+            "seats": "sillas libres",
+            "day": "llega el",
+            "page": "Elegir y pagar en la página de la empresa"
+          }
+        },
+        "en": {
+          "title": "Search bus trips",
+          "text": "Departures between two cities, with hour, length, price and free seats. It reserves nothing: you choose and pay on the page of the company.",
+          "job": "Search trips",
+          "fields": {
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "after": "Leaving after",
+            "passengers": "Passengers"
+          },
+          "help": {
+            "from": "City it leaves from, such as Bogota",
+            "to": "City it goes to, such as Medellin",
+            "date": "As 2026-12-31. Optional: today without it",
+            "after": "Such as 6:00 PM. Optional",
+            "passengers": "From 1 to 6. Optional: 1 without it"
+          },
+          "words": {
+            "seats": "free seats",
+            "day": "arrives on",
+            "page": "Choose and pay on the page of the company"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.trips",
+          "title": "texts(x.departs, x.arrives == nil ? '' : '→ ' + x.arrives, x.arrives_day == nil ? '' : '(' + words.day + ' ' + x.arrives_day + ')')",
+          "detail": "join(filter([texts(x.from_place, '→', x.to_place), x.class, x.free_seats == nil ? '' : string(x.free_seats) + ' ' + words.seats], # != ''), ' · ')",
+          "side": "money(x.total)"
+        },
+        {
+          "title": "data.buy_url == nil ? '' : words.page",
+          "href": "data.buy_url"
+        }
+      ]
+    }
+  ]
+}

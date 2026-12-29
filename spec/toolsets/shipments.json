@@ -1,0 +1,693 @@
+{
+  "kind": "shipments",
+  "rank": 1,
+  "reads": {
+    "tracking_page": {
+      "fields": [
+        "url"
+      ],
+      "need": [
+        "url"
+      ],
+      "given": [
+        "number"
+      ]
+    },
+    "tracking": {
+      "fields": [
+        "status",
+        "detail",
+        "place",
+        "date",
+        "from",
+        "to",
+        "expected"
+      ],
+      "need": [],
+      "given": [
+        "number"
+      ]
+    },
+    "events": {
+      "fields": [
+        "date",
+        "status",
+        "detail",
+        "place"
+      ],
+      "need": [],
+      "given": [
+        "number"
+      ]
+    },
+    "parcel_rates": {
+      "fields": [
+        "name",
+        "price",
+        "days",
+        "billed",
+        "note",
+        "page_url"
+      ],
+      "need": [
+        "name",
+        "price"
+      ],
+      "given": [
+        "from",
+        "to",
+        "weight",
+        "value",
+        "length",
+        "width",
+        "height"
+      ]
+    }
+  },
+  "blocks": {
+    "number": [
+      {
+        "as": "number",
+        "let": "upper(replace(replace(replace(asked.number, ' ', ''), '-', ''), '.', ''))"
+      },
+      {
+        "ask": "number",
+        "when": "!(number matches '^[A-Z0-9]{6,20}$')",
+        "say": "Write the tracking number, without words."
+      },
+      {
+        "as": "page",
+        "read": "tracking_page",
+        "with": {
+          "number": "number"
+        }
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "track_shipment",
+      "title": "Track a shipment",
+      "description": "Where a parcel is, by its tracking number. Some carriers only show it on their own page: then tracking_url is where the person sees it.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "number",
+          "label": "Tracking number",
+          "type": "text",
+          "required": true,
+          "description": "Of a shipment the person sends or is waiting for",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "detail",
+          "type": "text"
+        },
+        {
+          "name": "place",
+          "type": "text"
+        },
+        {
+          "name": "date",
+          "type": "text"
+        },
+        {
+          "name": "from",
+          "type": "text"
+        },
+        {
+          "name": "to",
+          "type": "text"
+        },
+        {
+          "name": "expected",
+          "type": "text"
+        },
+        {
+          "name": "tracking_url",
+          "type": "text"
+        },
+        {
+          "name": "found",
+          "type": "boolean"
+        },
+        {
+          "name": "events",
+          "type": "list",
+          "fields": [
+            {
+              "name": "date",
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "type": "text"
+            },
+            {
+              "name": "detail",
+              "type": "text"
+            },
+            {
+              "name": "place",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "[{number: '123456789'}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "number"
+            },
+            {
+              "as": "now",
+              "read": "tracking",
+              "with": {
+                "number": "number"
+              }
+            },
+            {
+              "as": "past",
+              "read": "events",
+              "optional": true,
+              "with": {
+                "number": "number"
+              },
+              "when": "len(now) > 0"
+            },
+            {
+              "as": "at",
+              "let": "first(now)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(now) == 0",
+              "say": "The carrier has no shipment with that number. Check the number, or whether another carrier takes it."
+            }
+          ],
+          "return": {
+            "number": "number",
+            "tracking_url": "first(page).url",
+            "found": "len(now) > 0",
+            "status": "at.status",
+            "detail": "at.detail",
+            "place": "at.place",
+            "date": "at.date",
+            "from": "at.from",
+            "to": "at.to",
+            "expected": "at.expected",
+            "events": "len(past ?? []) > 0 ? map(take(past, 40), {{date: .date ?? '', status: .status ?? '', detail: .detail ?? '', place: .place ?? ''}}) : nil"
+          }
+        },
+        {
+          "steps": [
+            {
+              "use": "number"
+            }
+          ],
+          "message": [
+            {
+              "say": "This carrier only shows the status to people, on its own page. Give the person tracking_url; do not guess where the parcel is."
+            }
+          ],
+          "return": {
+            "number": "number",
+            "tracking_url": "first(page).url"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Rastrear un envío",
+          "text": "Dónde va un paquete, con su número de guía. Si la transportadora solo lo muestra en su página, recibes ese enlace.",
+          "job": "Rastrear un paquete",
+          "fields": {
+            "number": "Número de guía"
+          },
+          "help": {
+            "number": "El de un envío tuyo o que esperas"
+          },
+          "words": {
+            "page": "Rastrear en la página oficial",
+            "none": "La transportadora no encontró ese número."
+          }
+        },
+        "en": {
+          "title": "Track a shipment",
+          "text": "Where a parcel is, by its tracking number. If the carrier only shows it on its own page, you get that link.",
+          "job": "Track a parcel",
+          "fields": {
+            "number": "Tracking number"
+          },
+          "help": {
+            "number": "Of a shipment you sent or are waiting for"
+          },
+          "words": {
+            "page": "Track it on the official page",
+            "none": "The carrier did not find that number."
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.found == false ? words.none : ''"
+        },
+        {
+          "title": "data.status",
+          "detail": "join([data.detail, data.place], ' · ')",
+          "side": "data.date"
+        },
+        {
+          "each": "data.events",
+          "title": "x.status",
+          "detail": "join([x.detail, x.place], ' · ')",
+          "side": "x.date"
+        },
+        {
+          "title": "words.page",
+          "href": "data.tracking_url"
+        }
+      ]
+    },
+    {
+      "name": "quote_shipment",
+      "title": "Quote a shipment",
+      "description": "What sending a parcel between two cities of Colombia costs and how long it takes. An estimate of the carrier: it creates no shipment and pays nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "from",
+          "label": "City it leaves from",
+          "type": "select",
+          "required": true,
+          "description": "",
+          "options": [
+            {
+              "value": "bogota",
+              "label": "Bogotá"
+            },
+            {
+              "value": "medellin",
+              "label": "Medellín"
+            },
+            {
+              "value": "cali",
+              "label": "Cali"
+            },
+            {
+              "value": "barranquilla",
+              "label": "Barranquilla"
+            },
+            {
+              "value": "cartagena",
+              "label": "Cartagena"
+            },
+            {
+              "value": "cucuta",
+              "label": "Cúcuta"
+            },
+            {
+              "value": "bucaramanga",
+              "label": "Bucaramanga"
+            },
+            {
+              "value": "pereira",
+              "label": "Pereira"
+            },
+            {
+              "value": "santa_marta",
+              "label": "Santa Marta"
+            },
+            {
+              "value": "ibague",
+              "label": "Ibagué"
+            },
+            {
+              "value": "villavicencio",
+              "label": "Villavicencio"
+            },
+            {
+              "value": "manizales",
+              "label": "Manizales"
+            },
+            {
+              "value": "neiva",
+              "label": "Neiva"
+            },
+            {
+              "value": "armenia",
+              "label": "Armenia"
+            },
+            {
+              "value": "pasto",
+              "label": "Pasto"
+            },
+            {
+              "value": "monteria",
+              "label": "Montería"
+            },
+            {
+              "value": "popayan",
+              "label": "Popayán"
+            },
+            {
+              "value": "valledupar",
+              "label": "Valledupar"
+            },
+            {
+              "value": "chia",
+              "label": "Chía"
+            },
+            {
+              "value": "soacha",
+              "label": "Soacha"
+            }
+          ]
+        },
+        {
+          "name": "to",
+          "label": "City it goes to",
+          "type": "select",
+          "required": true,
+          "description": "",
+          "options": [
+            {
+              "value": "bogota",
+              "label": "Bogotá"
+            },
+            {
+              "value": "medellin",
+              "label": "Medellín"
+            },
+            {
+              "value": "cali",
+              "label": "Cali"
+            },
+            {
+              "value": "barranquilla",
+              "label": "Barranquilla"
+            },
+            {
+              "value": "cartagena",
+              "label": "Cartagena"
+            },
+            {
+              "value": "cucuta",
+              "label": "Cúcuta"
+            },
+            {
+              "value": "bucaramanga",
+              "label": "Bucaramanga"
+            },
+            {
+              "value": "pereira",
+              "label": "Pereira"
+            },
+            {
+              "value": "santa_marta",
+              "label": "Santa Marta"
+            },
+            {
+              "value": "ibague",
+              "label": "Ibagué"
+            },
+            {
+              "value": "villavicencio",
+              "label": "Villavicencio"
+            },
+            {
+              "value": "manizales",
+              "label": "Manizales"
+            },
+            {
+              "value": "neiva",
+              "label": "Neiva"
+            },
+            {
+              "value": "armenia",
+              "label": "Armenia"
+            },
+            {
+              "value": "pasto",
+              "label": "Pasto"
+            },
+            {
+              "value": "monteria",
+              "label": "Montería"
+            },
+            {
+              "value": "popayan",
+              "label": "Popayán"
+            },
+            {
+              "value": "valledupar",
+              "label": "Valledupar"
+            },
+            {
+              "value": "chia",
+              "label": "Chía"
+            },
+            {
+              "value": "soacha",
+              "label": "Soacha"
+            }
+          ]
+        },
+        {
+          "name": "weight",
+          "label": "Weight in kilos",
+          "type": "number",
+          "required": true,
+          "description": "Between 1 and 50",
+          "options": []
+        },
+        {
+          "name": "value",
+          "label": "Declared value in pesos",
+          "type": "number",
+          "required": false,
+          "description": "80000 without it",
+          "options": []
+        },
+        {
+          "name": "length",
+          "label": "Length in cm",
+          "type": "number",
+          "required": false,
+          "description": "20 without it, like the other two sides",
+          "options": []
+        },
+        {
+          "name": "width",
+          "label": "Width in cm",
+          "type": "number",
+          "required": false,
+          "description": "",
+          "options": []
+        },
+        {
+          "name": "height",
+          "label": "Height in cm",
+          "type": "number",
+          "required": false,
+          "description": "",
+          "options": []
+        }
+      ],
+      "rules": {
+        "from": {
+          "as": "option",
+          "say": "Choose one of the cities."
+        },
+        "to": {
+          "as": "option",
+          "say": "Choose one of the cities."
+        },
+        "weight": {
+          "as": "number",
+          "least": 1,
+          "most": 50,
+          "whole": true
+        },
+        "value": {
+          "as": "number",
+          "least": 5000,
+          "most": 50000000,
+          "default": 80000,
+          "whole": true
+        },
+        "length": {
+          "as": "number",
+          "least": 1,
+          "most": 200,
+          "default": 20,
+          "whole": true
+        },
+        "width": {
+          "as": "number",
+          "least": 1,
+          "most": 200,
+          "default": 20,
+          "whole": true
+        },
+        "height": {
+          "as": "number",
+          "least": 1,
+          "most": 200,
+          "default": 20,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "options",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "days",
+              "type": "number"
+            },
+            {
+              "name": "billed_weight",
+              "type": "number"
+            }
+          ]
+        },
+        {
+          "name": "quote_url",
+          "type": "text"
+        }
+      ],
+      "tries": "[{from: 'bogota', to: 'medellin', weight: '1'}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "rates",
+              "read": "parcel_rates",
+              "with": {
+                "from": "asked.from",
+                "to": "asked.to",
+                "weight": "asked.weight",
+                "value": "asked.value",
+                "length": "asked.length",
+                "width": "asked.width",
+                "height": "asked.height"
+              }
+            },
+            {
+              "ask": "-",
+              "when": "len(rates) == 0"
+            }
+          ],
+          "message": [
+            {
+              "say": "{first(rates).note} The final price is the one the carrier gives when it weighs and measures the parcel."
+            }
+          ],
+          "return": {
+            "options": "map(rates, {{name: .name, price: plain(.price), currency: 'COP', days: num(.days), billed_weight: num(.billed)}})",
+            "quote_url": "first(rates).page_url"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Cotizar un envío",
+          "text": "Cuánto cuesta y cuánto tarda un paquete entre dos ciudades. Es un estimado: no crea la guía ni paga.",
+          "job": "Cotizar un envío",
+          "fields": {
+            "from": "Ciudad de origen",
+            "to": "Ciudad de destino",
+            "weight": "Peso en kilos",
+            "value": "Valor declarado",
+            "length": "Largo en cm",
+            "width": "Ancho en cm",
+            "height": "Alto en cm"
+          },
+          "help": {
+            "from": "Una de 20 ciudades de Colombia",
+            "to": "Una de 20 ciudades de Colombia",
+            "weight": "Entre 1 y 50",
+            "value": "En pesos. Es opcional: sin él, 80.000",
+            "length": "Es opcional: sin él, 20",
+            "width": "Es opcional: sin él, 20",
+            "height": "Es opcional: sin él, 20"
+          },
+          "words": {
+            "day": "día",
+            "days": "días",
+            "page": "Cotizador oficial"
+          }
+        },
+        "en": {
+          "title": "Quote a shipment",
+          "text": "What a parcel between two cities costs and how long it takes. An estimate: it creates no shipment and pays nothing.",
+          "job": "Quote a shipment",
+          "fields": {
+            "from": "City it leaves from",
+            "to": "City it goes to",
+            "weight": "Weight in kilos",
+            "value": "Declared value",
+            "length": "Length in cm",
+            "width": "Width in cm",
+            "height": "Height in cm"
+          },
+          "help": {
+            "from": "One of 20 cities of Colombia",
+            "to": "One of 20 cities of Colombia",
+            "weight": "Between 1 and 50",
+            "value": "In pesos. Optional: 80,000 without it",
+            "length": "Optional: 20 without it",
+            "width": "Optional: 20 without it",
+            "height": "Optional: 20 without it"
+          },
+          "words": {
+            "day": "day",
+            "days": "days",
+            "page": "Official quoter"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.options",
+          "title": "x.name",
+          "detail": "x.days == nil ? '' : string(x.days) + ' ' + (x.days == 1 ? words.day : words.days)",
+          "side": "money(x.price)"
+        },
+        {
+          "title": "words.page",
+          "href": "data.quote_url"
+        }
+      ]
+    }
+  ]
+}

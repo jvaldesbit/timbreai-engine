@@ -1,0 +1,66 @@
+{
+  "name": "vtex",
+  "title": "VTEX",
+  "matches": [
+    "/api/catalog_system/",
+    "/api/intelligent-search/"
+  ],
+  "reads": {
+    "categories": [
+      {
+        "request": {
+          "url": "https://HOST/api/catalog_system/pub/category/tree/2"
+        },
+        "each": [
+          "root as c",
+          "concat([{node: c}], map(c.children ?? [], ({node: #, up: c}))) as k"
+        ],
+        "fields": {
+          "id": "join([decimal(k.up.id), decimal(k.node.id)], '/')",
+          "name": "cut(clean(k.node.name), 100)",
+          "parent": "cut(clean(k.up.name), 100)",
+          "url": "own('https://HOST' + pathof(k.node.url))"
+        }
+      }
+    ],
+    "goods": [
+      {
+        "request": {
+          "url": "https://HOST/api/catalog_system/pub/products/search?fq={escape('C:/' + trim(category, '/') + '/')}&_from=0&_to=11"
+        },
+        "each": [
+          "root as p",
+          "[filter(map(filter(p.items, len(.sellers) > 0), let i = #; first(filter(i.sellers, .sellerDefault == true && .commertialOffer.AvailableQuantity > 0)) ?? first(filter(i.sellers, .commertialOffer.AvailableQuantity > 0)) ?? first(i.sellers)), .commertialOffer.AvailableQuantity > 0)] as v"
+        ],
+        "fields": {
+          "title": "cut(clean(p.productName), 200)",
+          "url": "=https://HOST/{p.linkText}/p",
+          "price": "priced(first(v).commertialOffer.Price)",
+          "description": "cut(clean(p.brand), 80)",
+          "image": "first(filter(map(p.items, first(.images).imageUrl), # != nil))",
+          "available": "len(v) > 0"
+        }
+      }
+    ],
+    "product": [
+      {
+        "request": {
+          "url": "https://HOST/api/catalog_system/pub/products/search/{escape(unescape(before(trim(pathof(product), '/'), '/p')))}/p"
+        },
+        "each": [
+          "take(root, 1) as p"
+        ],
+        "fields": {
+          "name": "cut(clean(p.productName), 200)",
+          "url": "=https://HOST/{p.linkText}/p",
+          "brand": "cut(clean(p.brand), 80)",
+          "description": "cut(untag(p.description), 1500)",
+          "category": "join(split(trim(first(p.categories), '/'), '/'), ' / ')",
+          "image": "first(filter(map(p.items, first(.images).imageUrl), # != nil))",
+          "variants": "map(take(filter(p.items, len(.sellers) > 0), 40), let i = #; let s = first(filter(i.sellers, .sellerDefault == true && .commertialOffer.AvailableQuantity > 0)) ?? first(filter(i.sellers, .commertialOffer.AvailableQuantity > 0)) ?? first(i.sellers); {id: i.itemId, name: cut(clean(i.name), 120), price: priced(s.commertialOffer.Price), list_price: (s.commertialOffer.ListPrice ?? 0) > s.commertialOffer.Price ? priced(s.commertialOffer.ListPrice) : '', available: s.commertialOffer.AvailableQuantity > 0, seller: s.sellerId})",
+          "attributes": "take(filter(map(filter(p.allSpecifications ?? [], !(lower(#) contains 'img')), ({name: cut(clean(#), 80), value: cut(untag(join(p[#], ', ')), 200)})), .value != '' && !(.value startsWith '/') && !(.value startsWith 'http')), 20)"
+        }
+      }
+    ]
+  }
+}

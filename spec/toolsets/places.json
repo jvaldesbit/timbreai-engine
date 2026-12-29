@@ -1,0 +1,187 @@
+{
+  "kind": "places",
+  "rank": 9,
+  "reads": {
+    "places": {
+      "fields": [
+        "id",
+        "area",
+        "name",
+        "address",
+        "hours",
+        "phone",
+        "parking",
+        "lat",
+        "lng",
+        "url",
+        "rubbings",
+        "hours_url",
+        "note"
+      ],
+      "need": [
+        "name"
+      ],
+      "unique": "id"
+    }
+  },
+  "tools": [
+    {
+      "name": "find_offices",
+      "title": "Find offices",
+      "description": "Offices, pickup points or theaters with address and, when the site gives them, hours, phone, parking and coordinates.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "area",
+          "label": "Area of the city",
+          "type": "text",
+          "required": false,
+          "description": "Such as Chapinero, Suba or Medellin. Without it, all of them",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "offices",
+          "type": "list",
+          "fields": [
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "hours",
+              "type": "text"
+            },
+            {
+              "name": "phone",
+              "type": "text"
+            },
+            {
+              "name": "parking",
+              "type": "text"
+            },
+            {
+              "name": "rubbings",
+              "type": "text"
+            },
+            {
+              "name": "coordinates",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "hours_url",
+          "type": "text"
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "places",
+              "read": "places"
+            },
+            {
+              "ask": "-",
+              "when": "len(places) == 0"
+            },
+            {
+              "as": "near",
+              "let": "filter(places, mentions(texts(.area, .name, .address), asked.area))"
+            },
+            {
+              "as": "found",
+              "let": "len(near) == 0 ? places : near"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 30)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(near) == 0",
+              "say": "None names that area in the address the site publishes, so these are others: compare the addresses."
+            },
+            {
+              "when": "len(found) > 30",
+              "say": "These are 30 of {len(found)}: give a city or a neighborhood in area to see the closest ones."
+            },
+            {
+              "when": "any(shown, .address == nil)",
+              "say": "The site does not publish the address of the ones without it: say so instead of guessing it."
+            },
+            {
+              "when": "!any(places, .hours != nil) && first(places).hours_url == nil",
+              "say": "It does not publish opening hours."
+            },
+            {
+              "say": "{first(places).note}"
+            }
+          ],
+          "return": {
+            "offices": "map(shown, {{area: .area ?? '', name: .name, address: .address ?? '', hours: .hours, phone: .phone, parking: .parking, rubbings: .rubbings, coordinates: .lat == nil || .lng == nil ? nil : string(.lat) + ', ' + string(.lng), url: .url}})",
+            "hours_url": "first(places).hours_url"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Encontrar una oficina",
+          "text": "Oficinas, puntos de atención o teatros con dirección y, si el sitio los publica, horario y teléfono.",
+          "job": "Encontrar una oficina",
+          "fields": {
+            "area": "Zona"
+          },
+          "help": {
+            "area": "Como Suba o Chapinero. Es opcional"
+          },
+          "words": {
+            "hours": "Horarios"
+          }
+        },
+        "en": {
+          "title": "Find an office",
+          "text": "Offices, pickup points or theaters with address and, when the site publishes them, hours and phone.",
+          "job": "Find an office",
+          "fields": {
+            "area": "Area"
+          },
+          "help": {
+            "area": "Such as Suba or Chapinero. Optional"
+          },
+          "words": {
+            "hours": "Opening hours"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.offices",
+          "title": "x.name",
+          "detail": "join([x.address, x.area, x.hours, x.phone], ' · ')",
+          "href": "x.url"
+        },
+        {
+          "title": "data.hours_url == nil ? '' : words.hours",
+          "href": "data.hours_url"
+        }
+      ]
+    }
+  ]
+}

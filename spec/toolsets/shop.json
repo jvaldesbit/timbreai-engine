@@ -1,0 +1,394 @@
+{
+  "kind": "shop",
+  "rank": 0,
+  "reads": {
+    "found": {
+      "fields": [
+        "title",
+        "url",
+        "price",
+        "currency",
+        "description",
+        "image",
+        "available"
+      ],
+      "need": [
+        "title"
+      ],
+      "given": [
+        "query"
+      ]
+    },
+    "goods": {
+      "fields": [
+        "title",
+        "url",
+        "price",
+        "currency",
+        "description",
+        "image",
+        "available"
+      ],
+      "need": [
+        "title"
+      ],
+      "given": [
+        "category"
+      ]
+    },
+    "categories": {
+      "fields": [
+        "id",
+        "name",
+        "parent",
+        "url"
+      ],
+      "need": [
+        "id",
+        "name"
+      ],
+      "unique": "id"
+    },
+    "product": {
+      "fields": [
+        "name",
+        "url",
+        "brand",
+        "description",
+        "category",
+        "image",
+        "variants",
+        "attributes"
+      ],
+      "need": [
+        "name",
+        "variants"
+      ],
+      "given": [
+        "product"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "search_site",
+      "title": "Search products",
+      "description": "Searches the site live by words and returns what it finds, with prices when it shows them.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "query",
+          "label": "Words to search",
+          "type": "text",
+          "required": true,
+          "description": "",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "description",
+              "type": "text"
+            },
+            {
+              "name": "available",
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "items",
+              "read": "found",
+              "with": {
+                "query": "asked.query"
+              }
+            }
+          ],
+          "message": [
+            {
+              "say": "{len(items)} {len(items) == 1 ? 'result' : 'results'}"
+            }
+          ],
+          "return": {
+            "items": "items"
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_product",
+      "title": "Get product details",
+      "description": "Description, brand, price, stock and variants such as size or color of one product.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "product",
+          "label": "Address of the product",
+          "type": "text",
+          "required": true,
+          "description": "The url of a product, as the other tools return it",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "product",
+          "type": "object",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "brand",
+              "type": "text"
+            },
+            {
+              "name": "description",
+              "type": "text"
+            },
+            {
+              "name": "category",
+              "type": "text"
+            },
+            {
+              "name": "image",
+              "type": "text"
+            },
+            {
+              "name": "variants",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "id",
+                  "type": "text"
+                },
+                {
+                  "name": "name",
+                  "type": "text"
+                },
+                {
+                  "name": "price",
+                  "type": "text"
+                },
+                {
+                  "name": "list_price",
+                  "type": "text"
+                },
+                {
+                  "name": "available",
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "name": "attributes",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "text"
+                },
+                {
+                  "name": "value",
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "product",
+              "when": "!within(asked.product, site.site)",
+              "say": "It must be the address of a product of this site."
+            },
+            {
+              "as": "found",
+              "read": "product",
+              "with": {
+                "product": "asked.product"
+              }
+            }
+          ],
+          "message": [
+            {
+              "say": "{first(found).name}"
+            }
+          ],
+          "return": {
+            "product": "first(found)"
+          }
+        }
+      ],
+      "tries": "map(take(filter(concat(answers.search_site.items ?? [], answers.browse_category.items ?? []), (.url ?? '') != ''), 4), ({product: .url}))"
+    },
+    {
+      "name": "list_categories",
+      "title": "List categories",
+      "description": "The departments of the shop, to browse without searching.",
+      "effect": "read",
+      "login": false,
+      "input": [],
+      "output": [
+        {
+          "name": "categories",
+          "type": "list",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "parent",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "all",
+              "read": "categories"
+            },
+            {
+              "as": "categories",
+              "let": "take(all, 300)"
+            },
+            {
+              "ask": "-",
+              "when": "len(categories) == 0"
+            }
+          ],
+          "message": [
+            {
+              "say": "{len(categories)} {len(categories) == 1 ? 'category' : 'categories'}"
+            }
+          ],
+          "return": {
+            "categories": "categories"
+          }
+        }
+      ]
+    },
+    {
+      "name": "browse_category",
+      "title": "Browse a category",
+      "description": "The first products of one category.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "category",
+          "label": "Category",
+          "type": "text",
+          "required": true,
+          "description": "The id that list_categories returns",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "description",
+              "type": "text"
+            },
+            {
+              "name": "available",
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "category",
+              "when": "!(asked.category matches '^[^?#%&=\\\\\\\\]+$')",
+              "say": "Use an id from list_categories."
+            },
+            {
+              "as": "items",
+              "read": "goods",
+              "with": {
+                "category": "asked.category"
+              }
+            }
+          ],
+          "message": [
+            {
+              "say": "{len(items)} {len(items) == 1 ? 'product' : 'products'}"
+            }
+          ],
+          "return": {
+            "items": "items"
+          }
+        }
+      ],
+      "tries": "map(take(answers.list_categories.categories ?? [], 6), ({category: .id}))"
+    }
+  ]
+}

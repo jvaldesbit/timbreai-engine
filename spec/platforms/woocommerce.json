@@ -1,0 +1,75 @@
+{
+  "name": "woocommerce",
+  "title": "WooCommerce",
+  "matches": [
+    "/wp-json/wc/store/v1/products"
+  ],
+  "reads": {
+    "categories": [
+      {
+        "request": {
+          "url": "https://HOST/wp-json/wc/store/v1/products/categories?per_page=100"
+        },
+        "each": [
+          "root as c"
+        ],
+        "where": [
+          "c.count > 0"
+        ],
+        "fields": {
+          "id": "decimal(c.id)",
+          "name": "cut(untag(c.name), 100)",
+          "parent": "cut(untag(first(filter(root, .id == c.parent)).name), 100)",
+          "url": "own(c.permalink)"
+        }
+      }
+    ],
+    "goods": [
+      {
+        "request": {
+          "url": "https://HOST/wp-json/wc/store/v1/products?category={positive(category)}&per_page=40"
+        },
+        "each": [
+          "root as p"
+        ],
+        "fields": {
+          "title": "cut(untag(p.name), 200)",
+          "url": "own(p.permalink)",
+          "price": "priced(num(p.prices.price) / 10 ** (p.prices.currency_minor_unit ?? 0))",
+          "currency": "p.prices.currency_code",
+          "description": "cut(untag(p.short_description), 300)",
+          "image": "first(p.images).src",
+          "available": "p.is_in_stock"
+        }
+      }
+    ],
+    "product": [
+      {
+        "request": {
+          "url": "https://HOST/wp-json/wc/store/v1/products?slug={escape(unescape(last(filter(split(pathof(product), '/'), # != ''))))}"
+        },
+        "also": [
+          {
+            "as": "kids",
+            "when": "first(filter(root, .type != 'variation')).type == 'variable'",
+            "request": {
+              "url": "https://HOST/wp-json/wc/store/v1/products?type=variation&parent={decimal(first(filter(root, .type != 'variation')).id)}&per_page=40&orderby=price&order=asc"
+            }
+          }
+        ],
+        "each": [
+          "take(filter(root, .type != 'variation'), 1) as p"
+        ],
+        "fields": {
+          "name": "cut(untag(p.name), 200)",
+          "url": "own(p.permalink)",
+          "description": "cut(either(untag(p.short_description), untag(p.description)), 1500)",
+          "category": "cut(untag(first(p.categories).name), 100)",
+          "image": "first(p.images).src",
+          "variants": "filter(map(p.type == 'variable' ? kids : [p], let v = #; let now = priced(num(v.prices.price) / 10 ** (v.prices.currency_minor_unit ?? 0)); let before_now = priced(num(v.prices.regular_price) / 10 ** (v.prices.currency_minor_unit ?? 0)); {id: decimal(v.id), name: cut(untag(v.variation), 160), price: now, list_price: before_now == now ? '' : before_now, available: v.is_in_stock}), .price != '')",
+          "attributes": "map(take(p.attributes ?? [], 20), ({name: cut(untag(.name), 80), value: cut(join(map(.terms ?? [], untag(.name)), ' | '), 1500)}))"
+        }
+      }
+    ]
+  }
+}

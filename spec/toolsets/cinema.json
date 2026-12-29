@@ -1,0 +1,1498 @@
+{
+  "kind": "cinema",
+  "rank": 1,
+  "guide": "To buy tickets in any cinema, give the person its own page, purchase_url or movie_url, with the total when it is known: they choose or mark the seats and pay there, so do not ask for a wallet or a card. In a cinema that allows it, hold_seats holds the seats they chose and gives the link where they pay, and release_seats lets them go: hold only if they ask to hold them. Some cinemas, such as cinemasroyal.com, show seats and prices only to who signed in: there use get_account_seats, and if the account is not connected give the person the link it returns.",
+  "reads": {
+    "movies": {
+      "fields": [
+        "id",
+        "title",
+        "original",
+        "url",
+        "synopsis",
+        "genres",
+        "rating",
+        "minutes",
+        "opens",
+        "showing",
+        "hint"
+      ],
+      "need": [
+        "id",
+        "title"
+      ],
+      "unique": "id"
+    },
+    "showtimes": {
+      "fields": [
+        "id",
+        "theater",
+        "day",
+        "clock",
+        "format",
+        "room",
+        "free",
+        "sold_out",
+        "url",
+        "period"
+      ],
+      "need": [
+        "theater",
+        "clock"
+      ],
+      "given": [
+        "movie"
+      ]
+    },
+    "prices": {
+      "fields": [
+        "seat",
+        "unit",
+        "fee",
+        "total",
+        "card",
+        "fee_unknown",
+        "closed",
+        "say",
+        "buy_url",
+        "source_url"
+      ],
+      "need": [
+        "seat",
+        "unit"
+      ],
+      "given": [
+        "show",
+        "movie",
+        "tickets"
+      ]
+    },
+    "rates": {
+      "fields": [
+        "name",
+        "format",
+        "price",
+        "source_url"
+      ],
+      "need": [
+        "name",
+        "price"
+      ],
+      "given": [
+        "movie",
+        "place"
+      ]
+    },
+    "seats": {
+      "fields": [
+        "id",
+        "row",
+        "label",
+        "kind",
+        "line",
+        "block",
+        "column",
+        "x",
+        "free",
+        "special",
+        "screen",
+        "raw_row",
+        "raw_number"
+      ],
+      "need": [
+        "row",
+        "label"
+      ],
+      "given": [
+        "show",
+        "movie"
+      ]
+    },
+    "seat_prices": {
+      "fields": [
+        "kind",
+        "rate",
+        "price",
+        "discounted"
+      ],
+      "need": [
+        "kind",
+        "price"
+      ],
+      "given": [
+        "show",
+        "movie"
+      ]
+    },
+    "order_state": {
+      "fields": [
+        "status",
+        "open"
+      ],
+      "need": [
+        "status"
+      ],
+      "given": [
+        "order"
+      ]
+    }
+  },
+  "blocks": {
+    "movies": [
+      {
+        "as": "movies",
+        "read": "movies"
+      },
+      {
+        "ask": "-",
+        "when": "len(movies) == 0"
+      }
+    ],
+    "movie": [
+      {
+        "use": "movies"
+      },
+      {
+        "as": "exact",
+        "let": "filter(movies, asked.movie != '' && (trimSuffix(asked.movie, '/') == trimSuffix(.url ?? '-', '/') || fold(asked.movie) in [fold(.title), fold(.original ?? '-')]))"
+      },
+      {
+        "as": "close",
+        "let": "len(exact) > 0 ? take(exact, 1) : len(asked.movie) > 2 ? filter(movies, mentions(texts(.title, .original), asked.movie)) : []"
+      },
+      {
+        "ask": "movie",
+        "when": "len(close) == 0",
+        "say": "It is not on the site: use list_movies."
+      },
+      {
+        "ask": "movie",
+        "when": "len(close) > 1",
+        "say": "={'Several movies have that name; choose one: ' + join(map(take(close, 6), .title), '; ')}"
+      },
+      {
+        "as": "movie",
+        "let": "close[0]"
+      }
+    ],
+    "program": [
+      {
+        "use": "movie"
+      },
+      {
+        "as": "program",
+        "read": "showtimes",
+        "with": {
+          "movie": "movie"
+        }
+      },
+      {
+        "as": "days",
+        "let": "sort(uniq(map(program, .day)))"
+      },
+      {
+        "as": "day",
+        "let": "either(asked.date, find(days, # >= today) ?? last(days))"
+      }
+    ],
+    "show": [
+      {
+        "use": "program"
+      },
+      {
+        "ask": "date",
+        "when": "day not in days",
+        "say": "={'No shows published for that day. There are on: ' + join(days, ', ')}"
+      },
+      {
+        "as": "near",
+        "let": "filter(program, .day == day && mentions(.theater, asked.theater))"
+      },
+      {
+        "as": "theaters",
+        "let": "uniq(map(near, .theater))"
+      },
+      {
+        "as": "near",
+        "let": "any(theaters, fold(#) == fold(asked.theater)) ? filter(near, fold(.theater) == fold(asked.theater)) : near"
+      },
+      {
+        "as": "theaters",
+        "let": "uniq(map(near, .theater))"
+      },
+      {
+        "ask": "theater",
+        "when": "len(near) == 0",
+        "say": "No theater with that name has the movie that day: use get_showtimes."
+      },
+      {
+        "ask": "theater",
+        "when": "len(theaters) > 1",
+        "say": "={'Choose one: ' + join(theaters, '; ')}"
+      },
+      {
+        "as": "near",
+        "let": "map(groups(filter(near, mentionsAll(texts(.format, .room), asked.format)), 'clock', 'format', 'room'), .items[0])"
+      },
+      {
+        "ask": "format",
+        "when": "len(near) == 0",
+        "say": "That theater has no show in that format that day: use get_showtimes."
+      },
+      {
+        "as": "times",
+        "let": "uniq(map(near, .clock))"
+      },
+      {
+        "as": "found",
+        "let": "asked.time == nil ? near : filter(near, clock(.clock) == asked.time)"
+      },
+      {
+        "ask": "time",
+        "when": "len(found) == 0 || len(found) > 1 && asked.time == nil",
+        "say": "={'Choose one of its shows: ' + join(times, ', ')}"
+      },
+      {
+        "ask": "format",
+        "when": "len(found) > 1",
+        "say": "={'Several shows start at that time. Choose one: ' + join(uniq(map(found, texts(.format, .room))), '; ')}"
+      },
+      {
+        "as": "show",
+        "let": "found[0]"
+      }
+    ],
+    "kinds": [
+      {
+        "as": "named",
+        "let": "filter(prices, fold(.seat) == fold(asked.seat))"
+      },
+      {
+        "as": "options",
+        "let": "asked.seat == '' ? prices : len(named) > 0 ? named : filter(prices, mentionsAll(.seat, asked.seat))"
+      },
+      {
+        "ask": "seat",
+        "when": "len(options) == 0",
+        "say": "={'Choose one of these: ' + join(uniq(map(prices, .seat)), ', ')}"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "list_movies",
+      "title": "List movies",
+      "description": "Movies showing now and coming soon, with their age rating, length and release date.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "query",
+          "label": "Title or genre",
+          "type": "text",
+          "required": false,
+          "description": "Without it, all of them",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "movies",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "original_title",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "synopsis",
+              "type": "text"
+            },
+            {
+              "name": "genres",
+              "type": "text"
+            },
+            {
+              "name": "rating",
+              "type": "text"
+            },
+            {
+              "name": "opens",
+              "type": "text"
+            },
+            {
+              "name": "minutes",
+              "type": "number"
+            },
+            {
+              "name": "showing",
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "movies"
+            }
+          ],
+          "message": [
+            {
+              "when": "!has.showtimes",
+              "say": "This cinema does not publish its showtimes openly: the person sees them, picks seats and pays on the url of the movie."
+            },
+            {
+              "when": "!has.showtimes && has.rates",
+              "say": "For the rates of a theater use quote_tickets."
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "movies": "map(filter(movies, mentions(texts(.title, .original, .genres), asked.query)), {{title: .title, original_title: .original ?? '', url: .url ?? '', synopsis: .synopsis ?? '', genres: .genres ?? '', rating: .rating ?? '', opens: .opens ?? '', minutes: num(.minutes) ?? 0, showing: .showing == true}})"
+          }
+        }
+      ],
+      "suggest": "cinema",
+      "texts": {
+        "es": {
+          "title": "Ver la cartelera",
+          "text": "Películas en cartelera y próximos estrenos, con género, clasificación y duración.",
+          "job": "Ver la cartelera",
+          "fields": {
+            "query": "Qué buscar"
+          },
+          "help": {
+            "query": "Palabras para buscar"
+          }
+        },
+        "en": {
+          "title": "See what is on",
+          "text": "Movies showing now and coming soon, with genre, rating and length.",
+          "job": "See what is on",
+          "fields": {
+            "query": "What to search"
+          },
+          "help": {
+            "query": "Words to search"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.movies",
+          "title": "x.title",
+          "detail": "join([x.genres, x.rating], ' · ')",
+          "side": "(x.minutes ?? 0) > 0 ? string(x.minutes) + ' min' : ''",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "get_showtimes",
+      "title": "Get showtimes",
+      "description": "Showtimes of a movie in Bogota, by theater, with format and language: today's, or those of another date the cinema has published. For up to three theaters, and when the cinema gives them, buy has the link that opens each show and how many seats are free. It reserves and buys nothing: the person picks seats and pays there or on movie_url.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "movie",
+          "label": "Movie",
+          "type": "text",
+          "required": true,
+          "description": "Its title, or the url that list_movies returns",
+          "options": []
+        },
+        {
+          "name": "theater",
+          "label": "Theater",
+          "type": "text",
+          "required": false,
+          "description": "Part of its name, such as Unicentro. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text",
+          "required": false,
+          "description": "As 2026-12-31. Without it, today or the next day with shows",
+          "options": []
+        }
+      ],
+      "rules": {
+        "date": {
+          "as": "date"
+        }
+      },
+      "output": [
+        {
+          "name": "movie",
+          "type": "text"
+        },
+        {
+          "name": "movie_url",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "date",
+          "type": "text"
+        },
+        {
+          "name": "period",
+          "type": "text"
+        },
+        {
+          "name": "prices_url",
+          "type": "text"
+        },
+        {
+          "name": "dates",
+          "type": "list"
+        },
+        {
+          "name": "theaters",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "shows",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "format",
+                  "type": "text"
+                },
+                {
+                  "name": "room",
+                  "type": "text"
+                },
+                {
+                  "name": "times",
+                  "type": "list"
+                },
+                {
+                  "name": "sold_out",
+                  "type": "list"
+                },
+                {
+                  "name": "buy",
+                  "type": "list",
+                  "fields": [
+                    {
+                      "name": "time",
+                      "type": "text"
+                    },
+                    {
+                      "name": "url",
+                      "type": "text"
+                    },
+                    {
+                      "name": "free_seats",
+                      "type": "number"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "tries": "map(take(filter(answers.list_movies.movies, .showing), 5), {{movie: .title}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "program"
+            },
+            {
+              "as": "period",
+              "let": "first(program).period ?? ''"
+            },
+            {
+              "as": "near",
+              "let": "filter(program, (.day == nil || .day == day) && mentions(.theater, asked.theater))"
+            },
+            {
+              "as": "places",
+              "read": "places",
+              "optional": true,
+              "when": "site.near"
+            },
+            {
+              "as": "addresses",
+              "let": "index(map(places ?? [], {{name: fold(.name), address: .address}}), 'name')"
+            },
+            {
+              "as": "theaters",
+              "let": "groups(near, 'theater')"
+            },
+            {
+              "as": "short",
+              "let": "len(theaters) <= 3"
+            },
+            {
+              "as": "theaters",
+              "let": "map(theaters, let t = #; {name: t.theater, address: addresses[fold(t.theater)].address ?? '', shows: map(groups(t.items, 'format', 'room'), let s = #; let ok = map(groups(filter(s.items, !(.sold_out ?? (.free == 0))), 'clock'), .items[0]); {format: s.format ?? '', room: s.room ?? '', times: map(ok, .clock), sold_out: uniq(map(filter(s.items, .sold_out ?? (.free == 0)), .clock)), buy: short ? map(filter(ok, .url != nil || .free != nil), {{time: .clock, url: .url ?? '', free_seats: .free}}) : []})})"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(theaters) == 0",
+              "say": "No shows found in Bogota for that movie, theater and date. The days with shows are in dates; others may be on movie_url."
+            },
+            {
+              "when": "len(theaters) > 0 && period != ''",
+              "say": "The cinema publishes one timetable for the whole period: check that the day the person wants is in it. They confirm on movie_url."
+            },
+            {
+              "when": "len(theaters) > 0 && period == ''",
+              "say": "Shows in Bogota for the date given; the person opens movie_url to pick seats and pay. The days with shows are in dates; for any other they look on that page."
+            },
+            {
+              "when": "has.prices || has.rates",
+              "say": "For prices use quote_tickets."
+            },
+            {
+              "say": "={site.note}"
+            },
+            {
+              "when": "!short && any(near, .url != nil)",
+              "say": "Give a theater to get the link that opens each show."
+            },
+            {
+              "when": "!short && !any(near, .url != nil) && any(near, .free != nil)",
+              "say": "Give a theater to get how many seats are left in each show."
+            }
+          ],
+          "return": {
+            "movie": "movie.title",
+            "movie_url": "movie.url",
+            "city": "'Bogotá'",
+            "date": "period == '' ? day ?? '' : ''",
+            "period": "period",
+            "theaters": "theaters",
+            "prices_url": "site.prices",
+            "dates": "period == '' ? days : nil"
+          }
+        }
+      ],
+      "suggest": "cinema",
+      "texts": {
+        "es": {
+          "title": "Ver horarios de una película",
+          "text": "Las funciones en Bogotá, por teatro y fecha. No compra: la persona elige sillas y paga en la página del cine.",
+          "job": "Ver horarios de cine",
+          "fields": {
+            "movie": "Película",
+            "theater": "Teatro",
+            "date": "Fecha"
+          },
+          "help": {
+            "movie": "El título, o la dirección que devuelve «Ver la cartelera»",
+            "theater": "Parte del nombre, como Unicentro. Es opcional",
+            "date": "Como 2026-12-31. Es opcional: sin ella, hoy o el siguiente día con funciones"
+          },
+          "words": {
+            "prices": "Ver los precios en la página del cine",
+            "out": "agotada"
+          }
+        },
+        "en": {
+          "title": "See the showtimes of a movie",
+          "text": "Showtimes in Bogotá, by theater and date. It buys nothing: the person picks seats and pays on the cinema's page.",
+          "job": "See movie showtimes",
+          "fields": {
+            "movie": "Movie",
+            "theater": "Theater",
+            "date": "Date"
+          },
+          "help": {
+            "movie": "Its title, or the address that “See what is on” returns",
+            "theater": "Part of its name, such as Unicentro. Optional",
+            "date": "As 2026-12-31. Optional: without it, today or the next day with shows"
+          },
+          "words": {
+            "prices": "See the prices on the cinema's page",
+            "out": "sold out"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "(data.prices_url ?? '') == '' ? '' : words.prices",
+          "href": "data.prices_url"
+        },
+        {
+          "title": "either(data.date, data.period)"
+        },
+        {
+          "each": "flatten(map(data.theaters, let p = #; map(p.shows, {{name: p.name, address: p.address, show: #}})))",
+          "title": "x.name",
+          "detail": "join([x.address, x.show.format, x.show.room, join(x.show.times ?? [], ', '), join(map(x.show.sold_out ?? [], # + ' (' + words.out + ')'), ', ')], ' · ')"
+        }
+      ]
+    },
+    {
+      "name": "quote_tickets",
+      "title": "Quote movie tickets",
+      "description": "What going to a movie costs: the price the cinema publishes for each kind of seat, its service fee, the total and the link where the person chooses seats and pays. When the cinema only publishes a table of rates, it returns the table without a total. It holds no seat, reserves nothing and pays nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "movie",
+          "label": "Movie",
+          "type": "text",
+          "required": true,
+          "description": "Its title, or the url that list_movies returns",
+          "options": []
+        },
+        {
+          "name": "theater",
+          "label": "Theater",
+          "type": "text",
+          "required": false,
+          "description": "Part of its name, such as Salitre. Needed when several have the movie",
+          "options": []
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text",
+          "required": false,
+          "description": "As 2026-12-31. Without it, today or the next day with shows",
+          "options": []
+        },
+        {
+          "name": "time",
+          "label": "Time",
+          "type": "text",
+          "required": false,
+          "description": "As get_showtimes returns it, such as 7:30 PM. Needed when there are several shows",
+          "options": []
+        },
+        {
+          "name": "format",
+          "label": "Format",
+          "type": "text",
+          "required": false,
+          "description": "Such as 3D or subtitulada, or part of the name of the room",
+          "options": []
+        },
+        {
+          "name": "seat",
+          "label": "Kind of seat",
+          "type": "text",
+          "required": false,
+          "description": "As the cinema calls it, such as General. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "tickets",
+          "label": "Tickets",
+          "type": "number",
+          "required": false,
+          "description": "Between 1 and 10; 1 without it",
+          "options": []
+        }
+      ],
+      "rules": {
+        "date": {
+          "as": "date"
+        },
+        "time": {
+          "as": "clock"
+        },
+        "tickets": {
+          "as": "number",
+          "least": 1,
+          "most": 10,
+          "default": 1
+        }
+      },
+      "output": [
+        {
+          "name": "movie",
+          "type": "text"
+        },
+        {
+          "name": "theater",
+          "type": "text"
+        },
+        {
+          "name": "date",
+          "type": "text"
+        },
+        {
+          "name": "time",
+          "type": "text"
+        },
+        {
+          "name": "format",
+          "type": "text"
+        },
+        {
+          "name": "room",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "source_url",
+          "type": "text"
+        },
+        {
+          "name": "purchase_url",
+          "type": "text"
+        },
+        {
+          "name": "tickets",
+          "type": "number"
+        },
+        {
+          "name": "free_seats",
+          "type": "number"
+        },
+        {
+          "name": "options",
+          "type": "list",
+          "fields": [
+            {
+              "name": "seat",
+              "type": "text"
+            },
+            {
+              "name": "unit_price",
+              "type": "text"
+            },
+            {
+              "name": "fee",
+              "type": "text"
+            },
+            {
+              "name": "total",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "rates",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "format",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "answers.get_showtimes != nil ? (let a = answers.get_showtimes; map(take(filter(a.theaters, any(.shows, len(.times) > 0)), 4), let t = #; let s = find(t.shows, len(.times) > 0); {movie: a.movie, theater: t.name, date: a.date, time: s.times[0], format: texts(s.format, s.room)})) : map(take(answers.find_offices.offices ?? [], 3), {{movie: answers.list_movies.movies[0].title, theater: .name}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "show"
+            },
+            {
+              "as": "all",
+              "read": "prices",
+              "with": {
+                "show": "show",
+                "movie": "movie",
+                "tickets": "asked.tickets"
+              }
+            },
+            {
+              "as": "prices",
+              "let": "filter(all, .card != true)"
+            },
+            {
+              "ask": "-",
+              "when": "len(prices) == 0"
+            },
+            {
+              "use": "kinds"
+            },
+            {
+              "as": "cards",
+              "let": "filter(all, .card == true)"
+            }
+          ],
+          "message": [
+            {
+              "when": "show.sold_out == true || show.free == 0",
+              "say": "This show is sold out: offer another one."
+            },
+            {
+              "when": "show.free != nil && show.free > 0 && show.free < asked.tickets",
+              "say": "=Only {show.free} seats are left in this show, fewer than the tickets asked for."
+            },
+            {
+              "when": "any(all, .closed == true)",
+              "say": "This theater does not sell online now: the person buys there."
+            },
+            {
+              "when": "all[0].say == nil",
+              "say": "Prices the cinema publishes, without its membership or its cards."
+            },
+            {
+              "when": "any(options, .fee != nil)",
+              "say": "fee is the service fee for all the tickets and total includes it."
+            },
+            {
+              "when": "!any(options, .fee != nil)",
+              "say": "The cinema may add a service fee when paying, which could not be read: total does not include it, say so."
+            },
+            {
+              "when": "len(cards) > 0",
+              "say": "rates are for one ticket paid with the cards of the cinema, or special ones."
+            },
+            {
+              "say": "{all[0].say}"
+            },
+            {
+              "say": "Nothing is reserved: the person chooses the seats and pays on purchase_url."
+            }
+          ],
+          "return": {
+            "movie": "movie.title",
+            "theater": "show.theater",
+            "date": "show.day",
+            "time": "show.clock",
+            "format": "show.format ?? ''",
+            "room": "show.room ?? ''",
+            "currency": "'COP'",
+            "tickets": "asked.tickets",
+            "free_seats": "show.free",
+            "options": "map(options, {{seat: .seat, unit_price: plain(.unit), fee: .fee == nil ? '' : plain(.fee), total: plain(.unit * asked.tickets + (.fee ?? 0))}})",
+            "rates": "len(cards) == 0 ? nil : map(cards, {{name: .seat, format: '', price: plain(.unit)}})",
+            "source_url": "all[0].source_url",
+            "purchase_url": "all[0].buy_url ?? show.url ?? movie.url"
+          }
+        },
+        {
+          "steps": [
+            {
+              "use": "movie"
+            },
+            {
+              "as": "places",
+              "read": "places"
+            },
+            {
+              "as": "near",
+              "let": "asked.theater == '' ? [] : filter(places, mentions(.name, asked.theater))"
+            },
+            {
+              "ask": "theater",
+              "when": "len(near) != 1",
+              "say": "{'Choose one: ' + join(map(places, .name), '; ')}"
+            },
+            {
+              "as": "all",
+              "read": "rates",
+              "with": {
+                "movie": "movie",
+                "place": "near[0]"
+              }
+            },
+            {
+              "ask": "-",
+              "when": "len(all) == 0"
+            },
+            {
+              "as": "formats",
+              "let": "uniq(map(all, .format))"
+            },
+            {
+              "as": "format",
+              "let": "replace(without(asked.format, '(?i)(sala +[0-9]+|doblada|subtitulada|español)'), '-', '')"
+            },
+            {
+              "as": "rates",
+              "let": "filter(all, mentionsAll(.format, format) && mentionsAll(texts(.name, .format), asked.seat))"
+            },
+            {
+              "ask": "format",
+              "when": "len(rates) == 0",
+              "say": "{'No rate with those words. Its formats are: ' + join(formats, ', ')}"
+            }
+          ],
+          "message": [
+            {
+              "say": "This cinema does not publish the price of each show, only the table of rates of the theater: rates has it, for one ticket. Which line applies depends on the day, holidays, premieres and memberships: show the ones that may apply and do not state a total as final. It does not say whether buying online has a fee. The person sees the final price, chooses the seats and pays on purchase_url."
+            },
+            {
+              "when": "len(rates) > 60",
+              "say": "These are 60 of {len(rates)} rates: give a format to see the others. Formats: {join(formats, ', ')}."
+            }
+          ],
+          "return": {
+            "movie": "movie.title",
+            "theater": "near[0].name",
+            "currency": "'COP'",
+            "tickets": "asked.tickets",
+            "rates": "map(take(rates, 60), {{name: .name, format: .format, price: plain(.price)}})",
+            "source_url": "all[0].source_url",
+            "purchase_url": "movie.url"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Cotizar boletas de cine",
+          "text": "Cuánto cuestan las boletas de una función, con el cargo por servicio y el total cuando el cine los publica. No aparta sillas ni compra.",
+          "job": "Cotizar boletas",
+          "fields": {
+            "movie": "Película",
+            "theater": "Teatro",
+            "date": "Fecha",
+            "time": "Hora",
+            "format": "Formato",
+            "seat": "Tipo de silla",
+            "tickets": "Boletas"
+          },
+          "help": {
+            "movie": "El título, o la dirección que devuelve «Ver la cartelera»",
+            "theater": "Parte del nombre, como Unicentro. Es opcional",
+            "date": "Como 2026-12-31. Es opcional: sin ella, hoy o el siguiente día con funciones",
+            "time": "Como la muestra «Ver horarios de una película», por ejemplo 7:30 PM. Hace falta si hay varias funciones",
+            "format": "Por ejemplo, 3D o subtitulada. Es opcional",
+            "seat": "Como la llama el cine, por ejemplo General. Sin él, todas",
+            "tickets": "Entre 1 y 10. Sin él, 1"
+          },
+          "words": {
+            "free": "sillas libres",
+            "fee": "cargo por servicio",
+            "all": "por todas",
+            "page": "Elegir sillas y pagar en la página del cine"
+          }
+        },
+        "en": {
+          "title": "Quote movie tickets",
+          "text": "What the tickets of a show cost, with the service fee and the total when the cinema publishes them. It holds no seats and buys nothing.",
+          "job": "Quote movie tickets",
+          "fields": {
+            "movie": "Movie",
+            "theater": "Theater",
+            "date": "Date",
+            "time": "Time",
+            "format": "Format",
+            "seat": "Kind of seat",
+            "tickets": "Tickets"
+          },
+          "help": {
+            "movie": "Its title, or the address that “See what is on” returns",
+            "theater": "Part of its name, such as Unicentro. Optional",
+            "date": "As 2026-12-31. Optional: without it, today or the next day with shows",
+            "time": "As “See the showtimes of a movie” shows it, such as 7:30 PM. Needed when there are several shows",
+            "format": "Such as 3D or subtitulada. Optional",
+            "seat": "As the cinema calls it, such as General. All of them without it",
+            "tickets": "Between 1 and 10. 1 without it"
+          },
+          "words": {
+            "free": "free seats",
+            "fee": "service fee",
+            "all": "for all",
+            "page": "Pick seats and pay on the cinema's page"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.movie",
+          "detail": "join([data.theater, data.date, data.time, data.format, data.room, data.free_seats == nil ? '' : string(data.free_seats) + ' ' + words.free], ' · ')"
+        },
+        {
+          "each": "data.options",
+          "title": "x.seat",
+          "detail": "join([money(x.unit_price), (x.fee ?? '') == '' ? '' : words.fee + ' ' + money(x.fee)], ' · ')",
+          "side": "money(x.total) + ' ' + words.all"
+        },
+        {
+          "each": "data.rates",
+          "title": "x.name",
+          "detail": "x.format",
+          "side": "money(x.price)"
+        },
+        {
+          "title": "words.page",
+          "href": "data.purchase_url"
+        }
+      ]
+    },
+    {
+      "name": "get_free_seats",
+      "title": "See free seats",
+      "description": "Which seats of a show are free now, row by row from the screen to the back, and some side by side for the tickets asked for. Give seats to check the ones the person chose. It holds nothing: the person chooses the same seats on purchase_url and pays there.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "movie",
+          "label": "Movie",
+          "type": "text",
+          "required": true,
+          "description": "Its title, or the url that list_movies returns",
+          "options": []
+        },
+        {
+          "name": "theater",
+          "label": "Theater",
+          "type": "text",
+          "required": false,
+          "description": "Part of its name, such as Salitre. Needed when several have the movie",
+          "options": []
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text",
+          "required": false,
+          "description": "As 2026-12-31. Without it, today or the next day with shows",
+          "options": []
+        },
+        {
+          "name": "time",
+          "label": "Time",
+          "type": "text",
+          "required": false,
+          "description": "As get_showtimes returns it, such as 7:30 PM. Needed when there are several shows",
+          "options": []
+        },
+        {
+          "name": "format",
+          "label": "Format",
+          "type": "text",
+          "required": false,
+          "description": "Such as 3D or subtitulada, or part of the name of the room",
+          "options": []
+        },
+        {
+          "name": "tickets",
+          "label": "Tickets",
+          "type": "number",
+          "required": false,
+          "description": "How many seats side by side, between 1 and 10; 1 without it",
+          "options": []
+        },
+        {
+          "name": "seats",
+          "label": "Seats to check",
+          "type": "text",
+          "required": false,
+          "description": "The ones the person wants, such as F10, F11",
+          "options": []
+        }
+      ],
+      "rules": {
+        "date": {
+          "as": "date"
+        },
+        "time": {
+          "as": "clock"
+        },
+        "tickets": {
+          "as": "number",
+          "least": 1,
+          "most": 10,
+          "default": 1
+        },
+        "seats": {
+          "as": "names",
+          "pattern": "[A-Z]{1,2}\\d{1,3}",
+          "most": 10,
+          "say": "Write them as F10, F11."
+        }
+      },
+      "output": [
+        {
+          "name": "movie",
+          "type": "text"
+        },
+        {
+          "name": "theater",
+          "type": "text"
+        },
+        {
+          "name": "date",
+          "type": "text"
+        },
+        {
+          "name": "time",
+          "type": "text"
+        },
+        {
+          "name": "format",
+          "type": "text"
+        },
+        {
+          "name": "room",
+          "type": "text"
+        },
+        {
+          "name": "purchase_url",
+          "type": "text"
+        },
+        {
+          "name": "free_seats",
+          "type": "number"
+        },
+        {
+          "name": "total_seats",
+          "type": "number"
+        },
+        {
+          "name": "sold_out",
+          "type": "boolean"
+        },
+        {
+          "name": "front_row",
+          "type": "text"
+        },
+        {
+          "name": "back_row",
+          "type": "text"
+        },
+        {
+          "name": "map",
+          "type": "list"
+        },
+        {
+          "name": "rows",
+          "type": "list",
+          "fields": [
+            {
+              "name": "row",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "free",
+              "type": "list"
+            }
+          ]
+        },
+        {
+          "name": "suggested",
+          "type": "list",
+          "fields": [
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "seats",
+              "type": "list"
+            }
+          ]
+        },
+        {
+          "name": "chosen",
+          "type": "list",
+          "fields": [
+            {
+              "name": "seat",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "prices",
+          "type": "list",
+          "fields": [
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "rate",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "discounted",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "let a = answers.get_showtimes; map(take(filter(a.theaters, any(.shows, len(.times) > 0)), 4), let t = #; let s = find(t.shows, len(.times) > 0); {movie: a.movie, theater: t.name, date: a.date, time: s.times[0], format: texts(s.format, s.room)})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "show"
+            },
+            {
+              "as": "seats",
+              "read": "seats",
+              "with": {
+                "show": "show",
+                "movie": "movie"
+              }
+            },
+            {
+              "ask": "-",
+              "when": "len(seats) == 0"
+            },
+            {
+              "as": "seats",
+              "let": "ordered(seats, 'line', 'x')"
+            },
+            {
+              "as": "free",
+              "let": "filter(seats, .free)"
+            },
+            {
+              "as": "screen",
+              "let": "seats[0].screen ?? ''"
+            },
+            {
+              "as": "front",
+              "let": "screen == '' ? '' : seats[0].row"
+            },
+            {
+              "as": "back",
+              "let": "last(seats).row"
+            },
+            {
+              "as": "kinds",
+              "read": "seat_prices",
+              "optional": true,
+              "with": {
+                "show": "show",
+                "movie": "movie"
+              }
+            },
+            {
+              "as": "chosen",
+              "let": "map(asked.seats, let name = #; let s = find(seats, .row + .label == name); {seat: name, kind: s.kind ?? '', status: s == nil ? 'unknown' : s.free ? 'free' : 'taken'})"
+            },
+            {
+              "as": "size",
+              "let": "max(asked.tickets, len(asked.seats))"
+            },
+            {
+              "as": "suggested",
+              "let": "map(together(seats, size, screen == '' ? 0.5 : 0.65), {{seats: .names, kind: .kind}})"
+            },
+            {
+              "as": "all_free",
+              "let": "len(chosen) > 0 && all(chosen, .status == 'free')"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(free) == 0",
+              "say": "This show is sold out: offer another one."
+            },
+            {
+              "when": "len(free) > 0 && all_free",
+              "say": "All the seats asked for are free."
+            },
+            {
+              "when": "len(free) > 0 && len(chosen) > 0 && !all_free",
+              "say": "Some of the seats asked for are not free, or the room does not have them: see chosen, and offer others."
+            },
+            {
+              "say": "Seats as the cinema shows them now; they change as others buy. Nothing is held: the person opens purchase_url, signs in, chooses these same seats and pays there. When they want to buy, check their seats again with seats and give them purchase_url, the page of the cinema for this show, with the seats to mark and the total: no wallet or card is needed here."
+            },
+            {
+              "when": "has.hold",
+              "say": "That page only opens in a browser where they are signed in to the cinema; otherwise it goes to the movie, so they sign in first and open it again. Only if they ask to hold the seats, use hold_seats, which needs their account connected."
+            },
+            {
+              "when": "len(free) > 0 && screen == ''",
+              "say": "The cinema does not say on which side the screen is: tell the person, and never guess it. To draw the room copy map line by line: a number is a free seat, XX a taken one and a gap an aisle."
+            },
+            {
+              "when": "len(free) > 0 && screen != '' && front != back",
+              "say": "=The screen is next to row {front}, and row {back} is the farthest: letters change from room to room, so never guess it. To draw the room copy map line by line, with SCREEN where it is, as the page of the cinema shows it: a number is a free seat, XX a taken one and a gap an aisle."
+            },
+            {
+              "when": "len(free) > 0 && !all_free && len(suggested) > 0",
+              "say": "suggested are seats side by side, near the middle and, when it is known where the screen is, away from it: ask the person which ones they want."
+            },
+            {
+              "when": "len(free) > 0 && !all_free && len(suggested) == 0",
+              "say": "There are not that many free seats side by side: say so and offer them apart, from rows."
+            },
+            {
+              "when": "len(free) > 0 && len(kinds ?? []) > 0",
+              "say": "prices are for one ticket, by kind of seat, as the account of the person sees them; the cinema may add a service fee."
+            }
+          ],
+          "return": {
+            "movie": "movie.title",
+            "theater": "show.theater",
+            "date": "show.day",
+            "time": "show.clock",
+            "format": "show.format ?? ''",
+            "room": "show.room ?? ''",
+            "free_seats": "len(free)",
+            "total_seats": "len(seats)",
+            "purchase_url": "show.url ?? movie.url",
+            "sold_out": "len(free) == 0 ? true : nil",
+            "rows": "len(free) == 0 ? nil : map(groups(free, 'line', 'row', 'kind'), {{row: .row, kind: .kind ?? '', free: map(.items, .label)}})",
+            "map": "len(free) == 0 ? nil : drawing(seats, screen == '' ? '' : 'SCREEN', screen == 'bottom')",
+            "front_row": "len(free) == 0 || front == '' || front == back ? nil : front",
+            "back_row": "len(free) == 0 || front == '' || front == back ? nil : back",
+            "chosen": "len(free) == 0 || len(chosen) == 0 ? nil : chosen",
+            "suggested": "len(free) == 0 || all_free || len(suggested) == 0 ? nil : suggested",
+            "prices": "len(kinds ?? []) == 0 ? nil : map(kinds, {{kind: .kind, rate: .rate ?? '', price: plain(.price), discounted: .discounted == nil ? '' : plain(.discounted)}})",
+            "currency": "len(kinds ?? []) == 0 ? nil : 'COP'"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Ver sillas libres",
+          "text": "Qué sillas quedan libres en una función, con opciones juntas, y si las que quieres están disponibles. No las aparta: las eliges y pagas en la página del cine.",
+          "job": "Elegir sillas",
+          "fields": {
+            "movie": "Película",
+            "theater": "Teatro",
+            "date": "Fecha",
+            "time": "Hora",
+            "format": "Formato",
+            "tickets": "Boletas",
+            "seats": "Sillas que quieres"
+          },
+          "help": {
+            "movie": "El título, o la dirección que devuelve «Ver la cartelera»",
+            "theater": "Parte del nombre, como Unicentro. Es opcional",
+            "date": "Como 2026-12-31. Es opcional: sin ella, hoy o el siguiente día con funciones",
+            "time": "Como la muestra «Ver horarios de una película», por ejemplo 7:30 PM. Hace falta si hay varias funciones",
+            "format": "Por ejemplo, 3D o subtitulada. Es opcional",
+            "tickets": "Entre 1 y 10. Sin él, 1",
+            "seats": "Por ejemplo, F10, F11. Es opcional"
+          },
+          "words": {
+            "of": "de",
+            "left": "libres",
+            "together": "Juntas, cerca del centro",
+            "row": "Fila",
+            "free": "Libre",
+            "taken": "Ocupada",
+            "unknown": "No existe en esta sala",
+            "page": "Elegir sillas y pagar en la página del cine"
+          }
+        },
+        "en": {
+          "title": "See free seats",
+          "text": "Which seats of a show are free, with some side by side, and whether the ones you want are available. It holds none: you pick them and pay on the page of the cinema.",
+          "job": "Pick seats",
+          "fields": {
+            "movie": "Movie",
+            "theater": "Theater",
+            "date": "Date",
+            "time": "Time",
+            "format": "Format",
+            "tickets": "Tickets",
+            "seats": "Seats you want"
+          },
+          "help": {
+            "movie": "Its title, or the address that “See what is on” returns",
+            "theater": "Part of its name, such as Unicentro. Optional",
+            "date": "As 2026-12-31. Optional: without it, today or the next day with shows",
+            "time": "As “See the showtimes of a movie” shows it, such as 7:30 PM. Needed when there are several shows",
+            "format": "Such as 3D or subtitulada. Optional",
+            "tickets": "Between 1 and 10. 1 without it",
+            "seats": "Such as F10, F11. Optional"
+          },
+          "words": {
+            "of": "of",
+            "left": "free",
+            "together": "Side by side, near the middle",
+            "row": "Row",
+            "free": "Free",
+            "taken": "Taken",
+            "unknown": "Not in this room",
+            "page": "Pick seats and pay on the cinema's page"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.movie",
+          "detail": "join([data.theater, data.date, data.time, data.format, data.room], ' · ')",
+          "side": "data.free_seats == nil ? '' : texts(string(data.free_seats), words.of, string(data.total_seats), words.left)"
+        },
+        {
+          "each": "data.chosen",
+          "title": "x.seat",
+          "detail": "x.kind",
+          "side": "words[x.status]"
+        },
+        {
+          "each": "data.suggested",
+          "title": "join(x.seats, ', ')",
+          "detail": "words.together",
+          "side": "x.kind"
+        },
+        {
+          "each": "data.rows",
+          "title": "words.row + ' ' + x.row",
+          "detail": "join(x.free ?? [], ', ')",
+          "side": "x.kind"
+        },
+        {
+          "title": "words.page",
+          "href": "data.purchase_url"
+        }
+      ]
+    }
+  ]
+}

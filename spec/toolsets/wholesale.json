@@ -1,0 +1,269 @@
+{
+  "kind": "wholesale",
+  "rank": 1,
+  "reads": {
+    "bulletin": {
+      "fields": [
+        "week",
+        "end",
+        "source",
+        "url"
+      ],
+      "need": [
+        "week",
+        "source"
+      ]
+    },
+    "markets": {
+      "fields": [
+        "name"
+      ],
+      "need": [
+        "name"
+      ],
+      "unique": "name"
+    },
+    "foods": {
+      "fields": [
+        "food",
+        "market",
+        "unit",
+        "average",
+        "lowest",
+        "highest",
+        "change",
+        "url"
+      ],
+      "need": [
+        "food",
+        "market",
+        "average",
+        "lowest",
+        "highest"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "get_wholesale_prices",
+      "title": "Get wholesale food prices",
+      "description": "What fruit, vegetables, eggs, meat and staples cost this week in the wholesale markets of Colombia, such as Corabastos, and what went up or down. For a food, it compares the markets, the cheapest first. They are not the prices of a shop.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "food",
+          "label": "Food",
+          "type": "text",
+          "required": false,
+          "description": "In Spanish, such as papa or tomate. Without it, all of them, what fell the most first",
+          "options": []
+        },
+        {
+          "name": "market",
+          "label": "Wholesale market",
+          "type": "text",
+          "required": false,
+          "description": "A city or the name of the market, such as Medellin or Corabastos. Without it, all of them for a food, or Bogota",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "week",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        },
+        {
+          "name": "source_url",
+          "type": "text"
+        },
+        {
+          "name": "prices",
+          "type": "list",
+          "fields": [
+            {
+              "name": "food",
+              "type": "text"
+            },
+            {
+              "name": "market",
+              "type": "text"
+            },
+            {
+              "name": "unit",
+              "type": "text"
+            },
+            {
+              "name": "average",
+              "type": "text"
+            },
+            {
+              "name": "lowest",
+              "type": "text"
+            },
+            {
+              "name": "highest",
+              "type": "text"
+            },
+            {
+              "name": "change_percent",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "[{food: 'papa'}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "bulletin",
+              "read": "bulletin"
+            },
+            {
+              "as": "markets",
+              "read": "markets"
+            },
+            {
+              "as": "foods",
+              "read": "foods"
+            },
+            {
+              "ask": "-",
+              "when": "len(bulletin) == 0 || len(markets) == 0 || len(foods) == 0"
+            },
+            {
+              "as": "market",
+              "let": "asked.food == '' && asked.market == '' ? 'Bogotá' : asked.market"
+            },
+            {
+              "as": "near",
+              "let": "map(filter(markets, mentions(.name, market)), .name)"
+            },
+            {
+              "ask": "market",
+              "when": "len(near) == 0",
+              "say": "Choose one of these: {join(map(markets, .name), '; ')}"
+            },
+            {
+              "as": "word",
+              "let": "singular(asked.food)"
+            },
+            {
+              "as": "whole",
+              "let": "filter(foods, mentionsWhole(.food, word))"
+            },
+            {
+              "as": "known",
+              "let": "len(whole) > 0 ? whole : filter(foods, mentions(.food, word))"
+            },
+            {
+              "ask": "food",
+              "when": "len(known) == 0",
+              "say": "Choose one of these: {join(uniq(map(foods, .food)), ', ')}"
+            },
+            {
+              "as": "there",
+              "let": "filter(known, .market in near)"
+            },
+            {
+              "as": "sorted",
+              "let": "asked.food != '' ? ordered(there, 'food', 'average', 'market') : concat(ordered(filter(there, .change != nil), 'change', 'food', 'average', 'market'), ordered(filter(there, .change == nil), 'food', 'average', 'market'))"
+            },
+            {
+              "as": "now",
+              "let": "first(bulletin)"
+            },
+            {
+              "as": "late",
+              "let": "now.end != nil && nextdays(now.end, 10)[9].date <= today"
+            }
+          ],
+          "message": [
+            {
+              "when": "late",
+              "say": "These prices are old: the site has no newer week. Say so."
+            },
+            {
+              "when": "len(sorted) == 0",
+              "say": "That market has no price for it this week."
+            },
+            {
+              "say": "Average wholesale prices of that week, not of today and not those of a shop: in a store or a neighborhood market they are higher, so never compare them with one. change_percent is against the week before in the same market. Always cite the text of source."
+            }
+          ],
+          "return": {
+            "week": "now.week",
+            "currency": "'COP'",
+            "source": "now.source",
+            "source_url": "now.url",
+            "prices": "map(sorted, {{food: .food, market: .market, unit: .unit ?? '', average: plain(.average), lowest: plain(.lowest), highest: plain(.highest), change_percent: .change == nil ? '' : string(.change), url: .url}})"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Ver precios de plaza mayorista",
+          "text": "Cuánto cuestan esta semana las frutas, verduras y otros alimentos en centrales como Corabastos, y qué bajó o subió. No son precios de tienda.",
+          "job": "Ver precios de plaza",
+          "fields": {
+            "food": "Alimento",
+            "market": "Plaza mayorista"
+          },
+          "help": {
+            "food": "Por ejemplo, papa o tomate. Sin él, todos",
+            "market": "Una ciudad o plaza, como Medellín o Corabastos. Es opcional"
+          },
+          "words": {
+            "page": "Fuente y precios completos"
+          }
+        },
+        "en": {
+          "title": "See wholesale food prices",
+          "text": "What fruit, vegetables and other foods cost this week in wholesale markets such as Corabastos, and what fell or rose. They are not shop prices.",
+          "job": "See wholesale prices",
+          "fields": {
+            "food": "Food",
+            "market": "Wholesale market"
+          },
+          "help": {
+            "food": "In Spanish, such as papa or tomate. All of them without it",
+            "market": "A city or a market, such as Medellin or Corabastos. Optional"
+          },
+          "words": {
+            "page": "Source and all the prices"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.week",
+          "detail": "data.source"
+        },
+        {
+          "each": "data.prices",
+          "title": "x.food",
+          "detail": "join([x.market, x.change_percent == '' ? '' : (num(x.change_percent) > 0 ? '+' : '') + x.change_percent + ' %'], ' · ')",
+          "side": "money(x.average) + ' / ' + x.unit",
+          "href": "x.url"
+        },
+        {
+          "title": "words.page",
+          "href": "data.source_url"
+        }
+      ]
+    }
+  ]
+}

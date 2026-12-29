@@ -1,0 +1,162 @@
+// Package mapping is the engine that interprets definitions: how a site is read and what a tool does with it. It knows
+// how to read, choose, group, add up and ask, and nothing about any trade or site: see principle VII of the constitution.
+package mapping
+
+import (
+	"errors"
+	"fmt"
+	"regexp"
+	"strconv"
+	"strings"
+
+	"github.com/expr-lang/expr"
+	"github.com/expr-lang/expr/ast"
+	"github.com/expr-lang/expr/types"
+	"github.com/expr-lang/expr/vm"
+)
+
+// Scope has the values an expression can name.
+type Scope = map[string]any
+
+type value func(Scope) (any, error)
+
+// lenient makes a missing value give nothing instead of an error, however deep it is.
+type lenient struct{}
+
+func (lenient) Visit(n *ast.Node) {
+	if m, ok := (*n).(*ast.MemberNode); ok && !m.Method && !m.Optional {
+		m.Optional = true
+		ast.Patch(n, &ast.ChainNode{Node: m})
+	}
+}
+
+// used collects the names an expression takes from its scope.
+type used struct {
+	known types.Map
+	names map[string]bool
+}
+
+func (u used) Visit(n *ast.Node) {
+	if x, ok := (*n).(*ast.IdentifierNode); ok {
+		if _, ours := u.known[x.Value]; ours {
+			u.names[x.Value] = true
+		}
+	}
+}
+
+const longest = 2000 // letters of one expression
+
+// expression compiles s once. It can only name what is in names and call the closed list of functions.
+func expression(s string, names []string) (value, map[string]bool, error) {
+	if s = strings.TrimSpace(s); s == "" || len(s) > longest {
+		return nil, nil, fmt.Errorf("an expression has from 1 to %d letters", longest)
+	}
+	env := types.Map{}
+	for _, n := range names {
+		env[n] = types.Any
+	}
+	u := used{env, map[string]bool{}}
+	options := append([]expr.Option{expr.Env(env), expr.Patch(u), expr.Patch(lenient{}), expr.DisableBuiltin("now"), expr.DisableBuiltin("upper"), expr.DisableBuiltin("lower"), expr.DisableBuiltin("join")}, functions...)
+	p, err := expr.Compile(s, options...)
+	if err != nil {
+		first, _, _ := strings.Cut(err.Error(), "\n")
+		return nil, nil, fmt.Errorf("%q: %s", s, first)
+	}
+	return func(sc Scope) (any, error) { return run(p, sc) }, u.names, nil
+}
+
+func run(p *vm.Program, sc Scope) (any, error) {
+	v, err := expr.Run(p, sc)
+	if err != nil {
+		first, _, _ := strings.Cut(err.Error(), "\n")
+		return nil, errors.New(first)
+	}
+	return v, nil
+}
+
+// Text writes a value as people read it. What is not a text, a number or yes and no is empty.
+func Text(v any) string {
+	switch x := v.(type) {
+	case string:
+		return x
+	case float64:
+		return strconv.FormatFloat(x, 'f', -1, 64)
+	case int:
+		return strconv.Itoa(x)
+	case int64:
+		return strconv.FormatInt(x, 10)
+	case bool:
+		return strconv.FormatBool(x)
+	}
+	return ""
+}
+
+var hole = regexp.MustCompile(`\{([^{}]*)\}`)
+
+// fits says if a value can be one piece of an address without changing where the address goes.
+func fits(s string) bool {
+	return s != "" && s != "." && s != ".." && !strings.ContainsFunc(s, func(r rune) bool { return r <= ' ' || r == 127 || strings.ContainsRune(`/\?#&`, r) })
+}
+
+// template fills the holes of a text. An address needs all of them; elsewhere the empty ones leave no gap.
+func template(s string, names []string) (value, error) {
+	var fixed []string
+	var holes []value
+	last := 0
+	for _, m := range hole.FindAllStringSubmatchIndex(s, -1) {
+		v, _, err := expression(s[m[2]:m[3]], names)
+		if err != nil {
+			return nil, err
+		}
+		fixed, holes, last = append(fixed, s[last:m[0]]), append(holes, v), m[1]
+	}
+	fixed = append(fixed, s[last:])
+	if strings.ContainsAny(strings.Join(fixed, ""), "{}") {
+		return nil, errors.New("a brace is not closed")
+	}
+	address := strings.HasPrefix(s, "https://")
+	return func(sc Scope) (any, error) {
+		var b strings.Builder
+		for i, h := range holes {
+			v, err := h(sc)
+			if err != nil {
+				return nil, err
+			}
+			x := Text(v)
+			if address && !fits(x) {
+				return "", nil
+			}
+			b.WriteString(fixed[i] + x)
+		}
+		b.WriteString(fixed[len(holes)])
+		if address {
+			return b.String(), nil
+		}
+		return strings.Join(strings.Fields(b.String()), " "), nil
+	}, nil
+}
+
+// field is an expression or, after "=", a text with expressions inside braces.
+func field(s string, names []string) (value, error) {
+	if t, ok := strings.CutPrefix(s, "="); ok {
+		return template(t, names)
+	}
+	v, _, err := expression(s, names)
+	return v, err
+}
+
+func yes(v any) bool { b, _ := v.(bool); return b }
+
+func list(v any) []any {
+	switch x := v.(type) {
+	case []any:
+		return x
+	case []string:
+		out := make([]any, len(x))
+		for i, s := range x {
+			out[i] = s
+		}
+		return out
+	}
+	return nil
+}

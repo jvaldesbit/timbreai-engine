@@ -1,0 +1,137 @@
+{
+  "name": "shopify",
+  "title": "Shopify",
+  "matches": [
+    "/search/suggest.json"
+  ],
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/api/ucp/mcp",
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "search_catalog",
+              "arguments": {
+                "meta": {
+                  "ucp-agent": {
+                    "profile": "AGENT_PROFILE"
+                  }
+                },
+                "catalog": {
+                  "query": "{query}",
+                  "pagination": {
+                    "limit": 20
+                  },
+                  "context": {
+                    "address_country": "COUNTRY",
+                    "language": "LANGUAGE"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "each": [
+          "root.result.structuredContent.products as p",
+          "[first(filter(p.variants, .availability.available)) ?? first(p.variants)] as v"
+        ],
+        "fields": {
+          "title": "cut(clean(p.title), 200)",
+          "url": "=https://HOST/products/{escape(p.handle)}",
+          "price": "priced(v.price.amount / 100)",
+          "currency": "v.price.currency",
+          "description": "cut(untag(p.description.html), 300)",
+          "image": "first(p.media).url ?? first(v.media).url",
+          "available": "v.availability.available == true"
+        }
+      }
+    ],
+    "product": [
+      {
+        "request": {
+          "url": "https://HOST/api/ucp/mcp",
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "search_catalog",
+              "arguments": {
+                "meta": {
+                  "ucp-agent": {
+                    "profile": "AGENT_PROFILE"
+                  }
+                },
+                "catalog": {
+                  "query": "{replace(unescape(before(before(after(product, '/products/'), '?'), '/')), '-', ' ')}",
+                  "pagination": {
+                    "limit": 10
+                  },
+                  "context": {
+                    "address_country": "COUNTRY",
+                    "language": "LANGUAGE"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "let": [
+          {
+            "as": "handle",
+            "value": "unescape(before(before(after(product, '/products/'), '?'), '/'))"
+          }
+        ],
+        "each": [
+          "take(filter(root.result.structuredContent.products, .handle == handle), 1) as p"
+        ],
+        "fields": {
+          "name": "cut(clean(p.title), 200)",
+          "url": "=https://HOST/products/{escape(p.handle)}",
+          "description": "cut(untag(p.description.html), 1500)",
+          "image": "first(p.media).url ?? first(first(p.variants).media).url",
+          "variants": "map(p.variants, ({id: last(split(.id, '/')), name: .title == 'Default Title' ? '' : cut(clean(.title), 120), price: priced(.price.amount / 100), list_price: (num(.list_price.amount) ?? 0) > .price.amount ? priced(.list_price.amount / 100) : '', available: .availability.available == true}))",
+          "attributes": "map(filter(p.options ?? [], .name != 'Title'), ({name: cut(clean(.name), 80), value: cut(join(map(.values, .label), ' | '), 1500)}))"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "request": {
+          "url": "https://HOST/collections.json?limit=100"
+        },
+        "each": [
+          "root.collections as c"
+        ],
+        "fields": {
+          "id": "c.handle",
+          "name": "cut(clean(c.title), 100)",
+          "url": "=https://HOST/collections/{escape(c.handle)}"
+        }
+      }
+    ],
+    "goods": [
+      {
+        "request": {
+          "url": "https://HOST/collections/{escape(category)}/products.json?limit=20"
+        },
+        "each": [
+          "root.products as p",
+          "[first(filter(p.variants, .available)) ?? first(p.variants)] as v"
+        ],
+        "fields": {
+          "title": "cut(clean(p.title), 200)",
+          "url": "=https://HOST/products/{escape(p.handle)}",
+          "price": "v.available ? priced(v.price) : ''",
+          "description": "cut(clean(p.vendor), 80)",
+          "image": "first(p.images).src",
+          "available": "v.available == true"
+        }
+      }
+    ]
+  }
+}

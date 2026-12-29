@@ -1,0 +1,452 @@
+package mapping
+
+import (
+	"cmp"
+	"errors"
+	"html"
+	"math"
+	"net/url"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/expr-lang/expr"
+
+	"github.com/jvaldesbit/timbreai-engine/spec"
+)
+
+// functions are the only ones a definition can call, besides those of the language (filter, map, len, sum, join…).
+// None can reach the network, the disk or a key, and every one serves any site.
+var functions = func() (out []expr.Option) {
+	add := func(name string, least, most int, f func([]any) (any, error)) {
+		out = append(out, expr.Function(name, func(in ...any) (any, error) {
+			if len(in) < least || len(in) > most {
+				return nil, errors.New(name + " takes another number of values")
+			}
+			return f(in)
+		}))
+	}
+	text := func(name string, f func(string) string) {
+		add(name, 1, 1, func(in []any) (any, error) { return f(Text(in[0])), nil })
+	}
+	pattern := func(name string, p *regexp.Regexp) {
+		text(name, func(s string) string {
+			if p.MatchString(s) {
+				return s
+			}
+			return ""
+		})
+	}
+	moment := func(name string, f func(time.Time) string) {
+		text(name, func(s string) string {
+			t, err := time.Parse(time.RFC3339, s)
+			if err != nil {
+				return ""
+			}
+			return f(t)
+		})
+	}
+
+	// Texts.
+	text("clean", spec.CleanLine)
+	text("fold", spec.Fold)
+	text("upper", strings.ToUpper) // these three replace the ones of the language, which fail when the value is missing
+	text("lower", strings.ToLower)
+	add("join", 2, 2, func(in []any) (any, error) {
+		var parts []string
+		for _, x := range list(in[0]) {
+			if s := Text(x); s != "" {
+				parts = append(parts, s)
+			}
+		}
+		return strings.Join(parts, Text(in[1])), nil
+	})
+	text("slug", slug)
+	text("dashes", func(s string) string {
+		return url.PathEscape(strings.ToLower(strings.ReplaceAll(strings.TrimSpace(s), " ", "-")))
+	})
+	text("escape", func(s string) string { return strings.ReplaceAll(url.QueryEscape(s), "+", "%20") }) // any text as one piece of an address
+	text("unescape", func(s string) string { out, _ := url.PathUnescape(s); return out })
+	text("pathof", func(s string) string { // /a/b of https://site.co/a/b?c
+		u, err := url.Parse(strings.TrimSpace(s))
+		if err != nil {
+			return ""
+		}
+		return u.EscapedPath()
+	})
+	add("within", 2, 2, func(in []any) (any, error) { // an address of a site, or one without a host
+		u, err := url.Parse(strings.TrimSpace(Text(in[0])))
+		return err == nil && (u.Host == "" || spec.OwnHost(Text(in[1]), u.Hostname())), nil
+	})
+	text("untag", func(s string) string { // what a piece of a page says
+		return spec.CleanLine(html.UnescapeString(tag.ReplaceAllString(unseen.ReplaceAllString(s, " "), " ")))
+	})
+	text("trimzero", func(s string) string { return strings.TrimPrefix(s, "0") })
+	text("capital", func(s string) string {
+		r := []rune(strings.ToLower(spec.CleanLine(s)))
+		if len(r) == 0 {
+			return ""
+		}
+		return strings.ToUpper(string(r[0])) + string(r[1:])
+	})
+	pattern("key", regexp.MustCompile(`^[a-z0-9-]{1,200}$`))
+	pattern("uuid", regexp.MustCompile(`^[0-9a-f-]{36}$`))
+	pattern("positive", regexp.MustCompile(`^[1-9]\d{0,17}$`))
+	filler := regexp.MustCompile(`^\d?0+$`) // a phone such as 3000000 is there to fill a form
+	text("phone", func(s string) string {
+		if filler.MatchString(s) {
+			return ""
+		}
+		return s
+	})
+	add("cut", 2, 2, func(in []any) (any, error) {
+		n, ok := number(in[1])
+		if !ok || n < 0 {
+			return nil, errors.New("cut needs how many letters")
+		}
+		r := []rune(Text(in[0]))
+		return string(r[:min(int(n), len(r))]), nil
+	})
+	add("before", 2, 2, func(in []any) (any, error) {
+		s, _, _ := strings.Cut(Text(in[0]), Text(in[1]))
+		return strings.TrimSpace(s), nil
+	})
+	add("after", 2, 2, func(in []any) (any, error) {
+		_, s, _ := strings.Cut(Text(in[0]), Text(in[1]))
+		return strings.TrimSpace(s), nil
+	})
+	// found gives the groups of a pattern in a text, or nothing.
+	add("found", 2, 2, func(in []any) (any, error) {
+		p, err := patternOf(Text(in[1]))
+		if err != nil {
+			return nil, err
+		}
+		if m := p.FindStringSubmatch(Text(in[0])); m != nil {
+			return list(m), nil
+		}
+		return nil, nil
+	})
+	add("foundAll", 2, 2, func(in []any) (any, error) {
+		p, err := patternOf(Text(in[1]))
+		if err != nil {
+			return nil, err
+		}
+		out := []any{}
+		for _, m := range p.FindAllStringSubmatch(Text(in[0]), 500) {
+			out = append(out, list(m))
+		}
+		return out, nil
+	})
+	add("without", 2, 2, func(in []any) (any, error) {
+		p, err := patternOf(Text(in[1]))
+		if err != nil {
+			return nil, err
+		}
+		return spec.CleanLine(p.ReplaceAllString(Text(in[0]), " ")), nil
+	})
+	add("cells", 1, 1, func(in []any) (any, error) { return cellsOf(Text(in[0])) }) // the rows of the tables of a piece of a page
+	add("texts", 1, 8, func(in []any) (any, error) {                                // the ones that are not empty, with a space between them
+		var parts []string
+		for _, x := range in {
+			if s := spec.CleanLine(Text(x)); s != "" {
+				parts = append(parts, s)
+			}
+		}
+		return strings.Join(parts, " "), nil
+	})
+	add("either", 2, 8, func(in []any) (any, error) { // the first that is not empty
+		for _, x := range in {
+			if x != nil && x != "" {
+				return x, nil
+			}
+		}
+		return "", nil
+	})
+	// mentions is true when every word asked for starts some word of the text, whatever the accents. The short ones
+	// do not count, so "de la" never decides; mentionsAll counts them: 2D is not 3D.
+	add("mentions", 2, 2, func(in []any) (any, error) { return mentions(Text(in[0]), Text(in[1]), 3), nil })
+	add("mentionsAll", 2, 2, func(in []any) (any, error) { return mentions(Text(in[0]), Text(in[1]), 1), nil })
+	// mentionsWhole wants the words whole: papa is not papaya. singular takes the plural off them first.
+	add("mentionsWhole", 2, 2, func(in []any) (any, error) {
+		have := wordsOf(Text(in[0]))
+		return !slices.ContainsFunc(wordsOf(Text(in[1])), func(w string) bool { return len(w) > 2 && !slices.Contains(have, w) }), nil
+	})
+	text("singular", func(s string) string {
+		words := wordsOf(s)
+		for i, w := range words {
+			if len(w) > 5 && strings.HasSuffix(w, "es") {
+				words[i] = strings.TrimSuffix(w, "es")
+			} else if len(w) > 3 {
+				words[i] = strings.TrimSuffix(w, "s")
+			}
+		}
+		return strings.Join(words, " ")
+	})
+
+	// Days and hours, in the time of Colombia.
+	moment("day", func(t time.Time) string { return t.In(Zone).Format(time.DateOnly) })
+	moment("hour", func(t time.Time) string { return Hour(t.In(Zone)) })
+	moment("utchour", func(t time.Time) string { return Hour(t.UTC()) })
+	text("ampm", func(s string) string { // 18:10:00 as 6:10 PM
+		for _, l := range []string{time.TimeOnly, "15:04"} {
+			if t, err := time.Parse(l, s); err == nil {
+				return Hour(t)
+			}
+		}
+		return ""
+	})
+	add("clock", 1, 1, func(in []any) (any, error) {
+		if n, ok := Minutes(Text(in[0])); ok {
+			return n, nil
+		}
+		return nil, nil
+	})
+	add("msday", 2, 2, func(in []any) (any, error) { // /Date(1798050600000)/ in the zone the site keeps, in hours from UTC
+		n, ok := number(in[1])
+		ms, err := strconv.ParseInt(strings.TrimSuffix(strings.TrimPrefix(Text(in[0]), "/Date("), ")/"), 10, 64)
+		if !ok || err != nil {
+			return "", nil
+		}
+		return time.UnixMilli(ms).In(time.FixedZone("site", int(n*3600))).Format(time.DateOnly), nil
+	})
+
+	add("nextdays", 2, 2, func(in []any) (any, error) {
+		t, err := time.Parse(time.DateOnly, Text(in[0]))
+		n, ok := number(in[1])
+		if err != nil || !ok || n < 1 || n > 31 {
+			return nil, errors.New("nextdays needs a day and how many, up to 31")
+		}
+		out := []any{}
+		for i := range int(n) {
+			d := t.AddDate(0, 0, i)
+			out = append(out, map[string]any{"date": d.Format(time.DateOnly), "day": d.Day(), "month": int(d.Month()), "year": d.Year()})
+		}
+		return out, nil
+	})
+	add("nearday", 3, 3, func(in []any) (any, error) { // a day written without its year is the one closest to today
+		now, err := time.Parse(time.DateOnly, Text(in[0]))
+		m, isM := number(in[1])
+		d, isD := number(in[2])
+		if err != nil || !isM || !isD || m < 1 || m > 12 || d < 1 || d > 31 {
+			return "", nil
+		}
+		best := time.Time{}
+		for y := now.Year() - 1; y <= now.Year()+1; y++ {
+			if x := time.Date(y, time.Month(int(m)), int(d), 0, 0, 0, 0, time.UTC); best.IsZero() || x.Sub(now).Abs() < best.Sub(now).Abs() {
+				best = x
+			}
+		}
+		return best.Format(time.DateOnly), nil
+	})
+
+	// Numbers.
+	add("num", 1, 1, func(in []any) (any, error) {
+		if n, ok := number(in[0]); ok {
+			return n, nil
+		}
+		return nil, nil
+	})
+	add("plain", 1, 1, func(in []any) (any, error) { // 46000, without marks or cents
+		if n, ok := number(in[0]); ok {
+			return strconv.FormatFloat(n, 'f', 0, 64), nil
+		}
+		return nil, nil
+	})
+	add("decimal", 1, 1, func(in []any) (any, error) { // 1234567.5, never 1.2345675e+06
+		if n, ok := number(in[0]); ok {
+			return Text(n), nil
+		}
+		return "", nil
+	})
+	add("priced", 1, 1, func(in []any) (any, error) { // the same, and nothing for what costs nothing: it has no price
+		if n, ok := number(in[0]); ok && n > 0 {
+			return Text(n), nil
+		}
+		return "", nil
+	})
+	add("money", 1, 1, func(in []any) (any, error) { // 82000 as $ 82.000
+		n, ok := number(in[0])
+		if !ok {
+			return nil, nil
+		}
+		s := strconv.FormatFloat(math.Round(math.Abs(n)), 'f', 0, 64)
+		for i := len(s) - 3; i > 0; i -= 3 {
+			s = s[:i] + "." + s[i:]
+		}
+		if n < 0 {
+			s = "-" + s
+		}
+		return "$ " + s, nil
+	})
+	add("amount", 1, 1, func(in []any) (any, error) { // the number in $ 7.000
+		if n, ok := number(strings.NewReplacer("$", "", ".", "", " ", "", "\u00a0", "").Replace(Text(in[0]))); ok {
+			return n, nil
+		}
+		return nil, nil
+	})
+
+	// Lists.
+	add("uniq", 1, 1, func(in []any) (any, error) {
+		out := []any{}
+		seen := map[string]bool{}
+		for _, x := range list(in[0]) {
+			if s := Text(x); s != "" && !seen[s] {
+				seen[s], out = true, append(out, x)
+			}
+		}
+		return out, nil
+	})
+	add("index", 2, 2, func(in []any) (any, error) { // finds each one by a field
+		out := map[string]any{}
+		for _, x := range list(in[0]) {
+			if s := Text(at(x, Text(in[1]))); s != "" {
+				out[s] = x
+			}
+		}
+		return out, nil
+	})
+	add("ordered", 2, 5, func(in []any) (any, error) { // by some fields; the equal ones keep their order
+		out := slices.Clone(list(in[0]))
+		slices.SortStableFunc(out, func(a, b any) int {
+			for _, k := range in[1:] {
+				if c := compare(at(a, Text(k)), at(b, Text(k))); c != 0 {
+					return c
+				}
+			}
+			return 0
+		})
+		return out, nil
+	})
+	add("groups", 2, 6, func(in []any) (any, error) { // in the order they appear, each with its items
+		out := []any{}
+		place := map[string]map[string]any{}
+		for _, x := range list(in[0]) {
+			var id []string
+			for _, k := range in[1:] {
+				id = append(id, Text(at(x, Text(k))))
+			}
+			name := strings.Join(id, "\x00")
+			g := place[name]
+			if g == nil {
+				g = map[string]any{"items": []any{}}
+				for _, k := range in[1:] {
+					g[Text(k)] = at(x, Text(k))
+				}
+				place[name], out = g, append(out, g)
+			}
+			g["items"] = append(g["items"].([]any), x)
+		}
+		return out, nil
+	})
+	add("together", 3, 3, together)
+	add("drawing", 3, 3, drawing)
+	return out
+}()
+
+// patterns keeps the ones already compiled: definitions write a few, always the same.
+var patterns sync.Map
+
+func patternOf(s string) (*regexp.Regexp, error) {
+	if p, ok := patterns.Load(s); ok {
+		return p.(*regexp.Regexp), nil
+	}
+	p, err := regexp.Compile(s)
+	if err == nil {
+		patterns.Store(s, p)
+	}
+	return p, err
+}
+
+// Zone is the one people live in.
+var Zone = time.FixedZone("COT", -5*3600)
+
+func Hour(t time.Time) string { return t.Format("3:04 PM") }
+
+var clockText = regexp.MustCompile(`^(\d{1,2})(?::(\d\d))?\s*(?:([ap])\.?\s?m\.?)?$`)
+
+// Minutes reads 7:30 PM, 7 p. m. or 19:30 as the minutes since midnight.
+func Minutes(s string) (int, bool) {
+	m := clockText.FindStringSubmatch(strings.ToLower(strings.TrimSpace(s)))
+	if m == nil {
+		return 0, false
+	}
+	h, _ := strconv.Atoi(m[1])
+	past, _ := strconv.Atoi(m[2])
+	if h > 23 || past > 59 || m[3] != "" && (h < 1 || h > 12) {
+		return 0, false
+	}
+	if m[3] != "" {
+		h %= 12
+	}
+	if m[3] == "p" {
+		h += 12
+	}
+	return h*60 + past, true
+}
+
+var (
+	unseen = regexp.MustCompile(`(?is)<(script|style)\b.*?</(script|style)>`)
+	tag    = regexp.MustCompile(`<[^>]*>`)
+)
+
+var gap = regexp.MustCompile(`[^a-z0-9]+`)
+
+func slug(s string) string { return strings.Trim(gap.ReplaceAllString(spec.Fold(s), "-"), "-") }
+
+func wordsOf(s string) []string { return strings.Fields(gap.ReplaceAllString(spec.Fold(s), " ")) }
+
+func mentions(in, words string, least int) bool {
+	have := wordsOf(in)
+	for _, w := range wordsOf(words) {
+		if len(w) >= least && !slices.ContainsFunc(have, func(h string) bool { return strings.HasPrefix(h, w) }) {
+			return false
+		}
+	}
+	return true
+}
+
+func number(v any) (float64, bool) {
+	switch x := v.(type) {
+	case float64:
+		return x, true
+	case int:
+		return float64(x), true
+	case string:
+		n, err := strconv.ParseFloat(strings.TrimSpace(x), 64)
+		return n, err == nil && n-n == 0
+	}
+	return 0, false
+}
+
+// at reads a field of x, such as boundary.top.
+func at(x any, path string) any {
+	for _, k := range strings.Split(path, ".") {
+		m, _ := x.(map[string]any)
+		x = m[k]
+	}
+	return x
+}
+
+func compare(a, b any) int {
+	x, isX := number(a)
+	y, isY := number(b)
+	if isX && isY {
+		return cmp.Compare(x, y)
+	}
+	return cmp.Compare(Text(a), Text(b))
+}
+
+// Register adds a function that definitions, toolsets and platforms can call in their expressions. It takes from least
+// to most values. Call it before the engine is made: expressions are compiled once. A function must be pure: it gets
+// values and returns one, and never reaches the network or the disk.
+func Register(name string, least, most int, f func(in []any) (any, error)) {
+	functions = append(functions, expr.Function(name, func(in ...any) (any, error) {
+		if len(in) < least || len(in) > most {
+			return nil, errors.New(name + " takes another number of values")
+		}
+		return f(in)
+	}))
+}

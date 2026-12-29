@@ -1,0 +1,409 @@
+{
+  "kind": "workshops",
+  "rank": 1,
+  "reads": {
+    "shop_cities": {
+      "fields": [
+        "id",
+        "name"
+      ],
+      "need": [
+        "id",
+        "name"
+      ]
+    },
+    "car_makes": {
+      "fields": [
+        "id",
+        "name"
+      ],
+      "need": [
+        "id",
+        "name"
+      ]
+    },
+    "car_models": {
+      "fields": [
+        "id",
+        "name"
+      ],
+      "need": [
+        "id",
+        "name"
+      ],
+      "given": [
+        "make"
+      ]
+    },
+    "car_years": {
+      "fields": [
+        "id",
+        "name",
+        "code",
+        "years"
+      ],
+      "need": [
+        "id",
+        "name",
+        "years"
+      ],
+      "given": [
+        "make",
+        "model"
+      ]
+    },
+    "car_engines": {
+      "fields": [
+        "id",
+        "name"
+      ],
+      "need": [
+        "id",
+        "name"
+      ],
+      "given": [
+        "make",
+        "car",
+        "year"
+      ]
+    },
+    "jobs": {
+      "fields": [
+        "name",
+        "price",
+        "labor",
+        "parts",
+        "warranty",
+        "pending",
+        "booking_url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "place",
+        "make",
+        "car",
+        "year",
+        "engine"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "quote_car_service",
+      "title": "Quote a car service",
+      "description": "What the workshop charges for each service of a car, with parts and warranty. An estimate: it books nothing. The person books on booking_url.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "make",
+          "label": "Make",
+          "type": "text",
+          "required": true,
+          "description": "Such as Mazda",
+          "options": []
+        },
+        {
+          "name": "model",
+          "label": "Model",
+          "type": "text",
+          "required": true,
+          "description": "Such as 3 or Durango",
+          "options": []
+        },
+        {
+          "name": "year",
+          "label": "Year",
+          "type": "number",
+          "required": true,
+          "description": "",
+          "options": []
+        },
+        {
+          "name": "engine",
+          "label": "Engine size in cc",
+          "type": "number",
+          "required": false,
+          "description": "Only when that car came with several: the answer says which",
+          "options": []
+        },
+        {
+          "name": "service",
+          "label": "Service",
+          "type": "text",
+          "required": false,
+          "description": "One or two words in Spanish, such as aceite, pastillas or alineacion. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "place",
+          "label": "City of the workshop",
+          "type": "text",
+          "required": false,
+          "description": "Bogota without it",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "car",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "booking_url",
+          "type": "text"
+        },
+        {
+          "name": "services",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "labor",
+              "type": "text"
+            },
+            {
+              "name": "parts",
+              "type": "text"
+            },
+            {
+              "name": "warranty",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "[{make: 'Mazda', model: '3', year: '2015', engine: '2000', service: 'aceite'}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "cities",
+              "read": "shop_cities"
+            },
+            {
+              "ask": "-",
+              "when": "len(cities) == 0"
+            },
+            {
+              "as": "place",
+              "let": "find(cities, fold(.name) == fold(either(asked.place, 'Bogota')))"
+            },
+            {
+              "ask": "place",
+              "when": "place == nil",
+              "say": "Choose one of these: {join(take(uniq(map(cities, .name)), 60), ', ')}."
+            },
+            {
+              "as": "makes",
+              "read": "car_makes"
+            },
+            {
+              "ask": "-",
+              "when": "len(makes) == 0"
+            },
+            {
+              "as": "make",
+              "let": "find(makes, fold(.name) == fold(asked.make))"
+            },
+            {
+              "ask": "make",
+              "when": "make == nil",
+              "say": "Choose one of these: {join(take(uniq(map(makes, .name)), 60), ', ')}."
+            },
+            {
+              "as": "models",
+              "read": "car_models",
+              "with": {
+                "make": "make"
+              }
+            },
+            {
+              "ask": "-",
+              "when": "len(models) == 0"
+            },
+            {
+              "ask": "model",
+              "when": "!any(models, fold(.name) == fold(asked.model))",
+              "say": "Choose one of these: {join(take(uniq(map(models, .name)), 60), ', ')}."
+            },
+            {
+              "as": "cars",
+              "read": "car_years",
+              "with": {
+                "make": "make",
+                "model": "asked.model"
+              }
+            },
+            {
+              "as": "car",
+              "let": "find(cars, any(.years, .name == asked.year))"
+            },
+            {
+              "ask": "year",
+              "when": "car == nil",
+              "say": "Choose one of these: {join(take(uniq(map(flatten(map(cars, .years)), .name)), 60), ', ')}."
+            },
+            {
+              "as": "year",
+              "let": "find(car.years, .name == asked.year)"
+            },
+            {
+              "as": "engines",
+              "read": "car_engines",
+              "with": {
+                "make": "make",
+                "car": "car",
+                "year": "year"
+              }
+            },
+            {
+              "ask": "-",
+              "when": "len(engines) == 0"
+            },
+            {
+              "as": "fit",
+              "let": "asked.engine == '' ? engines : filter(engines, .name == asked.engine)"
+            },
+            {
+              "ask": "engine",
+              "when": "len(fit) != 1",
+              "say": "Choose one of these: {join(take(uniq(map(engines, .name)), 60), ', ')}."
+            },
+            {
+              "as": "engine",
+              "let": "fit[0]"
+            },
+            {
+              "as": "jobs",
+              "read": "jobs",
+              "with": {
+                "place": "place",
+                "make": "make",
+                "car": "car",
+                "year": "year",
+                "engine": "engine"
+              }
+            },
+            {
+              "ask": "-",
+              "when": "len(jobs) == 0"
+            },
+            {
+              "as": "some",
+              "let": "filter(jobs, mentions(.name, asked.service))"
+            },
+            {
+              "ask": "service",
+              "when": "len(some) == 0",
+              "say": "It quotes no service with those words: use one word, or leave it empty to see all of them."
+            },
+            {
+              "as": "ready",
+              "let": "filter(some, .pending != true)"
+            },
+            {
+              "as": "pending",
+              "let": "filter(some, .pending == true)"
+            }
+          ],
+          "message": [
+            {
+              "say": "Estimates of the workshop: nothing is booked. Each price is for that service alone; the quoter sells some together, such as oil with the air filter, so its total can be higher. The person chooses the city, the day and books on booking_url."
+            },
+            {
+              "when": "len(pending) > 0",
+              "say": "Without a price online for this car: {join(map(pending, .name), ', ')}."
+            }
+          ],
+          "return": {
+            "car": "texts(make.name, car.name, year.name) + ', ' + engine.name + ' cc'",
+            "city": "place.name",
+            "currency": "'COP'",
+            "booking_url": "first(jobs).booking_url",
+            "services": "len(ready) == 0 ? nil : map(ready, {{name: .name, price: plain(.price), labor: plain(.labor ?? 0), parts: .parts ?? '', warranty: .warranty ?? ''}})"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Cotizar un servicio del carro",
+          "text": "Cuánto cobra el taller por cada servicio, con repuestos y garantía. Es un estimado: no agenda.",
+          "job": "Cotizar el taller",
+          "fields": {
+            "make": "Marca",
+            "model": "Modelo",
+            "year": "Año",
+            "engine": "Cilindraje",
+            "service": "Servicio",
+            "place": "Ciudad del taller"
+          },
+          "help": {
+            "make": "Por ejemplo, Mazda",
+            "model": "Por ejemplo, 3 o Durango",
+            "year": "El año del modelo",
+            "engine": "En cc. Solo si ese carro tiene varios",
+            "service": "Por ejemplo, aceite o pastillas. Sin él, todos",
+            "place": "Es opcional: sin ella, Bogotá"
+          },
+          "words": {
+            "page": "Cotizar y agendar en la página oficial"
+          }
+        },
+        "en": {
+          "title": "Quote a car service",
+          "text": "What the workshop charges for each service, with parts and warranty. An estimate: it books nothing.",
+          "job": "Quote a car service",
+          "fields": {
+            "make": "Make",
+            "model": "Model",
+            "year": "Year",
+            "engine": "Engine size",
+            "service": "Service",
+            "place": "City of the workshop"
+          },
+          "help": {
+            "make": "Such as Mazda",
+            "model": "Such as 3 or Durango",
+            "year": "The year of the model",
+            "engine": "In cc. Only if that car came with several",
+            "service": "In Spanish, such as aceite or pastillas. All of them without it",
+            "place": "Optional: Bogota without it"
+          },
+          "words": {
+            "page": "Quote and book on the official page"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.services",
+          "title": "x.name",
+          "detail": "x.parts",
+          "side": "money(x.price)"
+        },
+        {
+          "title": "words.page",
+          "href": "data.booking_url"
+        }
+      ]
+    }
+  ]
+}

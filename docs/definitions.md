@@ -1,0 +1,108 @@
+# Writing definitions
+
+A **definition** is everything the engine knows about one site, as data. The engine interprets it and never runs
+anything written in it.
+
+Three pieces work together:
+
+| Piece | Where | What it says |
+|---|---|---|
+| **Toolset** | [`spec/toolsets/{kind}.json`](../spec/toolsets) | What tools ask, which steps they follow, what they return and which reads they need |
+| **Definition** | yours, one per site | How that site is read: addresses, and which of its fields is each piece of data |
+| **Engine** | `mapping` | The steps and the functions |
+
+A site is offered only the tools whose reads it can answer: if it defines `seats`, it gets `get_free_seats`.
+
+## Fields
+
+| Field | What it is |
+|---|---|
+| `site`, `name`, `category` | Bare domain (no `www`), name, and one of `spec.CatalogCategories`. Required |
+| `address`, `also` | Host that opens, when it is not the bare domain; other domains people type for this site |
+| `hidden` | `true` keeps it out of lists without removing it |
+| `example` | A search that gives results. Required for a shop; absent when the site has reads or procedures |
+| `sells`, `general` | Words for what it sells; `true` when it sells a bit of everything |
+| `color`, `logo` | `#dc0000`; a path to its icon |
+| `home` | The site's `https` address. Goes with `procedures` or `reads` |
+| `procedures` | Things a person does on official pages: `name`, `summary`, `url`, and when needed `source` (a page to read instead) and `booking` (where to get an appointment) |
+| `note`, `prices`, `near` | What an agent should know; a page with prices shown as an image; whether showtimes carry the address of the place |
+| `reads` | The mapping: how this site answers each read the toolsets ask for |
+| `tries` | Inputs to try each tool with, when the ones the tool brings do not work here. Accepts `{expression}` with `today` |
+
+**A shop** only needs `site`, `name`, `category` and `example`. **A public office** needs `home` and `procedures`,
+which is the short way of writing the reads `procedures`, `procedure_page` and `bookings`.
+
+## Reads
+
+Each read has from 1 to 4 requests; their rows are added together. Which fields a read has, and which are required,
+is set by its toolset.
+
+| Key | What it does |
+|---|---|
+| `when` | The request is only made when this holds |
+| `request` | `url` and, for a POST, `body`. The answer is called `root`. Without it, the rows come from what the tool was given, such as the link of a tracking page |
+| `request.format` | `json` by default; `script` and `next` take data embedded in the page; `html` with `marks` takes what each CSS selector picks; `lines` takes the text of the page, line by line |
+| `request.watch` | For pages that only show their data in a browser: the page is opened as any visitor and its requests are listened to. Needs `engine.WithWatcher` |
+| `absent` | `true` when a missing page means "there is none", such as a route a carrier does not cover |
+| `also` | Up to 3 more requests, each with a name (`as`); `optional` if it may fail |
+| `let` | Named values worked out once |
+| `each` | The lists to open, from the outside in: `root.data as t`, `t.items as x`. `x_at` is the position |
+| `where` | Conditions a row must meet |
+| `detail` | One more request for each row, up to 40 |
+| `fields` | Field → expression |
+
+## Writing a value
+
+- **An expression** in the [expr](https://expr-lang.org/docs/language-definition) language: `day(s.starts_at)`,
+  `filter(rows, .free)`. A missing value gives empty, not an error.
+- **A text with expressions inside**, when it starts with `=`: `=https://site.example/p/{key(m.slug)}`. In an address,
+  a missing value means no link, and no value can change where the request goes.
+- The engine's own functions are in [`mapping/functions.go`](../mapping/functions.go): texts (`texts`, `slug`,
+  `before`, `after`, `mentions`, `singular`, `escape`), dates and hours (`day`, `hour`, `msday`, `nearday`), safety
+  filters (`key`, `uuid`, `positive`, `phone`), pages (`cells`, `foundAll`) and numbers (`num`, `money`, `amount`).
+  Add yours with `mapping.Register`.
+
+## A toolset
+
+- `reads`: the fields of each read, which are required (`need`), which identifies a row (`unique`) and what it is
+  given (`given`).
+- `guide`: what an agent should know before using these tools.
+- `rank`: the order of its tools on a site that has several kinds; lowest first.
+- `blocks`: steps that several tools share.
+- `tools`: `name`, `title`, `description`, `input`, `output` and `ways`. The first way the site can meet is used.
+
+| Step | What it does |
+|---|---|
+| `{"as": "x", "read": "movies", "with": {…}}` | Reads the site |
+| `{"as": "x", "let": "…"}` | Works something out: filter, pick, group, add |
+| `{"ask": "date", "when": "…", "say": "…"}` | Stops and asks the agent for that input |
+| `{"use": "movie"}` | Follows the steps of a block |
+
+`return` builds the answer, `message` is what the agent should know, and `tries` says which inputs a check uses. What
+the person asked for is called `asked`. `"like": "other"` copies the steps of another tool in the same file.
+
+`texts` holds the words for people, in `es` and `en`. `show` says which lines a user interface draws with the answer
+(`each`, `title`, `detail`, `side`, `href`), so a page can show any tool without knowing it.
+
+**A new trade** is one toolset and one definition per site, with no Go.
+
+## A platform
+
+[`spec/platforms/{shopify,vtex,woocommerce}.json`](../spec/platforms) says how every shop built on the same system is
+read. A shop needs no reads of its own: it is recognised by the address that answers its search (`matches`), and the
+reads write `https://HOST/…` where the site goes.
+
+Shopify shops are read through their official entrance for agents (UCP, `/api/ucp/mcp`), which asks who is calling:
+publish your own UCP profile and put its address in `spec.AgentProfile`.
+
+## What is refused
+
+Addresses outside the site, without `https` or with a port; headers and keys; functions, names or fields that do not
+exist; and a value from the site that tries to change the address of a request.
+
+## Checking your work
+
+```sh
+timbre check my-site.json    # well written?
+timbre try   my-site.json    # reads the real site and says what answered
+```

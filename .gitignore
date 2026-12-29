@@ -1,0 +1,6 @@
+/timbre
+/dist/
+*.test
+*.out
+.env
+.DS_Store

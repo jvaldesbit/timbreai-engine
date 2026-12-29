@@ -1,0 +1,50 @@
+{
+  "site": "swiftparcel.example",
+  "name": "Swift Parcel",
+  "category": "shipping",
+  "home": "https://swiftparcel.example",
+  "note": "A made-up carrier that shows how a definition is written.",
+  "reads": {
+    "tracking_page": [
+      {
+        "each": ["[number] as n"],
+        "fields": {
+          "url": "=https://swiftparcel.example/track?number={n}"
+        }
+      }
+    ],
+    "tracking": [
+      {
+        "absent": true,
+        "request": {
+          "url": "https://swiftparcel.example/api/shipments/{number}"
+        },
+        "each": ["[root.shipment] as x"],
+        "fields": {
+          "status": "x.state",
+          "detail": "x.summary",
+          "place": "x.last_place",
+          "date": "x.updated_at",
+          "from": "x.origin",
+          "to": "x.destination",
+          "expected": "x.eta"
+        }
+      }
+    ],
+    "events": [
+      {
+        "absent": true,
+        "request": {
+          "url": "https://swiftparcel.example/api/shipments/{number}/events"
+        },
+        "each": ["root.events as e"],
+        "fields": {
+          "date": "e.at",
+          "status": "e.code",
+          "detail": "e.text",
+          "place": "e.place"
+        }
+      }
+    ]
+  }
+}
