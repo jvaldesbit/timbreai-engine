@@ -1,16 +1,47 @@
+<p align="center">
+  <a href="https://timbreai.co">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+      <img src=".github/assets/banner-light.png" alt="TimbreAI Engine — Your agent rings. The web answers." width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/jvaldesbit/timbreai-engine/actions/workflows/ci.yml"><img src="https://github.com/jvaldesbit/timbreai-engine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pkg.go.dev/github.com/jvaldesbit/timbreai-engine"><img src="https://img.shields.io/badge/go-reference-14224a?logo=go&logoColor=cfe3ff" alt="Go Reference"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-14224a" alt="License"></a>
+  <img src="https://img.shields.io/badge/status-alpha-dd3b28" alt="Status: alpha">
+  <img src="https://img.shields.io/badge/protocol-MCP-cfe3ff?labelColor=14224a" alt="MCP">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="docs/definitions.md">Write a definition</a> ·
+  <a href="docs/extending.md">Extend</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/roadmap.md">Roadmap</a> ·
+  <a href="https://timbreai.co">timbreai.co</a>
+</p>
+
 # timbreai-engine
 
 **Turn any website into tools for AI agents, from a JSON file.**
-
-[![CI](https://github.com/jvaldesbit/timbreai-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/jvaldesbit/timbreai-engine/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/jvaldesbit/timbreai-engine.svg)](https://pkg.go.dev/github.com/jvaldesbit/timbreai-engine)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 `timbreai-engine` is a Go library. You describe a site in a **definition** — where its data is and which field is
 which — and the engine gives that site tools an agent can call: search products, track a shipment, read showtimes,
 look up a procedure. No code per site.
 
 It is the engine behind [TimbreAI](https://timbreai.co), extracted so you can build on it.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#cfe3ff", "primaryTextColor": "#14224a", "primaryBorderColor": "#14224a", "lineColor": "#dd3b28", "fontFamily": "ui-rounded, system-ui, sans-serif"}}}%%
+flowchart LR
+  A["🤖 AI agent<br/>Claude · ChatGPT · yours"] -- MCP --> E["🔔 timbreai-engine"]
+  D[("Definitions<br/>one JSON per site")] --> E
+  T[("Toolsets and platforms<br/>JSON")] --> E
+  E -- "reads public pages" --> W["🌐 Any website<br/>no API needed"]
+```
 
 > **Status: alpha.** The API can change before 1.0. See the [roadmap](docs/roadmap.md).
 
@@ -165,3 +196,10 @@ a site says no. The engine does not get around blocks or CAPTCHAs, and it will n
 ## License
 
 [Apache License 2.0](LICENSE).
+
+---
+
+<p align="center">
+  <img src=".github/assets/logo.svg" width="44" alt=""><br>
+  Made in Bogotá by <a href="https://timbreai.co">TimbreAI</a>
+</p>
