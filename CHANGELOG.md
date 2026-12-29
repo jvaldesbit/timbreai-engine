@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.1.0 — 2026-12-29
+
 First public version, extracted from TimbreAI.
 
 - `engine.Engine`: add definitions, list the tools of a site, use one.
