@@ -35,8 +35,8 @@ func compileRules(from spec.Rules, s spec.Settings) (*rules, error) {
 	}
 	r := &rules{Rules: from, settings: s, tools: t, list: spec.ToolsOf(from.Toolsets, s.Cities)}
 	for i, p := range from.Platforms {
-		if p.Name == "" || p.Title == "" || len(p.Matches) == 0 || slices.ContainsFunc(p.Matches, func(s string) bool { return len(s) < 8 }) {
-			return nil, fmt.Errorf("%s: name, title and matches are needed, and each match has at least 8 letters", p.Name)
+		if p.Name == "" || p.Title == "" || slices.ContainsFunc(p.Matches, func(s string) bool { return len(s) < 8 }) {
+			return nil, fmt.Errorf("%s: name and title are needed, and each match has at least 8 letters", p.Name)
 		}
 		if slices.ContainsFunc(from.Platforms[:i], func(o spec.Platform) bool { return o.Name == p.Name }) {
 			return nil, fmt.Errorf("%s: there are two", p.Name)
@@ -87,7 +87,11 @@ func (r *rules) at(p spec.Platform, host string) (*mapping.Site, error) {
 // named is the platform that a site answers like, or nil.
 func (r *rules) named(x spec.Recipe) *spec.Platform {
 	_, path, ok := shop.At(x)
-	if i := slices.IndexFunc(r.Platforms, func(p spec.Platform) bool { return p.Match(path) }); ok && i >= 0 {
+	is := func(p spec.Platform) bool { return p.Match(path) }
+	if x.Platform != "" {
+		is = func(p spec.Platform) bool { return p.Name == x.Platform }
+	}
+	if i := slices.IndexFunc(r.Platforms, is); ok && i >= 0 {
 		return &r.Platforms[i]
 	}
 	return nil
@@ -225,7 +229,7 @@ func (s Searcher) Search(ctx context.Context, host string, r spec.Recipe, word s
 		if ctx.Err() != nil {
 			return spec.ActionResult{}, spec.ErrActionFailed
 		}
-		if r.Listed() { // there is no other way to ask: what the file says is the answer
+		if r.Platform != "" { // nobody else knows how to read it: what the file says is the answer, also a refusal
 			if err != nil {
 				return spec.ActionResult{}, err
 			}

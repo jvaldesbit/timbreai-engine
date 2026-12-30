@@ -101,9 +101,8 @@ reads write `https://HOST/…` where the site goes.
 Shopify shops are read through their official entrance for agents (UCP, `/api/ucp/mcp`), which asks who is calling:
 publish your own UCP profile and put its address in the `AgentProfile` of the [settings](extending.md#settings).
 
-Tiendanube and Nuvemshop shops close their search in `robots.txt`, so they are read from their `sitemap.xml`. Their
-recipe carries the words in the fragment of the address (`/sitemap.xml#{query}`), which is never sent, and the file of
-the platform looks for them in the list. Any platform that gives its whole list can be read this way.
+When the address of the search is too common to tell, as `/search/` is, `matches` stays empty and the recipe names the
+platform (`"platform": "tiendanube"`). The learner writes it when the page of the shop says what it is built with.
 
 ## What is refused
 

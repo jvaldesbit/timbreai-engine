@@ -27,13 +27,8 @@ type Recipe struct {
 	Before []Step `json:"before,omitempty"`
 	Search Step   `json:"search"`
 	Probe  string `json:"probe"` // a word known to have results: tells "nothing found" from "the site changed"
-}
-
-// Listed says that the site is never told what the person searches: the mark is only in the fragment of the address, which
-// is not sent. The site gives the whole list of what it has, and the file of its platform searches in it.
-func (r Recipe) Listed() bool {
-	sent, _, _ := strings.Cut(r.Search.URL, "#")
-	return strings.Contains(r.Search.URL, QueryMark) && !strings.Contains(sent+r.Search.Body, QueryMark)
+	// Platform is the name of the file that reads the site, when the address of its search is too common to tell.
+	Platform string `json:"platform,omitempty"`
 }
 
 // Companies that run the search box of other people's sites. Any other host is refused, so a page

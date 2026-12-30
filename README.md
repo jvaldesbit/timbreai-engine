@@ -187,7 +187,8 @@ four. Platforms, industries and countries all grow as data, so each one is a JSO
 | `wholesale` | `get_wholesale_prices` |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce** and
-**Tiendanube / Nuvemshop** (through its sitemap). The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where the platform allows it.
+**Tiendanube / Nuvemshop**. The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
+the platform allows it.
 
 Page formats a definition can read: JSON, data embedded in a page (`script`, `next`), HTML with CSS selectors (`html`)
 and plain text line by line (`lines`).
@@ -218,9 +219,11 @@ Please read [SECURITY.md](SECURITY.md) before running the engine on addresses th
 
 ## Be a good visitor
 
-The engine identifies itself with the `UserAgent` of its [settings](docs/extending.md#settings): set it to the name of your program and a way to reach you. Read
-only what a site shows to everybody, respect its terms and its `robots.txt`, keep your request rate low, and stop when
-a site says no. The engine does not get around blocks or CAPTCHAs, and it will not be made to.
+The engine identifies itself with the `UserAgent` of its [settings](docs/extending.md#settings): set it to the name of
+your program and a way to reach you. It asks for what a tool needs when somebody uses it, and it does not crawl. It does
+not read `robots.txt`: if your program goes through many pages or sites on its own, checking it is up to you, and so are
+the terms of each site and the rate. When a site refuses every way it has of asking, the engine stops and says so. It
+does not get around blocks or CAPTCHAs, and it will not be made to.
 
 ## Documentation
 
