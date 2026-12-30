@@ -31,7 +31,7 @@ El motor reconoce un sistema con `detect`, y lo lee cuando tiene su archivo de p
 | Shopify | ✅ | ✅ por su entrada UCP |
 | VTEX | ✅ | ✅ |
 | WooCommerce | ✅ | ✅ |
-| Tiendanube / Nuvemshop | ✅ | ✅ por su mapa del sitio |
+| Tiendanube / Nuvemshop | ✅ | ✅ |
 | Adobe Commerce (Magento) | ✅ | siguiente |
 | PrestaShop | ✅ | siguiente |
 | Jumpseller | ✅ | planeado |
@@ -107,9 +107,9 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 - **El paquete `browser`** espera un servicio de navegador aparte para todo lo que vaya más allá de las formas
   rápidas de aprender una tienda. Ese servicio aún no está publicado.
 - **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee cuatro.
-- **Tiendanube se busca por las direcciones de sus productos.** Su `robots.txt` cierra el buscador de la tienda, así que
-  el motor busca las palabras en el mapa del sitio y abre máximo 8 productos. No encuentra un producto cuya dirección no
-  diga la palabra, ni lee una tienda cuyo mapa pase de 2 MB (unos 2.500 productos). Faltan las categorías y el carrito.
+- **Tiendanube solo tiene búsqueda y productos.** Faltan las categorías y el carrito, una búsqueda da la primera página de
+  resultados, y de una tienda que vende en varios países solo se lee el principal.
+  Un tema que no marque sus productos como los demás parece una búsqueda sin resultados.
 - **Solo lectura, por diseño.** El motor no inicia sesión, no compra y no reserva. Eso no está en esta hoja de ruta.
 
 ## Cómo ayudar

@@ -37,10 +37,10 @@ How to move from 0.5:
 
 Also:
 
-- Tiendanube / Nuvemshop shops are read without a definition: `search_site` and `get_product` (#8). Their `robots.txt`
-  closes the search of the shop, so the engine looks for the words in the sitemap and opens at most 8 products.
-- `browser`: `Learner.Shortcut` no longer uses the search form of those shops. Without a sitemap the answer is `ErrRefused`.
-- `spec`: `Recipe.Listed` tells a recipe whose site is never told what is searched, because the words go in the fragment.
+- Tiendanube / Nuvemshop shops are read without a definition: `search_site` and `get_product` (#8). A search is one
+  request to the search page of the shop.
+- `spec`: `Recipe.Platform` names the platform of a site when the address of its search is too common to tell. A platform
+  file can leave `matches` empty.
 
 ## 0.5.1 — 2026-12-30
 

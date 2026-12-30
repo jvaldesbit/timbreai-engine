@@ -187,7 +187,8 @@ aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce** y
-**Tiendanube / Nuvemshop** (por su mapa del sitio). El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la plataforma lo permite.
+**Tiendanube / Nuvemshop**. El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
+plataforma lo permite.
 
 Formatos de página que una definición puede leer: JSON, datos incrustados en la página (`script`, `next`), HTML con
 selectores CSS (`html`) y texto línea por línea (`lines`).
@@ -220,9 +221,11 @@ Lee [SECURITY.es.md](SECURITY.es.md) antes de usar el motor con direcciones que 
 
 ## Sé un buen visitante
 
-El motor se identifica con el `UserAgent` de sus [ajustes](docs/extending.es.md#ajustes): pon ahí el nombre de tu programa y cómo contactarte. Lee solo lo que el
-sitio le muestra a cualquiera, respeta sus condiciones y su `robots.txt`, haz pocas consultas y detente cuando un
-sitio diga que no. El motor no evade bloqueos ni CAPTCHAs, y no se va a modificar para hacerlo.
+El motor se identifica con el `UserAgent` de sus [ajustes](docs/extending.es.md#ajustes): pon ahí el nombre de tu
+programa y cómo contactarte. Pide lo que una herramienta necesita cuando alguien la usa, y no recorre sitios por su
+cuenta. No lee `robots.txt`: si tu programa visita muchas páginas o sitios por sí solo, revisarlo te toca a ti, igual que
+las condiciones de cada sitio y el ritmo. Cuando un sitio rechaza todas las formas que tiene de preguntarle, el motor se
+detiene y lo dice. No evade bloqueos ni CAPTCHAs, y no se va a modificar para hacerlo.
 
 ## Documentación
 

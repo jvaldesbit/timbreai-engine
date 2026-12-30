@@ -13,7 +13,7 @@ import (
 type Platform struct {
 	Name    string            `json:"name"`
 	Title   string            `json:"title"`
-	Matches []string          `json:"matches"` // pieces of the address that answers the search of its sites
+	Matches []string          `json:"matches"` // pieces of the address that answers the search of its sites; none when only Recipe.Platform tells
 	Reads   map[string][]Read `json:"reads"`   // their addresses start by platformHost
 }
 

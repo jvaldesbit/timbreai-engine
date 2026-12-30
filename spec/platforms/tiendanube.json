@@ -1,59 +1,34 @@
 {
   "name": "tiendanube",
   "title": "Tiendanube / Nuvemshop",
-  "matches": [
-    "/sitemap.xml"
-  ],
+  "matches": [],
   "reads": {
     "found": [
       {
         "request": {
-          "url": "https://HOST/sitemap.xml",
+          "url": "https://HOST/search/?q={escape(query)}",
           "format": "html",
           "marks": [
-            "page = loc"
+            "card = [data-product-type=\"list\"][data-product-id]",
+            "part = [data-variants], a[title][href*=\"/productos/\"], a[title][href*=\"/produtos/\"], a[title][href*=\"/products/\"]"
           ]
         },
-        "let": [
-          {
-            "as": "words",
-            "value": "singular(query)"
-          },
-          {
-            "as": "all",
-            "value": "uniq(map(root.rows, found(.page.text, '^https://[^/]+/((?:productos|produtos|products)/[^/?#]+)/?$')[1]))"
-          },
-          {
-            "as": "hits",
-            "value": "words == '' ? [] : filter(all, let name = unescape(after(#, '/')); mentions(name, words) && (words matches '[a-z0-9]{3}' || mentionsAll(name, words)))"
-          },
-          {
-            "as": "best",
-            "value": "concat(filter(hits, unescape(after(#, '/')) startsWith slug(words)), filter(hits, !(unescape(after(#, '/')) startsWith slug(words))))"
-          }
-        ],
         "each": [
-          "take(best, 8) as p"
+          "groups(root.rows, 'card.attr.data_product_id') as g",
+          "[first(filter(g.items, .part.attr.href != nil)).part.attr] as link",
+          "[fromJSON(first(filter(g.items, .part.attr.data_variants != nil)).part.attr.data_variants ?? '[]')] as options",
+          "[first(filter(options, .available)) ?? first(options)] as v"
         ],
-        "detail": {
-          "as": "page",
-          "optional": true,
-          "request": {
-            "url": "https://HOST/{before(p, '/')}/{escape(unescape(after(p, '/')))}/",
-            "format": "html",
-            "marks": [
-              "tag = meta[property], meta[name], #single-product[data-variants]"
-            ]
-          }
-        },
+        "where": [
+          "g.items[0].card != nil"
+        ],
         "fields": {
-          "title": "cut(clean(first(filter(page.rows, .tag.attr.property == 'og:title')).tag.attr.content), 200)",
-          "url": "=https://HOST/{before(p, '/')}/{escape(unescape(after(p, '/')))}/",
-          "price": "let v = fromJSON(first(filter(page.rows, .tag.attr.id == 'single-product')).tag.attr.data_variants ?? '[]'); either(priced((first(filter(v, .available)) ?? first(v)).price_number), priced(first(filter(page.rows, .tag.attr.property endsWith ':price')).tag.attr.content))",
-          "currency": "let said = first(filter(page.rows, .tag.attr.name == 'twitter:data1')).tag.attr.content; said startsWith 'R$' ? 'BRL' : found(said, '\\\\b([A-Z]{3})$')[1]",
-          "description": "cut(untag(first(filter(page.rows, .tag.attr.property == 'og:description')).tag.attr.content), 300)",
-          "image": "first(filter(page.rows, .tag.attr.property == 'og:image:secure_url')).tag.attr.content",
-          "available": "any(fromJSON(first(filter(page.rows, .tag.attr.id == 'single-product')).tag.attr.data_variants ?? '[]'), .available == true)"
+          "title": "cut(clean(link.title), 200)",
+          "url": "own(before(link.href, '?'))",
+          "price": "priced(v.price_number)",
+          "currency": "v.price_long startsWith 'R$' ? 'BRL' : found(v.price_long, '\\\\b([A-Z]{3})$')[1]",
+          "image": "v.image_url",
+          "available": "v.available == true"
         }
       }
     ],

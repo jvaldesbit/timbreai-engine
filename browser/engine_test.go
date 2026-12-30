@@ -222,28 +222,17 @@ const i=app.firstChild;i.addEventListener('keydown',e=>{if(e.key==='Enter')fetch
 	}
 }
 
-// The robots.txt of some shops closes their search: they are read from their list of products, or not at all.
-func TestShortcutLeavesAClosedSearchAlone(t *testing.T) {
-	var gone atomic.Bool
+// A shop whose search has an address like many others is told by its page, and nothing is searched to know it.
+func TestShortcutNamesThePlatform(t *testing.T) {
 	_, c := shop(t, func(w http.ResponseWriter, r *http.Request) {
-		switch {
-		case r.URL.Path == "/":
-			fmt.Fprint(w, `<script>LS.store = { id : 1 };</script><form action="/search/"><input type="search" name="q"></form>`+menu)
-		case r.URL.Path == "/sitemap.xml" && r.URL.RawQuery == "" && !gone.Load():
-			fmt.Fprint(w, `<?xml version="1.0"?><urlset><url><loc>https://shop.test/productos/morral/</loc></url></urlset>`)
-		case r.URL.Path == "/sitemap.xml":
-			w.WriteHeader(http.StatusNotFound)
-		default:
+		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
 		}
+		fmt.Fprint(w, `<script>LS.store = { id : 1 };</script><form action="/search/"><input type="search" name="q"></form>`+menu)
 	})
 	l := &Learner{Fetch: c}
 	o, err := l.Shortcut(t.Context(), "https://shop.test", nil)
-	if err != nil || o.Recipe.Search.URL != "https://shop.test/sitemap.xml#{query}" || !o.Recipe.Listed() || o.Recipe.Check("shop.test") != nil {
+	if err != nil || o.Recipe.Platform != "tiendanube" || o.Recipe.Search.URL != "https://shop.test/search/?q={query}" || o.Recipe.Check("shop.test") != nil {
 		t.Error(o.Recipe, err)
-	}
-	gone.Store(true)
-	if _, err := l.Shortcut(t.Context(), "https://shop.test", nil); !errors.Is(err, ErrRefused) {
-		t.Error("a browser would go on to the search:", err)
 	}
 }

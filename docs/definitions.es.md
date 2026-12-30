@@ -102,9 +102,9 @@ búsqueda (`matches`), y las lecturas escriben `https://HOST/…` donde va el si
 Las tiendas Shopify se leen por su entrada oficial para agentes (UCP, `/api/ucp/mcp`), que pregunta quién llama:
 publica tu propio perfil UCP y pon su dirección en `AgentProfile`, en los [ajustes](extending.es.md#ajustes).
 
-Las tiendas Tiendanube y Nuvemshop cierran su buscador en `robots.txt`, así que se leen de su `sitemap.xml`. Su receta
-lleva las palabras en el fragmento de la dirección (`/sitemap.xml#{query}`), que nunca se envía, y el archivo de la
-plataforma las busca en la lista. Así se puede leer cualquier plataforma que entregue su lista completa.
+Cuando la dirección de la búsqueda es demasiado común para reconocerla, como `/search/`, `matches` queda vacío y la receta
+nombra la plataforma (`"platform": "tiendanube"`). La escribe quien aprende la tienda, cuando su página dice con qué está
+hecha.
 
 ## Lo que se rechaza
 
