@@ -38,14 +38,12 @@ leer horarios de cine, consultar un trámite. Sin escribir código por sitio.
 
 Es el motor de [TimbreAI](https://timbreai.co), separado para que puedas construir sobre él.
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#cfe3ff", "primaryTextColor": "#14224a", "primaryBorderColor": "#14224a", "lineColor": "#dd3b28", "fontFamily": "ui-rounded, system-ui, sans-serif"}}}%%
-flowchart LR
-  A["🤖 Agente de IA<br/>Claude · ChatGPT · el tuyo"] -- MCP --> E["🔔 timbreai-engine"]
-  D[("Definiciones<br/>un JSON por sitio")] --> E
-  T[("Herramientas y plataformas<br/>JSON")] --> E
-  E -- "lee páginas públicas" --> W["🌐 Cualquier sitio<br/>sin API"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/how-dark-es.png">
+    <img src=".github/assets/how-light-es.png" alt="Cómo funciona: un agente de IA toca por MCP, timbreai-engine lee las páginas públicas de cualquier sitio con definiciones JSON, y la web contesta." width="100%">
+  </picture>
+</p>
 
 > **Estado: alfa.** La API puede cambiar antes de la versión 1.0. Mira la [hoja de ruta](docs/roadmap.es.md).
 

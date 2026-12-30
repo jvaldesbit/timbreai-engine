@@ -38,14 +38,12 @@ look up a procedure. No code per site.
 
 It is the engine behind [TimbreAI](https://timbreai.co), extracted so you can build on it.
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#cfe3ff", "primaryTextColor": "#14224a", "primaryBorderColor": "#14224a", "lineColor": "#dd3b28", "fontFamily": "ui-rounded, system-ui, sans-serif"}}}%%
-flowchart LR
-  A["🤖 AI agent<br/>Claude · ChatGPT · yours"] -- MCP --> E["🔔 timbreai-engine"]
-  D[("Definitions<br/>one JSON per site")] --> E
-  T[("Toolsets and platforms<br/>JSON")] --> E
-  E -- "reads public pages" --> W["🌐 Any website<br/>no API needed"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/how-dark.png">
+    <img src=".github/assets/how-light.png" alt="How it works: an AI agent rings over MCP, timbreai-engine reads the public pages of any website from JSON definitions, and the web answers." width="100%">
+  </picture>
+</p>
 
 > **Status: alpha.** The API can change before 1.0. See the [roadmap](docs/roadmap.md).
 
