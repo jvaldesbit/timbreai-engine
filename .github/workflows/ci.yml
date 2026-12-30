@@ -40,6 +40,21 @@ jobs:
       - name: Examples
         run: go run ./cmd/timbre check examples/definitions/*.json
 
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x' # the newest patch: older ones have known problems in the standard library
+          check-latest: true
+      - name: Test with a browser
+        # The tests that drive a real browser skip themselves without this path.
+        # The pages they open are served by the tests: nothing leaves the machine.
+        run: BROWSER_PATH="$(command -v google-chrome)" go test -count=1 -v ./browser/ | grep -E '^(--- |ok|FAIL|panic)' ; exit "${PIPESTATUS[0]}"
+
   # macOS runs apart, in macos.yml: its hosted machines can wait in the queue
   # past the limit, and a job that never started would mark every commit as failed.
   test-os:
