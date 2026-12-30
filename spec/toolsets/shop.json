@@ -275,6 +275,10 @@
                   "type": "text"
                 },
                 {
+                  "name": "seller_name",
+                  "type": "text"
+                },
+                {
                   "name": "available",
                   "type": "boolean"
                 }

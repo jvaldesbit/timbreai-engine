@@ -25,6 +25,7 @@ import (
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
 	engine "github.com/jvaldesbit/timbreai-engine"
+	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -72,8 +73,18 @@ type Options struct {
 	Shops []string
 	// ShopFilter is the name of the filter with which an agent chooses shops by their domain: "shops" without it.
 	ShopFilter string
+	// CategoryHelp says over MCP which values the filter categories takes. Optional.
+	CategoryHelp string
+	// Currency, in three letters, is the one of a price filter that comes without context.currency. Without it that filter is not
+	// used, and the answer says so: an amount without a currency means nothing.
+	Currency string
+	// PageSize is how many products a search gives when the agent does not say: 10 without it. MaxPageSize is the most it gives
+	// whatever the agent says: 50 without it, or PageSize when that is more.
+	PageSize, MaxPageSize int
 	// Profiles reads the profile of an agent, at the address it says. Without it, they are read from public https addresses
 	// only, never following a redirect. One of yours decides which addresses are good, such as those of the agents you know.
+	// An *Error of it reaches the agent as it is and is asked again in the next call: give it a Status. Any other error says
+	// that the profile did not open, and is kept for a minute.
 	Profiles func(ctx context.Context, address string) ([]byte, error)
 
 	// Capabilities are the ones that you add, by their name, and Operations what can be done with them.
@@ -128,6 +139,14 @@ func NewFor(c Catalog, settings spec.Settings, o Options) (*Server, error) {
 	if home, err := url.Parse(o.Home); o.Home != "" && (err != nil || home.Scheme != "https" || home.Host == "") {
 		return nil, fmt.Errorf("ucp: home: %q is not an https address", o.Home)
 	}
+	if o.Currency != "" && !money.Known(o.Currency) {
+		return nil, fmt.Errorf("ucp: currency: %q is not one", o.Currency)
+	}
+	if o.PageSize < 0 || o.MaxPageSize < 0 || o.MaxPageSize > 0 && o.PageSize > o.MaxPageSize {
+		return nil, errors.New("ucp: page size: it goes from 1 to the largest one")
+	}
+	s.o.MaxPageSize = cmp.Or(o.MaxPageSize, max(largestPage, o.PageSize))
+	s.o.PageSize = cmp.Or(o.PageSize, min(usualPage, s.o.MaxPageSize))
 	for _, t := range o.Transports {
 		if t != REST && t != MCP {
 			return nil, fmt.Errorf("ucp: transports: there is no %q", t)

@@ -39,8 +39,14 @@ type Operation struct {
 	// Payload is the argument that has the body of REST: "checkout" for the ones of a checkout. The other arguments over REST
 	// are the parts of the path between braces.
 	Payload string
-	// ReadOnly tells the agent that it changes nothing.
-	ReadOnly bool
+
+	// What an agent is told over MCP to decide if it asks the person first. They are hints of that protocol, and with the last
+	// two in nil it thinks the worst: that it can destroy something, and that it reaches the world outside.
+	ReadOnly    bool  // it changes nothing
+	Idempotent  bool  // doing it twice is like doing it once
+	Destructive *bool // it can undo or delete something. false for one that only adds, such as a new cart
+	OpenWorld   *bool // it deals with others besides this server, such as the shops
+
 	// Describe says what it is over MCP, in the language of the voice.
 	Describe func(spec.Voice) Description
 	// Do gives the fields of the answer. What it puts in "ucp" goes next to what the server says there, such as the
@@ -94,7 +100,8 @@ type Error struct {
 	ContinueURL string // where a person can go on. Optional
 	RetryAfter  int    // seconds, when it is worth trying later
 
-	field string // the argument that is wrong, when Content is still to be said
+	field    string // the argument that is wrong, when Content is still to be said
+	greeting bool   // it is about who asks, before the operation
 }
 
 func (e *Error) Error() string { return e.Code + ": " + e.Content }
@@ -319,8 +326,8 @@ func (s *Server) tools(r *http.Request, tell *statusWriter, cache *sdk.SchemaCac
 		Capabilities: &sdk.ServerCapabilities{Tools: &sdk.ToolCapabilities{}}})
 	for _, op := range s.operations {
 		about := op.Describe(voice)
-		srv.AddTool(&sdk.Tool{Name: op.Tool, Description: about.Text, InputSchema: about.schema(op.Payload),
-			Annotations: &sdk.ToolAnnotations{Title: about.Title, ReadOnlyHint: op.ReadOnly}},
+		srv.AddTool(&sdk.Tool{Name: op.Tool, Title: about.Title, Description: about.Text, InputSchema: about.schema(op.Payload),
+			Annotations: &sdk.ToolAnnotations{Title: about.Title, ReadOnlyHint: op.ReadOnly, IdempotentHint: op.Idempotent, DestructiveHint: op.Destructive, OpenWorldHint: op.OpenWorld}},
 			func(ctx context.Context, ask *sdk.CallToolRequest) (*sdk.CallToolResult, error) {
 				c := &Call{Transport: MCP, Arguments: map[string]json.RawMessage{}, Meta: map[string]any{}, Header: r.Header}
 				ctx = spec.WithLanguage(requested{ctx, r.Context()}, lang)
@@ -382,14 +389,14 @@ func (d Description) schema(payload string) object {
 // rpc is the same error for JSON-RPC, with the numbers of the protocol.
 func (e *Error) rpc() error {
 	code := int64(jsonrpc.CodeInvalidParams)
+	if e.greeting {
+		code = -32001
+	}
 	switch e.Status {
 	case http.StatusUnauthorized, http.StatusForbidden, http.StatusTooManyRequests, http.StatusServiceUnavailable:
 		code = -32000
 	case http.StatusInternalServerError:
 		code = jsonrpc.CodeInternalError
-	}
-	if problems[e.Code] != "" {
-		code = -32001
 	}
 	data := e.data()
 	if e.RetryAfter > 0 {

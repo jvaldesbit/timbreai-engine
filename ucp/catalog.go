@@ -33,6 +33,13 @@ type Found struct {
 	Items  []Item
 	Silent []Silent
 	More   []string // domains of other shops that could have it and were not asked
+	Notes  []Note   // anything else that the agent should know, such as a category that does not exist
+}
+
+// Note is something to tell the agent about an answer that went well.
+type Note struct {
+	Code    string // for the program: category_ignored. Optional
+	Content string // in the language of the call
 }
 
 // Silent is a shop that was asked and gave nothing, and why.

@@ -72,17 +72,33 @@ What a shop answers to a search is kept for five minutes, so the next page does 
 
 A server with your limits, your keys or your logs is a handler of yours before this one.
 
+## Fit it to your shops
+
+All of these are optional, in `ucp.Options`:
+
+| Option | What it does |
+|---|---|
+| `Currency` | The one of a price filter that comes without `context.currency`: `"EUR"`. Without the option that filter is not used, and a message says so. The engine does not take the one of its country on its own: an amount in the wrong currency hides the right products |
+| `PageSize`, `MaxPageSize` | How many products a search gives when the agent does not say, 10, and at most, 50 |
+| `CategoryHelp` | What agents read over MCP about the filter `categories`: which ones there are |
+| `ShopFilter` | The name of the filter that chooses shops: `shops` |
+| `Instructions` | What agents read when they connect over MCP |
+
 ## Who asks
 
 In every call an agent says where its profile is. The server reads it, once every ten minutes, and uses only what both have. It goes
 only to public `https` addresses, without following redirects, with little time and little size. **A profile does not prove who asks:** anybody can
 write the address of another. `Options.Profiles` changes how they are read, for example to accept only the agents you know.
+An `*ucp.Error` of yours reaches the agent with its own code, words and `Status`, and is not kept: your reader is asked again in the next call.
 
 ## Your own catalog
 
 `ucp.New` asks the shops of the engine. To choose them in another way, to limit each caller or to keep the answers, give
 `ucp.NewFor` a `ucp.Catalog` of yours: two methods, `Search` and `Product`. `ucp.FromEngine` gives the usual one, to wrap it. The context is
 the one of the request, so what a handler of yours puts in it arrives.
+
+`Found.Silent` is for the shops that did not answer. Anything else that the agent should know goes in `Found.Notes`, such as a category that does
+not exist.
 
 ## Add your cart or your checkout
 
@@ -124,6 +140,16 @@ transport. In `Do`:
 - One without it is an answer: what was asked for does not exist or cannot be done.
 - Any other error is logged and hidden.
 - What you put in `ucp` is added to what the server says, such as the `payment_handlers` of a checkout.
+
+Over MCP, an agent can ask the person before it uses a tool. It decides by what the operation says of itself: `ReadOnly`, `Idempotent`,
+`Destructive` and `OpenWorld`. The last two are pointers, because without them it thinks the worst. A tool that only adds says so:
+
+```go
+no := false
+ucp.Operation{Tool: "create_cart", Destructive: &no /* … */}
+```
+
+The ones of the catalog say that they only read, and that they reach others.
 
 The profile only says a capability whose name belongs to the domain of its schema, and the server does not start with a private key in `Keys`. With only MCP in
 `Options.Transports`, the operations need no `Method` or `Path`. Checking the data of a person, signatures, idempotency and

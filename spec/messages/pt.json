@@ -125,6 +125,7 @@
     "ucp.input.id": "id de um produto ou de uma variante, como search_catalog dá",
     "ucp.input.shop": "domínio de uma loja, para perguntar só nela",
     "ucp.input.price": "na menor unidade de context.currency, que é necessária",
+    "ucp.input.price_in": "na menor unidade de context.currency, ou de {currency} quando ela não vem",
     "ucp.input.language": "idioma das mensagens, por exemplo pt",
     "ucp.input.currency": "três letras de uma moeda, para o filtro de preço",
     "ucp.input.country": "duas letras do país da pessoa",

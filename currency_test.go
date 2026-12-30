@@ -173,3 +173,26 @@ func TestCategoryOfShopifyWithItsCurrency(t *testing.T) {
 		}
 	}
 }
+
+// The id of a seller is for the calls to the shop. A name is only given when the shop says one, and it is not the shop itself.
+func TestWhoSells(t *testing.T) {
+	item := func(id, seller, name string) string {
+		return `{"itemId":"` + id + `","name":"` + id + `","sellers":[{"sellerId":"` + seller + `","sellerName":` + name + `,"sellerDefault":true,"commertialOffer":{"Price":12,"AvailableQuantity":3}}]}`
+	}
+	at := "https://shop.example/api/catalog_system/pub/products/search"
+	asked := []fetch.Request{}
+	g := coreIn(t, spec.Settings{}, town{map[string]string{at: `[{"productName":"Tea cup","linkText":"tea-cup","items":[` +
+		strings.Join([]string{item("a", "1", `"Shop Inc"`), item("b", "leaf", `"Leaf & Co"`), item("c", "leaf", `"leaf"`), item("d", "20", `"4021"`), item("e", "20", `null`)}, ",") + `]}]`}, &asked})
+	res, err := g.Use(t.Context(), spec.Recipe{Site: "https://shop.example", Search: spec.Step{Method: "GET", URL: at + "?ft={query}"}, Probe: "x"}, spec.ToolProduct, map[string]string{"product": "https://shop.example/tea-cup/p"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, _ := res.Data["product"].(spec.Product)
+	got := []string{}
+	for _, v := range p.Variants {
+		got = append(got, v.Seller+":"+v.SellerName)
+	}
+	if want := []string{"1:", "leaf:Leaf & Co", "leaf:", "20:", "20:"}; !slices.Equal(got, want) {
+		t.Error(got)
+	}
+}

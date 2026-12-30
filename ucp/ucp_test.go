@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -679,6 +680,9 @@ func TestWhatDoesNotStart(t *testing.T) {
 		"no tool":          func(o *ucp.Options) { x := op; x.Tool = ""; o.Operations = []ucp.Operation{x} },
 		"no path":          func(o *ucp.Options) { x := op; x.Path = ""; o.Operations = []ucp.Operation{x} },
 		"two tools":        func(o *ucp.Options) { x := op; x.Tool = "get_product"; o.Operations = []ucp.Operation{x} },
+		"currency":         func(o *ucp.Options) { o.Currency = "pesos" },
+		"page":             func(o *ucp.Options) { o.PageSize = -1 },
+		"pages":            func(o *ucp.Options) { o.PageSize, o.MaxPageSize = 20, 10 },
 		"two at one place": func(o *ucp.Options) { x := op; x.Path = "/catalog/search"; o.Operations = []ucp.Operation{x} },
 	} {
 		o := ucp.Options{Endpoint: endpoint}
@@ -715,6 +719,131 @@ func TestACatalogOfTheProgram(t *testing.T) {
 	}
 	if a := tool(t, h, agent, "search_catalog", `{"query":"tea"}`); a.status != 429 || at(a.body, "error", "message") != "later, ana" {
 		t.Error(a)
+	}
+}
+
+// noted is a catalog with something to say, and a shop where others sell.
+type noted struct{ ucp.Catalog }
+
+func (noted) Search(context.Context, ucp.Query) (ucp.Found, error) {
+	return ucp.Found{Notes: []ucp.Note{{Code: "category_ignored", Content: "there is no such category"}, {Content: "and no code"}}}, nil
+}
+
+func (noted) Product(_ context.Context, w ucp.Wanted) (ucp.Product, error) {
+	return ucp.Product{Shop: ucp.Shop{Domain: "teas.example", Name: "The Teas"}, Product: spec.Product{Name: "Sencha", Currency: "JPY", Variants: []spec.Variant{
+		{ID: "a", Price: "1", Seller: "1"}, {ID: "b", Price: "1", Seller: "77", SellerName: "Leaf"}}}}, nil
+}
+
+func TestWhatACatalogSays(t *testing.T) {
+	valid := official(t)
+	s, err := ucp.NewFor(noted{}, spec.Settings{Language: "en"}, ucp.Options{Endpoint: endpoint})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := rest(t, s, "/catalog/search", `{"query":"tea"}`)
+	valid("shopping/catalog_search.json#/$defs/search_response", a.body)
+	if at(a.body, "messages", 0, "code") != "category_ignored" || at(a.body, "messages", 0, "type") != "info" || at(a.body, "messages", 1, "content") != "and no code" || at(a.body, "messages", 1, "code") != nil {
+		t.Error(a.body)
+	}
+	a = rest(t, s, "/catalog/product", `{"id":"https://teas.example/p"}`)
+	valid("shopping/catalog_lookup.json#/$defs/get_product_response", a.body)
+	if at(a.body, "product", "variants", 0, "seller", "name") != "The Teas" || at(a.body, "product", "variants", 1, "seller", "name") != "Leaf" {
+		t.Error(a.body)
+	}
+}
+
+func TestWhatAProgramChooses(t *testing.T) {
+	refused := 0
+	s, _ := town(t, func(o *ucp.Options) {
+		o.Currency, o.PageSize, o.MaxPageSize, o.CategoryHelp = "JPY", 4, 6, "food or books"
+		o.Profiles = func(_ context.Context, at string) ([]byte, error) {
+			refused++
+			if strings.HasSuffix(at, "/many") {
+				return nil, &ucp.Error{Status: 429, Code: "rate_limited", Content: "later", RetryAfter: 7}
+			}
+			return nil, fmt.Errorf("reader: %w", &ucp.Error{Status: 422, Code: "not_a_friend", Content: "we do not know you"})
+		}
+	})
+	const only = `"filters":{"shops":["teas.example"]`
+	for body, want := range map[string]int{
+		`{"query":"tea",` + only + `}}`:                                                                          4,
+		`{"query":"tea",` + only + `},"pagination":{"limit":50}}`:                                                6,
+		`{"query":"tea",` + only + `,"price":{"min":280,"max":480}}}`:                                            3, // yens, although nobody says so
+		`{"query":"tea","context":{"currency":"EUR"},` + only + `,"price":{"max":1}}}`:                           4, // not yens: it cannot be compared
+		`{"query":"tea","context":{"currency":"yens"},` + only + `,"price":{"max":1}},"pagination":{"limit":5}}`: 5, // nor guessed
+	} {
+		a := rest(t, s, "/catalog/search", body)
+		noted := slices.Contains(codes(at(a.body, "messages")), "filter_ignored")
+		if a.status != 200 || size(at(a.body, "products")) != want || noted != strings.Contains(body, "currency") {
+			t.Error(body, size(at(a.body, "products")), at(a.body, "messages"))
+		}
+	}
+	a := send(t, s, "/ucp/mcp", `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`)
+	seen := 0
+	l, _ := at(a.body, "result", "tools").([]any)
+	for _, x := range l {
+		if at(x, "annotations", "readOnlyHint") != true || at(x, "annotations", "openWorldHint") != true || at(x, "title") == nil || at(x, "title") != at(x, "annotations", "title") {
+			t.Error(x)
+		}
+		in := func(path ...any) any {
+			return at(x, append([]any{"inputSchema", "properties", "catalog", "properties"}, path...)...)
+		}
+		if in("filters", "properties", "categories", "description") != "food or books" || !strings.Contains(in("filters", "properties", "price", "description").(string), "JPY") {
+			t.Error(x)
+		}
+		if at(x, "name") == "search_catalog" && in("pagination", "properties", "limit", "maximum") == 6. {
+			seen++
+		}
+	}
+	if len(l) != 3 || seen != 1 {
+		t.Error(a.body)
+	}
+
+	for range 2 { // it is not kept: the program decides each time
+		a = send(t, s, "/ucp/catalog/search", `{"query":"tea"}`, "UCP-Agent", `profile="https://bot.example/x"`)
+		if a.status != 422 || at(a.body, "code") != "not_a_friend" || at(a.body, "content") != "we do not know you" {
+			t.Error(a)
+		}
+	}
+	if m := tool(t, s, "https://bot.example/x", "search_catalog", `{"query":"tea"}`); m.status != 422 || at(m.body, "error", "code") != -32001. || at(m.body, "error", "data", "code") != "not_a_friend" {
+		t.Error(m)
+	}
+	if m := tool(t, s, "https://bot.example/many", "search_catalog", `{"query":"tea"}`); m.status != 429 || at(m.body, "error", "code") != -32000. || m.header.Get("Retry-After") != "7" {
+		t.Error(m)
+	}
+	if refused != 4 {
+		t.Error(refused)
+	}
+}
+
+func TestHintsOfAnOperation(t *testing.T) {
+	no := false
+	s, _ := town(t, func(o *ucp.Options) {
+		op := ucp.Operation{Capability: ucp.Search, Method: "POST", Describe: func(spec.Voice) ucp.Description { return ucp.Description{Title: "New cart"} },
+			Do: func(context.Context, *ucp.Call) (map[string]any, error) { return nil, nil }}
+		silent := op
+		silent.Tool, silent.Path = "silent", "/silent"
+		op.Tool, op.Path, op.Destructive, op.OpenWorld, op.Idempotent = "new_cart", "/new", &no, &no, true
+		o.Operations = []ucp.Operation{op, silent}
+	})
+	a := send(t, s, "/ucp/mcp", `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`)
+	l, _ := at(a.body, "result", "tools").([]any)
+	for _, x := range l {
+		hints, _ := at(x, "annotations").(obj)
+		_, said := hints["destructiveHint"]
+		switch at(x, "name") {
+		case "new_cart":
+			if at(x, "title") != "New cart" || hints["destructiveHint"] != false || hints["openWorldHint"] != false || hints["idempotentHint"] != true || hints["readOnlyHint"] != false {
+				t.Error(x)
+			}
+		case "silent":
+			if said || hints["openWorldHint"] != nil {
+				t.Error(x)
+			}
+		}
+	}
+	if len(l) != 5 {
+		t.Error(a.body)
 	}
 }
 

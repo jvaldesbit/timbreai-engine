@@ -171,7 +171,10 @@ type (
 		Price     string `json:"price"`
 		ListPrice string `json:"list_price"`
 		Available bool   `json:"available"`
-		Seller    string `json:"-"`
+		// Seller is the id of who sells it inside a shop that has several, for the calls to that shop. It is not a name.
+		Seller string `json:"-"`
+		// SellerName is who sells it, when it is not the shop itself and the shop says its name.
+		SellerName string `json:"seller_name,omitempty"`
 	}
 	Product struct {
 		Name        string      `json:"name"`
