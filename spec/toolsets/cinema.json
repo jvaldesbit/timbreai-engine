@@ -158,7 +158,7 @@
       },
       {
         "as": "close",
-        "let": "len(exact) > 0 ? take(exact, 1) : len(asked.movie) > 2 ? filter(movies, mentions(texts(.title, .original), asked.movie)) : []"
+        "let": "len(exact) > 0 ? take(exact, 1) : (len(asked.movie) > 2 || asked.movie matches '[^ -\u024f]') ? filter(movies, mentions(texts(.title, .original), asked.movie)) : []"
       },
       {
         "ask": "movie",

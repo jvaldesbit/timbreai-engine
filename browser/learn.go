@@ -10,14 +10,18 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/chromedp/cdproto/emulation"
 	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/chromedp"
 	"github.com/chromedp/chromedp/kb"
+	"golang.org/x/text/unicode/norm"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -488,24 +492,30 @@ var dull = map[string]bool{"inicio": true, "nosotros": true, "contacto": true, "
 	"cerrar": true, "home": true, "puntos": true, "credito": true, "tarjeta": true, "regalo": true, "regalos": true, "outlet": true, "sale": true, "marca": true,
 	"seleccionar": true, "opciones": true, "anadir": true, "alternar": true, "contenido": true, "promocion": true, "valorado": true}
 
-// pickWords takes the words a site repeats in its own links: what it sells, in its own terms.
+// pickWords takes the words a site repeats in its own links: what it sells, in its own terms. The ones that are not of
+// plain letters once folded are asked as the site writes them.
 func pickWords(labels []string, n int, host string) []string {
-	count, order := map[string]int{}, []string{}
+	count, order, written := map[string]int{}, []string{}, map[string]string{}
 	for _, l := range labels {
 		had := map[string]bool{}
-		if len(l) > 90 {
+		size := utf8.RuneCountInString(l)
+		if size > 90 {
 			continue
 		}
-		for _, f := range strings.FieldsFunc(spec.Fold(l), func(r rune) bool { return r < 'a' || r > 'z' }) {
-			if len(f) < 4 || len(f) > 14 || dull[f] || had[f] || strings.Contains(host, f) {
+		for _, w := range labelWords(l) {
+			f := spec.Fold(w)
+			if !telling(f) || dull[f] || had[f] || strings.Contains(host, f) {
 				continue
 			}
 			had[f] = true
 			if count[f] == 0 {
 				order = append(order, f)
+				if written[f] = f; strings.ContainsFunc(f, func(r rune) bool { return r >= utf8.RuneSelf }) {
+					written[f] = strings.ToLower(w)
+				}
 			}
 			count[f]++
-			if len(l) < 25 { // a short label is a category
+			if size < 25 { // a short label is a category
 				count[f]++
 			}
 		}
@@ -514,10 +524,62 @@ func pickWords(labels []string, n int, host string) []string {
 	out := []string{}
 	for _, f := range order {
 		if !slices.ContainsFunc(out, func(o string) bool { return stem(o) == stem(f) }) && len(out) < n {
-			out = append(out, f)
+			out = append(out, written[f])
 		}
 	}
 	return out
+}
+
+// labelWords parts a label into its words, without figures. A script without spaces is parted where the way of writing
+// changes, which in Japanese is often where a word does: 大阪の靴下 has 大阪 and 靴下.
+func labelWords(l string) (out []string) {
+	var word []rune
+	var of *unicode.RangeTable
+	end := func() {
+		if len(word) > 0 {
+			out = append(out, string(word))
+		}
+		word = nil
+	}
+	for _, r := range norm.NFC.String(l) {
+		if !words.Is(r) || unicode.IsDigit(r) {
+			end()
+			continue
+		}
+		in := of
+		if !unicode.IsMark(r) && r != 'ー' && r != 'ｰ' { // these belong to the letter before
+			in = nil
+			for _, t := range []*unicode.RangeTable{unicode.Han, unicode.Katakana, unicode.Hiragana, unicode.Hangul} {
+				if unicode.Is(t, r) {
+					in = t
+				}
+			}
+		}
+		if in != of {
+			end()
+		}
+		word, of = append(word, r), in
+	}
+	end()
+	return out
+}
+
+// telling tells whether a word is long enough to search with it, and not a whole sentence. How many letters that takes
+// depends on how much each one says in its script.
+func telling(w string) bool {
+	letters, least := 0, 2
+	for _, r := range w {
+		switch {
+		case unicode.IsMark(r):
+			continue
+		case unicode.In(r, unicode.Arabic, unicode.Hebrew, unicode.Katakana, unicode.Hiragana):
+			least = 3
+		case unicode.In(r, unicode.Latin, unicode.Greek, unicode.Cyrillic):
+			least = 4
+		}
+		letters++
+	}
+	return letters >= least && letters <= 14
 }
 
 const boxes = `const all=(r,o=[])=>{for(const e of r.querySelectorAll('*')){if(e.tagName==='INPUT')o.push(e);if(e.shadowRoot)all(e.shadowRoot,o)}return o};
@@ -537,4 +599,4 @@ if(!b||!shown(b[1]))return false;b[1].focus();b[1].click();b[1].focus();if(b[1].
 
 const whatIsTyped = `(()=>{let a=document.activeElement;while(a&&a.shadowRoot)a=a.shadowRoot.activeElement;return (a&&a.value)||''})()`
 
-const siteWords = `[...document.querySelectorAll('a[href],h2,h3')].map(e=>(e.innerText||e.getAttribute('title')||'').trim()).filter(t=>t.length>4&&t.length<90).slice(0,500)`
+const siteWords = `[...document.querySelectorAll('a[href],h2,h3')].map(e=>(e.innerText||e.getAttribute('title')||'').trim()).filter(t=>t.length>(/[^\u0000-\u024f]/.test(t)?1:4)&&t.length<90).slice(0,500)`

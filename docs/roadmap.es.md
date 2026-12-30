@@ -77,6 +77,7 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 - [x] Ajustes por motor y no variables de paquete: país, idioma, zona horaria, identidad del agente
 - [x] Categorías y ciudades como configuración, no como listas fijas
 - [ ] Precios con su moneda, y números escritos como los escribe cada país
+- [x] Buscar, comparar y escribir direcciones con textos en cualquier escritura
 - [ ] Direcciones y teléfonos por país
 - [ ] Las palabras que prueba el aprendiz de tiendas, en más idiomas que el español
 - [ ] Definiciones de ejemplo y pruebas con sitios de al menos cinco países
@@ -107,6 +108,10 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
   `mapping.Register`.
 - **El paquete `browser`** espera un servicio de navegador aparte para todo lo que vaya más allá de las formas
   rápidas de aprender una tienda. Ese servicio aún no está publicado.
+- **Páginas que no están en UTF-8.** No se lee su codificación (Shift_JIS, windows-1251, windows-1252…), así que se pierden sus
+  letras fuera de ASCII, y las búsquedas siempre se envían en UTF-8.
+- **Palabras pegadas.** En árabe y hebreo el artículo y algunas preposiciones son parte de la palabra: `قاهرة` no encuentra
+  `القاهرة`. Tampoco `Muenchen` encuentra `München`.
 - **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee cuatro.
 - **Tiendanube solo tiene búsqueda y productos.** Faltan las categorías y el carrito, una búsqueda da la primera página de
   resultados, y de una tienda que vende en varios países solo se lee el principal.

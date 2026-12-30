@@ -7,10 +7,12 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"golang.org/x/text/currency"
 	"golang.org/x/text/language"
 
+	script "github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/mapping"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -27,7 +29,7 @@ func plainNames(f Field, table bool) (out []string) {
 		var parts []string
 		for _, x := range strings.Split(spec.Fold(s), ".") {
 			x = strings.Map(func(r rune) rune {
-				if (r < 'a' || r > 'z') && (r < '0' || r > '9') {
+				if !script.Is(r) {
 					return -1
 				}
 				return r
@@ -155,7 +157,7 @@ func (w writer) likely(x hintField, r Records, title Field) (best Field, ok bool
 				continue
 			}
 			n = 100 * f.distinct / f.Have
-			if len(f.Sample) > 90 {
+			if utf8.RuneCountInString(f.Sample) > 90 {
 				n /= 3
 			}
 			if r.Source.Format == "tables" {
@@ -229,7 +231,7 @@ func (w writer) write(f Field, as string) (out, note string, ok bool) {
 			return "", "", false
 		}
 		s := plainText(f)
-		if as == "long" && slices.ContainsFunc(f.values, func(v string) bool { return len(v) > longText }) {
+		if as == "long" && slices.ContainsFunc(f.values, func(v string) bool { return utf8.RuneCountInString(v) > longText }) {
 			s = fmt.Sprintf("cut(%s, %d)", s, longText)
 		}
 		return s, "", true

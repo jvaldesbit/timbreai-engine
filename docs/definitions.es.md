@@ -80,6 +80,12 @@ lo fija su archivo de herramientas.
   `day`, `hour`, `money` y `amount` siguen la zona y el país del motor. `money(x.price, x.currency)` escribe el código de una
   moneda que no es la de ese país.
   Agrega las tuyas con `mapping.Register`.
+- **Textos en cualquier escritura.** `fold` escribe un texto como la gente lo busca: en minúsculas, sin tildes, `ł` como `l`,
+  `ß` como `ss`, los dígitos de cualquier escritura como 0-9. Conserva las marcas que hacen otra letra: `が` no es `か`. `slug`
+  conserva las letras de toda escritura (`大阪 店舗` es `大阪-店舗`), y `key` sigue aceptando solo `a-z`, `0-9` y `-`. `mentions` busca
+  palabras que empiecen como las pedidas. En chino, japonés, coreano, tailandés, lao, jemer y birmano las acepta en cualquier
+  parte del texto, así que puede encontrar una palabra dentro de otra más larga. En un patrón, `\w` y `\b` solo conocen
+  letras latinas: escribe `\p{L}`.
 
 ## Un archivo de herramientas
 

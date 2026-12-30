@@ -278,6 +278,15 @@ func TestPricesAsPeopleWriteThem(t *testing.T) {
 }
 
 // The figures of a site are read its own way in any country, and the country decides the ones that say nothing.
+func TestAnAddressInAnotherScript(t *testing.T) {
+	page := `<title>カップ</title><table><tr><th>Product</th><th>Price</th></tr><tr><td>赤いカップ</td><td>900</td></tr><tr><td>青いカップ</td><td>800</td></tr></table>`
+	at := "/c/%E3%82%AB%E3%83%83%E3%83%97"
+	_, d, data := proposed(t, serve(t, map[string]string{at: page}), "https://mugs.example"+at, "browse_category", map[string]string{"category": "カップ"})
+	if got := d.Definition.Reads["goods"][0].Request.URL; got != "https://mugs.example/c/{category}" || len(data["items"].([]any)) != 2 {
+		t.Error(got, data)
+	}
+}
+
 func TestADraftIsForOneEngine(t *testing.T) {
 	page := func(a, b string) map[string]string {
 		return map[string]string{"/": `<title>Rare plants</title><table><tr><th>Product</th><th>Price</th></tr><tr><td>One thing</td><td>` + a + `</td></tr><tr><td>Another</td><td>` + b + `</td></tr></table>`}

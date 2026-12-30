@@ -80,6 +80,11 @@ is set by its toolset.
   `day`, `hour`, `money` and `amount` follow the zone and the country of the engine. `money(x.price, x.currency)` writes the
   code of a currency that is not the one of that country.
   Add yours with `mapping.Register`.
+- **Texts in any script.** `fold` writes a text as people search it: lower case, without accents, `ł` as `l`, `ß` as `ss`,
+  the digits of any script as 0-9. It keeps the marks that make another letter: `が` is not `か`. `slug` keeps the letters of
+  every script (`大阪 店舗` is `大阪-店舗`), and `key` still takes only `a-z`, `0-9` and `-`. `mentions` looks for words that start like
+  the ones asked for. In Chinese, Japanese, Korean, Thai, Lao, Khmer and Burmese it takes them anywhere in the text, so it
+  can find a word inside a longer one. In a pattern, `\w` and `\b` only know Latin letters: write `\p{L}`.
 
 ## A toolset
 

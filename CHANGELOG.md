@@ -4,6 +4,23 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+Texts work in any script, not only in Latin letters:
+
+- `mentions`, `mentionsAll`, `mentionsWhole`, `singular` and `slug` ignored every letter outside `a-z`: looking for 大阪 or
+  Москва gave every row. They now know the words of all scripts. In the ones without spaces between words (Chinese, Japanese,
+  Thai, Lao, Khmer, Burmese), and in Korean, a word can be anywhere in the text. In scripts other than the Latin one, a short
+  word decides when nothing else is asked.
+- `spec.Fold` keeps the marks that make another letter (が, й, the vowels of Hindi and Thai) and still leaves out accents and the
+  vowels of Arabic and Hebrew. It writes `ł` as `l`, `ß` as `ss`, `ø` as `o`, `æ` as `ae`, `ı` as `i`, wide characters as the usual ones
+  and the digits of any script as 0-9, and leaves out what is not seen, like a soft hyphen. **If you keep folded texts, fold
+  them again**: the ones in Spanish or English do not change, unless they have one of those characters.
+- `spec.Cut`, new, `spec.Truncate` and `cut` no longer leave a letter without its marks, or half an emoji.
+- `browser`: the words to try come from labels in any script, results are told to be about a word without cutting its letters
+  in half, and a title in a script that needs no spaces is a title. Labels and titles are measured in characters, not in
+  bytes. `ProductPages` takes names and slugs with any letters, escaped.
+- `scan`: the name of a column keeps its letters in any script, and an address like `/c/カップ` gives its last part as a category.
+- The toolsets `cinema` and `procedures` search with a name of two characters when it is not in Latin letters.
+
 ## 0.6.0 — 2026-12-30
 
 Each engine has its own settings, so two of them can serve different countries in one program (#3, #4, #12):

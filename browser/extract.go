@@ -9,10 +9,13 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/net/html"
 	"golang.org/x/text/language"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -116,18 +119,21 @@ func units(v, digits any, s string) string {
 // "/product/{pid}/{slug}". It is empty: fill it before the engine is made.
 var ProductPages = map[string]string{}
 
-var notSlug = regexp.MustCompile(`[^a-z0-9]+`)
+// readable tells whether a name can be a piece of an address, once escaped.
+func readable(s string) bool {
+	return s != "" && len(s) <= 600 && !strings.ContainsFunc(s, func(r rune) bool { return r != '-' && r != '_' && !words.Is(r) })
+}
 
 var plainName = regexp.MustCompile(`^[A-Za-z0-9_-]{1,200}$`)
 
 func productPage(base *url.URL, o node) string {
 	path, ok := ProductPages[spec.BareDomain(base.Hostname())]
 	pid := first(text(o["pid"]), text(o["productId"]), text(o["id"]))
-	slug := first(text(o["slug"]), strings.Trim(notSlug.ReplaceAllString(spec.Fold(first(text(o["displayName"]), text(o["productName"]))), "-"), "-"))
-	if !ok || !plainName.MatchString(slug) || !plainName.MatchString(pid) {
+	slug := first(text(o["slug"]), words.Slug(first(text(o["displayName"]), text(o["productName"]))))
+	if !ok || !readable(slug) || !plainName.MatchString(pid) {
 		return ""
 	}
-	return "https://" + base.Host + strings.NewReplacer("{slug}", slug, "{pid}", pid).Replace(path)
+	return "https://" + base.Host + strings.NewReplacer("{slug}", url.PathEscape(slug), "{pid}", pid).Replace(path)
 }
 
 // price looks one or two levels down, where shops keep it.
@@ -271,7 +277,7 @@ func toItem(base *url.URL, v any, country string) (spec.ResultItem, bool) {
 		return spec.ResultItem{}, false
 	}
 	it := spec.ResultItem{Title: t, Price: price(o, country, 4), Currency: text(pick(o, coinKeys)), Image: picture(base, o, 1)}
-	if len(it.Currency) > 5 {
+	if utf8.RuneCountInString(it.Currency) > 5 {
 		it.Currency = ""
 	}
 	if raw := text(pick(o, linkKeys[:9])); raw != "" { // a bare slug does not say where the page is
@@ -422,6 +428,21 @@ func inner(n *html.Node) string {
 	return spec.CleanLine(b.String())
 }
 
+// titled tells whether the text of a link can be the name of a thing and not a button or a section. Scripts that say it in
+// a few characters need no space.
+func titled(s string) bool {
+	if words.Compact(s) {
+		letters := 0
+		for _, r := range s {
+			if words.Is(r) && !unicode.IsMark(r) {
+				letters++
+			}
+		}
+		return letters >= 4
+	}
+	return utf8.RuneCountInString(s) >= 8 && strings.Contains(s, " ")
+}
+
 // card is a link to a thing: its title and, close by, its price.
 func card(base *url.URL, a *html.Node) (spec.ResultItem, bool) {
 	u, err := base.Parse(strings.TrimSpace(attr(a, "href")))
@@ -430,12 +451,12 @@ func card(base *url.URL, a *html.Node) (spec.ResultItem, bool) {
 	}
 	u.Fragment = ""
 	t := first(attr(a, "title"), attr(a, "aria-label"), inner(a))
-	if len(t) < 8 || !strings.Contains(t, " ") {
+	if !titled(t) {
 		return spec.ResultItem{}, false
 	}
 	it := spec.ResultItem{Title: spec.Truncate(spec.CleanLine(t), 200), URL: u.String()}
 	for n, up := a, 0; n != nil && up < 4 && it.Price == ""; n, up = n.Parent, up+1 {
-		if s := inner(n); len(s) < 600 {
+		if s := inner(n); utf8.RuneCountInString(s) < 600 {
 			it.Price = amount(money.FindString(s))
 			if it.Image == "" {
 				it.Image = shown(base, n)
@@ -485,9 +506,14 @@ func items(base *url.URL, body []byte, country string) []spec.ResultItem {
 	return fromHTML(base, body, country)
 }
 
+// stem is a word without the ending that changes in the plural, where words have one.
 func stem(w string) string {
 	w = spec.Fold(w)
-	return w[:min(len(w), max(4, len(w)-2))]
+	if words.Compact(w) {
+		return w
+	}
+	r := []rune(w)
+	return string(r[:min(len(r), max(4, len(r)-2))])
 }
 
 // about counts the results that mention the word: what tells an answer from a page that ignores the question.

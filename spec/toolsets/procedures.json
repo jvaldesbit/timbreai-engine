@@ -57,7 +57,7 @@
       },
       {
         "as": "like",
-        "let": "len(asked.procedure) > 2 && !(asked.procedure contains '://') ? filter(list, mentions(.name, asked.procedure)) : []"
+        "let": "(len(asked.procedure) > 2 || asked.procedure matches '[^ -\u024f]') && !(asked.procedure contains '://') ? filter(list, mentions(.name, asked.procedure)) : []"
       },
       {
         "as": "found",
