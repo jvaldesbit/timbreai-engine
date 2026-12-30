@@ -87,7 +87,7 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 	// Navigate only starts the visit: many pages never finish loading, and there is no need to wait for that.
 	if res, err := chromedp.Call(tab, page.Navigate, page.NavigateParams{URL: site}); err != nil {
 		return out, err
-	} else if res.ErrorText != "" {
+	} else if !opened(res.ErrorText) {
 		return out, fmt.Errorf("the page did not open: %s", res.ErrorText)
 	}
 	box := false
@@ -162,11 +162,20 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 	return out, ErrNoCall
 }
 
-// identify adds our name to the browser's.
+// opened is whether the visit started. A browser with its whole interface calls an answer like 403 with nothing
+// in it a failure to open: the site did answer, and what it said is read from the answer itself.
+func opened(text string) bool {
+	return text == "" || text == "net::ERR_HTTP_RESPONSE_CODE_FAILURE"
+}
+
+// identify adds our name to the browser's, on a page of a browser that was started without it.
 func identify(tab context.Context) error {
 	agent, err := chromedp.Run(tab, chromedp.Evaluate[string]("navigator.userAgent"))
 	if err != nil {
 		return err
+	}
+	if strings.Contains(agent, fetch.UserAgent) {
+		return nil
 	}
 	_, err = chromedp.Call(tab, emulation.SetUserAgentOverride, emulation.SetUserAgentOverrideParams{UserAgent: agent + " " + fetch.UserAgent})
 	return err

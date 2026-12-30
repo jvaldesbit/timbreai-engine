@@ -4,6 +4,13 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.5.1 — 2026-12-30
+
+- `browser`: the engine's name is now on every request of the browser, not only on those of the page. With the full
+  Chrome, requests the browser makes on its own, like the icon of a site, went out without it (#19).
+- `browser`: an answer like 403 with nothing in it is `ErrRefused` with the full Chrome too, where it was a page that
+  did not open (#19).
+
 ## 0.5.0 — 2026-12-30
 
 - A JSON Schema for definitions, `schemas/definition.schema.json`, for completion and structural checks in an editor.

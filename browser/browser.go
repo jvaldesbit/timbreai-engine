@@ -4,9 +4,13 @@ import (
 	"context"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 
+	cdpbrowser "github.com/chromedp/cdproto/browser"
+	"github.com/chromedp/cdproto/cdp"
 	"github.com/chromedp/chromedp"
+	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -51,7 +55,19 @@ func (l Learner) open(ctx context.Context, path string, more []chromedp.ExecAllo
 	if path != "" {
 		opts = append(opts, chromedp.ExecPath(path))
 	}
-	alloc, stop := chromedp.NewExecAllocator(ctx, append(opts, more...)...)
+	opts = append(opts, more...)
+	name, known := names.Load(path)
+	if !known {
+		// The name a browser gives is only known once it runs: the first time, one is started to ask.
+		agent, err := ownName(ctx, opts)
+		if err != nil {
+			return err
+		}
+		name, _ = names.LoadOrStore(path, agent+" "+fetch.UserAgent)
+	}
+	// The name goes in at the start, for the whole browser: what is set on a page does not reach what a browser
+	// asks for on its own, like the icon of a site.
+	alloc, stop := chromedp.NewExecAllocator(ctx, append(opts, chromedp.UserAgent(name.(string)))...)
 	defer stop()
 	root, shut := chromedp.NewContext(alloc)
 	defer shut()
@@ -60,4 +76,23 @@ func (l Learner) open(ctx context.Context, path string, more []chromedp.ExecAllo
 	}
 	l.Browser = root
 	return do(l)
+}
+
+// names keeps, for each browser by its path, how it names itself with our name added.
+var names sync.Map
+
+// ownName starts the browser only to learn how it names itself.
+func ownName(ctx context.Context, opts []chromedp.ExecAllocatorOption) (string, error) {
+	alloc, stop := chromedp.NewExecAllocator(ctx, opts...)
+	defer stop()
+	root, shut := chromedp.NewContext(alloc)
+	defer shut()
+	if err := chromedp.Do(root); err != nil {
+		return "", err
+	}
+	res, err := chromedp.Call(root, cdpbrowser.GetVersion, cdp.Empty{})
+	if err != nil {
+		return "", err
+	}
+	return res.UserAgent, nil
 }

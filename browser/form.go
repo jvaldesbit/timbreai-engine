@@ -90,7 +90,7 @@ func (l Learner) enter(ctx context.Context, at string) (*Page, func(), error) {
 	}
 	if err == nil {
 		res, failed := chromedp.Call(tab, page.Navigate, page.NavigateParams{URL: at})
-		if err = failed; err == nil && res.ErrorText != "" {
+		if err = failed; err == nil && !opened(res.ErrorText) {
 			err = fmt.Errorf("%w: %s", ErrUnreachable, res.ErrorText)
 		}
 	}
