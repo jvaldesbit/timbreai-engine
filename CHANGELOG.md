@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-30
+
 Every price has a currency, and every site its own way of writing numbers:
 
 - A definition takes `country`, `currency` and `channel`, all optional. The first two say how the site writes its prices, which
