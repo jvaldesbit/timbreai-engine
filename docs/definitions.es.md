@@ -45,7 +45,7 @@ lo fija su archivo de herramientas.
 |---|---|
 | `when` | La consulta solo se hace si se cumple |
 | `request` | `url` y, si es POST, `body`. La respuesta se llama `root`. Sin ella, las filas salen de lo que la herramienta recibió, como el enlace de una página de rastreo |
-| `request.format` | `json` si no se dice; `script` y `next` sacan los datos incrustados en la página; `html` con `marks` toma lo que escoge cada selector CSS; `lines` toma el texto de la página, línea por línea |
+| `request.format` | `json` si no se dice; `script`, `state` y `next` sacan los datos incrustados en la página, y `key` dice cuáles; `jsonld` y `microdata` sacan lo que la página describe con schema.org; `tables` saca sus tablas; `html` con `marks` toma lo que escoge cada selector CSS; `lines` toma el texto de la página, línea por línea |
 | `request.watch` | Para páginas que solo muestran sus datos en un navegador: se abre como cualquier visitante y se escuchan sus consultas. Necesita `engine.WithWatcher` |
 | `absent` | `true` si una página que no existe significa «no hay», como una ruta que la transportadora no cubre |
 | `also` | Hasta 3 consultas más, cada una con nombre (`as`); `optional` si puede fallar |
@@ -54,6 +54,19 @@ lo fija su archivo de herramientas.
 | `where` | Condiciones que debe cumplir una fila |
 | `detail` | Una consulta más por fila, hasta 40 |
 | `fields` | Campo → expresión |
+
+### Datos dentro de una página
+
+| `format` | `key` | `root` |
+|---|---|---|
+| `script` | El `id` del `<script>`, o un atributo suyo cuando no tiene id: `script[data-list]` | Su JSON |
+| `state` | La variable que llena un script: `__STATE__` para `window.__STATE__ = {…}` | Su JSON. Solo JSON puro, o `JSON.parse("…")` |
+| `next` | El nombre de una lista de lo que envía una página de Next.js | Esa lista |
+| `jsonld` | | Cada cosa que la página describe, una por una, también las que están dentro de un grafo o una lista. `x['@type']` siempre es una lista de nombres cortos: `'Event' in x['@type']` |
+| `microdata` | | Lo mismo, a partir de `itemscope` e `itemprop` |
+| `tables` | | Cada tabla: `title`, `columns` y `rows`. Una fila tiene `of` (sus celdas por columna: `y.of['Ciudad']`), `cells` y `links`, por posición |
+
+[`timbre scan`](scanning.es.md) dice cuáles de estos tiene una página.
 
 ## Cómo se escribe un valor
 
@@ -118,6 +131,7 @@ tu archivo en el editor para obtener autocompletado y comprobar la estructura.
 Usa `timbre check` para validar expresiones, dominios permitidos y reglas del conjunto de herramientas.
 
 ```sh
+timbre scan  https://mi-sitio.example/lista   # escribe un primer borrador a partir de una página, para revisar
 timbre check mi-sitio.json    # ¿está bien escrita?
 timbre try   mi-sitio.json    # lee el sitio real y dice qué respondió
 ```

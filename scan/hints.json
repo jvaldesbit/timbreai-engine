@@ -1,0 +1,86 @@
+{
+  "wrappers": ["node", "item", "attributes", "data", "fields", "properties", "document"],
+  "ignore": ["BreadcrumbList", "ItemList", "CollectionPage", "WebSite", "WebPage", "SearchAction", "ImageObject", "SiteNavigationElement", "WPHeader", "WPFooter", "ReadAction"],
+  "names": ["Organization", "WebSite", "Corporation", "Store", "LocalBusiness", "OnlineStore"],
+  "tracking": ["utm_", "gclid", "fbclid", "msclkid", "mc_cid", "mc_eid"],
+  "search": ["q", "query", "s", "search", "keyword", "keywords", "term", "text", "busca", "buscar", "search_query"],
+  "category": "services",
+  "hints": [
+    {
+      "read": "product",
+      "kind": "shop",
+      "address": "page",
+      "given": "product",
+      "tool": "get_product",
+      "one": true,
+      "types": ["Product", "ProductGroup"],
+      "fields": [
+        {"name": "name", "as": "text", "from": ["name", "title"], "need": true},
+        {"name": "url", "as": "link", "from": ["url", "offers.url"]},
+        {"name": "brand", "as": "text", "from": ["brand.name", "brand", "manufacturer.name", "vendor"]},
+        {"name": "description", "as": "long", "from": ["description"]},
+        {"name": "category", "as": "text", "from": ["category", "category.name"]},
+        {"name": "image", "as": "image", "from": ["image", "image.url", "image.contenturl"]},
+        {"name": "variants", "write": "[{id: texts($id), name: '', price: $price, list_price: '', available: $available}]", "need": true},
+        {"name": "id", "part": true, "as": "text", "from": ["sku", "productid", "mpn", "id"]},
+        {"name": "price", "part": true, "as": "price", "from": ["offers.price", "offers.lowprice", "offers.pricespecification.price", "price"], "need": true},
+        {"name": "available", "part": true, "as": "yes", "from": ["offers.availability", "offers.offers.availability"]}
+      ]
+    },
+    {
+      "read": "found",
+      "kind": "shop",
+      "address": "search",
+      "given": "query",
+      "tool": "search_site",
+      "types": ["Product", "ProductGroup"],
+      "fields": [
+        {"name": "title", "as": "text", "from": ["name", "title", "productname", "displayname", "nombre", "nome", "producto", "product"], "need": true},
+        {"name": "price", "as": "price", "from": ["offers.price", "offers.lowprice", "offers.pricespecification.price", "price", "saleprice", "sellingprice", "finalprice", "currentprice", "price.value", "price.amount", "price.current", "price.price", "price.sellingprice", "prices.price", "pricerange.minvariantprice.amount", "precio", "preco"], "need": true},
+        {"name": "url", "as": "link", "from": ["url", "offers.url", "link", "href", "producturl", "permalink", "canonicalurl", "path"]},
+        {"name": "currency", "as": "text", "from": ["offers.pricecurrency", "offers.pricespecification.pricecurrency", "currency", "pricecurrency", "currencycode", "price.currency", "price.currencycode", "pricerange.minvariantprice.currencycode"]},
+        {"name": "description", "as": "long", "from": ["description", "shortdescription", "descripcion"]},
+        {"name": "image", "as": "image", "from": ["image", "image.url", "image.src", "image.contenturl", "images", "images.url", "images.src", "imageurl", "featuredimage.url", "thumbnail", "thumbnailurl"]},
+        {"name": "available", "as": "yes", "from": ["offers.availability", "available", "instock", "isavailable", "availableforsale"]}
+      ]
+    },
+    {
+      "read": "goods",
+      "kind": "shop",
+      "like": "found",
+      "address": "part",
+      "given": "category",
+      "tool": "browse_category",
+      "beside": {"categories": {"each": ["[{id: $value, name: $title}] as c"], "fields": {"id": "c.id", "name": "c.name"}}}
+    },
+    {
+      "read": "places",
+      "kind": "places",
+      "tool": "find_offices",
+      "types": ["Place", "LocalBusiness", "Store", "Restaurant", "BankOrCreditUnion", "GovernmentOffice", "Library", "Hospital", "Pharmacy", "PostOffice", "AutoRepair", "Hotel", "MedicalClinic", "Museum", "CivicStructure"],
+      "fields": [
+        {"name": "name", "as": "text", "from": ["name", "title", "storename", "branch", "branchname", "office", "nombre", "sede", "oficina", "sucursal", "tienda", "nome", "loja"], "need": true},
+        {"name": "address", "as": "text", "from": ["address", "streetaddress", "address1", "street", "direccion", "endereco"], "join": ["address.streetaddress", "address.addresslocality", "address.addressregion"], "need": true},
+        {"name": "area", "as": "text", "from": ["address.addresslocality", "city", "address.city", "area", "region", "neighborhood", "ciudad", "municipio", "barrio", "cidade"]},
+        {"name": "hours", "as": "text", "from": ["openinghours", "hours", "schedule", "horario", "horarios"]},
+        {"name": "phone", "as": "text", "from": ["telephone", "phone", "phonenumber", "telefono", "telefone"]},
+        {"name": "lat", "as": "number", "from": ["geo.latitude", "latitude", "lat", "location.lat", "coordinates.lat", "coordinates.latitude", "position.lat"]},
+        {"name": "lng", "as": "number", "from": ["geo.longitude", "longitude", "lng", "lon", "location.lng", "coordinates.lng", "coordinates.longitude", "position.lng"]},
+        {"name": "url", "as": "link", "from": ["url", "link", "href"]}
+      ]
+    },
+    {
+      "read": "records",
+      "kind": "",
+      "tool": "find_records",
+      "fields": [
+        {"name": "title", "as": "text", "from": ["name", "title", "headline", "label", "displayname", "fullname", "question", "nombre", "titulo", "nome"], "any": true, "need": true},
+        {"name": "url", "as": "link", "from": ["url", "link", "href", "permalink", "canonicalurl", "path"], "any": true},
+        {"name": "image", "as": "image", "from": ["image", "image.url", "image.src", "image.contenturl", "imageurl", "thumbnail", "thumbnailurl"]},
+        {"name": "summary", "as": "long", "from": ["description", "summary", "excerpt", "abstract", "acceptedanswer.text", "descripcion", "resumen"]},
+        {"name": "date", "as": "text", "from": ["datepublished", "startdate", "date", "publishedat", "published", "createdat", "fecha", "data"]},
+        {"name": "details", "rest": true}
+      ]
+    }
+  ]
+}

@@ -17,7 +17,7 @@ Each engine has its own settings, so two of them can serve different countries i
   `amount` write and read numbers as its country does, with its currency sign, and cents when there are some. `money` takes
   the currency as a second value: `money(12.5, 'USD')` is `USD 12,50` in Colombia.
 - `spec`: `CitiesOf`, `ToolsOf`, `Settings.City` and `Platform.ReadsWith`.
-- `timbre serve`, `check` and `try` take `-country`, `-language`, `-timezone`, `-agent`, `-ucp-profile` and `-categories`.
+- `timbre serve`, `scan`, `check` and `try` take `-country`, `-language`, `-timezone`, `-agent`, `-ucp-profile` and `-categories`.
 
 How to move from 0.5:
 
@@ -41,6 +41,15 @@ Also:
   request to the search page of the shop.
 - `spec`: `Recipe.Platform` names the platform of a site when the address of its search is too common to tell. A platform
   file can leave `matches` empty.
+- `scan`, a new package, and `timbre scan ADDRESS`: from one page, says which rows of data it publishes and where each field
+  is, and writes a draft of the definition that reads them, with what it guessed. The draft passes `timbre check` and is
+  tried on that same page. Nothing puts it to use: a person reviews it. See [docs/scanning.md](docs/scanning.md).
+  It works with the settings and the toolsets of an engine, and takes the flags of `check` and `try`.
+- `Engine.Toolsets` gives the toolsets of an engine, as `Core.Toolsets` does.
+- `mapping`: new page formats for a definition: `state` (JSON left in a variable), `jsonld`, `microdata` and `tables`.
+  `script` also takes `script[attribute]` as its key, for a script that has no id.
+- `mapping`: `Sources` lists the ways to read the data a page carries, and `ReadPage` reads one.
+- A toolset for any list or table, `records`, with the tool `find_records`.
 
 ## 0.5.1 — 2026-12-30
 

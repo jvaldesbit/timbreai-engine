@@ -45,7 +45,7 @@ is set by its toolset.
 |---|---|
 | `when` | The request is only made when this holds |
 | `request` | `url` and, for a POST, `body`. The answer is called `root`. Without it, the rows come from what the tool was given, such as the link of a tracking page |
-| `request.format` | `json` by default; `script` and `next` take data embedded in the page; `html` with `marks` takes what each CSS selector picks; `lines` takes the text of the page, line by line |
+| `request.format` | `json` by default; `script`, `state` and `next` take data embedded in the page, and `key` says which; `jsonld` and `microdata` take what the page describes with schema.org; `tables` takes its tables; `html` with `marks` takes what each CSS selector picks; `lines` takes the text of the page, line by line |
 | `request.watch` | For pages that only show their data in a browser: the page is opened as any visitor and its requests are listened to. Needs `engine.WithWatcher` |
 | `absent` | `true` when a missing page means "there is none", such as a route a carrier does not cover |
 | `also` | Up to 3 more requests, each with a name (`as`); `optional` if it may fail |
@@ -54,6 +54,19 @@ is set by its toolset.
 | `where` | Conditions a row must meet |
 | `detail` | One more request for each row, up to 40 |
 | `fields` | Field → expression |
+
+### Data inside a page
+
+| `format` | `key` | `root` |
+|---|---|---|
+| `script` | The `id` of the `<script>`, or an attribute it has when it has no id: `script[data-list]` | Its JSON |
+| `state` | The variable a script fills: `__STATE__` for `window.__STATE__ = {…}` | Its JSON. Only plain JSON, or `JSON.parse("…")` |
+| `next` | The name of a list in what a Next.js page pushes | That list |
+| `jsonld` | | Each thing the page describes, one by one, also the ones inside a graph or a list. `x['@type']` is always a list of short names: `'Event' in x['@type']` |
+| `microdata` | | The same, from `itemscope` and `itemprop` |
+| `tables` | | Each table: `title`, `columns` and `rows`. A row has `of` (its cells by column: `y.of['City']`), `cells` and `links`, by position |
+
+[`timbre scan`](scanning.md) tells which of these a page has.
 
 ## Writing a value
 
@@ -116,6 +129,7 @@ your file in your editor to get completion and structural checks. Use
 `timbre check` to validate expressions, allowed hosts and toolset rules.
 
 ```sh
+timbre scan  https://my-site.example/list   # write a first draft from a page, to review
 timbre check my-site.json    # well written?
 timbre try   my-site.json    # reads the real site and says what answered
 ```

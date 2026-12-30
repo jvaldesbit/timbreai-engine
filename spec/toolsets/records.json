@@ -1,0 +1,101 @@
+{
+  "kind": "records",
+  "rank": 20,
+  "reads": {
+    "records": {
+      "fields": ["title", "url", "image", "summary", "date", "details"],
+      "need": ["title"]
+    }
+  },
+  "tools": [
+    {
+      "name": "find_records",
+      "title": "Find records",
+      "description": "The rows of a list or a table that this site publishes, each with its title and its details by name.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "query",
+          "label": "Words to look for",
+          "type": "text",
+          "required": false,
+          "description": "Only the rows that have all of these words. Without it, all of them",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "records",
+          "type": "list",
+          "fields": [
+            {"name": "title", "type": "text"},
+            {"name": "url", "type": "text"},
+            {"name": "image", "type": "text"},
+            {"name": "summary", "type": "text"},
+            {"name": "date", "type": "text"},
+            {
+              "name": "details",
+              "type": "list",
+              "fields": [
+                {"name": "name", "type": "text"},
+                {"name": "value", "type": "text"}
+              ]
+            }
+          ]
+        },
+        {"name": "total", "type": "number"}
+      ],
+      "ways": [
+        {
+          "steps": [
+            {"as": "rows", "read": "records"},
+            {"ask": "-", "when": "len(rows) == 0"},
+            {
+              "as": "all",
+              "let": "map(rows, let r = #; {title: r.title, url: r.url, image: r.image, summary: r.summary, date: r.date, details: filter(map(r.details ?? [], ({name: .name, value: texts(.value)})), .value != '')})"
+            },
+            {
+              "as": "found",
+              "let": "filter(all, mentionsAll(texts(.title, .summary, .date, join(map(.details, .value), ' ')), asked.query))"
+            }
+          ],
+          "message": [
+            {"when": "len(found) == 0", "say": "None of the {len(all)} rows has those words: ask with fewer, or without query."},
+            {"when": "len(found) > 50", "say": "These are 50 of {len(found)}: use query to see the others."},
+            {"say": "{site.note}"}
+          ],
+          "return": {
+            "records": "take(found, 50)",
+            "total": "len(found)"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Buscar en una lista",
+          "text": "Las filas de una lista o una tabla que el sitio publica, cada una con sus datos.",
+          "job": "Buscar en una lista",
+          "fields": {"query": "Palabras"},
+          "help": {"query": "Solo las filas que las tienen todas. Es opcional"}
+        },
+        "en": {
+          "title": "Look in a list",
+          "text": "The rows of a list or a table that the site publishes, each one with its details.",
+          "job": "Look in a list",
+          "fields": {"query": "Words"},
+          "help": {"query": "Only the rows that have all of them. Optional"}
+        }
+      },
+      "show": [
+        {
+          "each": "data.records",
+          "title": "x.title",
+          "detail": "join(map(take(x.details, 6), .name + ': ' + .value), ' · ')",
+          "side": "x.date",
+          "href": "x.url"
+        }
+      ]
+    }
+  ]
+}

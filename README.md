@@ -157,6 +157,7 @@ timbre serve -dir ./definitions            # MCP at http://127.0.0.1:8080/mcp
 timbre serve -dir ./definitions -domain acme.com   # also the Poppy document
 timbre serve -country MX -language es -timezone America/Mexico_City   # who asks, and from where
 timbre detect www.some-shop.com            # what is it built with? can it be read as it is?
+timbre scan https://www.some-site.com/list # which data does this page publish? write a draft definition
 ```
 
 ## Where it is going
@@ -173,6 +174,10 @@ It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tienda
 four. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
 [roadmap](docs/roadmap.md) says what is done, what is next and where help is wanted.
 
+For a page nobody described, `timbre scan` finds the data in it (embedded JSON, JSON-LD, microdata, tables) and writes a
+draft of the definition, with notes on what is a guess. A person reviews it: nothing is put to use on its own. See
+[Scanning a page](docs/scanning.md).
+
 ## What comes with it
 
 | Toolset | Tools |
@@ -185,13 +190,14 @@ four. Platforms, industries and countries all grow as data, so each one is a JSO
 | `places` | `find_offices` |
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |
+| `records` | `find_records`, for any list or table |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce** and
 **Tiendanube / Nuvemshop**. The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
 the platform allows it.
 
-Page formats a definition can read: JSON, data embedded in a page (`script`, `next`), HTML with CSS selectors (`html`)
-and plain text line by line (`lines`).
+Page formats a definition can read: JSON, data embedded in a page (`script`, `state`, `next`), structured data (`jsonld`,
+`microdata`), tables (`tables`), HTML with CSS selectors (`html`) and plain text line by line (`lines`).
 
 ## Extend it
 
@@ -228,6 +234,7 @@ does not get around blocks or CAPTCHAs, and it will not be made to.
 ## Documentation
 
 - [Writing definitions](docs/definitions.md)
+- [Scanning a page nobody described](docs/scanning.md)
 - [Extending the engine](docs/extending.md)
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)

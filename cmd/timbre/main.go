@@ -3,8 +3,9 @@
 //	timbre serve -dir ./definitions -addr :8080
 //	timbre check ./definitions/*.json
 //	timbre try   ./definitions/example.com.json
+//	timbre scan  -o draft.json https://www.example.com/list
 //
-// The three take flags that say who asks and from where, before the files: -country, -language, -timezone, -agent,
+// The four take flags that say who asks and from where, before the files: -country, -language, -timezone, -agent,
 // -ucp-profile and -categories.
 package main
 
@@ -89,6 +90,19 @@ func main() {
 				fmt.Printf("%s: %s [%s]%s\n", site, m.Name, m.Kind, note)
 			}
 		}
+	case "scan":
+		f := flag.NewFlagSet("scan", flag.ExitOnError)
+		out := f.String("o", "", "file to write the draft in; it must not exist")
+		use := f.Int("use", 0, "number of the rows to write the draft from, as they are listed; without it, the best ones")
+		whole := f.Bool("json", false, "print everything as JSON")
+		e := start(f)
+		if f.NArg() != 1 {
+			usage()
+		}
+		if err := scanPage(e, f.Arg(0), *out, *use, *whole); err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v\n", f.Arg(0), err)
+			os.Exit(1)
+		}
 	case "check":
 		f := flag.NewFlagSet("check", flag.ExitOnError)
 		e := start(f)
@@ -167,7 +181,7 @@ func read(files []string) (out []spec.Definition) {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | detect SITE... | check FILE... | try FILE... | version")
-	fmt.Fprintln(os.Stderr, "serve, check and try also take -country, -language, -timezone, -agent, -ucp-profile and -categories")
+	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | detect SITE... | scan [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
+	fmt.Fprintln(os.Stderr, "serve, scan, check and try also take -country, -language, -timezone, -agent, -ucp-profile and -categories")
 	os.Exit(2)
 }

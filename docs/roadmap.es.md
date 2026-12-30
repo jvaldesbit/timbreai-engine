@@ -56,6 +56,7 @@ El motor reconoce un sistema con `detect`, y lo lee cuando tiene su archivo de p
 | Sedes y oficinas | `places` | ✅ |
 | Talleres de carros | `workshops` | ✅ |
 | Precios mayoristas | `wholesale` | ✅ |
+| Cualquier lista o tabla, sin importar el tema | `records` | ✅ |
 | Farmacias | disponibilidad por sede, farmacias de turno | planeado |
 | Supermercados | precio por tienda, horarios de entrega | planeado |
 | Planes móviles y chips (SIM) | planes, cobertura, precios | planeado |
@@ -84,8 +85,8 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 
 - [x] Decir con qué está hecho un sitio (`detect`, 0.3)
 - [x] Aprender el buscador de una tienda de una plataforma conocida
-- [ ] Encontrar solo los datos públicos de una página: JSON incrustado, datos estructurados, tablas
-- [ ] Proponer la definición de un sitio, para que una persona la revise
+- [x] Encontrar solo los datos públicos de una página: JSON incrustado, datos estructurados, tablas ([`scan`](scanning.es.md))
+- [x] Proponer la definición de un sitio, para que una persona la revise
 - [ ] Notar cuándo un sitio cambió y decir qué se rompió
 
 ## Protocolos

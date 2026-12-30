@@ -157,6 +157,7 @@ timbre serve -dir ./definitions            # MCP en http://127.0.0.1:8080/mcp
 timbre serve -dir ./definitions -domain acme.com   # también el documento Poppy
 timbre serve -country MX -language es -timezone America/Mexico_City   # quién pregunta y desde dónde
 timbre detect www.alguna-tienda.com        # ¿con qué está hecha? ¿se puede leer tal cual?
+timbre scan https://www.algun-sitio.com/lista # ¿qué datos publica esta página? escribe un borrador de definición
 ```
 
 ## Hacia dónde va
@@ -173,6 +174,10 @@ Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Ma
 plataformas, las industrias y los países crecen como datos, así que cada uno es un archivo JSON que alguien puede
 aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue y dónde se necesita ayuda.
 
+Para una página que nadie describió, `timbre scan` encuentra los datos que trae (JSON incrustado, JSON-LD, microdatos,
+tablas) y escribe un borrador de la definición, con notas sobre lo que es una suposición. Una persona lo revisa: nada se
+pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
+
 ## Qué trae
 
 | Tipo | Herramientas |
@@ -185,13 +190,15 @@ aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue
 | `places` (sedes) | `find_offices` |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
+| `records` (registros) | `find_records`, para cualquier lista o tabla |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce** y
 **Tiendanube / Nuvemshop**. El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
 plataforma lo permite.
 
-Formatos de página que una definición puede leer: JSON, datos incrustados en la página (`script`, `next`), HTML con
-selectores CSS (`html`) y texto línea por línea (`lines`).
+Formatos de página que una definición puede leer: JSON, datos incrustados en la página (`script`, `state`, `next`),
+datos estructurados (`jsonld`, `microdata`), tablas (`tables`), HTML con selectores CSS (`html`) y texto línea por línea
+(`lines`).
 
 ## Extenderlo
 
@@ -230,6 +237,7 @@ detiene y lo dice. No evade bloqueos ni CAPTCHAs, y no se va a modificar para ha
 ## Documentación
 
 - [Escribir definiciones](docs/definitions.es.md)
+- [Escanear una página que nadie describió](docs/scanning.es.md)
 - [Extender el motor](docs/extending.es.md)
 - [Arquitectura](docs/architecture.es.md)
 - [Hoja de ruta](docs/roadmap.es.md)

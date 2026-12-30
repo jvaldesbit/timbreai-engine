@@ -270,13 +270,17 @@ func (r request) watch(ctx context.Context, w World, page string, sc Scope) (any
 // format is how the text of an answer becomes something to name: root.
 //
 //	json    the answer itself
-//	script  the JSON a page carries in the <script> whose id is key
+//	script  the JSON a page carries in the <script> whose id is key, or that key selects: script[data-list]
+//	state   the JSON a page leaves in the variable called key, without window: window.KEY = {…}
 //	next    the lists called key that a page of Next.js carries, joined
+//	jsonld  the things a page describes in JSON-LD, one by one; "@type" is a list of short names
+//	microdata  the same, for a page that marks them with itemprop
+//	tables  its tables: {title, columns, rows}, and each row {cells, links, of}
 //	html    {text, rows}: the elements each mark selects
 //	lines   what the main part of a page says, line by line
 func format(r spec.DefinitionRequest) (read func([]byte) (any, error), page bool, err error) {
-	if (r.Format == "script" || r.Format == "next") != (r.Key != "") {
-		return nil, false, errors.New("key: script and next need it, and the others do not take it")
+	if (r.Format == "script" || r.Format == "state" || r.Format == "next") != (r.Key != "") {
+		return nil, false, errors.New("key: script, state and next need it, and the others do not take it")
 	}
 	if len(r.Marks) > 0 && r.Format != "html" {
 		return nil, false, errors.New("marks: only for html")
@@ -285,19 +289,16 @@ func format(r spec.DefinitionRequest) (read func([]byte) (any, error), page bool
 	case "", "json":
 		return func(raw []byte) (out any, err error) { return out, json.Unmarshal(raw, &out) }, false, nil
 	case "script":
-		return func(raw []byte) (any, error) {
-			doc, err := html.Parse(bytes.NewReader(raw))
-			if err != nil {
-				return nil, err
-			}
-			for n := range doc.Descendants() {
-				if n.Data == "script" && attribute(n, "id") == r.Key && n.FirstChild != nil {
-					var out any
-					return out, json.Unmarshal([]byte(n.FirstChild.Data), &out)
-				}
-			}
-			return nil, errors.New("the page does not carry it")
-		}, true, nil
+		read, err := scriptOf(r.Key)
+		return read, true, err
+	case "state":
+		return func(raw []byte) (any, error) { return stateOf(raw, r.Key) }, true, nil
+	case "jsonld":
+		return linkedData, true, nil
+	case "microdata":
+		return microdata, true, nil
+	case "tables":
+		return tablesOf, true, nil
 	case "next":
 		return func(raw []byte) (any, error) { return nextLists(raw, r.Key) }, true, nil
 	case "lines":
@@ -311,7 +312,7 @@ func format(r spec.DefinitionRequest) (read func([]byte) (any, error), page bool
 
 var pushed = regexp.MustCompile(`self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)`)
 
-func nextLists(raw []byte, key string) (any, error) {
+func pushedData(raw []byte) []byte {
 	var data bytes.Buffer
 	for _, m := range pushed.FindAllSubmatch(raw, -1) {
 		var s string
@@ -319,8 +320,12 @@ func nextLists(raw []byte, key string) (any, error) {
 			data.WriteString(s)
 		}
 	}
+	return data.Bytes()
+}
+
+func nextLists(raw []byte, key string) (any, error) {
 	mark, out := []byte(`"`+key+`":[`), []any{}
-	for rest := data.Bytes(); ; {
+	for rest := pushedData(raw); ; {
 		i := bytes.Index(rest, mark)
 		if i < 0 {
 			break
@@ -332,7 +337,7 @@ func nextLists(raw []byte, key string) (any, error) {
 		}
 	}
 	if len(out) == 0 {
-		return nil, errors.New("the page does not carry it")
+		return nil, errNotCarried
 	}
 	return out, nil
 }
