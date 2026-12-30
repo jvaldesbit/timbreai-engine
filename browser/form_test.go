@@ -46,6 +46,8 @@ func TestFormsWithBrowser(t *testing.T) {
 		{"failing", script(post + `out.textContent='Error, intenta de nuevo'`), "{}", 500, spec.SubmissionUncertain, "", 1},
 		{"refused", script(post + `out.textContent='Correo inválido'`), "{}", 422, spec.SubmissionNotSent, spec.ReasonRejected, 1},
 		{"lies", script(post + `out.textContent='Error: campo obligatorio'`), "{}", 200, spec.SubmissionUncertain, "", 1},
+		{"lies in German", script(post + `out.textContent='Fehler: ungültige Adresse';f.reset()`), "{}", 200, spec.SubmissionUncertain, "", 1},
+		{"thanks in Japanese", script(post + `out.textContent='ありがとうございます'`), "{}", 200, spec.SubmissionSent, "", 1},
 		{"dead", script(``), "", 200, spec.SubmissionNotSent, spec.ReasonNoRequest, 0},
 		{"changed", `<form method=post action=/send>%s` + fields, "", 200, spec.SubmissionNotSent, spec.ReasonChanged, 0},
 	} {

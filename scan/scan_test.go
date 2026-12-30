@@ -405,6 +405,74 @@ func TestAPersonChoosesTheRows(t *testing.T) {
 	}
 }
 
+// The names of the fields and the words of each category come from the vocabulary, in any writing.
+func TestAPageInAnyLanguage(t *testing.T) {
+	for what, c := range map[string]struct{ title, columns, a, b, tool, category, field, want string }{
+		"German shop":     {"Spielzeug und Spiele", "Bezeichnung|Preis", "Rote Lampe|20", "Blaue Lampe|30", "browse_category", "toys", "title", "Rote Lampe"},
+		"French shop":     {"Vêtements et chaussures", "Désignation|Prix", "Robe|20", "Jupe|30", "browse_category", "fashion", "title", "Robe"},
+		"Japanese shop":   {"おもちゃの店", "商品名|価格", "赤い車|20", "青い車|30", "browse_category", "toys", "title", "赤い車"},
+		"Italian offices": {"Farmacia centrale", "Sede|Indirizzo|Orari", "Nord|Via Uno 1|Lun", "Sud|Via Due 2|Mar", "find_offices", "pharmacy", "address", "Via Uno 1"},
+		"German offices":  {"Ihre Versicherung", "Filiale|Straße|Öffnungszeiten", "Nord|Weg 1|Mo", "Süd|Weg 2|Di", "find_offices", "insurance", "hours", "Mo"},
+	} {
+		row := func(cell, s string) string {
+			return "<tr><" + cell + ">" + strings.ReplaceAll(s, "|", "</"+cell+"><"+cell+">") + "</" + cell + "></tr>"
+		}
+		page := "<title>" + c.title + "</title><table>" + row("th", c.columns) + row("td", c.a) + row("td", c.b) + "</table>"
+		in := map[string]string{"category": "home"}
+		key := "items"
+		if c.tool == "find_offices" {
+			in, key = map[string]string{"area": ""}, "offices"
+		}
+		_, d, data := proposed(t, serve(t, map[string]string{"/": page}), "https://words.example/", c.tool, in)
+		if got := rowsOf(t, data, key, 2)[0][c.field]; got != c.want || d.Definition.Category != c.category {
+			t.Errorf("%s: %v in %s", what, got, d.Definition.Category)
+		}
+	}
+}
+
+// A program brings its own hints and words, and the next scan does not have them.
+func TestAProgramBringsItsHints(t *testing.T) {
+	const page = `<title>Mooie planten</title><table><tr><th>Naam</th><th>Kosten</th></tr><tr><td>Roos</td><td>20</td></tr><tr><td>Tulp</td><td>30</td></tr></table>`
+	at, _ := url.Parse("https://words.example/")
+	nl := spec.WordFile{Language: "nl", Categories: map[string][]string{"home": {"planten"}}}
+	nl.Data.Fields = map[string][]string{"title": {"naam"}, "sum": {"kosten"}}
+	v, err := spec.NewVocabulary(append(spec.WordFiles(), nl)...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mine := scan.DefaultHints()
+	for i, h := range mine.Hints {
+		for j, f := range h.Fields {
+			if h.Read == "goods" && f.Name == "price" {
+				mine.Hints[i].Fields = slices.Clone(h.Fields)
+				mine.Hints[i].Fields[j].Called = "sum"
+			}
+		}
+	}
+	e, err := engine.New(engine.WithSettings(spec.Settings{Vocabulary: v}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := mine.Read(at, nil, []byte(page))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, err := p.Propose(e)
+	if err != nil || d.Definition.Reads["goods"] == nil || d.Definition.Category != "home" {
+		t.Fatalf("%v %+v", err, d)
+	}
+	if p, err = scan.Read(at, nil, []byte(page)); err != nil {
+		t.Fatal(err)
+	}
+	other, err := engine.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d, err = p.Propose(other); err != nil || d.Definition.Reads["goods"] != nil || d.Definition.Category != "services" {
+		t.Fatalf("%v %+v", err, d)
+	}
+}
+
 // What a trade calls its fields goes in hints.json, which is data.
 func TestTheScanNamesNoTrade(t *testing.T) {
 	names := []string{"cinema", "movie", "ticket", "hotel", "restaurant", "shipment", "product", "price list", "office"}

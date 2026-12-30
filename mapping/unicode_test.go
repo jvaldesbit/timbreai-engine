@@ -70,7 +70,7 @@ func TestSlugInEveryScript(t *testing.T) {
 			t.Errorf("slug(%q) = %q, not %q", in, got, want)
 		}
 	}
-	if got := answer(t, "singular(a)", Scope{"a": "Papas Pastusas Tomates 大根"}); got != "papa pastusa tomat 大根" {
+	if got := answer(t, "singular(a)", Scope{"a": "Red Potatoes 大根"}); got != "red potato 大根" {
 		t.Errorf("%q", got)
 	}
 	if got := answer(t, "cut(a, 3)", Scope{"a": "ที่นี่"}); got != "ที่" {

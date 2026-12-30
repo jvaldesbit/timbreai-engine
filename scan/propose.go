@@ -23,33 +23,21 @@ import (
 //go:embed hints.json
 var hintsFile []byte
 
-// words are what the scan knows of the reads of the toolsets, as data: which fields usually go by which names.
-var words = func() (out hints) {
-	if err := spec.Decode(hintsFile, spec.MaxRule, &out); err != nil {
-		panic(err) // embedded: a test reads it
-	}
-	for i, h := range out.Hints {
-		for _, o := range out.Hints {
-			if h.Like != "" && o.Read == h.Like {
-				out.Hints[i].Types, out.Hints[i].Fields = o.Types, o.Fields
-			}
-		}
-	}
-	return out
-}()
-
-type hints struct {
+// Hints are what a scan knows of the reads of the toolsets, as data: which rows can be the ones of a read. The names that a
+// field has in each language are not here but in the vocabulary of the engine: see spec.WordFile. They never change once a
+// page was read with them.
+type Hints struct {
 	Wrappers []string `json:"wrappers"` // names that say nothing of what they hold
 	Ignore   []string `json:"ignore"`   // types that are about the page itself
 	Names    []string `json:"names"`    // types whose name is the one of the site
 	Tracking []string `json:"tracking"` // inputs of an address that only follow the visitor
-	Search   []string `json:"search"`   // inputs of an address that carry what somebody looks for
+	Search   []string `json:"search"`   // inputs of an address that carry what somebody looks for, besides the ones of the vocabulary
 	Category string   `json:"category"` // when no word gives a better one
-	Hints    []hint   `json:"hints"`    // in the order they are tried
+	Hints    []Hint   `json:"hints"`    // in the order they are tried
 }
 
-// hint tells when some rows can be the ones of a read.
-type hint struct {
+// Hint tells when some rows can be the ones of a read.
+type Hint struct {
 	Read    string               `json:"read"`
 	Kind    string               `json:"kind"` // of the hints with the same one, only the first that fits is used. The one without it is for when nothing else fits
 	Like    string               `json:"like,omitempty"`
@@ -58,20 +46,47 @@ type hint struct {
 	Given   string               `json:"given,omitempty"`   // what the read calls it
 	One     bool                 `json:"one,omitempty"`     // the page is about one thing
 	Types   []string             `json:"types,omitempty"`
-	Fields  []hintField          `json:"fields,omitempty"`
+	Fields  []HintField          `json:"fields,omitempty"`
 	Beside  map[string]spec.Read `json:"beside,omitempty"` // other reads the tool goes with; $value and $title are those of the page
 }
 
-type hintField struct {
-	Name  string   `json:"name"`
-	As    string   `json:"as,omitempty"` // text | long | link | image | price | number | yes
-	From  []string `json:"from,omitempty"`
-	Join  []string `json:"join,omitempty"`  // pieces that make it together, when there are several
-	Any   bool     `json:"any,omitempty"`   // when no name is known, the field that looks most like it
-	Rest  bool     `json:"rest,omitempty"`  // everything that the others did not take
-	Part  bool     `json:"part,omitempty"`  // only for the ones that write
-	Write string   `json:"write,omitempty"` // an expression with the parts as $name
-	Need  bool     `json:"need,omitempty"`
+// HintField is where one field of a read can come from.
+type HintField struct {
+	Name   string   `json:"name"`
+	As     string   `json:"as,omitempty"` // text | long | link | image | price | number | yes
+	From   []string `json:"from,omitempty"`
+	Called string   `json:"called,omitempty"` // the kind of data.fields of the vocabulary with more names, tried after the ones of From
+	Join   []string `json:"join,omitempty"`   // pieces that make it together, when there are several
+	Any    bool     `json:"any,omitempty"`    // when no name is known, the field that looks most like it
+	Rest   bool     `json:"rest,omitempty"`   // everything that the others did not take
+	Part   bool     `json:"part,omitempty"`   // only for the ones that write
+	Write  string   `json:"write,omitempty"`  // an expression with the parts as $name
+	Need   bool     `json:"need,omitempty"`
+}
+
+// ParseHints reads a file such as hints.json.
+func ParseHints(raw []byte) (*Hints, error) {
+	out := &Hints{}
+	if err := spec.Decode(raw, spec.MaxRule, out); err != nil {
+		return nil, err
+	}
+	for i, h := range out.Hints {
+		for _, o := range out.Hints {
+			if h.Like != "" && o.Read == h.Like {
+				out.Hints[i].Types, out.Hints[i].Fields = o.Types, o.Fields
+			}
+		}
+	}
+	return out, nil
+}
+
+// DefaultHints are the ones that come with the engine. They are yours to change before reading a page with them.
+func DefaultHints() *Hints {
+	h, err := ParseHints(hintsFile)
+	if err != nil {
+		panic(err) // embedded: a test reads it
+	}
+	return h
 }
 
 // Engine is who the draft is for: an engine.Engine. Its settings and its toolsets decide how amounts are read, which
@@ -103,22 +118,23 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 	if len(only) > 0 {
 		from = only
 	}
-	settings, sets := e.Settings(), e.Toolsets()
+	settings, sets := e.Settings().Filled(), e.Toolsets()
 	tools, err := mapping.CompileToolsFor(settings, sets)
 	if err != nil {
 		return nil, err
 	}
-	w := writer{p, money.Of(settings.Country, "")}
-	draft := &Draft{Definition: p.listing(settings.Categories)}
+	words := settings.Vocabulary
+	w := writer{p, money.Of(settings.Country, ""), words}
+	draft := &Draft{Definition: p.listing(words, settings.Categories)}
 	failed := ErrNothing
 	kinds := map[string]bool{}
 	var guesses []string
-	for _, h := range words.Hints {
+	for _, h := range p.hints.Hints {
 		if kinds[h.Kind] || h.Kind == "" && len(kinds) > 0 || !slices.ContainsFunc(sets, func(t spec.Toolset) bool { _, ok := t.Reads[h.Read]; return ok }) {
 			continue
 		}
 		for _, x := range w.fitting(h, from) {
-			d := p.listing(settings.Categories)
+			d := p.listing(words, settings.Categories)
 			d.Reads, d.Tries = x.reads, x.tries
 			if _, err := p.try(e, tools, d); err != nil {
 				failed = fmt.Errorf("no draft passed: %w", err)
@@ -157,7 +173,7 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 }
 
 // listing is what a definition says of the site besides its reads.
-func (p *Page) listing(categories []string) spec.Definition {
+func (p *Page) listing(words *spec.Vocabulary, categories []string) spec.Definition {
 	host := strings.ToLower(p.at.Hostname())
 	d := spec.Definition{Site: spec.BareDomain(host), Home: "https://" + host + "/", Note: Note, Reads: map[string][]spec.Read{}, Tries: map[string][]map[string]string{}}
 	if host != d.Site {
@@ -166,17 +182,15 @@ func (p *Page) listing(categories []string) spec.Definition {
 	if d.Name = spec.Truncate(spec.CleanLine(p.Name), 80); d.Name == "" {
 		d.Name = d.Site
 	}
-	if d.Category = words.Category; !slices.Contains(categories, d.Category) && len(categories) > 0 {
+	if d.Category = p.hints.Category; !slices.Contains(categories, d.Category) && len(categories) > 0 {
 		d.Category = categories[0]
 	}
-	said := script.Read(p.Name + " " + p.Title + " " + p.description)
+	said := p.Name + " " + p.Title + " " + p.description
 	best := 0
 	for _, c := range categories {
-		n := 0
-		for _, w := range append(strings.Fields(spec.Fold(spec.CategoryWords[c])), c) {
-			if script.Long(w, 4) && said.Has(w, true) {
-				n++
-			}
+		n := words.About(c, said)
+		if n == 0 && script.Read(said).Has(spec.Fold(c), true) { // one that no file has words for
+			n = 1
 		}
 		if n > best {
 			best, d.Category = n, c
@@ -193,22 +207,22 @@ type proposal struct {
 }
 
 // fitting gives the best ways to answer a read with some of the rows.
-func (w writer) fitting(h hint, from []Records) (out []proposal) {
+func (w writer) fitting(h Hint, from []Records) (out []proposal) {
 	for _, r := range from {
 		typed := slices.Contains(h.Types, r.Type)
-		if h.One && (r.Count != 1 || !typed) || r.Count == 1 && !typed || slices.Contains(words.Ignore, r.Type) {
+		if h.One && (r.Count != 1 || !typed) || r.Count == 1 && !typed || slices.Contains(w.page.hints.Ignore, r.Type) {
 			continue
 		}
 		fields, guesses, ok := w.assign(h, r)
 		if !ok {
 			continue
 		}
-		x := proposal{reads: map[string][]spec.Read{}, tries: map[string][]map[string]string{}, score: r.worth()}
+		x := proposal{reads: map[string][]spec.Read{}, tries: map[string][]map[string]string{}, score: r.worth(w.page.hints.Ignore)}
 		if typed {
 			x.score *= 3
 		}
 		read := spec.Read{Request: r.Source, Each: r.Each, Where: r.Where, Fields: fields}
-		if !w.page.place(h, &x, &read) {
+		if !w.page.place(w.words, h, &x, &read) {
 			continue
 		}
 		x.reads[h.Read] = []spec.Read{read}
@@ -224,7 +238,7 @@ func (w writer) fitting(h hint, from []Records) (out []proposal) {
 var plainPart = regexp.MustCompile(`^(?:[A-Za-z0-9._~-]|%[89A-Fa-f][0-9A-Fa-f])+$`)
 
 // place writes the address of the read, with what changes of it as something that the tool gives.
-func (p *Page) place(h hint, x *proposal, read *spec.Read) bool {
+func (p *Page) place(words *spec.Vocabulary, h Hint, x *proposal, read *spec.Read) bool {
 	base := "https://" + strings.ToLower(p.at.Host)
 	path := strings.NewReplacer("{", "%7B", "}", "%7D").Replace(p.at.EscapedPath())
 	if path == "" {
@@ -232,7 +246,7 @@ func (p *Page) place(h hint, x *proposal, read *spec.Read) bool {
 	}
 	var query []string
 	for _, pair := range strings.Split(p.at.RawQuery, "&") {
-		if pair != "" && !slices.ContainsFunc(words.Tracking, func(t string) bool { return strings.HasPrefix(pair, t) }) {
+		if pair != "" && !slices.ContainsFunc(p.hints.Tracking, func(t string) bool { return strings.HasPrefix(pair, t) }) {
 			query = append(query, strings.NewReplacer("{", "%7B", "}", "%7D").Replace(pair))
 		}
 	}
@@ -253,7 +267,7 @@ func (p *Page) place(h hint, x *proposal, read *spec.Read) bool {
 		for i, pair := range query {
 			k, v, _ := strings.Cut(pair, "=")
 			value, err := url.QueryUnescape(v)
-			if err != nil || value == "" || strings.ContainsAny(value, "{}") || !slices.Contains(words.Search, strings.ToLower(k)) {
+			if err != nil || value == "" || strings.ContainsAny(value, "{}") || !slices.Contains(p.hints.Search, strings.ToLower(k)) && !words.SearchInput(k) {
 				continue
 			}
 			query[i] = k + "={escape(" + h.Given + ")}"

@@ -1,0 +1,104 @@
+{
+  "language": "it",
+  "form": {
+    "sensitive": [
+      "codice fiscale", " cod fisc", "carta d identita", "carta identita", "documento d identita", "numero documento", "passaporto", "patente", "permesso di soggiorno", "tessera sanitaria", "previdenza sociale",
+      "carta di credito", "carta di debito", "carta prepagata", "numero carta", "numero di carta", "numero della carta", "titolare della carta", "intestatario", "scadenza", "codice di sicurezza", "conto corrente", "conto bancario", "numero di conto", "numero conto", "coordinate bancarie",
+      "parola d ordine", "parola chiave segreta", "codice segreto", "domanda segreta", "domanda di sicurezza", "cognome da nubile",
+      "nascita", "compleanno", " nato il ", " nata il ",
+      "diagnos", "sintom", "malatti", "patologi", "allergi", " farmaci ", "medicinali", "terapia", "cartella clinica", "storia clinica", "anamnesi", "stato di salute", "dati sanitari", "disabilita", "gravidanza", "incinta", "gruppo sanguigno", "vaccin", "paziente",
+      "religione", "religios", "etnia", "etnic", "origine razziale", "orientamento sessuale", "opinioni politiche", "sindacale", "biometri", "casellario"
+    ],
+    "consent": [
+      "accett", "acconsent", "consens", "termini", "condizioni", "informativa", "ho letto", "letto e ", "letto l ", "presa visione", "preso visione", "autorizz", "dati personali", "trattamento", "protezione dei dati", "dichiar", "sono d accordo", "maggiorenne", "confermo", "comunicazioni commerciali", "ricevere offerte", "ricevere comunicazioni"
+    ],
+    "payment": [
+      "acquist", "compra ora", "^compra$", "compra adesso", " paga ", "pagamento", "procedi all ordine", "effettua ordine", "effettua l ordine", "invia ordine", "invia l ordine", "conferma ordine", "conferma l ordine", "completa ordine", "completa l ordine", " ordina ", "obbligo di pagamento", "al carrello", "nel carrello", "alla cassa", " cassa ", " dona ", "donazione", "donare"
+    ],
+    "trap": ["lascia vuoto", "lasciare vuoto", "lasciare questo campo", "lascia questo campo", "campo vuoto", "non compilare", "non riempire", "se sei umano"],
+    "mail": ["posta elettronica"],
+    "thanks": ["grazie", "inviato", "inviata", "ricevuto il", "abbiamo ricevuto", "ricevuta la", "successo", "ti contatteremo", "vi contatteremo", "la contatteremo", "ti risponderemo", "vi risponderemo", "le risponderemo"],
+    "problem": [
+      "errore", "errori", "non valid", "invalid", "obbligatori", "campo richiesto", "campi richiesti", "e richiesto", "mancante", "riprova", "riprovare", "non riuscit", "non e stat", "non sono stat", "non inviat", "non e possibile", "impossibile", "controlla i campi", "controlla i dati", "controllare i campi", "controllare i dati", "verifica", "sbagliat", "non corrett", "fallit", "inserisci", "inserire", "compila", "correggi", "seleziona un"
+    ]
+  },
+  "search": {
+    "says": ["ricerca", "cerca nel", "cerca un", "cerca prodott", "cerca articol", "cerca qui", "cosa cerchi", "cosa stai cercando", "parola chiave", "parole chiave"],
+    "names": ["cerca", "cercare", "ricerca", "ricercare"],
+    "not": [" citta ", "indirizzo", "codice postale", "comune di", "quartiere"]
+  },
+  "shop": {
+    "try": ["nero", "acqua", "caffe", "libro"],
+    "skip": [
+      "inizio", "chi", "siamo", "contatti", "contattaci", "offerte", "offerta", "negozi", "negozio", "aiuto", "assistenza", "conto", "carrello", "accedi", "registrati", "informativa", "termini", "condizioni", "prodotti", "prodotto", "servizi", "servizio", "categorie", "categoria", "tutti", "tutte", "tutto", "acquista", "acquisti", "spedizione", "spedizioni", "consegna", "gratis", "gratuita", "gratuito", "nuovo", "nuova", "nuovi", "nuove", "novita", "sconto", "sconti", "saldi", "promozioni", "promozione", "marche", "marchi", "marca",
+      "ordini", "ordine", "privacy", "lavora", "accessori", "uomo", "donna", "bambini", "bambino", "bambina", "catalogo", "aggiungi", "preferiti", "scopri", "nostro", "nostra", "nostri", "nostre", "tuoi", "adesso", "dati", "personali", "sito", "dettagli", "resi", "reso", "rimborsi", "domande", "frequenti", "cliente", "clienti", "natale", "avviso", "questo", "questa", "come", "piu", "vedi", "mostra", "chiudi", "apri", "punti", "carta", "regalo", "regali", "scegli", "seleziona", "opzioni", "contenuto", "vai",
+      "cerca", "pagamento", "pagamenti", "della", "delle", "degli", "dalla", "nella", "sulla", "italia", "svizzera"
+    ]
+  },
+  "data": {
+    "fields": {
+      "title": ["nomeprodotto", "nomedelprodotto", "nome", "titolo", "denominazione", "prodotto", "articolo"],
+      "description": ["descrizione", "descrizionebreve", "riassunto"],
+      "price": ["prezzoscontato", "prezzoofferta", "prezzovendita", "prezzodivendita", "prezzofinale", "prezzoattuale", "prezzo"],
+      "other_price": ["prezzolistino", "prezzodilistino", "prezzopieno", "prezzobase"],
+      "link": ["collegamento", "indirizzoweb"],
+      "image": ["immagine", "immagineprincipale", "immagini", "foto"],
+      "currency": ["valuta"],
+      "available": ["disponibile", "disponibilita"],
+      "brand": ["marca", "marchio", "produttore"],
+      "category": ["categoria"],
+      "place": ["nome", "sede", "filiale", "negozio", "ufficio", "agenzia", "puntovendita"],
+      "address": ["indirizzo", "via"],
+      "area": ["citta", "comune", "quartiere", "localita", "provincia"],
+      "hours": ["orario", "orari", "orariodiapertura", "orariapertura", "oraridiapertura"],
+      "phone": ["telefono", "cellulare", "numeroditelefono"],
+      "date": ["data", "datapubblicazione", "datadipubblicazione", "datainizio"]
+    },
+    "not_results": ["filtri", "ricerche popolari", " marche ", "metodi di pagamento", " rate ", " tasse ", "caratteristiche", "varianti", "venditori", "attributi", "opzioni", "immagini"],
+    "has_price": ["prezzo", "prezzi", "offerta"],
+    "old_price": ["listino", " senza ", "prima", "precedente", "pieno"]
+  },
+  "menu": ["cerca", "condividi", "condividi su", "stampa", "inizio", "indietro", "torna su", "torna indietro", "vai al contenuto", "salta al contenuto"],
+  "singular": {
+    "words": {"mele": "mela", "pere": "pera", "patate": "patata", "carote": "carota", "cipolle": "cipolla", "arance": "arancia", "fragole": "fragola", "banane": "banana", "zucchine": "zucchina", "uova": "uovo", "scarpe": "scarpa", "borse": "borsa", "camicie": "camicia", "uomini": "uomo", "crisi": "crisi", "analisi": "analisi", "euro": "euro"},
+    "endings": [
+      {"end": "i", "to": "", "least": 5},
+      {"end": "chi", "to": "c", "least": 5},
+      {"end": "ghi", "to": "g", "least": 5},
+      {"end": "che", "to": "c", "least": 6},
+      {"end": "ghe", "to": "g", "least": 6}
+    ]
+  },
+  "categories": {
+    "banking": ["banca", "banche", "conto", "prestiti", "prestito", "mutuo", "credito"],
+    "beauty": ["bellezza", "trucco", "cosmetici", "profumi", "profumeria"],
+    "books": ["libri", "libreria", "lettura"],
+    "entertainment": ["intrattenimento", "biglietti", "spettacoli", "cinema", "concerti"],
+    "family_funds": ["assegni familiari", "assegno unico"],
+    "fashion": ["moda", "abbigliamento", "scarpe", "vestiti"],
+    "food": ["cibo", "alimentari", "caffe", "panificio", "vini"],
+    "gifts": ["regali", "fiori"],
+    "government": ["governo", "ministero", "municipio", "pubblica amministrazione", "servizi al cittadino", "passaporto"],
+    "groceries": ["supermercato", "spesa"],
+    "hardware": ["ferramenta", "utensili", "edilizia", "vernici", "fai da te"],
+    "health": ["salute", "medico", "medici", "clinica", "ospedale", "laboratorio", "visite mediche"],
+    "home": ["casa", "mobili", "arredamento", "cucina"],
+    "insurance": ["assicurazione", "assicurazioni", "polizza", "polizze"],
+    "laundry": ["lavanderia", "lavaggio a secco", "stireria"],
+    "music": ["musica", "strumenti musicali"],
+    "pensions": ["pensione", "pensioni", "previdenza"],
+    "pets": ["animali", "veterinario", "cani", "gatti"],
+    "pharmacy": ["farmacia", "parafarmacia", "farmaci"],
+    "restaurants": ["ristorante", "ristoranti", "prenota un tavolo", "pranzo", "cena", "trattoria"],
+    "services": ["servizi", "pulizie", "pulizia"],
+    "shipping": ["spedizioni", "corriere", "pacchi", "pacco", "tracciamento"],
+    "sports": ["sport", "palestra", "campeggio", "biciclette"],
+    "stationery": ["cartoleria", "quaderni", "articoli per la scuola"],
+    "technology": ["tecnologia", "elettronica", "informatica", "computer", "cellulari"],
+    "toys": ["giocattoli", "giochi"],
+    "travel": ["viaggi", "viaggio", "voli", "hotel", "treni", "bagagli", "vacanze"],
+    "utilities": ["energia", "luce", "gas", "acqua", "internet", "bollette", "bolletta"],
+    "vehicles": ["auto", "veicoli", "moto", "ricambi", "pneumatici"],
+    "workshops": ["officina", "meccanico", "cambio olio", "freni", "revisione"]
+  }
+}

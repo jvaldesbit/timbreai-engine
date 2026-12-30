@@ -1,0 +1,107 @@
+{
+  "language": "pt",
+  "form": {
+    "sensitive": [
+      "cpf", "cnpj", " rg ", " cnh ", "carteira de identidade", "carteira de motorista", "carteira de habilitacao", "carteira de trabalho", "identidade", "cartao de cidadao", "numero de contribuinte", "numero de identificacao", "passaporte", "titulo de eleitor", " pis ", " pasep ", " nis ", " niss ", "seguranca social", "previdencia",
+      "cartao", "validade", "codigo de seguranca", "conta bancaria", "conta corrente", "conta poupanca", "numero da conta", "dados bancarios", "chave pix",
+      "senha", "palavra passe", "pergunta secreta", "pergunta de seguranca", "nome de solteira",
+      "nascimento", " nasc ", "aniversario",
+      "diagnostic", "sintoma", "doenca", "alergi", "medicament", "remedio", "medicacao", "historico medico", "historico de saude", "condicao medica", "estado de saude", "plano de saude", "convenio medico", "cartao do sus", "cartao sus", "deficiencia", "gravidez", "gestante", "gravida", "tipo sanguineo", "grupo sanguineo", "vacina", "paciente",
+      "religiao", "religios", "etnia", "etnic", " raca ", "origem racial", "orientacao sexual", "opiniao politica", "filiacao sindical", "biometri", "antecedentes criminais"
+    ],
+    "consent": [
+      "aceit", "termos", "politica", "privacidade", "concordo", "concorda", "de acordo", "consent", "consinto", "autoriz", "condicoes", "dados pessoais", "protecao de dados", " lgpd ", " rgpd ", "li e ", " eu li ", "declar", "estou ciente", "confirmo que", "maior de idade", "tratamento", "receber promocoes", "receber ofertas"
+    ],
+    "payment": [
+      "finalizar compra", "finalizar a compra", "finalizar pedido", "concluir compra", "concluir pedido", "confirmar compra", "confirmar pedido", "fechar pedido", "fazer pedido", "comprar", " pagar ", "pagamento", "ao carrinho", "no carrinho", "a sacola", "na sacola", " doar ", "doacao"
+    ],
+    "trap": ["em branco", "nao preench", "vazio", "se voce e humano"],
+    "mail": ["correio eletronico", "correio electronico"],
+    "thanks": ["obrigad", "agradecemos", "enviado", "enviada", "recebemos", "recebido", "recebida", "sucesso", "entraremos em contato", "entraremos em contacto", "responderemos"],
+    "problem": [
+      " erro ", " erros ", "invalid", "incorret", "obrigatori", "falhou", " falha", "nao foi", "nao pode", "nao conseguimos", "nao enviad", "tente novamente", "tente de novo", "tente outra vez", "verifique os", "verifique se", "corrija", "preencha", "campo necessario", "por favor informe", "por favor insira"
+    ]
+  },
+  "search": {
+    "says": ["busca", "pesquis", "procurar", "o que voce procura", "o que procura", " encontre"],
+    "names": ["busca", "buscar", "pesquisa", "pesquisar", "procura", "procurar"],
+    "not": ["cidade", "endereco", "bairro", "morada", " cep "]
+  },
+  "shop": {
+    "try": ["preto", "agua", "cafe", "livro"],
+    "skip": [
+      "inicio", "sobre", "contato", "contacto", "ofertas", "oferta", "lojas", "loja", "ajuda", "conta", "minha", "carrinho", "sacola", "entrar", "cadastro", "cadastre", "politica", "politicas", "termos", "condicoes", "produtos", "produto", "servicos", "categorias", "todos", "todas", "comprar", "compra", "compras", "envio", "entrega", "frete", "gratis", "novo", "nova", "novidades", "desconto", "descontos", "marcas", "marca",
+      "pedidos", "pedido", "privacidade", "legal", "trabalhe", "conosco", "acessorios", "homem", "mulher", "masculino", "feminino", "infantil", "criancas", "promocoes", "promocao", "lancamentos", "lancamento", "adicionar", "favoritos", "conheca", "desde", "agora", "aproveite", "dados", "pessoais", "visite", "site", "detalhes", "devolucoes", "trocas", "perguntas", "frequentes", "nossa", "nossas", "nossos", "nosso", "atendimento", "cliente",
+      "natal", "aviso", "para", "esta", "este", "como", "mais", "fechar", "pontos", "credito", "cartao", "presente", "presentes", "selecionar", "opcoes", "conteudo", "pular", "parcelas", "juros", "brasil", "portugal"
+    ]
+  },
+  "data": {
+    "fields": {
+      "title": ["nome", "titulo", "produto", "nomeproduto", "nomedoproduto", "artigo"],
+      "description": ["descricao", "descricaocurta", "resumo"],
+      "price": ["precopromocional", "precovenda", "precofinal", "precoatual", "preco", "valorvenda"],
+      "other_price": ["precolista", "precode", "precoanterior", "preconormal"],
+      "link": ["ligacao", "endereco web"],
+      "image": ["imagem", "imagemprincipal", "imagens", "foto", "fotos"],
+      "currency": ["moeda"],
+      "available": ["disponivel", "emestoque"],
+      "brand": ["marca", "fabricante"],
+      "category": ["categoria"],
+      "place": ["nome", "loja", "unidade", "agencia", "filial"],
+      "address": ["endereco", "morada", "logradouro"],
+      "area": ["cidade", "municipio", "bairro", "localidade", "regiao"],
+      "hours": ["horario", "horarios", "horariodefuncionamento", "horariodeatendimento"],
+      "phone": ["telefone", "telefones", "celular", "telemovel"],
+      "date": ["data", "datapublicacao", "datadepublicacao", "datainicio"]
+    },
+    "not_results": ["filtro", "navegacao", "sugestoes$", "buscas populares", " marcas ", "formas de pagamento", "parcelas", "imposto", "especificacoes", "propriedades", "variacoes", "vendedores", "atributos", "opcoes", "imagens"],
+    "has_price": ["preco", "oferta"],
+    "old_price": [" lista", " sem ", " de$", "antes", "anterior", "normal"]
+  },
+  "menu": ["buscar", "pesquisar", "compartilhar", "partilhar", "imprimir", "inicio", "voltar", "voltar ao topo", "pular para o conteudo", "ir para o conteudo"],
+  "singular": {
+    "words": {"lapis": "lapis", "onibus": "onibus", "gas": "gas", "tres": "tres", "mes": "mes", "meses": "mes", "maos": "mao", "irmaos": "irmao"},
+    "endings": [
+      {"end": "s", "to": "", "least": 4},
+      {"end": "oes", "to": "ao", "least": 5},
+      {"end": "aes", "to": "ao", "least": 4},
+      {"end": "ais", "to": "al", "least": 5},
+      {"end": "eis", "to": "el", "least": 5},
+      {"end": "ns", "to": "m", "least": 4},
+      {"end": "res", "to": "r", "least": 5},
+      {"end": "zes", "to": "z", "least": 5}
+    ]
+  },
+  "categories": {
+    "banking": ["banco", "bancos", "conta", "cartao", "emprestimo", "credito", "bancario"],
+    "beauty": ["beleza", "maquiagem", "maquilhagem", "cosmeticos", "perfumes", "cabelo"],
+    "books": ["livros", "livraria", "leitura"],
+    "entertainment": ["entretenimento", "ingressos", "bilhetes", "espetaculos", "cinema", "teatro"],
+    "family_funds": ["beneficios familiares", "abono de familia"],
+    "fashion": ["moda", "roupas", "roupa", "sapatos", "calcados"],
+    "food": ["comida", "alimentos", "cafe", "padaria"],
+    "gifts": ["presentes", "flores"],
+    "government": ["governo", "prefeitura", "ministerio", "camara municipal", "licenca", "passaporte", "servicos ao cidadao"],
+    "groceries": ["mercado", "supermercado", "mercearia"],
+    "hardware": ["ferragens", "ferramentas", "construcao", "tintas"],
+    "health": ["saude", "clinica", "hospital", "medico", "medicos", "consultas", "exames", "laboratorio"],
+    "home": ["casa", "moveis", "decoracao", "cozinha"],
+    "insurance": ["seguros", "seguro", "seguradora", "apolice"],
+    "laundry": ["lavanderia", "lavandaria", "lavagem a seco"],
+    "music": ["musica", "instrumentos"],
+    "pensions": ["aposentadoria", "pensoes", "previdencia", "reforma"],
+    "pets": ["animais", "pet shop", "veterinaria", "racao"],
+    "pharmacy": ["farmacia", "drogaria", "medicamentos", "remedios"],
+    "restaurants": ["restaurante", "restaurantes", "reservas", "almoco", "jantar", "cardapio", "ementa"],
+    "services": ["servicos", "limpeza"],
+    "shipping": ["encomendas", "transportadora", "entregas", "rastreamento", "correios"],
+    "sports": ["esportes", "desporto", "academia", "ginasio"],
+    "stationery": ["papelaria", "material escolar", "cadernos"],
+    "technology": ["tecnologia", "eletronicos", "computadores", "celulares", "telemoveis"],
+    "toys": ["brinquedos"],
+    "travel": ["viagens", "voos", "hoteis", "passagens", "bagagem"],
+    "utilities": ["energia", "agua", "gas", "internet", "fatura", "conta de luz"],
+    "vehicles": ["veiculos", "carros", "motos", "pecas"],
+    "workshops": ["oficina", "mecanico", "troca de oleo", "freios", "travoes"]
+  }
+}

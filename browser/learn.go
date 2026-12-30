@@ -2,6 +2,7 @@ package browser
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
@@ -66,7 +67,7 @@ func (l Learner) agent() string {
 	return fetch.UserAgent
 }
 
-func (l Learner) country() string { return l.Settings.Filled().Country }
+func (l Learner) words() *spec.Vocabulary { return l.Settings.Filled().Vocabulary }
 
 type seen struct {
 	step    Step
@@ -104,7 +105,8 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 	defer shut()
 	defer context.AfterFunc(ctx, stop)()
 
-	w := &watcher{tab: tab, site: host, country: l.country(), open: map[network.RequestID]*seen{}, found: make(chan struct{}, 1)}
+	script := boxes(l.words())
+	w := &watcher{tab: tab, script: script, site: host, reading: readingOf(l.Settings), open: map[network.RequestID]*seen{}, found: make(chan struct{}, 1)}
 	if err := chromedp.Listen(tab, w.on); err != nil {
 		return out, err
 	}
@@ -129,7 +131,7 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 		if st := w.home(); st == 401 || st == 403 || st == 429 {
 			return out, fmt.Errorf("%w: HTTP %d", ErrRefused, st)
 		}
-		if box, _ = chromedp.Run(tab, chromedp.Evaluate[bool](findBox)); box {
+		if box, _ = chromedp.Run(tab, chromedp.Evaluate[bool](script)); box {
 			break
 		}
 	}
@@ -146,7 +148,10 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 	}
 	if len(words) < 2 {
 		links, _ := chromedp.Run(tab, chromedp.Evaluate[[]string](siteWords))
-		words = append(words, pickWords(links, 5, host)...)
+		words = append(words, pickWords(l.words(), links, 5, host)...)
+	}
+	if len(words) < 2 {
+		words = append(words, l.words().Trials(l.Settings.Filled().Language)...)
 	}
 	if len(words) < 2 {
 		return out, errors.New("no words to try were found on the page")
@@ -219,7 +224,7 @@ func (w *watcher) ask(word string) error {
 		if err := chromedp.Do(w.tab, chromedp.Sleep(time.Duration(400+600*try)*time.Millisecond)); err != nil {
 			return err
 		}
-		if ok, _ := chromedp.Run(w.tab, chromedp.Evaluate[bool](findBox)); !ok {
+		if ok, _ := chromedp.Run(w.tab, chromedp.Evaluate[bool](w.script)); !ok {
 			continue
 		}
 		if err := chromedp.Do(w.tab, chromedp.KeyEvent(word), chromedp.Sleep(900*time.Millisecond)); err != nil {
@@ -260,13 +265,14 @@ var tracker = regexp.MustCompile(`(?i)(google|doubleclick|facebook|tiktok|clarit
 
 type watcher struct {
 	tab     context.Context
+	script  string // finds the search box
 	mu      sync.Mutex
 	open    map[network.RequestID]*seen
 	done    []*seen
 	all     []*seen
 	probe   string
 	site    string // its host
-	country string
+	reading reading
 	order   int
 	first   int64 // how the site answered the visit
 	found   chan struct{}
@@ -343,7 +349,7 @@ func (w *watcher) on(ev any) {
 			if err != nil {
 				return
 			}
-			got := items(base, body, w.country)
+			got := w.reading.items(base, body)
 			w.mu.Lock()
 			s.items = got
 			w.mu.Unlock()
@@ -481,20 +487,9 @@ func (w *watcher) openings(c *seen) [][]Step {
 	return out
 }
 
-var dull = map[string]bool{"inicio": true, "nosotros": true, "contacto": true, "ofertas": true, "tiendas": true, "ayuda": true, "cuenta": true, "carrito": true,
-	"ingresar": true, "registrate": true, "politica": true, "terminos": true, "condiciones": true, "productos": true, "servicios": true, "categorias": true, "todos": true,
-	"todas": true, "comprar": true, "colombia": true, "envio": true, "gratis": true, "nuevo": true, "nueva": true, "descuento": true, "descuentos": true, "marcas": true,
-	"online": true, "pedidos": true, "privacidad": true, "legal": true, "blog": true, "trabaja": true, "accesorios": true, "hombre": true, "mujer": true, "ninos": true,
-	"promociones": true, "novedades": true, "catalogo": true, "compra": true, "producto": true, "agregar": true, "favoritos": true, "conoce": true, "sobre": true,
-	"desde": true, "hasta": true, "ahora": true, "lanzamiento": true, "aprovecha": true, "cuidado": true, "cookies": true, "datos": true, "personales": true, "visitar": true, "sitio": true, "carro": true, "detalle": true, "whatsapp": true, "pedido": true,
-	"politicas": true, "devoluciones": true, "preguntas": true, "frecuentes": true, "sesion": true, "iniciar": true, "nuestra": true, "nuestras": true,
-	"nuestros": true, "servicio": true, "cliente": true, "atencion": true, "todo": true, "navidad": true, "diciembre": true, "aviso": true, "hogar": true, "habituales": true, "para": true, "esta": true, "este": true, "como": true, "mas": true, "ver": true, "tienda": true, "menu": true,
-	"cerrar": true, "home": true, "puntos": true, "credito": true, "tarjeta": true, "regalo": true, "regalos": true, "outlet": true, "sale": true, "marca": true,
-	"seleccionar": true, "opciones": true, "anadir": true, "alternar": true, "contenido": true, "promocion": true, "valorado": true}
-
 // pickWords takes the words a site repeats in its own links: what it sells, in its own terms. The ones that are not of
 // plain letters once folded are asked as the site writes them.
-func pickWords(labels []string, n int, host string) []string {
+func pickWords(v *spec.Vocabulary, labels []string, n int, host string) []string {
 	count, order, written := map[string]int{}, []string{}, map[string]string{}
 	for _, l := range labels {
 		had := map[string]bool{}
@@ -504,7 +499,7 @@ func pickWords(labels []string, n int, host string) []string {
 		}
 		for _, w := range labelWords(l) {
 			f := spec.Fold(w)
-			if !telling(f) || dull[f] || had[f] || strings.Contains(host, f) {
+			if !telling(f) || v.Skips(f) || had[f] || strings.Contains(host, f) {
 				continue
 			}
 			had[f] = true
@@ -582,18 +577,35 @@ func telling(w string) bool {
 	return letters >= least && letters <= 14
 }
 
-const boxes = `const all=(r,o=[])=>{for(const e of r.querySelectorAll('*')){if(e.tagName==='INPUT')o.push(e);if(e.shadowRoot)all(e.shadowRoot,o)}return o};
-const shown=e=>{const b=e.getBoundingClientRect();return b.width>20&&b.height>8&&getComputedStyle(e).visibility!=='hidden'};
-const words=/(search|busca|b.squeda|query|keyword|encuentra)/i;
-const worth=e=>{if(!/^(text|search|)$/.test(e.getAttribute('type')||'')||e.disabled||e.readOnly)return 0;
-const s=[e.name,e.id,e.placeholder,e.getAttribute('aria-label'),e.className,e.getAttribute('data-testid')].join(' ');
-if(/(mail|newsletter|ciudad|direcci|barrio|city|address|departamento)/i.test(s))return 0;
-return (e.type==='search'?4:0)+(words.test(s)?3:0)+(e.closest('form[role=search],[role=search],[class*=search i]')?2:0)+(shown(e)?2:0)};
-const best=()=>all(document).map(e=>[worth(e),e]).filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0])[0];`
+// says does in a page what a spec.Matcher does: finds words in a text whatever its capitals, accents and marks.
+const says = `const plain={ß:'ss',æ:'ae',œ:'oe',ø:'o',ł:'l',đ:'d',ð:'d',þ:'th',ħ:'h',ŧ:'t',ı:'i',ς:'σ'};
+const bare=s=>(s||'').normalize('NFKD').replace(/\p{Mn}/gu,'').toLowerCase().replace(/[ßæœøłđðþħŧıς]/g,c=>plain[c]).replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
+const apart=s=>(s||'').replace(/(\p{Ll})(?=\p{Lu})/gu,'$1 ').replace(/(\p{Lu})(?=\p{Lu}\p{Ll})/gu,'$1 ').replace(/(\p{L})(?=\p{N})/gu,'$1 ').replace(/(\p{N})(?=\p{L})/gu,'$1 ');
+const word=w=>w.replace(/^(\^? ?)(.*?)( ?\$?)$/u,(_,a,m,z)=>a+bare(m)+z);
+const says=(list,s)=>{const t='^ '+bare(s)+' $^ '+bare(apart(s))+' $';return list.some(w=>t.includes(w))};
+`
+
+// boxes is the script that finds the search box of a page and leaves it ready to write in it.
+func boxes(v *spec.Vocabulary) string {
+	search, names, not := v.SearchWords()
+	raw, _ := json.Marshal(map[string][]string{"search": search, "names": names, "not": not}) // a map of texts can always be written
+	return `(()=>{const lists=` + string(raw) + `;` + says + findBox
+}
 
 // A hidden box is behind its icon: open it first.
-const findBox = `(()=>{` + boxes + `let b=best();
-if(!b||!shown(b[1])){const i=[...document.querySelectorAll('button,a,[role=button],svg,i,span,div')].filter(e=>{const s=[e.getAttribute('aria-label'),e.title,e.id,typeof e.className==='string'?e.className:''].join(' ');const r=e.getBoundingClientRect();return words.test(s)&&r.width>8&&r.width<(e.tagName==='BUTTON'?700:140)&&r.height<90&&r.top<400&&!e.querySelector('input')}).sort((a,b)=>(b.tagName==='BUTTON')-(a.tagName==='BUTTON'))[0];
+const findBox = `for(const k in lists)lists[k]=lists[k].map(word);
+const names=new Set(lists.names.map(s=>s.replace(/ /g,''))),named=s=>names.has(bare(s).replace(/ /g,''));
+const all=(r,o=[])=>{for(const e of r.querySelectorAll('*')){if(e.tagName==='INPUT')o.push(e);if(e.shadowRoot)all(e.shadowRoot,o)}return o};
+const shown=e=>{const b=e.getBoundingClientRect();return b.width>20&&b.height>8&&getComputedStyle(e).visibility!=='hidden'};
+const told=e=>[e.getAttribute('aria-label'),e.title,e.id];
+const worth=e=>{if(!/^(text|search|)$/.test(e.getAttribute('type')||'')||e.disabled||e.readOnly)return 0;
+const own=[e.name,e.placeholder,...told(e)],s=[...own,e.className,e.getAttribute('data-testid')];
+if(s.some(x=>says(lists.not,x)))return 0;
+return (e.type==='search'?4:0)+(own.some(named)||s.some(x=>says(lists.search,x))?3:0)+(e.closest('form[role=search],[role=search],[class*=search i]')?2:0)+(shown(e)?2:0)};
+const best=()=>all(document).map(e=>[worth(e),e]).filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0])[0];
+let b=best();
+if(!b||!shown(b[1])){const i=[...document.querySelectorAll('button,a,[role=button],svg,i,span,div')].filter(e=>{const r=e.getBoundingClientRect();if(!(r.width>8&&r.width<(e.tagName==='BUTTON'?700:140)&&r.height<90&&r.top<400)||e.querySelector('input'))return false;
+const s=told(e);return s.some(x=>(x||'').length>1&&named(x))||[...s,typeof e.className==='string'?e.className:''].some(x=>says(lists.search,x))}).sort((a,b)=>(b.tagName==='BUTTON')-(a.tagName==='BUTTON'))[0];
 if(i&&Date.now()-(window.__t||0)>3000){window.__t=Date.now();(i.closest('button,a,[role=button]')||i).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}b=best()}
 if(!b||!shown(b[1]))return false;b[1].focus();b[1].click();b[1].focus();if(b[1].value)b[1].select();return true})()`
 

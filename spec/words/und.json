@@ -1,0 +1,24 @@
+{
+  "language": "und",
+  "form": {
+    "sensitive": ["cvv", "cvc", " cvn ", "passw", " passwd", " pwd ", " iban ", " swift ", " bic ", " ssn ", " otp "],
+    "consent": ["gdpr", " t c ", " tc ", " tcs ", " tyc ", " t y c ", " tos "],
+    "mail": ["email", "e mail"],
+    "problem": ["captcha", "spam"]
+  },
+  "search": {
+    "names": ["q", "s", "query", "keys", "ft", "term", "keyword", "keywords", "search_query"],
+    "says": ["query"],
+    "not": ["mail", "newsletter"]
+  },
+  "shop": {
+    "skip": ["online", "blog", "cookies", "whatsapp", "home", "outlet", "menu", "html", "login", "account"]
+  },
+  "data": {
+    "fields": {
+      "link": ["url", "link", "producturl", "permalink", "href", "pdpurl", "canonicalurl", "slug"],
+      "currency": ["currency", "pricecurrency", "currencycode"]
+    }
+  },
+  "menu": ["facebook", "linkedin", "twitter", "whatsapp"]
+}

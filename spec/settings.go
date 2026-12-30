@@ -32,6 +32,10 @@ type Settings struct {
 	// Cities are the ones people can ask about in the tools of shops that need one. Nil takes CitiesOf the country. With
 	// none, those tools are not offered.
 	Cities []City
+	// Vocabulary has the words that the engine looks for in pages, in every language it understands. Nil takes
+	// DefaultVocabulary. Language does not choose among them, except for what depends on who asks: the things to try in a
+	// shop and the plural of what somebody writes.
+	Vocabulary *Vocabulary
 }
 
 // Before there were Settings these were read while the engine worked. Now they are only what an engine copies when it is
@@ -59,6 +63,9 @@ func (s Settings) Filled() Settings {
 		s.Cities = CitiesOf(s.Country)
 	}
 	s.Cities = slices.Clone(s.Cities)
+	if s.Vocabulary == nil {
+		s.Vocabulary = DefaultVocabulary()
+	}
 	return s
 }
 

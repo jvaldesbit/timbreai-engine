@@ -34,6 +34,19 @@ e, err := engine.New(engine.WithRules(rules))
 The files in [`spec/toolsets`](../spec/toolsets) and [`spec/platforms`](../spec/platforms) are the best examples.
 [`trips.json`](../spec/toolsets/trips.json) is a whole trade in one file.
 
+## A new language
+
+The words the engine looks for in the pages of others, such as what a form calls a card, are in one file per language. Add
+yours to the ones it brings:
+
+```go
+mine, err := spec.ParseWords(raw)
+words, err := spec.NewVocabulary(append(spec.WordFiles(), mine)...)
+e, err := engine.New(engine.WithSettings(spec.Settings{Language: "nl", Vocabulary: words}))
+```
+
+[Words of each language](words.md) says what goes in the file.
+
 ## A new function
 
 Definitions call functions in their expressions. Add your own before making the engine:
@@ -219,6 +232,7 @@ e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New(""
 | `AgentProfile` | Address of your UCP profile. Shopify shops ask for it | `spec.AgentProfile`: empty |
 | `Categories` | The ones a definition can have | `spec.CatalogCategories` |
 | `Cities` | The ones `find_stores` and `estimate_delivery` offer. With none, a site does not get those tools | `spec.CitiesOf` the country: for now, only Colombia has some |
+| `Vocabulary` | The [words of each language](words.md) that it recognizes in a page | `spec.DefaultVocabulary()`: all the ones that come with the engine |
 
 An engine copies the variables of the third column when it is made: changing them later does not change it. `e.Settings()`
 gives the ones it has. A `Core` takes them in its shops: `engine.NewCore(shop.Shop{Fetch: web, Settings: who}, rules)`.

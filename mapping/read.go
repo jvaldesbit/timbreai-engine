@@ -153,7 +153,7 @@ func (lang *dialect) compileRequest(site string, r spec.DefinitionRequest, names
 		}
 		return out, err
 	}
-	if out.read, out.page, err = format(r); err != nil || r.Body == nil {
+	if out.read, out.page, err = format(r, lang.who.Vocabulary); err != nil || r.Body == nil {
 		return out, err
 	}
 	out.body, err = lang.bodyOf(r.Body, names)
@@ -278,7 +278,7 @@ func (r request) watch(ctx context.Context, w World, page string, sc Scope) (any
 //	tables  its tables: {title, columns, rows}, and each row {cells, links, of}
 //	html    {text, rows}: the elements each mark selects
 //	lines   what the main part of a page says, line by line
-func format(r spec.DefinitionRequest) (read func([]byte) (any, error), page bool, err error) {
+func format(r spec.DefinitionRequest, words *spec.Vocabulary) (read func([]byte) (any, error), page bool, err error) {
 	if (r.Format == "script" || r.Format == "state" || r.Format == "next") != (r.Key != "") {
 		return nil, false, errors.New("key: script, state and next need it, and the others do not take it")
 	}
@@ -302,7 +302,7 @@ func format(r spec.DefinitionRequest) (read func([]byte) (any, error), page bool
 	case "next":
 		return func(raw []byte) (any, error) { return nextLists(raw, r.Key) }, true, nil
 	case "lines":
-		return func(raw []byte) (any, error) { return Lines(raw) }, true, nil
+		return func(raw []byte) (any, error) { return linesWith(words, raw) }, true, nil
 	case "html":
 		marks, err := compileMarks(r.Marks)
 		return marks.read, true, err

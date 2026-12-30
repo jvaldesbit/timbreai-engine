@@ -79,7 +79,8 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 - [x] Prices with their currency, and numbers and hours read and written as each country does
 - [x] Searching, comparing and writing addresses with texts in any script
 - [ ] Addresses and phone numbers by country
-- [ ] The words the shop learner tries, in more languages than Spanish
+- [x] The words that the engine recognizes in a page, and the ones the shop learner tries, [as data of each language](words.md)
+- [ ] Words for more languages than Spanish, English, Portuguese, German, French, Italian and some Japanese
 - [ ] Example definitions and tests for sites in at least five countries
 
 ## Scanning a site nobody described
@@ -117,6 +118,8 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   outside ASCII are lost, and searches are always sent in UTF-8.
 - **Words stuck together.** In Arabic and Hebrew the article and some prepositions are part of the word: `قاهرة` does not find
   `القاهرة`. `Muenchen` does not find `München` either.
+- **Seven languages.** In a page in another one, the engine does not know which fields of a form ask for personal data, nor
+  which button pays. [Add its words](words.md) before you let an agent send forms there.
 - **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads four of them.
 - **Tiendanube has search and products only.** Categories and carts are missing, a search gives the first page of results,
   and of a shop that sells in several countries only the main one is read.

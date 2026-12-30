@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -62,7 +61,8 @@ type post struct {
 
 // Page is one page open in a browser, for a program that does something of its own in it: see Learner.Open.
 type Page struct {
-	tab context.Context
+	tab   context.Context
+	words *spec.Vocabulary
 
 	mu      sync.Mutex
 	home    int64 // how the site answered the visit
@@ -77,7 +77,7 @@ func (l Learner) enter(ctx context.Context, at string) (*Page, func(), error) {
 	tab, shut := chromedp.NewContext(life, chromedp.WithNewBrowserContext(), chromedp.WithNewWindow(true))
 	unhook := context.AfterFunc(ctx, stop)
 	leave := func() { unhook(); shut(); stop(); l.Proxy.open.Add(-1) }
-	v := &Page{tab: tab, posts: map[network.RequestID]*post{}}
+	v := &Page{tab: tab, words: l.words(), posts: map[network.RequestID]*post{}}
 	err := chromedp.Listen(tab, v.on)
 	if err == nil {
 		_, err = chromedp.Call(tab, network.Enable, network.EnableParams{})
@@ -252,13 +252,12 @@ func samePlace(a, b string) bool {
 	return err1 == nil && err2 == nil && x.Host == y.Host
 }
 
-var (
-	thanks = regexp.MustCompile(`(?i)(gracias|thank|enviado|enviada|recibid|recibim|success|exitos|éxito|with you (soon|shortly)|contactaremos|has been sent|was sent|received|obrigad)`)
-	sorry  = regexp.MustCompile(`(?i)(error|inv[aá]lid|incorrect|obligatori|requerid|required|falló|failed|no se pudo|could not|try again|int[eé]ntalo|verifica|captcha|spam)`)
-)
+// Complains tells whether a text sounds like the site did not take what it was given, in any of the languages that come
+// with the engine.
+func Complains(text string) bool { return spec.DefaultVocabulary().Complains(text) }
 
-// Complains tells whether a text sounds like the site did not take what it was given.
-func Complains(text string) bool { return sorry.MatchString(text) }
+// Complains is the function Complains with the words of the engine of this page.
+func (v *Page) Complains(text string) bool { return v.words.Complains(text) }
 
 // outcome waits for the site to answer and reads it. Only a clear sign counts as sent.
 func (v *Page) outcome(f spec.SiteForm, before []string) spec.FormResult {
@@ -271,7 +270,7 @@ func (v *Page) outcome(f spec.SiteForm, before []string) spec.FormResult {
 			break
 		}
 		if after, err := chromedp.Run(v.tab, chromedp.Evaluate[[]string](LinesScript)); err == nil {
-			fresh = News(before, after)
+			fresh = v.News(before, after)
 		}
 		if g, err := chromedp.Run(v.tab, chromedp.Evaluate[bool](fmt.Sprintf("(%s)(%d)", formGone, f.Index))); err == nil {
 			gone = g
@@ -279,7 +278,7 @@ func (v *Page) outcome(f spec.SiteForm, before []string) spec.FormResult {
 		left, busy, status := v.Sent()
 		said := v.said(fresh)
 		quiet := time.Since(start) > 3*time.Second
-		if !busy && (left && (thanks.MatchString(said) || status >= 400) || Complains(said) && quiet || left && gone && quiet || !left && time.Since(start) > 8*time.Second) {
+		if !busy && (left && (v.words.Thanks(said) || status >= 400) || v.Complains(said) && quiet || left && gone && quiet || !left && time.Since(start) > 8*time.Second) {
 			break
 		}
 	}
@@ -293,7 +292,7 @@ func (v *Page) outcome(f spec.SiteForm, before []string) spec.FormResult {
 		if said != "" {
 			res.Reason = spec.ReasonRejected
 		}
-	case good && thanks.MatchString(said) && !Complains(said), good && gone && !Complains(said):
+	case good && v.words.Thanks(said) && !v.Complains(said), good && gone && !v.Complains(said):
 		res.Status = spec.SubmissionSent
 	case !busy && status >= 400 && status < 500 && status != 408:
 		res.Status, res.Reason = spec.SubmissionNotSent, spec.ReasonRejected
@@ -323,7 +322,12 @@ func (v *Page) Sent() (left, busy bool, status int64) {
 }
 
 // News is the text that was not on the page before.
-func News(before, after []string) string {
+func News(before, after []string) string { return news(spec.DefaultVocabulary(), before, after) }
+
+// News is the function News with the words of the engine of this page.
+func (v *Page) News(before, after []string) string { return news(v.words, before, after) }
+
+func news(v *spec.Vocabulary, before, after []string) string {
 	old := map[string]bool{}
 	for _, l := range before {
 		old[l] = true
@@ -337,7 +341,7 @@ func News(before, after []string) string {
 	// A new page brings its whole menu: what matters is what it says about the message.
 	if len(out) > 12 {
 		for i, l := range out {
-			if thanks.MatchString(l) || Complains(l) {
+			if v.Thanks(l) || v.Complains(l) {
 				return strings.Join(out[i:min(i+3, len(out))], " ")
 			}
 		}

@@ -236,6 +236,7 @@ does not get around blocks or CAPTCHAs, and it will not be made to.
 - [Writing definitions](docs/definitions.md)
 - [Scanning a page nobody described](docs/scanning.md)
 - [Extending the engine](docs/extending.md)
+- [Words of each language](docs/words.md)
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Contributing](CONTRIBUTING.md)

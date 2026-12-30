@@ -5,7 +5,7 @@
 // uses no browser and no language model, so what a page only shows once its scripts run is not seen. The same page always
 // gives the same answer.
 //
-// What the fields mean is a guess, made with the words of hints.json. A draft is for a person to review: nothing here adds
+// What the fields mean is a guess, made with hints.json and the words of the engine. A draft is for a person to review: nothing here adds
 // it to an engine.
 package scan
 
@@ -38,6 +38,7 @@ type Page struct {
 	Found   []Records      `json:"found"` // the most promising first
 	Notes   []string       `json:"notes"` // what was there and could not be read
 
+	hints       *Hints
 	at          *url.URL
 	body        []byte
 	description string
@@ -87,6 +88,11 @@ func (c client) Get(ctx context.Context, address string) (*fetch.Response, error
 
 // Site opens one address, once, and reads what it publishes. A page that refuses is left alone.
 func Site(ctx context.Context, g detect.Getter, address string) (*Page, error) {
+	return DefaultHints().Site(ctx, g, address)
+}
+
+// Site is the function Site with these hints.
+func (h *Hints) Site(ctx context.Context, g detect.Getter, address string) (*Page, error) {
 	address = strings.TrimSpace(address)
 	if rest, ok := strings.CutPrefix(address, "http://"); ok {
 		address = rest
@@ -109,11 +115,16 @@ func Site(ctx context.Context, g detect.Getter, address string) (*Page, error) {
 	case res.Truncated:
 		return nil, errors.New("the page is too big for the engine to read")
 	}
-	return Read(res.URL, res.Header, res.Body)
+	return h.Read(res.URL, res.Header, res.Body)
 }
 
 // Read is Site for a page that is already here.
 func Read(at *url.URL, header http.Header, body []byte) (*Page, error) {
+	return DefaultHints().Read(at, header, body)
+}
+
+// Read is the function Read with these hints.
+func (h *Hints) Read(at *url.URL, header http.Header, body []byte) (*Page, error) {
 	if at == nil || at.Hostname() == "" {
 		return nil, errors.New("the page needs its whole address")
 	}
@@ -121,7 +132,7 @@ func Read(at *url.URL, header http.Header, body []byte) (*Page, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &Page{Address: at.String(), Built: detect.Page(header, body, nil), Found: []Records{}, Notes: []string{}, at: at, body: body}
+	p := &Page{Address: at.String(), Built: detect.Page(header, body, nil), Found: []Records{}, Notes: []string{}, hints: h, at: at, body: body}
 	p.about(doc)
 
 	sources := mapping.Sources(body)
@@ -149,7 +160,7 @@ func Read(at *url.URL, header http.Header, body []byte) (*Page, error) {
 		}
 	}
 	p.Found = slices.DeleteFunc(p.Found, func(r Records) bool { return len(r.Fields) == 0 })
-	slices.SortStableFunc(p.Found, func(a, b Records) int { return b.worth() - a.worth() })
+	slices.SortStableFunc(p.Found, func(a, b Records) int { return b.worth(h.Ignore) - a.worth(h.Ignore) })
 	p.Found = distinctOnes(p.Found)
 	if len(p.Found) > mostFound {
 		p.Found = p.Found[:mostFound]
@@ -184,7 +195,7 @@ func (p *Page) about(doc *html.Node) {
 	}
 	root, _ := mapping.ReadPage(spec.DefinitionRequest{Format: "jsonld"}, p.body)
 	things, _ := root.([]any)
-	for _, kind := range words.Names {
+	for _, kind := range p.hints.Names {
 		for _, x := range things {
 			m, _ := x.(map[string]any)
 			if s, ok := m["name"].(string); ok && slices.Contains(kinds(m), kind) {
@@ -207,10 +218,10 @@ var titleParts = regexp.MustCompile(`\s+[-|–—·:]\s+|\s*[｜：]\s*`)
 
 // worth puts first what most looks like the data of the page: many rows with many fields, better if the page says what
 // they are.
-func (r Records) worth() int {
+func (r Records) worth(ignore []string) int {
 	n := int(10*math.Sqrt(float64(min(r.Count, 1000)))) * min(r.solid(), 10)
 	switch {
-	case slices.Contains(words.Ignore, r.Type):
+	case slices.Contains(ignore, r.Type):
 		return n / 100
 	case r.Source.Format == "jsonld" || r.Source.Format == "microdata":
 		return n*2 + 20

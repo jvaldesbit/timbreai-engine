@@ -14,18 +14,17 @@ import (
 // engine live, and the ones that depend on where a site is. Nothing in it changes once it is made.
 type dialect struct {
 	functions []expr.Option
-	zone      *time.Location
-	country   string      // of the engine
 	site      money.Place // how the site writes its prices: as the country of the engine, unless its definition says other
+	who       spec.Settings
 }
 
 func dialectOf(s spec.Settings) *dialect {
 	s = s.Filled()
-	return dialectAt(s.Zone, s.Country, money.Of(s.Country, ""))
+	return dialectAt(s, money.Of(s.Country, ""))
 }
 
-func dialectAt(zone *time.Location, country string, site money.Place) *dialect {
-	return &dialect{slices.Concat(functions, placed(zone, hourIn(country), money.Of(country, ""), site), registered), zone, country, site}
+func dialectAt(s spec.Settings, site money.Place) *dialect {
+	return &dialect{slices.Concat(functions, placed(s.Zone, hourIn(s.Country), money.Of(s.Country, ""), site), worded(s), registered), site, s}
 }
 
 // at is the same dialect for a site of another country or with another currency. What is empty stays as it was.
@@ -37,14 +36,14 @@ func (lang *dialect) at(country, code string) (*dialect, error) {
 		return nil, err
 	}
 	if country == "" {
-		country = lang.country
+		country = lang.who.Country
 	}
-	return dialectAt(lang.zone, lang.country, money.Of(country, code)), nil
+	return dialectAt(lang.who, money.Of(country, code)), nil
 }
 
-func (lang *dialect) today(now time.Time) string { return now.In(lang.zone).Format(time.DateOnly) }
+func (lang *dialect) today(now time.Time) string { return now.In(lang.who.Zone).Format(time.DateOnly) }
 
 // anHour shows how to write one there.
 func (lang *dialect) anHour() string {
-	return time.Date(1, 1, 1, 19, 30, 0, 0, time.UTC).Format(hourIn(lang.country))
+	return time.Date(1, 1, 1, 19, 30, 0, 0, time.UTC).Format(hourIn(lang.who.Country))
 }

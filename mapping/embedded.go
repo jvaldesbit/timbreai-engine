@@ -17,7 +17,7 @@ import (
 
 // ReadPage gives what a request names root when raw is the answer: what each of its formats reads. Nothing is asked.
 func ReadPage(r spec.DefinitionRequest, raw []byte) (any, error) {
-	read, _, err := format(r)
+	read, _, err := format(r, spec.DefaultVocabulary())
 	if err != nil {
 		return nil, err
 	}

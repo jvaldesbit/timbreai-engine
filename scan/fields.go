@@ -10,7 +10,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/jvaldesbit/timbreai-engine/internal/money"
-	script "github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -21,21 +20,15 @@ const (
 )
 
 // plainNames are the ways to call a field when it is compared: offers.price for Offers.price or node.offers.price.
-func plainNames(f Field, table bool) (out []string) {
+func (w writer) plainNames(f Field, table bool) (out []string) {
 	plain := func(s string) string {
 		var parts []string
-		for _, x := range strings.Split(spec.Fold(s), ".") {
-			x = strings.Map(func(r rune) rune {
-				if !script.Is(r) {
-					return -1
-				}
-				return r
-			}, x)
-			if x != "" {
+		for _, x := range strings.Split(s, ".") {
+			if x = spec.FieldName(x); x != "" {
 				parts = append(parts, x)
 			}
 		}
-		for len(parts) > 1 && slices.Contains(words.Wrappers, parts[0]) {
+		for len(parts) > 1 && slices.Contains(w.page.hints.Wrappers, parts[0]) {
 			parts = parts[1:]
 		}
 		return strings.Join(parts, ".")
@@ -48,12 +41,12 @@ func plainNames(f Field, table bool) (out []string) {
 }
 
 // assign says which field of the rows is each one of the read. It is false when one that is needed is not there.
-func (w writer) assign(h hint, r Records) (fields map[string]string, guesses []string, ok bool) {
+func (w writer) assign(h Hint, r Records) (fields map[string]string, guesses []string, ok bool) {
 	fields = map[string]string{}
 	parts := map[string]string{}
 	used, taken := map[string]bool{}, map[string]bool{} // used is also for what is only a piece of another
 	var title Field
-	take := func(name string, x hintField, f Field) bool {
+	take := func(name string, x HintField, f Field) bool {
 		as, note, ok := w.write(f, x.As)
 		if !ok {
 			return false
@@ -75,7 +68,7 @@ func (w writer) assign(h hint, r Records) (fields map[string]string, guesses []s
 	}
 	find := func(name string, need bool) (Field, bool) {
 		for _, f := range r.Fields {
-			if slices.Contains(plainNames(f, r.Source.Format == "tables"), name) && (!need || f.Have*2 >= r.Count) {
+			if slices.Contains(w.plainNames(f, r.Source.Format == "tables"), name) && (!need || f.Have*2 >= r.Count) {
 				return f, true
 			}
 		}
@@ -104,7 +97,7 @@ func (w writer) assign(h hint, r Records) (fields map[string]string, guesses []s
 			fields[x.Name], done = "texts("+strings.Join(pieces, ", ")+")", true
 			guesses = append(guesses, fmt.Sprintf("%s.%s: put together from %d fields", h.Read, x.Name, len(pieces)))
 		}
-		for _, name := range x.From {
+		for _, name := range append(slices.Clone(x.From), w.words.Fields(x.Called)...) {
 			if done {
 				break
 			}
@@ -144,7 +137,7 @@ func (w writer) assign(h hint, r Records) (fields map[string]string, guesses []s
 }
 
 // likely is the field that most looks like a title, or the link of the row, when its name says nothing.
-func (w writer) likely(x hintField, r Records, title Field) (best Field, ok bool) {
+func (w writer) likely(x HintField, r Records, title Field) (best Field, ok bool) {
 	score := 0
 	for i, f := range r.Fields {
 		n := 0
@@ -308,8 +301,9 @@ func sortedKeys(m map[string]int) (out []string) {
 
 // writer writes the reads of a draft for one engine.
 type writer struct {
-	page *Page
-	here money.Place // of the engine: it only decides about the figures that can be read in two ways
+	page  *Page
+	here  money.Place // of the engine: it only decides about the figures that can be read in two ways
+	words *spec.Vocabulary
 }
 
 var thousands = regexp.MustCompile(`^[1-9][0-9]{0,2}\.[0-9]{3}$`)
