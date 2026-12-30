@@ -19,6 +19,8 @@ func (e *Error) Is(target error) bool {
 	return errors.As(target, &t) && t.Code == e.Code
 }
 
+// The failures of the engine. A program whose people read another language can change their Message before the engine is
+// made: errors.Is compares the Code, which never changes.
 var (
 	ErrBadRequest = &Error{Code: "bad_request", Message: "The request is not valid."}
 
@@ -42,5 +44,5 @@ var (
 
 // Invalid reports field problems, keyed by path (services.0.name).
 func Invalid(fields map[string]string) *Error {
-	return &Error{Code: "validation", Message: "Check the marked fields.", Fields: fields}
+	return &Error{Code: "validation", Message: Words.Check, Fields: fields}
 }

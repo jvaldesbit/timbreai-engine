@@ -147,7 +147,7 @@ var ToolsetFiles = sync.OnceValue(func() (out []Toolset) {
 })
 
 // ParseToolset reads one as it is written: Expand gives each tool its own steps.
-func ParseToolset(raw []byte) (t Toolset, err error) { return t, strict(raw, MaxRule, &t) }
+func ParseToolset(raw []byte) (t Toolset, err error) { return t, Decode(raw, MaxRule, &t) }
 
 // expand copies what the tools that are like another one take from it.
 func (s Toolset) expand() (Toolset, error) {

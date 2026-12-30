@@ -71,6 +71,42 @@ res, err := e.Use(ctx, "some-shop.com", "search_site", map[string]string{"query"
 The learner recognises the shop platforms by their own addresses and falls back to a plain search form. What it
 learns is a `spec.Recipe` — data, checked to stay on the site — kept in memory by the engine.
 
+## Fields of your own in a definition
+
+`spec.ParseDefinition` refuses the fields it does not know. If your program keeps more about a site, embed the type and
+read it with `spec.Decode`, which is just as strict:
+
+```go
+type Definition struct {
+	spec.Definition
+	Owner string `json:"owner"`
+}
+
+var d Definition
+err := spec.Decode(raw, spec.MaxDefinition, &d)
+```
+
+When those fields hold expressions or requests, `mapping.Compile`, `mapping.CompileBody`, `mapping.CheckOwnRequest` and
+`mapping.NamesSecret` check them with the rules of the engine.
+
+## What a site has for one person
+
+The engine reads what is public and signs in nowhere. A program that has the permission of a person can add what a site
+reads, and what it changes, for them:
+
+```go
+site, err := tools.Site("a.example", facts, d.Reads)
+site, err = tools.Own(site, reads, does)          // compiled and checked; nothing changes yet
+names := tools.OwnOffers(site)                    // the tools that only work inside
+res, err := tools.Run(ctx, w, site.Inside(), names[0], input, time.Now())
+```
+
+`w` is your `mapping.World`. The requests that `Own` added reach it with `Request.Own` set, and it is up to you to send
+them with the session of that person, once. The one of the engine refuses them.
+
+The rules of the interpreter stay: a tool changes something only after a `confirm` that the person answered, every
+change needs another one that undoes it, and what was done is taken back when a later step fails.
+
 ## Settings
 
 | Variable | What it is | Default |
@@ -79,5 +115,7 @@ learns is a `spec.Recipe` — data, checked to stay on the site — kept in memo
 | `spec.AgentProfile` | Address of your UCP profile. Shopify shops ask for it | empty |
 | `spec.Country`, `spec.Language` | What shops are told about who asks | `US`, `en` |
 | `mapping.Zone` | Time zone of dates shown to people | UTC−5 |
+| `spec.Words` | The sentences about an input that is wrong | English |
+| `Message` of each `spec.Err…` | What a person reads when something fails. The `Code` never changes | English |
 
 Set them before `engine.New`.

@@ -88,7 +88,7 @@ func (a FoundAction) CheckInput(in map[string]any) (map[string]string, error) {
 		at := "input." + Truncate(CleanLine(name), 64)
 		f, ok := fields[name]
 		if !ok {
-			bad[at] = "This action has no such field."
+			bad[at] = Words.Unknown
 			continue
 		}
 		var s string
@@ -104,7 +104,7 @@ func (a FoundAction) CheckInput(in map[string]any) (map[string]string, error) {
 			for _, one := range x {
 				text, ok := one.(string)
 				if !ok || f.Most == 0 {
-					bad[at] = "This field takes one text."
+					bad[at] = Words.OneText
 					break
 				}
 				s += CleanLine(text) + "\n"
@@ -114,7 +114,7 @@ func (a FoundAction) CheckInput(in map[string]any) (map[string]string, error) {
 			}
 			s = strings.TrimSpace(s)
 		default:
-			bad[at] = "The value is not valid."
+			bad[at] = Words.BadValue
 			continue
 		}
 		if s == "" {
@@ -128,7 +128,7 @@ func (a FoundAction) CheckInput(in map[string]any) (map[string]string, error) {
 	}
 	for _, f := range a.Fields {
 		if at := "input." + f.Name; f.Required && out[f.Name] == "" && bad[at] == "" {
-			bad[at] = "Este dato es obligatorio."
+			bad[at] = Words.Required
 		}
 	}
 	if len(bad) > 0 {
@@ -139,20 +139,20 @@ func (a FoundAction) CheckInput(in map[string]any) (map[string]string, error) {
 
 func (f ActionField) check(s string) string {
 	if most := cmp.Or(f.Most, maxFieldValue); utf8.RuneCountInString(s) > most {
-		return fmt.Sprintf("Use at most %d characters.", most)
+		return fmt.Sprintf(Words.TooLong, most)
 	}
 	switch f.Type {
 	case FieldNumber:
 		if _, err := strconv.ParseFloat(s, 64); err != nil {
-			return "Write a number."
+			return Words.Number
 		}
 	case FieldDate:
 		if _, err := time.Parse(time.DateOnly, s); err != nil {
-			return "Usa el formato AAAA-MM-DD."
+			return Words.Date
 		}
 	case FieldBoolean:
 		if s != "true" && s != "false" {
-			return "Usa true o false."
+			return Words.Boolean
 		}
 	case FieldSelect:
 		for _, o := range f.Options {
@@ -160,7 +160,7 @@ func (f ActionField) check(s string) string {
 				return ""
 			}
 		}
-		return "Elige una de las opciones."
+		return Words.Choice
 	}
 	return ""
 }
@@ -179,7 +179,7 @@ func (a FoundAction) Details(values map[string]string) []Detail {
 			continue
 		}
 		if f.Type == FieldBoolean {
-			v = map[string]string{"true": "Yes", "false": "No"}[v]
+			v = map[string]string{"true": Words.Yes, "false": Words.No}[v]
 		}
 		for _, o := range f.Options {
 			if f.Type == FieldSelect && o.Value == v {

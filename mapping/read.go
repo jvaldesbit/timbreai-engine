@@ -33,12 +33,14 @@ type World interface {
 }
 
 type Request struct {
-	URL    string
-	Body   []byte // a POST when there is one
-	Page   bool   // it is for people, not data
-	Keep   time.Duration
-	Own    bool // with the account of the person: it is asked once and its answer is not kept
-	Method string
+	URL  string
+	Body []byte // a POST when there is one
+	Page bool   // it is for people, not data
+	Keep time.Duration
+	// Own is a request for one person, from what Tools.Own added. It is asked once and its answer is not kept. A World
+	// that has no permission of a person must refuse it.
+	Own    bool
+	Method string // only for what changes something; otherwise a GET, or a POST when there is a body
 }
 
 type reader struct {

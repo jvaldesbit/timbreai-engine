@@ -59,8 +59,13 @@ type Site struct {
 	facts Scope // what the tools can say of it
 	reads map[string][]reader
 	rows  map[string]Rows
-	does  map[string][]reader // what changes something: no site of the open engine has any
+	does  map[string][]reader // what changes something: only Inside
+	name  string
+	own   *own
 }
+
+// own is what a program reads and changes on a site for one person, besides what everybody reads.
+type own struct{ reads, does map[string][]reader }
 
 // Rows gives the rows of a kind some other way, from the program that uses the engine.
 type Rows func(ctx context.Context, w World, given Scope) ([]any, error)
@@ -304,21 +309,75 @@ func sentenceOf(s string, names []string) (value, error) {
 
 // Site checks how a site is read and leaves it ready. facts are what the tools can say of it, such as its note.
 func (t *Tools) Site(domainName string, facts Scope, reads map[string][]spec.Read) (*Site, error) {
-	s := &Site{facts: facts, reads: map[string][]reader{}, rows: map[string]Rows{}}
+	ready, err := t.readers(domainName, reads, anybody)
+	if err != nil {
+		return nil, err
+	}
+	return &Site{name: domainName, facts: facts, reads: ready, rows: map[string]Rows{}}, nil
+}
+
+func (t *Tools) readers(site string, reads map[string][]spec.Read, as who) (map[string][]reader, error) {
+	out := map[string][]reader{}
 	for _, kind := range slices.Sorted(maps.Keys(reads)) {
 		shape, ok := t.shapes[kind]
 		if !ok || len(reads[kind]) == 0 || len(reads[kind]) > 4 {
 			return nil, fmt.Errorf("reads: there is no %q, or it does not have from 1 to 4 requests", kind)
 		}
 		for i, r := range reads[kind] {
-			x, err := compileRead(domainName, r, shape, anybody)
+			x, err := compileRead(site, r, shape, as)
 			if err != nil {
 				return nil, fmt.Errorf("reads.%s[%d].%w", kind, i, err)
 			}
-			s.reads[kind] = append(s.reads[kind], x)
+			out[kind] = append(out[kind], x)
 		}
 	}
-	return s, nil
+	return out, nil
+}
+
+// Own gives the same site with what it reads and changes for one person, checked like the rest. This module signs in
+// nowhere and never calls it: it is for a program that has the permission of the person and a World that can use it.
+//
+// Nothing changes until Inside. There, the requests of these reads and changes reach the World marked as Own. Each kind
+// of does is something the toolsets declare; one that has an undo needs it here too.
+func (t *Tools) Own(s *Site, reads map[string][]spec.Read, does map[string]spec.Read) (*Site, error) {
+	ready, err := t.readers(s.name, reads, person)
+	if err != nil {
+		return nil, err
+	}
+	o := &own{reads: ready, does: map[string][]reader{}}
+	for _, kind := range slices.Sorted(maps.Keys(does)) {
+		shape, ok := t.acts[kind]
+		if !ok {
+			return nil, fmt.Errorf("does: there is no %q", kind)
+		}
+		if shape.Undo != "" && does[shape.Undo].Request.URL == "" {
+			return nil, fmt.Errorf("does: %s needs %s, which undoes it", kind, shape.Undo)
+		}
+		r := does[kind]
+		if len(r.Each) == 0 {
+			r.Each = []string{"[true] as done_once"} // what was done is one row
+		}
+		x, err := compileRead(s.name, r, shape.ReadShape, change)
+		if err != nil {
+			return nil, fmt.Errorf("does.%s.%w", kind, err)
+		}
+		o.does[kind] = []reader{x}
+	}
+	out := *s
+	out.own = o
+	return &out, nil
+}
+
+// Inside is the same site for the person that Own was for: what it reads for them goes before what everybody reads, and
+// its tools can change what does says. Without Own it is the site as it was.
+func (s *Site) Inside() *Site {
+	if s.own == nil {
+		return s
+	}
+	out := *s
+	out.reads, out.does = maps.Clone(s.reads), s.own.does
+	maps.Copy(out.reads, s.own.reads)
+	return &out
 }
 
 // With is the same site with one kind of rows read some other way.
@@ -346,6 +405,23 @@ func (x Tool) way(s *Site) *way {
 func (t *Tools) Offers(s *Site) (out []string) {
 	for _, x := range t.list {
 		if !x.Login && x.way(s) != nil {
+			out = append(out, x.Name)
+		}
+	}
+	return out
+}
+
+// OwnOffers are the tools a site has only Inside.
+func (t *Tools) OwnOffers(s *Site) (out []string) {
+	if s == nil || s.own == nil {
+		return nil
+	}
+	in := s.Inside()
+	for _, x := range t.list {
+		if !x.Login {
+			continue
+		}
+		if w := x.way(in); w != nil && slices.ContainsFunc(w.needs, func(k string) bool { return s.own.reads[k] != nil || s.own.does[k] != nil }) {
 			out = append(out, x.Name)
 		}
 	}
@@ -523,7 +599,7 @@ func (t *Tools) follow(r *running, x Tool, y *way, in map[string]string, now tim
 		has[k] = s.has(k)
 	}
 	for k := range t.acts {
-		has[k] = s.has(k)
+		has[k] = s.has(k) || s.own != nil && s.own.does[k] != nil // a tool for everybody can tell that there is more inside
 	}
 	sc := Scope{"asked": taken, "site": s.facts, "has": has, "today": now.In(Zone).Format(time.DateOnly)}
 	failed := func(where string, err error) error {

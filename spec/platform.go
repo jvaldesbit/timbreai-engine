@@ -75,4 +75,4 @@ var PlatformFiles = sync.OnceValue(func() (out []Platform) {
 	return out
 })
 
-func ParsePlatform(raw []byte) (p Platform, err error) { return p, strict(raw, MaxRule, &p) }
+func ParsePlatform(raw []byte) (p Platform, err error) { return p, Decode(raw, MaxRule, &p) }

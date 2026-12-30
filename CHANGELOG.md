@@ -4,6 +4,15 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+For programs that keep more than the engine reads:
+
+- `mapping`: `Tools.Own`, `Site.Inside` and `Tools.OwnOffers` add what a site reads and changes for one person, with the
+  same checks. The engine never calls them, and it refuses any request marked `Own` or with a `Method`.
+- `mapping`: `Compile`, `CompileBody`, `CheckOwnRequest` and `NamesSecret` check fields of your own with the rules of the
+  engine.
+- `spec.Decode`: the strict reader of definitions, for a type that adds fields to one.
+- `spec.Words`: the sentences about a wrong input can be changed. The ones that were still in Spanish are now in English.
+
 ## 0.3.0 — 2026-12-29
 
 - `detect` package and `timbre detect`: tell what a site is built with. More than twenty systems, as data.

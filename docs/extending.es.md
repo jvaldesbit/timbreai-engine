@@ -72,6 +72,42 @@ El aprendiz reconoce las plataformas de tiendas por sus propias direcciones y, s
 búsqueda sencillo. Lo que aprende es una `spec.Recipe` —un dato, revisado para que no salga del sitio— que el motor
 guarda en memoria.
 
+## Campos tuyos en una definición
+
+`spec.ParseDefinition` rechaza los campos que no conoce. Si tu programa guarda más cosas de un sitio, incluye el tipo en
+uno tuyo y léelo con `spec.Decode`, que es igual de estricto:
+
+```go
+type Definition struct {
+	spec.Definition
+	Owner string `json:"owner"`
+}
+
+var d Definition
+err := spec.Decode(raw, spec.MaxDefinition, &d)
+```
+
+Cuando esos campos llevan expresiones o peticiones, `mapping.Compile`, `mapping.CompileBody`, `mapping.CheckOwnRequest` y
+`mapping.NamesSecret` los revisan con las reglas del motor.
+
+## Lo que un sitio tiene para una persona
+
+El motor lee lo que es público y no inicia sesión en ninguna parte. Un programa que tenga el permiso de una persona
+puede agregar lo que un sitio lee, y lo que cambia, para ella:
+
+```go
+site, err := tools.Site("a.example", facts, d.Reads)
+site, err = tools.Own(site, reads, does)          // compilado y revisado; todavía no cambia nada
+names := tools.OwnOffers(site)                    // las herramientas que solo funcionan adentro
+res, err := tools.Run(ctx, w, site.Inside(), names[0], input, time.Now())
+```
+
+`w` es tu `mapping.World`. Las peticiones que agregó `Own` le llegan con `Request.Own` activo, y a ti te toca enviarlas
+con la sesión de esa persona, una sola vez. El del motor las rechaza.
+
+Las reglas del intérprete se mantienen: una herramienta solo cambia algo después de un `confirm` que la persona
+respondió, cada cambio necesita otro que lo deshaga, y lo que se hizo se devuelve cuando un paso posterior falla.
+
 ## Ajustes
 
 | Variable | Qué es | Por defecto |
@@ -80,5 +116,7 @@ guarda en memoria.
 | `spec.AgentProfile` | Dirección de tu perfil UCP. Las tiendas Shopify lo piden | vacío |
 | `spec.Country`, `spec.Language` | Lo que se les dice a las tiendas sobre quién pregunta | `US`, `en` |
 | `mapping.Zone` | Zona horaria de las fechas que ve la gente | UTC−5 |
+| `spec.Words` | Las frases sobre un dato mal escrito | inglés |
+| `Message` de cada `spec.Err…` | Lo que lee una persona cuando algo falla. El `Code` nunca cambia | inglés |
 
 Ponlos antes de `engine.New`.

@@ -119,10 +119,12 @@ const MaxDefinition = 48 << 10
 
 // ParseDefinition refuses the words it does not know, so a typo never passes for a field that is missing.
 func ParseDefinition(raw []byte) (d Definition, err error) {
-	return d, strict(raw, MaxDefinition, &d)
+	return d, Decode(raw, MaxDefinition, &d)
 }
 
-func strict(raw []byte, most int, out any) error {
+// Decode reads one JSON value of at most that many bytes and refuses the words that out does not know. It is how
+// definitions, toolsets and platforms are read, for a program that adds fields of its own to one of them.
+func Decode(raw []byte, most int, out any) error {
 	if len(raw) > most {
 		return errors.New("too long")
 	}

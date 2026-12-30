@@ -15,6 +15,9 @@ import (
 type world struct{ g *Core }
 
 func (w world) Ask(ctx context.Context, r mapping.Request) ([]byte, error) {
+	if r.Own || r.Method != "" {
+		return nil, spec.ErrActionFailed // the engine only reads what is public: it has no permission of anybody
+	}
 	q := getJSON(r.URL)
 	if r.Page {
 		q.Headers = map[string]string{"Accept": "text/html", "Accept-Language": spec.Language + "-" + spec.Country + "," + spec.Language}
