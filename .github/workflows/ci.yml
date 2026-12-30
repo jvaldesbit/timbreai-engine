@@ -53,7 +53,12 @@ jobs:
       - name: Test with a browser
         # The tests that drive a real browser skip themselves without this path.
         # The pages they open are served by the tests: nothing leaves the machine.
-        run: BROWSER_PATH="$(command -v google-chrome)" go test -count=1 ./browser/
+        # Headless Chrome, the one the engine is run with. The full Chrome of the
+        # runner behaves differently in two places: see issue #19.
+        run: |
+          BROWSER_PATH="$(npx --yes @puppeteer/browsers@3.3.3 install chrome-headless-shell@stable --path "$RUNNER_TEMP/browser" | awk 'END{print $2}')"
+          test -x "$BROWSER_PATH"
+          BROWSER_PATH="$BROWSER_PATH" go test -count=1 ./browser/
 
   # macOS runs apart, in macos.yml: its hosted machines can wait in the queue
   # past the limit, and a job that never started would mark every commit as failed.
