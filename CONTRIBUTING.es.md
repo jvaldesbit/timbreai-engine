@@ -46,8 +46,8 @@ Un mantenedor responde en máximo una semana. Si nadie lo hace, dilo en el pull 
 
 ### Qué pasa con tu pull request
 
-- **La primera vez firmas el [CLA](CLA.es.md).** Un bot lo pide en el pull request y respondes con un comentario. Es
-  una sola vez, para todos tus aportes.
+- **La primera vez firmas el [CLA](CLA.es.md).** La revisión `cla` del pull request dice cómo: un comentario con una
+  frase. Es una sola vez, para todos tus aportes.
 - **La primera vez las revisiones esperan a un mantenedor.** GitHub no las corre en el pull request de alguien nuevo
   hasta que un mantenedor lo permite. No tienes que hacer nada.
 - **Se fusiona tu pull request**, como un solo commit a tu nombre. No lo cerramos para abrir una copia nuestra. Si
