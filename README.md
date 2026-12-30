@@ -156,6 +156,7 @@ timbre try   ./definitions/my-site.json    # read the real site and say what ans
 timbre serve -dir ./definitions            # MCP at http://127.0.0.1:8080/mcp
 timbre serve -dir ./definitions -domain acme.com   # also the Poppy document
 timbre serve -country MX -language es -timezone America/Mexico_City   # who asks, and from where
+timbre serve -cities nz.json -rules ./mine   # with your own cities, toolsets and platforms
 timbre detect www.some-shop.com            # what is it built with? can it be read as it is?
 timbre scan https://www.some-site.com/list # which data does this page publish? write a draft definition
 ```

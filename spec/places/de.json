@@ -1,0 +1,19 @@
+{
+  "country": "DE",
+  "cities": [
+    {"key": "berlin", "name": "Berlin", "region": "Berlin", "code": "10115", "lat": 52.52, "lng": 13.405},
+    {"key": "hamburg", "name": "Hamburg", "region": "Hamburg", "code": "20095", "lat": 53.5511, "lng": 9.9937},
+    {"key": "munchen", "name": "München", "region": "Bayern", "code": "80331", "lat": 48.1351, "lng": 11.582},
+    {"key": "koln", "name": "Köln", "region": "Nordrhein-Westfalen", "code": "50667", "lat": 50.9375, "lng": 6.9603},
+    {"key": "frankfurt_am_main", "name": "Frankfurt am Main", "region": "Hessen", "code": "60311", "lat": 50.1109, "lng": 8.6821},
+    {"key": "stuttgart", "name": "Stuttgart", "region": "Baden-Württemberg", "code": "70173", "lat": 48.7758, "lng": 9.1829},
+    {"key": "dusseldorf", "name": "Düsseldorf", "region": "Nordrhein-Westfalen", "code": "40213", "lat": 51.2277, "lng": 6.7735},
+    {"key": "leipzig", "name": "Leipzig", "region": "Sachsen", "code": "04109", "lat": 51.3397, "lng": 12.3731},
+    {"key": "dortmund", "name": "Dortmund", "region": "Nordrhein-Westfalen", "code": "44135", "lat": 51.5136, "lng": 7.4653},
+    {"key": "essen", "name": "Essen", "region": "Nordrhein-Westfalen", "code": "45127", "lat": 51.4556, "lng": 7.0116},
+    {"key": "bremen", "name": "Bremen", "region": "Bremen", "code": "28195", "lat": 53.0793, "lng": 8.8017},
+    {"key": "dresden", "name": "Dresden", "region": "Sachsen", "code": "01067", "lat": 51.0504, "lng": 13.7373},
+    {"key": "hannover", "name": "Hannover", "region": "Niedersachsen", "code": "30159", "lat": 52.3759, "lng": 9.732},
+    {"key": "nurnberg", "name": "Nürnberg", "region": "Bayern", "code": "90402", "lat": 49.4521, "lng": 11.0767}
+  ]
+}

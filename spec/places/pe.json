@@ -1,0 +1,16 @@
+{
+  "country": "PE",
+  "note": "code is the postal code. Many shops ask there for the six digits of the district instead: give yours in Settings.Cities. The postal codes were written from memory: check them before you rely on one.",
+  "cities": [
+    {"key": "lima", "name": "Lima", "region": "Lima", "code": "15001", "lat": -12.0464, "lng": -77.0428},
+    {"key": "arequipa", "name": "Arequipa", "region": "Arequipa", "code": "04001", "lat": -16.409, "lng": -71.5375},
+    {"key": "trujillo", "name": "Trujillo", "region": "La Libertad", "code": "13001", "lat": -8.1091, "lng": -79.0215},
+    {"key": "chiclayo", "name": "Chiclayo", "region": "Lambayeque", "code": "14001", "lat": -6.7714, "lng": -79.8409},
+    {"key": "piura", "name": "Piura", "region": "Piura", "code": "20001", "lat": -5.1945, "lng": -80.6328},
+    {"key": "cusco", "name": "Cusco", "region": "Cusco", "code": "08002", "lat": -13.532, "lng": -71.9675},
+    {"key": "huancayo", "name": "Huancayo", "region": "Junín", "code": "12001", "lat": -12.0651, "lng": -75.2049},
+    {"key": "iquitos", "name": "Iquitos", "region": "Loreto", "code": "16001", "lat": -3.7437, "lng": -73.2516},
+    {"key": "ica", "name": "Ica", "region": "Ica", "code": "11001", "lat": -14.0678, "lng": -75.7286},
+    {"key": "tacna", "name": "Tacna", "region": "Tacna", "code": "23001", "lat": -18.0066, "lng": -70.2463}
+  ]
+}

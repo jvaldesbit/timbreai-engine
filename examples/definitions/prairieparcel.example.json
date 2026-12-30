@@ -1,0 +1,39 @@
+{
+  "site": "prairieparcel.example",
+  "name": "Prairie Parcel",
+  "category": "shipping",
+  "serves": ["everywhere"],
+  "country": "US",
+  "currency": "USD",
+  "home": "https://prairieparcel.example/",
+  "note": "A made-up carrier of the United States that counts in pounds and inches.",
+  "inputs": {
+    "quote_shipment": {
+      "weight": { "unit": "lb", "least": 1, "most": 150 },
+      "length": { "unit": "in", "most": 108, "default": "12" },
+      "width": { "unit": "in", "most": 108, "default": "9" },
+      "height": { "unit": "in", "most": 108, "default": "4" },
+      "value": { "most": 50000, "default": "100" }
+    }
+  },
+  "reads": {
+    "parcel_rates": [
+      {
+        "request": {
+          "url": "https://prairieparcel.example/api/rates?from={from.code}&to={to.code}&lb={weight}&size={length}x{width}x{height}&value={value}"
+        },
+        "each": ["root.rates as r"],
+        "fields": {
+          "name": "r.service",
+          "price": "amount(r.price)",
+          "days": "r.days",
+          "billed": "r.billed_lb",
+          "page_url": "=https://prairieparcel.example/quote"
+        }
+      }
+    ]
+  },
+  "tries": {
+    "quote_shipment": [{ "from": "chicago", "to": "denver", "weight": "5" }]
+  }
+}

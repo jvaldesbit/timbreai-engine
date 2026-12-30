@@ -33,7 +33,7 @@ func compileRules(from spec.Rules, s spec.Settings) (*rules, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &rules{Rules: from, settings: s, tools: t, list: spec.ToolsOf(from.Toolsets, s.Cities)}
+	r := &rules{Rules: from, settings: s, tools: t, list: s.Tools(from.Toolsets)}
 	for i, p := range from.Platforms {
 		if p.Name == "" || p.Title == "" || slices.ContainsFunc(p.Matches, func(s string) bool { return len(s) < 8 }) {
 			return nil, fmt.Errorf("%s: name and title are needed, and each match has at least 8 letters", p.Name)
@@ -58,7 +58,7 @@ func readyRules(written spec.Rules, s spec.Settings) (*rules, error) {
 	if err != nil {
 		return nil, err
 	}
-	r, err := compileRules(x, s)
+	r, err := compileRules(x.For(s), s)
 	if err != nil {
 		return nil, err
 	}
@@ -222,7 +222,7 @@ type Searcher struct {
 func (s Searcher) Search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
 	now := s.Core.state.Load().rules
 	r = s.Core.placed(r)
-	if site := now.platform(r); site != nil && r.Check(host) == nil && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
+	if site := now.platform(r); site != nil && r.CheckWith(host, s.Core.settings.SearchHosts) == nil && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
 		res, err := s.Core.usePlatform(ctx, now, site, spec.ToolSearch, map[string]string{"query": word})
 		if items, ok := res.Data["items"].([]spec.ResultItem); err == nil && ok && len(items) > 0 {
 			return spec.ActionResult{Message: cmp.Or(res.Message, "results"), Items: items}, nil

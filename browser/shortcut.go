@@ -152,7 +152,7 @@ func searchForm(v *spec.Vocabulary, base *url.URL, form, in *html.Node, encoding
 // this shop, the results themselves say which words do.
 func (l *Learner) prove(ctx context.Context, r spec.Recipe, words []string) (Outcome, error) {
 	r.Probe = "-"
-	if err := r.Check(spec.BareDomain(hostOf(r.Site))); err != nil {
+	if err := r.CheckWith(spec.BareDomain(hostOf(r.Site)), l.Settings.Filled().SearchHosts); err != nil {
 		return Outcome{}, err
 	}
 	type answer struct {

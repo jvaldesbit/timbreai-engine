@@ -50,6 +50,9 @@ func checkListing(d spec.Definition, categories []string) error {
 	if err := spec.CheckPlace(d.Country, d.Currency, d.Channel); err != nil {
 		return err
 	}
+	if err := spec.CheckServes(d.Serves); err != nil {
+		return err
+	}
 	if len(d.Example) > 100 || len(d.Sells) > 400 || len(d.Note) > 600 {
 		return errors.New("example, sells or note: too long")
 	}
@@ -83,6 +86,19 @@ func checkListing(d spec.Definition, categories []string) error {
 	return nil
 }
 
+// citiesOf are the names of the only city that a site serves, and of the one to take when nobody says any: that one, or the
+// one of the engine if the site can serve it. They are empty when there is none.
+func citiesOf(d spec.Definition, s spec.Settings) (only, usual string) {
+	if len(d.Serves) == 1 && d.Serves[0] != spec.Everywhere {
+		only = s.CityName(d.Serves[0])
+		return only, only
+	}
+	if len(d.Serves) == 0 || d.Listing().ServesCity(s.DefaultCity) {
+		usual = s.CityName(s.DefaultCity)
+	}
+	return "", usual
+}
+
 // prepare checks a whole definition and leaves its site ready to use. Its error says where the mistake is.
 func (r *rules) prepare(from Definition) (out defined, err error) {
 	d := from.Reading()
@@ -97,6 +113,9 @@ func (r *rules) prepare(from Definition) (out defined, err error) {
 	case (read || len(d.Procedures) > 0) != (d.Example == ""):
 		return out, errors.New("example: a shop needs a search that works, and a site with tools of its own has none")
 	case !read && len(d.Procedures) == 0:
+		if len(d.Inputs) > 0 {
+			return out, errors.New("inputs: they are of the tools of a site with reads or procedures")
+		}
 		_, extra, err := from.Extend(r.tools, nil)
 		return defined{extra: extra, def: d, from: from}, err
 	}
@@ -107,11 +126,15 @@ func (r *rules) prepare(from Definition) (out defined, err error) {
 		return out, errors.New("prices: it must be an https address of the site")
 	}
 	facts := mapping.Scope{"site": d.Site, "name": d.Name, "home": d.Home, "note": d.Note, "near": d.Near, "prices": nil, "country": d.Country, "currency": d.Currency}
+	facts["city"], facts["default_city"] = citiesOf(d, r.settings)
 	if d.Prices != "" {
 		facts["prices"] = d.Prices
 	}
 	site, err := r.tools.Site(d.Site, facts, d.Reads)
 	if err != nil {
+		return out, err
+	}
+	if site, err = r.tools.WithInputs(site, d.Inputs); err != nil {
 		return out, err
 	}
 	site, extra, err := from.Extend(r.tools, site)

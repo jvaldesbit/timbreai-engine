@@ -14,7 +14,7 @@
         "lat",
         "lng",
         "url",
-        "rubbings",
+        "services",
         "hours_url",
         "note"
       ],
@@ -34,10 +34,10 @@
       "input": [
         {
           "name": "area",
-          "label": "Area of the city",
+          "label": "Area",
           "type": "text",
           "required": false,
-          "description": "Such as Chapinero, Suba or Medellin. Without it, all of them",
+          "description": "A neighborhood, a district or a city, as the site writes it. Without it, all of them",
           "options": []
         }
       ],
@@ -71,8 +71,8 @@
               "type": "text"
             },
             {
-              "name": "rubbings",
-              "type": "text"
+              "name": "services",
+              "type": "list"
             },
             {
               "name": "coordinates",
@@ -135,7 +135,7 @@
             }
           ],
           "return": {
-            "offices": "map(shown, {{area: .area ?? '', name: .name, address: .address ?? '', hours: .hours, phone: .phone, parking: .parking, rubbings: .rubbings, coordinates: .lat == nil || .lng == nil ? nil : string(.lat) + ', ' + string(.lng), url: .url}})",
+            "offices": "map(shown, {{area: .area ?? '', name: .name, address: .address ?? '', hours: .hours, phone: .phone, parking: .parking, services: .services == nil || .services == '' ? nil : type(.services) == 'string' ? [.services] : .services, coordinates: .lat == nil || .lng == nil ? nil : string(.lat) + ', ' + string(.lng), url: .url}})",
             "hours_url": "first(places).hours_url"
           }
         }
@@ -149,7 +149,7 @@
             "area": "Zona"
           },
           "help": {
-            "area": "Como Suba o Chapinero. Es opcional"
+            "area": "Un barrio, una zona o una ciudad. Es opcional"
           },
           "words": {
             "hours": "Horarios"
@@ -163,7 +163,7 @@
             "area": "Area"
           },
           "help": {
-            "area": "Such as Suba or Chapinero. Optional"
+            "area": "A neighborhood, a district or a city. Optional"
           },
           "words": {
             "hours": "Opening hours"

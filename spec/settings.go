@@ -27,11 +27,20 @@ type Settings struct {
 	UserAgent string
 	// AgentProfile is the address of the UCP profile of whoever runs the engine. Without it, the variable AgentProfile.
 	AgentProfile string
-	// Categories are the only ones a definition can have. Without them, the variable CatalogCategories.
+	// Categories are the only ones a definition can have. Without them, CategoriesOf the country.
 	Categories []string
-	// Cities are the ones people can ask about in the tools of shops that need one. Nil takes CitiesOf the country. With
-	// none, those tools are not offered.
+	// Cities are the ones people can ask about in the tools that need one. Nil takes CitiesOf the country. With none, a
+	// tool takes any text or a postal code in their place, and find_stores is not offered.
 	Cities []City
+	// DefaultCity is the key of the one that a tool takes when nobody says a city and the site does not serve only one.
+	// Without it, the tool asks.
+	DefaultCity string
+	// Units are the ones people write weights and sizes in. Without them, the ones of the country, which are Metric unless
+	// its file says other.
+	Units Units
+	// SearchHosts are the companies that run the search box of other people's sites: a recipe can ask them, and nobody else
+	// outside its site. Without them, the variable SearchHosts.
+	SearchHosts []string
 	// Vocabulary has the words that the engine looks for in pages, in every language it understands. Nil takes
 	// DefaultVocabulary. Language does not choose among them, except for what depends on who asks: the things to try in a
 	// shop and the plural of what somebody writes.
@@ -56,13 +65,20 @@ func (s Settings) Filled() Settings {
 		s.Zone = time.UTC
 	}
 	if len(s.Categories) == 0 {
-		s.Categories = CatalogCategories
+		s.Categories = CategoriesOf(s.Country)
 	}
 	s.Categories = slices.Clone(s.Categories)
 	if s.Cities == nil {
 		s.Cities = CitiesOf(s.Country)
 	}
 	s.Cities = slices.Clone(s.Cities)
+	if s.Units == "" {
+		s.Units = cmp.Or(PlacesOf(s.Country).Units, Metric)
+	}
+	if s.SearchHosts == nil {
+		s.SearchHosts = SearchHosts
+	}
+	s.SearchHosts = slices.Clone(s.SearchHosts)
 	if s.Vocabulary == nil {
 		s.Vocabulary = DefaultVocabulary()
 	}
@@ -89,9 +105,18 @@ func (s Settings) Check() error {
 			return fmt.Errorf("categories: %q is empty, is not clean or comes twice", c)
 		}
 	}
-	for i, c := range s.Cities {
-		if c.Key == "" || c.Name == "" || slices.ContainsFunc(s.Cities[:i], func(o City) bool { return o.Key == c.Key }) {
-			return fmt.Errorf("cities: %q has no key or no name, or comes twice", c.Key)
+	if err := checkCities(s.Cities); err != nil {
+		return err
+	}
+	if _, ok := s.City(s.DefaultCity); s.DefaultCity != "" && !ok {
+		return fmt.Errorf("default city: %q is not the key of one of the cities", s.DefaultCity)
+	}
+	if !s.Units.known() {
+		return fmt.Errorf("units: there is no %q", s.Units)
+	}
+	for _, h := range s.SearchHosts {
+		if h != strings.ToLower(h) || !strings.Contains(h, ".") || strings.ContainsAny(h, "/:* ") || strings.HasPrefix(h, ".") {
+			return fmt.Errorf("search hosts: %q is not a bare domain", h)
 		}
 	}
 	return nil
@@ -112,11 +137,10 @@ func (s Settings) City(key string) (City, bool) {
 	return s.Cities[i], true
 }
 
-// CitiesOf are the cities that come with the engine for a country, or none. For now it only has the ones of Colombia:
-// Settings.Cities takes yours.
-func CitiesOf(country string) []City {
-	if country == "CO" {
-		return slices.Clone(Cities)
+// CityName is how people read a city that a definition names by its key.
+func (s Settings) CityName(key string) string {
+	if c, ok := s.City(key); ok {
+		return c.Name
 	}
-	return []City{}
+	return strings.ReplaceAll(key, "_", " ")
 }

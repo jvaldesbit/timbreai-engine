@@ -21,6 +21,55 @@ Pages are read in the encoding they come in, and sites are asked in theirs:
 - `escape(query, 'shift_jis')` writes words for a site that reads its addresses in another encoding, and `scan` proposes it when
   the page declares one. `escape(query)` is still in UTF-8.
 
+Places are data, and nothing in the engine is of one country:
+
+- **`serves` takes the place of `bogota`** in a definition: the cities the site serves, `["bogota", "cali"]`, or `["everywhere"]`.
+  `spec.CatalogSite` has `Serves`, and `ServesCity(key)` answers for one.
+- `spec/places` has one file for each country with its main cities, their region and postal code: Argentina, Brazil, Chile, Colombia,
+  Germany, Mexico, Peru, Spain and the United States. `spec.PlaceFiles`, `PlacesOf`, `CitiesOf`, `CategoriesOf` and `ParsePlaces` read them.
+  `find_stores` and `estimate_delivery` are now offered in the nine without giving `Settings.Cities`.
+- `spec.City` has `Region`. `Department()` gives it, and is deprecated: it went by the key alone, so Cartagena in Spain was in Bolívar.
+- **`inputs`**, new in a definition: what an input of a tool can be on that site. Its options, its limits, what it takes when nobody
+  says, an example and the unit the site counts in. `Engine.Tools` and `Core.ToolsFor`, new, give the tools of a site with them.
+- `Settings.DefaultCity`, `Settings.Units` and `Settings.SearchHosts`. Weights and sizes are asked for in kg and cm, or in lb and in, and
+  each site gets them in its own unit.
+- `estimate_delivery` takes a `postal_code`, which goes before the one of the city. Where the engine has no cities it is offered too,
+  with only that.
+- The toolsets name no city, no currency and no language. `quote_shipment` offers the cities of the engine or of the site; the city
+  of `get_showtimes` is the one the site serves; `quote_car_service` and `get_wholesale_prices` take the only city of the site,
+  then `DefaultCity`, and else ask. Inputs are in the language of the site.
+- In a toolset: the rule `city`, the `unit` of a number, `site.city`, `site.default_city`, `units`, and `cities` in `tries`. A number with
+  no `most` has no limit. In expressions: `convert(x, 'lb', 'kg')`, and `currency(text)` for what a price says.
+- `spec.ActionField` has `Unit`, `Min`, `Max` and `Example`, which agents see when there is something to say.
+- The JSON Schema shows the usual categories and takes any other: it refused the ones of the settings.
+- `timbre`: `-cities`, `-default-city`, `-units`, `-search-hosts` and `-rules`, for your own toolsets and platforms. `detect` takes the
+  same flags, so it names itself as you say. `check`, `try` and `serve` say what is wrong with a definition and not only that
+  something is.
+- Example definitions of made-up sites in Brazil, Colombia, Germany, Japan, Mexico and the United States.
+- A test fails if the code or its data names a country, a city or a currency outside the files of each country and each language.
+
+How to move from 0.7:
+
+- **`bogota`**: write `"serves": ["bogota"]` for `"bogota": true`, and take out `"bogota": false`. This version still reads the old
+  field, as that; `timbre check` names each file that has it, and `spec.OldFields` tells a program. The next one will refuse it. In
+  Go, `Definition.Bogota` and `CatalogSite.Bogota` are gone: use `Serves`. The JSON of a `CatalogSite` has `serves`, a list, and no
+  `bogota`. Programs that share stored definitions have to move all to this version before any of them writes `serves`: 0.7
+  refuses it.
+  Only `spec.ParseDefinition` and `spec.Decode` read the old field: `json.Unmarshal` leaves it out without a word, so change the
+  rows of a database that you read that way.
+- **`rubbings`** of `find_offices` and `prepare_appointment` is `services`, a list. In a definition, rename the field `rubbings` of
+  `places`; one text is taken as a list of one.
+- **`family_funds`** is a category of Colombia only. With another country, add it to `Settings.Categories`. `Country: "CO"` has it as before.
+- **`spec.Cities` and `spec.CityByKey` are gone.** Use `spec.CitiesOf("CO")` and `Settings.City`.
+- `quote_shipment` has no value of its own for a parcel: it was 80,000, between 5,000 and 50,000,000. Without one, `value` is 0 for the
+  reads. Say yours in `inputs`: `"value": {"least": 5000, "most": 50000000, "default": "80000"}`. The weight has no limit of 50 either.
+- `get_wholesale_prices` and `quote_car_service` no longer bring something to try: write it in `tries`. For the city they took
+  without one, write `"serves": ["bogota"]`, or `DefaultCity: "bogota"` in the settings.
+- The `city` of `estimate_delivery` is not required when there are cities, because a postal code can take its place.
+- `spec.City` and `spec.CatalogSite` written without the names of their fields need the new ones.
+- An engine for the United States asks for pounds and inches. For kilos, `Units: spec.Metric`.
+- Your own copies of the toolsets work as they did.
+
 ## 0.7.0 — 2026-12-30
 
 Every price has a currency, and every site its own way of writing numbers:

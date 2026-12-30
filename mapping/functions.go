@@ -320,6 +320,16 @@ var functions = func() []expr.Option {
 	})
 	add("together", 3, 3, together)
 	add("drawing", 3, 3, drawing)
+	add("convert", 3, 3, func(in []any) (any, error) { // 2 kg in lb. Nothing when one unit is unknown or measures something else
+		n, ok := number(in[0])
+		if !ok {
+			return nil, nil
+		}
+		if n, ok = spec.Convert(n, Text(in[1]), Text(in[2])); !ok {
+			return nil, nil
+		}
+		return math.Round(n*1000) / 1000, nil
+	})
 	return k.options
 }()
 
@@ -376,9 +386,20 @@ func placed(zone *time.Location, clock string, here, there money.Place) []expr.O
 		}
 		return nil, nil
 	})
-	k.add("currency", 0, 0, func([]any) (any, error) { return there.Code(), nil }) // the one of the site, when no field has it
+	k.add("currency", 0, 1, func(in []any) (any, error) { // the one of the site, or the one a price says: € 5, 5.00 MXN
+		if len(in) == 0 {
+			return there.Code(), nil
+		}
+		if x, ok := nowhere.Only(Text(in[0])); ok && x.Code != "" {
+			return x.Code, nil
+		}
+		return nil, nil // a plain $ is of many
+	})
 	return k.options
 }
+
+// nowhere reads what a price says of its currency without supposing any.
+var nowhere = money.Of("", "")
 
 // registered are the ones of the program, for every engine it makes afterwards.
 var registered []expr.Option

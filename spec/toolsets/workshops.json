@@ -102,7 +102,7 @@
           "label": "Make",
           "type": "text",
           "required": true,
-          "description": "Such as Mazda",
+          "description": "Who makes the car",
           "options": []
         },
         {
@@ -110,7 +110,7 @@
           "label": "Model",
           "type": "text",
           "required": true,
-          "description": "Such as 3 or Durango",
+          "description": "As its maker calls it",
           "options": []
         },
         {
@@ -134,7 +134,7 @@
           "label": "Service",
           "type": "text",
           "required": false,
-          "description": "One or two words in Spanish, such as aceite, pastillas or alineacion. Without it, all of them",
+          "description": "One or two words, in the language of the site. Without it, all of them",
           "options": []
         },
         {
@@ -142,7 +142,7 @@
           "label": "City of the workshop",
           "type": "text",
           "required": false,
-          "description": "Bogota without it",
+          "description": "Without it, the usual one of the site, if there is one",
           "options": []
         }
       ],
@@ -190,7 +190,6 @@
           ]
         }
       ],
-      "tries": "[{make: 'Mazda', model: '3', year: '2015', engine: '2000', service: 'aceite'}]",
       "ways": [
         {
           "steps": [
@@ -204,7 +203,7 @@
             },
             {
               "as": "place",
-              "let": "find(cities, fold(.name) == fold(either(asked.place, 'Bogota')))"
+              "let": "let there = either(asked.place, site.default_city); there == '' && len(uniq(map(cities, .name))) == 1 ? cities[0] : find(cities, fold(.name) == fold(there))"
             },
             {
               "ask": "place",
@@ -356,12 +355,12 @@
             "place": "Ciudad del taller"
           },
           "help": {
-            "make": "Por ejemplo, Mazda",
-            "model": "Por ejemplo, 3 o Durango",
+            "make": "La que fabrica el carro",
+            "model": "Como lo llama la marca",
             "year": "El año del modelo",
             "engine": "En cc. Solo si ese carro tiene varios",
-            "service": "Por ejemplo, aceite o pastillas. Sin él, todos",
-            "place": "Es opcional: sin ella, Bogotá"
+            "service": "Una o dos palabras, en el idioma del sitio. Sin él, todos",
+            "place": "Es opcional si el sitio tiene una ciudad habitual"
           },
           "words": {
             "page": "Cotizar y agendar en la página oficial"
@@ -380,12 +379,12 @@
             "place": "City of the workshop"
           },
           "help": {
-            "make": "Such as Mazda",
-            "model": "Such as 3 or Durango",
+            "make": "Who makes the car",
+            "model": "As its maker calls it",
             "year": "The year of the model",
             "engine": "In cc. Only if that car came with several",
-            "service": "In Spanish, such as aceite or pastillas. All of them without it",
-            "place": "Optional: Bogota without it"
+            "service": "One or two words, in the language of the site. All of them without it",
+            "place": "Optional when the site has a usual city"
           },
           "words": {
             "page": "Quote and book on the official page"

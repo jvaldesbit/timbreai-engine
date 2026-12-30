@@ -41,37 +41,6 @@ const (
 	ToolSeats     = "get_free_seats"
 )
 
-// City is a place shops know by a code and its coordinates. Code is what they take there as the postal code, which in some
-// countries is the one of the municipality.
-type City struct {
-	Key, Name, Code string
-	Lat, Lng        float64
-}
-
-// Cities are the ones that come with the engine for Colombia. See CitiesOf.
-var Cities = []City{
-	{"bogota", "Bogotá", "11001", 4.7110, -74.0721}, {"medellin", "Medellín", "05001", 6.2442, -75.5812},
-	{"cali", "Cali", "76001", 3.4516, -76.5320}, {"barranquilla", "Barranquilla", "08001", 10.9685, -74.7813},
-	{"cartagena", "Cartagena", "13001", 10.3910, -75.4794}, {"cucuta", "Cúcuta", "54001", 7.8939, -72.5078},
-	{"bucaramanga", "Bucaramanga", "68001", 7.1193, -73.1227}, {"pereira", "Pereira", "66001", 4.8087, -75.6906},
-	{"santa_marta", "Santa Marta", "47001", 11.2408, -74.1990}, {"ibague", "Ibagué", "73001", 4.4389, -75.2322},
-	{"villavicencio", "Villavicencio", "50001", 4.1420, -73.6266}, {"manizales", "Manizales", "17001", 5.0703, -75.5138},
-	{"neiva", "Neiva", "41001", 2.9273, -75.2819}, {"armenia", "Armenia", "63001", 4.5339, -75.6811},
-	{"pasto", "Pasto", "52001", 1.2136, -77.2811}, {"monteria", "Montería", "23001", 8.7479, -75.8814},
-	{"popayan", "Popayán", "19001", 2.4448, -76.6147}, {"valledupar", "Valledupar", "20001", 10.4631, -73.2532},
-	{"chia", "Chía", "25175", 4.8588, -74.0594}, {"soacha", "Soacha", "25754", 4.5794, -74.2168},
-}
-
-// CityByKey finds one of Cities. An engine looks in its own: see Settings.City.
-func CityByKey(key string) (City, bool) {
-	for _, c := range Cities {
-		if c.Key == key {
-			return c, true
-		}
-	}
-	return City{}, false
-}
-
 func texts(names ...string) (out []ToolOutput) {
 	for _, n := range names {
 		out = append(out, ToolOutput{Name: n, Type: "text"})
@@ -85,20 +54,31 @@ func list(name string, fields ...ToolOutput) []ToolOutput {
 	return []ToolOutput{{Name: name, Type: "list", Fields: fields}}
 }
 
-// ToolsOf are all the tools a site can have with some toolsets that are Ready, in the order people see them. The ones that
-// ask for a city offer these, and are left out when there are none.
+// ToolsOf are the tools of Settings.Tools with these cities and everything else as by default.
 func ToolsOf(sets []Toolset, cities []City) []SiteTool {
+	return Settings{Cities: append([]City{}, cities...)}.Filled().Tools(sets)
+}
+
+// Tools are all the tools a site can have with some toolsets that are Ready, in the order people see them, in an engine with
+// these settings, which are already Filled. Their inputs offer its cities and take amounts in its units. find_stores is left
+// out when there are no cities, and estimate_delivery only takes a postal code.
+func (s Settings) Tools(sets []Toolset) []SiteTool {
 	// The ones that still need code, with those of the files in place of theirs and after them.
 	product := ActionField{Name: "product", Label: "Address of the product", Type: FieldText, Required: true, Description: "The url of a product, as the other tools return it"}
-	city := ActionField{Name: "city", Label: "City", Type: FieldSelect, Required: true}
-	for _, c := range cities {
-		city.Options = append(city.Options, Option{c.Key, c.Name})
+	city := ActionField{Name: "city", Label: "City", Type: FieldSelect, Required: true, Options: s.cityOptions()}
+	postal := ActionField{Name: "postal_code", Label: "Postal code", Type: FieldText, Required: true, Description: "The one of the address, for a more exact answer"}
+	to := []ActionField{product, postal}
+	if len(s.Cities) > 0 {
+		near := city
+		near.Required, near.Description = false, "Needed without postal_code"
+		postal.Required, postal.Description = false, "The one of the address, for a more exact answer than the one of the city"
+		to = []ActionField{product, near, postal}
 	}
 	out := []SiteTool{
 		{Name: ToolSearch}, {Name: ToolProduct}, {Name: ToolCategories}, {Name: ToolBrowse}, // shop.json says what they do
 		{ToolStores, "Find stores", "Stores and pickup points near a city, with address and opening hours.", KindRead, false, []ActionField{city},
 			list("stores", append(texts("name", "address", "city"), ToolOutput{Name: "distance_km", Type: "number"}, ToolOutput{Name: "hours", Type: "list", Fields: texts("day", "open", "close")})...)},
-		{ToolDelivery, "Estimate delivery", "How long one product takes to reach a city and what shipping costs. An estimate of the shop, without an exact address.", KindRead, false, []ActionField{product, city},
+		{ToolDelivery, "Estimate delivery", "How long one product takes to reach a city and what shipping costs. An estimate of the shop, without an exact address.", KindRead, false, to,
 			list("options", append(texts("name", "estimate", "price", "currency"), yesNo("pickup"))...)},
 		{ToolCart, "Prepare a cart link", "Builds one link that opens the shop with one product, or a whole shopping list, already in the cart. It buys nothing: the person opens it, reviews and pays there.", KindRead, false,
 			[]ActionField{{Name: "product", Label: "Address of the product", Type: FieldText, Required: true, Most: 12000,
@@ -116,11 +96,12 @@ func ToolsOf(sets []Toolset, cities []City) []SiteTool {
 				ToolOutput{Name: "products", Type: "list", Fields: append(texts("name", "price"), ToolOutput{Name: "quantity", Type: "number"})},
 				ToolOutput{Name: "tracking", Type: "list", Fields: texts("carrier", "number", "url")})}}},
 	}
-	if len(cities) == 0 {
-		out = slices.DeleteFunc(out, func(t SiteTool) bool { return t.Name == ToolStores || t.Name == ToolDelivery })
+	if len(s.Cities) == 0 {
+		out = slices.DeleteFunc(out, func(t SiteTool) bool { return t.Name == ToolStores })
 	}
 	for _, set := range sets { // the ones that are data
 		for _, p := range set.Tools {
+			p.Input = p.Asks(s, nil)
 			if i := slices.IndexFunc(out, func(t SiteTool) bool { return t.Name == p.Name }); i >= 0 {
 				out[i] = p.SiteTool
 			} else {

@@ -46,20 +46,20 @@ func TestSchemaNamesWhatTheEngineReads(t *testing.T) {
 	}
 	same("definition", schema.Properties, spec.Definition{})
 	for name, of := range map[string]any{"procedure": spec.DefinitionProcedure{}, "read": spec.Read{}, "request": spec.DefinitionRequest{},
-		"watch": spec.DefinitionBrowse{}, "detail": spec.DefinitionDetail{}, "let": spec.DefinitionLet{}} {
+		"watch": spec.DefinitionBrowse{}, "detail": spec.DefinitionDetail{}, "let": spec.DefinitionLet{}, "input": spec.DefinitionInput{}} {
 		same(name, schema.Defs[name].Properties, of)
 	}
 	var categories struct {
 		Properties struct {
 			Category struct {
-				Enum []string `json:"enum"`
+				Examples []string `json:"examples"`
 			} `json:"category"`
 		} `json:"properties"`
 	}
 	if err := json.Unmarshal(raw, &categories); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(categories.Properties.Category.Enum, spec.CatalogCategories) {
-		t.Errorf("the categories of the schema are not those of the engine")
+	if !slices.Equal(categories.Properties.Category.Examples, spec.CatalogCategories) {
+		t.Errorf("the categories of the schema it shows are not the usual ones of the engine")
 	}
 }

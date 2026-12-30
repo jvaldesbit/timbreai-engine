@@ -22,7 +22,9 @@ type Definition struct {
 	Address  string   `json:"address,omitempty"` // host that opens, when it is not the bare domain
 	Also     []string `json:"also,omitempty"`    // other domains people type for it
 	Hidden   bool     `json:"hidden,omitempty"`  // it is kept, but not listed
-	Bogota   bool     `json:"bogota,omitempty"`
+	// Serves are the cities where the site has its places or takes its things, by the keys of the engine, or only
+	// "everywhere" for its whole country. Without it, nobody knows.
+	Serves []string `json:"serves,omitempty"`
 	// Country is the one whose way of writing numbers the site follows, in two letters, and Currency the one of its prices,
 	// in three. Without them, the ones of the engine.
 	Country  string `json:"country,omitempty"`
@@ -46,6 +48,8 @@ type Definition struct {
 	Prices string            `json:"prices,omitempty"`
 	Near   bool              `json:"near,omitempty"` // its places cost one visit at most, so other answers carry their address
 	Reads  map[string][]Read `json:"reads,omitempty"`
+	// Inputs is what the inputs of its tools can be here: by tool, and then by input.
+	Inputs map[string]map[string]DefinitionInput `json:"inputs,omitempty"`
 	// Tries is what the daily check asks each tool, when no tool can tell the others what is worth asking on this site.
 	Tries map[string][]map[string]string `json:"tries,omitempty"`
 }
@@ -65,7 +69,7 @@ func (d Definition) Listing() CatalogSite {
 	if address == "" {
 		address = d.Site
 	}
-	return CatalogSite{Domain: d.Site, Address: address, Name: d.Name, Category: d.Category, Bogota: d.Bogota, Example: d.Example, Sells: d.Sells,
+	return CatalogSite{Domain: d.Site, Address: address, Name: d.Name, Category: d.Category, Serves: append([]string{}, d.Serves...), Example: d.Example, Sells: d.Sells,
 		General: d.General, Login: d.Login, Color: d.Color, Logo: d.Logo, AccountPage: d.AccountPage}
 }
 
@@ -73,6 +77,7 @@ func (d Definition) Listing() CatalogSite {
 func (d Definition) SameReading(o Definition) bool {
 	return d.Home == o.Home && d.Prices == o.Prices && d.Near == o.Near &&
 		d.Country == o.Country && d.Currency == o.Currency && d.Channel == o.Channel &&
+		slices.Equal(d.Serves, o.Serves) && reflect.DeepEqual(d.Inputs, o.Inputs) &&
 		slices.Equal(d.Procedures, o.Procedures) && reflect.DeepEqual(d.Reads, o.Reads) && reflect.DeepEqual(d.Tries, o.Tries)
 }
 
@@ -135,6 +140,10 @@ func ParseDefinition(raw []byte) (d Definition, err error) {
 func Decode(raw []byte, most int, out any) error {
 	if len(raw) > most {
 		return errors.New("too long")
+	}
+	raw, err := moved(raw, out)
+	if err != nil {
+		return err
 	}
 	x := json.NewDecoder(bytes.NewReader(raw))
 	x.DisallowUnknownFields()

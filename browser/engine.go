@@ -52,7 +52,7 @@ func (e *Engine) Learn(ctx context.Context, host string) (spec.Recipe, error) {
 	defer cancel()
 	o, err := e.learner.Shortcut(quick, site, nil)
 	if err == nil {
-		return o.Recipe, o.Recipe.Check(host)
+		return o.Recipe, o.Recipe.CheckWith(host, e.learner.Settings.Filled().SearchHosts)
 	}
 	if errors.Is(err, ErrRefused) || e.browser == "" {
 		return spec.Recipe{}, err
@@ -61,7 +61,7 @@ func (e *Engine) Learn(ctx context.Context, host string) (spec.Recipe, error) {
 	if err := e.Ask(ctx, "/learn", map[string]string{"site": site}, &r); err != nil {
 		return spec.Recipe{}, err
 	}
-	return r, r.Check(host) // the browser met the page: what it says is checked like anything else from outside
+	return r, r.CheckWith(host, e.learner.Settings.Filled().SearchHosts) // the browser met the page: what it says is checked like anything else from outside
 }
 
 // ErrStarted marks a failure after the browser took the job: it may have done it.
@@ -149,7 +149,7 @@ func (e *Engine) Search(ctx context.Context, host string, r spec.Recipe, word st
 
 // Search asks the site what a recipe says, without a browser. spec.ErrSiteChanged means the recipe no longer works.
 func (l Learner) Search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
-	if err := r.Check(host); err != nil {
+	if err := r.CheckWith(host, l.Settings.Filled().SearchHosts); err != nil {
 		return spec.ActionResult{}, spec.ErrSiteChanged
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)

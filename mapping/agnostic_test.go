@@ -15,7 +15,7 @@ import (
 // The engine names no trade and no site. If this fails, what you are adding goes in
 // a toolset or in the definition of a site, not here.
 func TestTheEngineNamesNoTradeAndNoSite(t *testing.T) {
-	words := []string{"cinema", "movie", "film", "theater", "seat", "ticket", "showtime", "bus", "flight", "hotel", "restaurant", "shipment", "parcel", "carrier", "workshop", "bogota"}
+	words := []string{"cinema", "movie", "film", "theater", "seat", "ticket", "showtime", "bus", "flight", "hotel", "restaurant", "shipment", "parcel", "carrier", "workshop"}
 	for _, set := range spec.Toolsets() {
 		words = append(words, set.Kind)
 		for _, p := range set.Tools {

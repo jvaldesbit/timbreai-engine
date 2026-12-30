@@ -286,7 +286,7 @@
     {
       "name": "quote_shipment",
       "title": "Quote a shipment",
-      "description": "What sending a parcel between two cities of Colombia costs and how long it takes. An estimate of the carrier: it creates no shipment and pays nothing.",
+      "description": "What sending a parcel between two cities costs and how long it takes. An estimate of the carrier: it creates no shipment and pays nothing.",
       "effect": "read",
       "login": false,
       "input": [
@@ -296,88 +296,7 @@
           "type": "select",
           "required": true,
           "description": "",
-          "options": [
-            {
-              "value": "bogota",
-              "label": "Bogotá"
-            },
-            {
-              "value": "medellin",
-              "label": "Medellín"
-            },
-            {
-              "value": "cali",
-              "label": "Cali"
-            },
-            {
-              "value": "barranquilla",
-              "label": "Barranquilla"
-            },
-            {
-              "value": "cartagena",
-              "label": "Cartagena"
-            },
-            {
-              "value": "cucuta",
-              "label": "Cúcuta"
-            },
-            {
-              "value": "bucaramanga",
-              "label": "Bucaramanga"
-            },
-            {
-              "value": "pereira",
-              "label": "Pereira"
-            },
-            {
-              "value": "santa_marta",
-              "label": "Santa Marta"
-            },
-            {
-              "value": "ibague",
-              "label": "Ibagué"
-            },
-            {
-              "value": "villavicencio",
-              "label": "Villavicencio"
-            },
-            {
-              "value": "manizales",
-              "label": "Manizales"
-            },
-            {
-              "value": "neiva",
-              "label": "Neiva"
-            },
-            {
-              "value": "armenia",
-              "label": "Armenia"
-            },
-            {
-              "value": "pasto",
-              "label": "Pasto"
-            },
-            {
-              "value": "monteria",
-              "label": "Montería"
-            },
-            {
-              "value": "popayan",
-              "label": "Popayán"
-            },
-            {
-              "value": "valledupar",
-              "label": "Valledupar"
-            },
-            {
-              "value": "chia",
-              "label": "Chía"
-            },
-            {
-              "value": "soacha",
-              "label": "Soacha"
-            }
-          ]
+          "options": []
         },
         {
           "name": "to",
@@ -385,170 +304,85 @@
           "type": "select",
           "required": true,
           "description": "",
-          "options": [
-            {
-              "value": "bogota",
-              "label": "Bogotá"
-            },
-            {
-              "value": "medellin",
-              "label": "Medellín"
-            },
-            {
-              "value": "cali",
-              "label": "Cali"
-            },
-            {
-              "value": "barranquilla",
-              "label": "Barranquilla"
-            },
-            {
-              "value": "cartagena",
-              "label": "Cartagena"
-            },
-            {
-              "value": "cucuta",
-              "label": "Cúcuta"
-            },
-            {
-              "value": "bucaramanga",
-              "label": "Bucaramanga"
-            },
-            {
-              "value": "pereira",
-              "label": "Pereira"
-            },
-            {
-              "value": "santa_marta",
-              "label": "Santa Marta"
-            },
-            {
-              "value": "ibague",
-              "label": "Ibagué"
-            },
-            {
-              "value": "villavicencio",
-              "label": "Villavicencio"
-            },
-            {
-              "value": "manizales",
-              "label": "Manizales"
-            },
-            {
-              "value": "neiva",
-              "label": "Neiva"
-            },
-            {
-              "value": "armenia",
-              "label": "Armenia"
-            },
-            {
-              "value": "pasto",
-              "label": "Pasto"
-            },
-            {
-              "value": "monteria",
-              "label": "Montería"
-            },
-            {
-              "value": "popayan",
-              "label": "Popayán"
-            },
-            {
-              "value": "valledupar",
-              "label": "Valledupar"
-            },
-            {
-              "value": "chia",
-              "label": "Chía"
-            },
-            {
-              "value": "soacha",
-              "label": "Soacha"
-            }
-          ]
+          "options": []
         },
         {
           "name": "weight",
-          "label": "Weight in kilos",
+          "label": "Weight",
           "type": "number",
           "required": true,
-          "description": "Between 1 and 50",
+          "description": "Of the whole parcel, with its box",
           "options": []
         },
         {
           "name": "value",
-          "label": "Declared value in pesos",
+          "label": "Declared value",
           "type": "number",
           "required": false,
-          "description": "80000 without it",
+          "description": "What it is worth, in the currency of the site",
           "options": []
         },
         {
           "name": "length",
-          "label": "Length in cm",
+          "label": "Length",
           "type": "number",
           "required": false,
-          "description": "20 without it, like the other two sides",
+          "description": "Of the longest side. Without it, a small box",
           "options": []
         },
         {
           "name": "width",
-          "label": "Width in cm",
+          "label": "Width",
           "type": "number",
           "required": false,
-          "description": "",
+          "description": "Without it, a small box",
           "options": []
         },
         {
           "name": "height",
-          "label": "Height in cm",
+          "label": "Height",
           "type": "number",
           "required": false,
-          "description": "",
+          "description": "Without it, a small box",
           "options": []
         }
       ],
       "rules": {
         "from": {
-          "as": "option",
-          "say": "Choose one of the cities."
+          "as": "city",
+          "say": "Say which city."
         },
         "to": {
-          "as": "option",
-          "say": "Choose one of the cities."
+          "as": "city",
+          "say": "Say which city."
         },
         "weight": {
           "as": "number",
-          "least": 1,
-          "most": 50,
+          "unit": "kg",
+          "least": 0.01,
           "whole": true
         },
         "value": {
-          "as": "number",
-          "least": 5000,
-          "most": 50000000,
-          "default": 80000,
-          "whole": true
+          "as": "number"
         },
         "length": {
           "as": "number",
-          "least": 1,
-          "most": 200,
+          "unit": "cm",
+          "least": 0.1,
           "default": 20,
           "whole": true
         },
         "width": {
           "as": "number",
-          "least": 1,
-          "most": 200,
+          "unit": "cm",
+          "least": 0.1,
           "default": 20,
           "whole": true
         },
         "height": {
           "as": "number",
-          "least": 1,
-          "most": 200,
+          "unit": "cm",
+          "least": 0.1,
           "default": 20,
           "whole": true
         }
@@ -577,6 +411,10 @@
             {
               "name": "billed_weight",
               "type": "number"
+            },
+            {
+              "name": "weight_unit",
+              "type": "text"
             }
           ]
         },
@@ -585,7 +423,7 @@
           "type": "text"
         }
       ],
-      "tries": "[{from: 'bogota', to: 'medellin', weight: '1'}]",
+      "tries": "len(cities) < 2 ? [] : [{from: cities[0].value, to: cities[1].value, weight: '1'}]",
       "ways": [
         {
           "steps": [
@@ -613,7 +451,7 @@
             }
           ],
           "return": {
-            "options": "map(rates, {{name: .name, price: plain(.price, site.currency), currency: site.currency, days: num(.days), billed_weight: num(.billed)}})",
+            "options": "map(rates, {{name: .name, price: plain(.price, site.currency), currency: site.currency, days: num(.days), billed_weight: convert(.billed, units.weight.site, units.weight.asked), weight_unit: .billed == nil ? nil : units.weight.asked}})",
             "quote_url": "first(rates).page_url"
           }
         }
@@ -626,20 +464,20 @@
           "fields": {
             "from": "Ciudad de origen",
             "to": "Ciudad de destino",
-            "weight": "Peso en kilos",
+            "weight": "Peso",
             "value": "Valor declarado",
-            "length": "Largo en cm",
-            "width": "Ancho en cm",
-            "height": "Alto en cm"
+            "length": "Largo",
+            "width": "Ancho",
+            "height": "Alto"
           },
           "help": {
-            "from": "Una de 20 ciudades de Colombia",
-            "to": "Una de 20 ciudades de Colombia",
-            "weight": "Entre 1 y 50",
-            "value": "En pesos. Es opcional: sin él, 80.000",
-            "length": "Es opcional: sin él, 20",
-            "width": "Es opcional: sin él, 20",
-            "height": "Es opcional: sin él, 20"
+            "from": "La ciudad donde se entrega el paquete a la empresa",
+            "to": "La ciudad donde lo reciben",
+            "weight": "Con la caja",
+            "value": "Cuánto vale, en la moneda del sitio. Es opcional",
+            "length": "Es opcional: sin él, el de una caja pequeña",
+            "width": "Es opcional: sin él, el de una caja pequeña",
+            "height": "Es opcional: sin él, el de una caja pequeña"
           },
           "words": {
             "day": "día",
@@ -654,20 +492,20 @@
           "fields": {
             "from": "City it leaves from",
             "to": "City it goes to",
-            "weight": "Weight in kilos",
+            "weight": "Weight",
             "value": "Declared value",
-            "length": "Length in cm",
-            "width": "Width in cm",
-            "height": "Height in cm"
+            "length": "Length",
+            "width": "Width",
+            "height": "Height"
           },
           "help": {
-            "from": "One of 20 cities of Colombia",
-            "to": "One of 20 cities of Colombia",
-            "weight": "Between 1 and 50",
-            "value": "In pesos. Optional: 80,000 without it",
-            "length": "Optional: 20 without it",
-            "width": "Optional: 20 without it",
-            "height": "Optional: 20 without it"
+            "from": "The city where the carrier gets the parcel",
+            "to": "The city where it is delivered",
+            "weight": "With its box",
+            "value": "What it is worth, in the currency of the site. Optional",
+            "length": "Optional: the one of a small box without it",
+            "width": "Optional: the one of a small box without it",
+            "height": "Optional: the one of a small box without it"
           },
           "words": {
             "day": "day",

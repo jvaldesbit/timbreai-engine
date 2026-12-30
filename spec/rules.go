@@ -119,6 +119,34 @@ func (r Rules) Ready() (Rules, error) {
 	return out, nil
 }
 
+// For is the same rules, which are Ready, in an engine with these settings, which are Filled: what people read of an amount
+// says the unit they have to write it in.
+func (r Rules) For(s Settings) Rules {
+	r.Toolsets = slices.Clone(r.Toolsets)
+	for i, t := range r.Toolsets {
+		t.Tools = slices.Clone(t.Tools)
+		for j, p := range t.Tools {
+			t.Tools[j].Texts = p.textsIn(s.Units)
+		}
+		r.Toolsets[i] = t
+	}
+	return r
+}
+
+func (p ToolProgram) textsIn(u Units) map[string]ToolTexts {
+	out := maps.Clone(p.Texts)
+	for l, x := range out {
+		x.Fields = maps.Clone(x.Fields)
+		for name, label := range x.Fields {
+			if unit := u.Of(p.Rules[name].Unit); unit != "" {
+				x.Fields[name] = label + " (" + unit + ")"
+			}
+		}
+		out[l] = x
+	}
+	return out
+}
+
 // Breaks tells what an agent that knows the tools of before would miss with the ones of now.
 func Breaks(before, now []Toolset) (out []string) {
 	find := func(name string) (SiteTool, bool) {

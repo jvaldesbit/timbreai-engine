@@ -1,0 +1,22 @@
+{
+  "country": "AR",
+  "note": "The code of Buenos Aires is the general one: each street has its own.",
+  "cities": [
+    {"key": "buenos_aires", "name": "Buenos Aires", "region": "Ciudad Autónoma de Buenos Aires", "code": "1000", "lat": -34.6037, "lng": -58.3816},
+    {"key": "cordoba", "name": "Córdoba", "region": "Córdoba", "code": "5000", "lat": -31.4201, "lng": -64.1888},
+    {"key": "rosario", "name": "Rosario", "region": "Santa Fe", "code": "2000", "lat": -32.9442, "lng": -60.6505},
+    {"key": "mendoza", "name": "Mendoza", "region": "Mendoza", "code": "5500", "lat": -32.8895, "lng": -68.8458},
+    {"key": "la_plata", "name": "La Plata", "region": "Buenos Aires", "code": "1900", "lat": -34.9215, "lng": -57.9545},
+    {"key": "san_miguel_de_tucuman", "name": "San Miguel de Tucumán", "region": "Tucumán", "code": "4000", "lat": -26.8083, "lng": -65.2176},
+    {"key": "mar_del_plata", "name": "Mar del Plata", "region": "Buenos Aires", "code": "7600", "lat": -38.0055, "lng": -57.5426},
+    {"key": "salta", "name": "Salta", "region": "Salta", "code": "4400", "lat": -24.7821, "lng": -65.4232},
+    {"key": "santa_fe", "name": "Santa Fe", "region": "Santa Fe", "code": "3000", "lat": -31.6333, "lng": -60.7},
+    {"key": "san_juan", "name": "San Juan", "region": "San Juan", "code": "5400", "lat": -31.5375, "lng": -68.5364},
+    {"key": "resistencia", "name": "Resistencia", "region": "Chaco", "code": "3500", "lat": -27.4514, "lng": -58.9867},
+    {"key": "corrientes", "name": "Corrientes", "region": "Corrientes", "code": "3400", "lat": -27.4692, "lng": -58.8306},
+    {"key": "neuquen", "name": "Neuquén", "region": "Neuquén", "code": "8300", "lat": -38.9516, "lng": -68.0591},
+    {"key": "posadas", "name": "Posadas", "region": "Misiones", "code": "3300", "lat": -27.3671, "lng": -55.8961},
+    {"key": "bahia_blanca", "name": "Bahía Blanca", "region": "Buenos Aires", "code": "8000", "lat": -38.7183, "lng": -62.2663},
+    {"key": "parana", "name": "Paraná", "region": "Entre Ríos", "code": "3100", "lat": -31.7413, "lng": -60.5115}
+  ]
+}

@@ -58,10 +58,10 @@ func TestWhatPeopleWrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	x, _ := tools.Tool(spec.ToolSeats)
-	if in, err := x.take(map[string]string{"seats": "f10, F-11; f 12,F10"}); err != nil || len(in["seats"].([]any)) != 3 || in["seats"].([]any)[1] != "F11" {
+	if in, err := x.take(spec.Settings{}.Filled(), nil, map[string]string{"seats": "f10, F-11; f 12,F10"}); err != nil || len(in["seats"].([]any)) != 3 || in["seats"].([]any)[1] != "F11" {
 		t.Error(in, err)
 	}
-	if _, err := x.take(map[string]string{"seats": "the good ones"}); err == nil {
+	if _, err := x.take(spec.Settings{}.Filled(), nil, map[string]string{"seats": "the good ones"}); err == nil {
 		t.Error("took words for seats")
 	}
 }

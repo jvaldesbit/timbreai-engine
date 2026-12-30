@@ -84,7 +84,10 @@ type AnswerLine struct {
 
 // InputRule says how an input is written. Without one it is a text.
 type InputRule struct {
-	As      string  `json:"as"` // date | clock | number | names | option
+	// As is date, clock, number, names, option or city. A city is one of the engine, or of the ones the site says: the tool
+	// gets its value, label, code, region, lat and lng. Where there are none it is any text, as value and label.
+	As      string  `json:"as"`
+	Unit    string  `json:"unit,omitempty"` // of a number: the one the limits are in, and the reads get it in
 	Least   float64 `json:"least,omitempty"`
 	Most    float64 `json:"most,omitempty"`
 	Default float64 `json:"default,omitempty"`
@@ -184,7 +187,7 @@ var inUse atomic.Pointer[rulesInUse]
 func UseToolsets(sets []Toolset) { inUse.Store(newRulesInUse(sets)) }
 
 func newRulesInUse(sets []Toolset) *rulesInUse {
-	return &rulesInUse{sets, ToolsOf(sets, Settings{}.Filled().Cities)}
+	return &rulesInUse{sets, Settings{}.Filled().Tools(sets)}
 }
 
 func rulesNow() *rulesInUse {

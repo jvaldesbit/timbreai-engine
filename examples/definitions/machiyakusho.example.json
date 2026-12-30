@@ -1,0 +1,32 @@
+{
+  "site": "machiyakusho.example",
+  "name": "まち役所",
+  "category": "government",
+  "serves": ["osaka"],
+  "country": "JP",
+  "currency": "JPY",
+  "home": "https://machiyakusho.example/",
+  "note": "A made-up public office of Japan.",
+  "inputs": {
+    "find_offices": {
+      "area": { "example": "北区" }
+    }
+  },
+  "reads": {
+    "places": [
+      {
+        "request": { "url": "https://machiyakusho.example/api/offices" },
+        "each": ["root.offices as o"],
+        "fields": {
+          "id": "o.id",
+          "area": "o.ward",
+          "name": "o.name",
+          "address": "o.address",
+          "hours": "o.hours",
+          "phone": "o.phone",
+          "services": "o.services"
+        }
+      }
+    ]
+  }
+}

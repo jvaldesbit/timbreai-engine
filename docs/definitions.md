@@ -21,10 +21,12 @@ A site is offered only the tools whose reads it can answer: if it defines `seats
 
 | Field | What it is |
 |---|---|
-| `site`, `name`, `category` | Bare domain (no `www`), name, and one of the categories of the engine, which are `spec.CatalogCategories` unless its [settings](extending.md#settings) say others. Required |
+| `site`, `name`, `category` | Bare domain (no `www`), name, and one of the categories of the engine, which are `spec.CatalogCategories` and the ones that only its country has, unless its [settings](extending.md#settings) say others. Required |
 | `address`, `also` | Host that opens, when it is not the bare domain; other domains people type for this site |
 | `country`, `currency` | The country whose way of writing numbers the site follows (`US`), and the currency of its prices (`USD`). Without them, the ones of the engine; with only `country`, the currency of that country |
 | `channel` | The sales channel to buy in, for a shop that has several. On VTEX it is `1` without it, and it goes in the cart |
+| `serves` | The cities where the site has its places or takes its things, by the keys of the engine: `["bogota", "cali"]`. `["everywhere"]` for its whole country. Without it, nobody knows |
+| `inputs` | What the inputs of its tools can be on this site. See [Inputs](#inputs) |
 | `hidden` | `true` keeps it out of lists without removing it |
 | `example` | A search that gives results. Required for a shop; absent when the site has reads or procedures |
 | `sells`, `general` | Words for what it sells; `true` when it sells a bit of everything |
@@ -70,6 +72,40 @@ is set by its toolset.
 
 [`timbre scan`](scanning.md) tells which of these a page has.
 
+## Inputs
+
+A toolset is for the sites of every country, so it does not know which cities a carrier goes to, how much a parcel can weigh
+or what people search for there. The definition says it, by tool and by input:
+
+```json
+"inputs": {
+  "quote_shipment": {
+    "from":   { "options": [{ "value": "ORD", "label": "Chicago" }, { "value": "DEN", "label": "Denver" }] },
+    "weight": { "unit": "lb", "most": 150 },
+    "value":  { "least": 10, "most": 50000, "default": "100" }
+  },
+  "find_offices": { "area": { "example": "Lakeview" } }
+}
+```
+
+| Key | What it does |
+|---|---|
+| `options` | The only values it takes. People can write the value or the label. For a city, they take the place of the ones of the engine |
+| `least`, `most` | The limits of a number |
+| `default` | What it takes when nobody says. The input is no longer required |
+| `example` | Something that means something there. Agents see it next to the input |
+| `unit` | The unit the site counts in: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km` or `mi` |
+
+`least`, `most` and `default` are in that unit, and an amount of money in the currency of the site. People write in the units of
+the engine, `kg` or `lb`, and the reads always get the number in the one of the site.
+
+**A city** reaches the reads as `from.value` and `from.label`. When it is one of the engine, also as `from.code` (its postal code),
+`from.region`, `from.lat` and `from.lng`. With `options` of your own, use its key as the value if you want those.
+
+When a tool needs a city and nobody says one, it takes the only one in `serves`; without that, the `DefaultCity` of the engine,
+if the site serves it; without that, it asks. In the steps of a toolset they are `site.city`, only when the site serves one,
+and `site.default_city`.
+
 ## Writing a value
 
 - **An expression** in the [expr](https://expr-lang.org/docs/language-definition) language: `day(s.starts_at)`,
@@ -102,6 +138,8 @@ A site that is not written as in the country of the engine says so: `"country": 
 | `plain(x.price)`, `plain(x.price, x.currency)` | The price as a text without marks, with the decimals of its currency: `12.99` in euros, `46000` in Colombian pesos, `1.125` in Kuwaiti dinars |
 | `minor(x.cents, x.currency)` | The amount of a system that counts in the minor unit of ISO 4217: `1299` euro cents are `12.99`, and `1980` yens are `1980` |
 | `currency()` | The code of the currency of the site, for a field that nothing on the page says. In the steps of a toolset it is `site.currency` |
+| `currency('R$ 44,90')` | The code that a price says, by its sign or its letters: `BRL`. Nothing for a plain `$` |
+| `convert(x.pounds, 'lb', 'kg')` | An amount in another unit |
 
 Hours are read as people write them in many places, in `clock`, in `ampm` and in what people ask for: `7:30 PM`, `19:30`,
 `19h30`, `19.30`, `19:30 Uhr`.
@@ -127,6 +165,11 @@ the person asked for is called `asked`. `"like": "other"` copies the steps of an
 
 `texts` holds the words for people, in `es` and `en`. `show` says which lines a user interface draws with the answer
 (`each`, `title`, `detail`, `side`, `href`), so a page can show any tool without knowing it.
+
+`rules` say how an input is written: `date`, `clock`, `number`, `names`, `option` or `city`. A `city` offers the ones of the engine or
+of the site, and takes any text where there are none. A `number` with a `unit` is asked for in the units of the engine;
+`units.weight.asked` and `units.weight.site` tell both. Write descriptions that are true in every country, and leave examples and
+limits to the definitions. In `tries`, `cities` are the ones of the engine.
 
 **A new trade** is one toolset and one definition per site, with no Go.
 

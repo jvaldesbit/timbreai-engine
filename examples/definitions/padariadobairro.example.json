@@ -1,0 +1,10 @@
+{
+  "site": "padariadobairro.example",
+  "name": "Padaria do Bairro",
+  "category": "food",
+  "serves": ["sao_paulo"],
+  "country": "BR",
+  "currency": "BRL",
+  "example": "pão de queijo",
+  "sells": "pão bolo café doces salgados"
+}

@@ -44,6 +44,12 @@ type ActionField struct {
 	Description string    `json:"description"`
 	Options     []Option  `json:"options"`
 	Most        int       `json:"-"` // longest text it takes, when it is a list; the usual limit without it
+	// Unit is the one of a number, such as kg or lb. Min and Max are its limits, when it has them.
+	Unit string  `json:"unit,omitempty"`
+	Min  float64 `json:"min,omitempty"`
+	Max  float64 `json:"max,omitempty"`
+	// Example is something that can be written there on this site.
+	Example string `json:"example,omitempty"`
 }
 
 // Param is one query parameter: either the value of a field or a constant.

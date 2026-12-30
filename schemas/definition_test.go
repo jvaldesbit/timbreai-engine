@@ -42,7 +42,8 @@ func TestDefinitionSchema(t *testing.T) {
 	}
 
 	for _, input := range []string{
-		`{"site":"shop.example","name":"Example Shop","category":"invalid"}`,
+		`{"site":"shop.example","name":"Example Shop","category":" "}`,
+		`{"site":"shop.example","name":"Example Shop","category":"technology","bogota":true}`,
 		`{"site":"shop.example","name":"Example Shop","category":"technology","reads":{"products":[{"each":[],"fields":{}}]}}`,
 		`{"site":"shop.example","name":"Example Shop","category":"technology","reads":{"products":[{"each":["root as row"],"fields":{},"request":{"url":"https://shop.example","formt":"json"}}]}}`,
 	} {
