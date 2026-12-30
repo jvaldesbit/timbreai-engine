@@ -14,7 +14,7 @@ import (
 
 // find leaves out what cannot be bought without choosing something on its page.
 func (w woocommerce) find(ctx context.Context, list []spec.CartItem) ([]Line, []spec.MissingLine, error) {
-	return fill(ctx, list, func(ctx context.Context, at string) (spec.Product, error) {
+	return w.fill(ctx, list, func(ctx context.Context, at string) (spec.Product, error) {
 		p, x, _, err := w.open(ctx, at)
 		if err != nil {
 			return p, err
@@ -53,7 +53,7 @@ func (w woocommerce) cartLink(ctx context.Context, list []spec.CartItem) (spec.T
 			if good[i] {
 				kept = append(kept, x)
 			} else {
-				missing = append(missing, spec.MissingLine{URL: x.Name, Reason: "the shop did not add it"})
+				missing = append(missing, spec.MissingLine{URL: x.Name, Reason: w.say(ctx, "shop.missing.not_added", nil)})
 			}
 		}
 		if found = kept; len(found) > 0 {
@@ -63,7 +63,7 @@ func (w woocommerce) cartLink(ctx context.Context, list []spec.CartItem) (spec.T
 	if err != nil {
 		return none, err
 	}
-	return w.cartAnswer(at, found, missing, ""), nil
+	return w.cartAnswer(ctx, at, found, missing, ""), nil
 }
 
 func (w woocommerce) tryLink(ctx context.Context, list []Line) (string, error) {

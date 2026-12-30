@@ -81,7 +81,7 @@ func ask(t *testing.T, g *engine.Core, site, tool string, in map[string]string) 
 func field(t *testing.T, g *engine.Core, site, tool, name string) spec.ActionField {
 	t.Helper()
 	r, _ := g.Known(site)
-	for _, x := range g.ToolsFor(r) {
+	for _, x := range g.ToolsFor(t.Context(), r) {
 		for _, f := range x.Input {
 			if x.Name == tool && f.Name == name {
 				return f
@@ -226,7 +226,7 @@ func TestWhereADeliveryGoes(t *testing.T) {
 		g := coreIn(t, spec.Settings{Country: x.country}, town{map[string]string{"https://shop.example/api/catalog_system/": product,
 			"https://shop.example/api/checkout/": `{"logisticsInfo":[{"slas":[{"name":"Home","shippingEstimate":"3bd","price":500,"deliveryChannel":"delivery"}]}]}`}, &asked})
 		at := map[string]bool{}
-		for _, tool := range g.ToolsFor(vtex) {
+		for _, tool := range g.ToolsFor(t.Context(), vtex) {
 			for _, f := range tool.Input {
 				if tool.Name == spec.ToolDelivery {
 					at[f.Name] = f.Required

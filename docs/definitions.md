@@ -118,7 +118,7 @@ and `site.default_city`.
   What people read follows the zone and the country of the engine: `day`, `hour`, `ampm` (`7:30 PM` or `19:30`) and `money`.
   `money(x.price, x.currency)` writes the code of a currency that is not the one of that country.
   What the site writes follows its own country and currency. See [Prices](#prices).
-  Add yours with `mapping.Register`.
+  Add yours with [`Settings.Functions`](extending.md#a-new-function).
 - **Sites that are not in UTF-8.** Their pages arrive already read, whatever their encoding. When their address takes the words in
   that encoding, say it in `escape`: `https://site.example/find?q={escape(query, 'shift_jis')}`. `timbre scan` writes it so when
   the page declares one. Without it, words go in UTF-8.
@@ -163,7 +163,8 @@ Hours are read as people write them in many places, in `clock`, in `ampm` and in
 `return` builds the answer, `message` is what the agent should know, and `tries` says which inputs a check uses. What
 the person asked for is called `asked`. `"like": "other"` copies the steps of another tool in the same file.
 
-`texts` holds the words for people, in `es` and `en`. `show` says which lines a user interface draws with the answer
+`texts` holds the words of each language, as many as you want: the ones of a tool, and in the toolset the sentences that `say` calls
+by their name. See [What the engine says](messages.md#the-texts-of-a-toolset). `show` says which lines a user interface draws with the answer
 (`each`, `title`, `detail`, `side`, `href`), so a page can show any tool without knowing it.
 
 `rules` say how an input is written: `date`, `clock`, `number`, `names`, `option` or `city`. A `city` offers the ones of the engine or

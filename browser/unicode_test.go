@@ -68,15 +68,14 @@ func TestCardsInEveryScript(t *testing.T) {
 }
 
 func TestProductPageOfANameInAnyScript(t *testing.T) {
-	ProductPages = map[string]string{"shop.test": "/p/{pid}/{slug}"}
-	defer func() { ProductPages = map[string]string{} }()
+	pages := map[string]string{"shop.test": "/p/{pid}/{slug}"}
 	base, _ := url.Parse("https://shop.test/")
 	for name, want := range map[string]string{"靴下 赤": "https://shop.test/p/7/%E9%9D%B4%E4%B8%8B-%E8%B5%A4", "Silla Ergonómica": "https://shop.test/p/7/silla-ergonomica", "★": ""} {
-		if got := readingOf(spec.Settings{}).productPage(base, node{"displayName": name, "id": "7"}); got != want {
+		if got := readingOf(spec.Settings{ProductPages: pages}).productPage(base, node{"displayName": name, "id": "7"}); got != want {
 			t.Errorf("%q: %q", name, got)
 		}
 	}
-	if got := readingOf(spec.Settings{}).productPage(base, node{"slug": "a/../b", "id": "7"}); got != "" {
+	if got := readingOf(spec.Settings{ProductPages: pages}).productPage(base, node{"slug": "a/../b", "id": "7"}); got != "" {
 		t.Error("it left its folder:", got)
 	}
 }

@@ -189,3 +189,28 @@ func TestSalesChannel(t *testing.T) {
 		t.Error(cart, err)
 	}
 }
+
+// What the engine says of a cart is in the language of its settings, or of the call, with the plural of each one.
+func TestCartsAreExplainedInTheLanguageOfTheEngine(t *testing.T) {
+	s := open(shops{})
+	s.Settings.Language = "es"
+	for lang, want := range map[string][2]string{
+		"":   {"1 producto quedó por fuera: mira missing.", "agotado"},
+		"pt": {"1 produto ficou de fora: veja missing.", "esgotado"},
+		"en": {"1 product was left out: see missing.", "sold out"},
+	} {
+		ctx := spec.WithLanguage(t.Context(), lang)
+		_, missing, err := s.Find(ctx, onVTEX, items("vtex.example", "table", "chair"))
+		if err != nil || len(missing) != 1 || missing[0].Reason != want[1] {
+			t.Error(lang, missing, err)
+		}
+		res, err := s.CartLink(ctx, onVTEX, items("vtex.example", "table", "chair"))
+		if err != nil || !strings.HasSuffix(res.Message, want[0]) {
+			t.Error(lang, res.Message, err)
+		}
+	}
+	_, err := s.Cart(t.Context(), onVTEX, items("vtex.example", "chair"))
+	if !spec.ErrSoldOut.Is(err) || !strings.Contains(err.Error(), "Ese producto está agotado.") {
+		t.Error(err)
+	}
+}

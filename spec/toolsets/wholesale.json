@@ -43,6 +43,28 @@
       ]
     }
   },
+  "texts": {
+    "en": {
+      "say": {
+        "food_or_market": "Give a food, or choose one of these: {join(map(markets, .name), '; ')}",
+        "choose_market": "Choose one of these: {join(map(markets, .name), '; ')}",
+        "choose_food": "Choose one of these: {join(uniq(map(foods, .food)), ', ')}",
+        "old_prices": "These prices are old: the site has no newer week. Say so.",
+        "no_price": "That market has no price for it this week.",
+        "averages": "Average wholesale prices of that week, not of today and not those of a shop: in a store or a neighborhood market they are higher, so never compare them with one. change_percent is against the week before in the same market. Always cite the text of source."
+      }
+    },
+    "es": {
+      "say": {
+        "food_or_market": "Da un alimento, o elige uno de estos: {join(map(markets, .name), '; ')}",
+        "choose_market": "Elige uno de estos: {join(map(markets, .name), '; ')}",
+        "choose_food": "Elige uno de estos: {join(uniq(map(foods, .food)), ', ')}",
+        "old_prices": "Estos precios son viejos: el sitio no tiene una semana más reciente. Dilo.",
+        "no_price": "Ese mercado no tiene precio de ese alimento esta semana.",
+        "averages": "Son precios mayoristas promedio de esa semana, no de hoy ni de una tienda: en un almacén o un mercado de barrio son más altos, así que nunca los compares con los de uno. change_percent es frente a la semana anterior en el mismo mercado. Cita siempre el texto de source."
+      }
+    }
+  },
   "tools": [
     {
       "name": "get_wholesale_prices",
@@ -150,7 +172,7 @@
             {
               "ask": "market",
               "when": "asked.food == '' && market == ''",
-              "say": "Give a food, or choose one of these: {join(map(markets, .name), '; ')}"
+              "say": "food_or_market"
             },
             {
               "as": "near",
@@ -159,7 +181,7 @@
             {
               "ask": "market",
               "when": "len(near) == 0",
-              "say": "Choose one of these: {join(map(markets, .name), '; ')}"
+              "say": "choose_market"
             },
             {
               "as": "word",
@@ -176,7 +198,7 @@
             {
               "ask": "food",
               "when": "len(known) == 0",
-              "say": "Choose one of these: {join(uniq(map(foods, .food)), ', ')}"
+              "say": "choose_food"
             },
             {
               "as": "there",
@@ -198,14 +220,14 @@
           "message": [
             {
               "when": "late",
-              "say": "These prices are old: the site has no newer week. Say so."
+              "say": "old_prices"
             },
             {
               "when": "len(sorted) == 0",
-              "say": "That market has no price for it this week."
+              "say": "no_price"
             },
             {
-              "say": "Average wholesale prices of that week, not of today and not those of a shop: in a store or a neighborhood market they are higher, so never compare them with one. change_percent is against the week before in the same market. Always cite the text of source."
+              "say": "averages"
             }
           ],
           "return": {
@@ -232,6 +254,11 @@
           },
           "words": {
             "page": "Fuente y precios completos"
+          },
+          "description": "Cuánto cuestan esta semana las frutas, las verduras, los huevos, la carne y otros alimentos básicos en los mercados mayoristas de un país, y qué subió o bajó. Para un alimento compara los mercados, el más barato primero. No son los precios de una tienda.",
+          "inputs": {
+            "food": "En el idioma del sitio. Sin él, todos, primero los que más bajaron",
+            "market": "Una ciudad o el nombre del mercado. Sin él, todos para un alimento, o el habitual del sitio"
           }
         },
         "en": {

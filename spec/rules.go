@@ -120,9 +120,9 @@ func (r Rules) Ready() (Rules, error) {
 }
 
 // For is the same rules, which are Ready, in an engine with these settings, which are Filled: what people read of an amount
-// says the unit they have to write it in.
+// says the unit they have to write it in, in every language of its Messages.
 func (r Rules) For(s Settings) Rules {
-	r.Toolsets = slices.Clone(r.Toolsets)
+	r.Toolsets = s.Messages.Fill(r.Toolsets)
 	for i, t := range r.Toolsets {
 		t.Tools = slices.Clone(t.Tools)
 		for j, p := range t.Tools {
@@ -133,14 +133,20 @@ func (r Rules) For(s Settings) Rules {
 	return r
 }
 
+// labelled says the unit once, however many times it is asked.
+func labelled(label, unit string) string {
+	if unit = " (" + unit + ")"; unit == " ()" || strings.HasSuffix(label, unit) {
+		return label
+	}
+	return label + unit
+}
+
 func (p ToolProgram) textsIn(u Units) map[string]ToolTexts {
 	out := maps.Clone(p.Texts)
 	for l, x := range out {
 		x.Fields = maps.Clone(x.Fields)
 		for name, label := range x.Fields {
-			if unit := u.Of(p.Rules[name].Unit); unit != "" {
-				x.Fields[name] = label + " (" + unit + ")"
-			}
+			x.Fields[name] = labelled(label, u.Of(p.Rules[name].Unit))
 		}
 		out[l] = x
 	}

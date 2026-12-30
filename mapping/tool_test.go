@@ -11,13 +11,13 @@ import (
 )
 
 func TestToolsetsCompile(t *testing.T) {
-	if _, err := CompileTools(spec.Toolsets()); err != nil {
+	if _, err := CompileTools(spec.RuleFiles().Toolsets); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestSitesCompile(t *testing.T) {
-	tools, err := CompileTools(spec.Toolsets())
+	tools, err := CompileTools(spec.RuleFiles().Toolsets)
 	if err != nil {
 		t.Fatal(err)
 	}

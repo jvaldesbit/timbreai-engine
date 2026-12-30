@@ -34,6 +34,28 @@
       "unique": "id"
     }
   },
+  "texts": {
+    "en": {
+      "say": {
+        "day_passed": "That day has passed.",
+        "no_trips": "No trips came out for those cities on that day: this company may not cover them, or give them another name. Check the cities, try another day or another company; do not guess.",
+        "no_room": "There are trips that day, but none with those seats and that hour: try without after, or with fewer passengers.",
+        "trips_now": "Trips as the company shows them now; seats and prices change as others buy. price is for one person and total for all the passengers; the page may add a fee when paying. Nothing is reserved: the person chooses the trip and the seats, and pays on buy_url.",
+        "another_day": "The ones with arrives_day arrive another day: say so.",
+        "more_trips": "These are 40 of {len(found)}: give after to see the later ones."
+      }
+    },
+    "es": {
+      "say": {
+        "day_passed": "Ese día ya pasó.",
+        "no_trips": "No salieron viajes entre esas ciudades ese día: puede que esta empresa no las cubra, o que las llame de otra forma. Revisa las ciudades, prueba otro día u otra empresa; no adivines.",
+        "no_room": "Ese día hay viajes, pero ninguno con esas sillas y a esa hora: prueba sin after, o con menos pasajeros.",
+        "trips_now": "Viajes como los muestra la empresa ahora; las sillas y los precios cambian a medida que otros compran. price es por persona y total por todos los pasajeros; la página puede sumar un cargo al pagar. No hay nada reservado: la persona elige el viaje y las sillas, y paga en buy_url.",
+        "another_day": "Los que tienen arrives_day llegan otro día: dilo.",
+        "more_trips": "Estos son 40 de {len(found)}: da after para ver los de más tarde."
+      }
+    }
+  },
   "tools": [
     {
       "name": "search_trips",
@@ -192,7 +214,7 @@
             {
               "ask": "date",
               "when": "date < today",
-              "say": "That day has passed."
+              "say": "day_passed"
             },
             {
               "as": "all",
@@ -224,23 +246,23 @@
           "message": [
             {
               "when": "len(all) == 0",
-              "say": "No trips came out for those cities on that day: this company may not cover them, or give them another name. Check the cities, try another day or another company; do not guess."
+              "say": "no_trips"
             },
             {
               "when": "len(all) > 0 && len(found) == 0",
-              "say": "There are trips that day, but none with those seats and that hour: try without after, or with fewer passengers."
+              "say": "no_room"
             },
             {
               "when": "len(found) > 0",
-              "say": "Trips as the company shows them now; seats and prices change as others buy. price is for one person and total for all the passengers; the page may add a fee when paying. Nothing is reserved: the person chooses the trip and the seats, and pays on buy_url."
+              "say": "trips_now"
             },
             {
               "when": "any(found, .arrives_day != nil && .arrives_day != date)",
-              "say": "The ones with arrives_day arrive another day: say so."
+              "say": "another_day"
             },
             {
               "when": "len(found) > 40",
-              "say": "These are 40 of {len(found)}: give after to see the later ones."
+              "say": "more_trips"
             },
             {
               "say": "={site.note}"
@@ -280,7 +302,8 @@
             "seats": "sillas libres",
             "day": "llega el",
             "page": "Elegir y pagar en la página de la empresa"
-          }
+          },
+          "description": "Salidas entre dos ciudades en un día, con hora, duración, clase, precio por persona y sillas libres. No reserva ni compra: la persona elige y paga en buy_url."
         },
         "en": {
           "title": "Search bus trips",

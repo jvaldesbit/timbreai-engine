@@ -513,3 +513,25 @@ func TestTheScanNamesNoTrade(t *testing.T) {
 		}
 	}
 }
+
+// The person who reviews a draft reads it in the language of the engine.
+func TestADraftIsExplainedInTheLanguageOfTheEngine(t *testing.T) {
+	s := serve(t, map[string]string{"/rows": `<table><tr><th>Name</th><th>Town</th></tr><tr><td>Ana</td><td>Rome</td></tr><tr><td>Luis</td><td>Oslo</td></tr><tr><td>Eva</td><td>Lima</td></tr></table>`})
+	p, err := scan.Site(t.Context(), s, "https://www.lumen.example/rows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for lang, want := range map[string][2]string{"es": {"Nadie lo ha revisado", "se toma de 3 filas"}, "pt": {"Ninguém o revisou", "é tirado de 3 linhas"}, "en": {"Nobody has reviewed", "taken from 3 rows"}} {
+		e, err := engine.New(engine.WithSettings(spec.Settings{Language: lang}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := p.Propose(e)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(d.Definition.Note, want[0]) || !strings.Contains(strings.Join(d.Guesses, "\n"), want[1]) {
+			t.Errorf("%s: %s %q", lang, d.Definition.Note, d.Guesses)
+		}
+	}
+}

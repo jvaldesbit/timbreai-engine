@@ -20,6 +20,8 @@ type Platform struct {
 const platformHost = "https://HOST"
 
 // ReadsAt are the reads for the site at a host, with the default settings.
+//
+// Deprecated: use ReadsWith, which takes the ones of an engine.
 func (p Platform) ReadsAt(host string) (map[string][]Read, error) {
 	return p.ReadsWith(host, Settings{}.Filled())
 }

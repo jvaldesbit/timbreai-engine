@@ -24,7 +24,7 @@ func dialectOf(s spec.Settings) *dialect {
 }
 
 func dialectAt(s spec.Settings, site money.Place) *dialect {
-	return &dialect{slices.Concat(functions, placed(s.Zone, hourIn(s.Country), money.Of(s.Country, ""), site), worded(s), registered), site, s}
+	return &dialect{slices.Concat(functions, placed(s.Zone, hourIn(s.Country), money.Of(s.Country, ""), site), worded(s), added(s)), site, s}
 }
 
 // at is the same dialect for a site of another country or with another currency. What is empty stays as it was.

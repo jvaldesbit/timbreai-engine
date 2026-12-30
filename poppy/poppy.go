@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
 // Path is where agents look for the document.
@@ -61,12 +63,22 @@ type Options struct {
 	Browser bool
 }
 
-// MCP describes an engine served with the mcp package at url.
+// MCP describes an engine served with the mcp package at url. Without a description it has the one of MCPFor in English.
 func MCP(url, description string) API {
 	if description == "" {
-		description = "Start here. Live tools for the sites this server knows: see what can be done on a site, then do it. Read only, no sign-in"
+		return MCPFor(spec.Voice{}, url)
 	}
 	return API{Type: "mcp", URL: url, Description: description}
+}
+
+// MCPFor describes an engine served with the mcp package at url, in its words: give it the Voice of the engine.
+func MCPFor(voice spec.Voice, url string) API {
+	return API{Type: "mcp", URL: url, Description: voice.Say(spec.Phrase{Key: "poppy.mcp"})}
+}
+
+// OpenAPIFor describes an engine served with the openapi package, whose document is at url, in its words.
+func OpenAPIFor(voice spec.Voice, url string) API {
+	return API{Type: "openapi", URL: url, Description: voice.Say(spec.Phrase{Key: "poppy.openapi"})}
 }
 
 // New writes the document, or says what the protocol does not allow.

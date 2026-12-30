@@ -2,7 +2,7 @@ package spec
 
 import (
 	"cmp"
-	"fmt"
+	"context"
 	"strconv"
 	"strings"
 	"time"
@@ -83,9 +83,10 @@ type FoundAction struct {
 
 const maxFieldValue = 500
 
-// CheckInput validates what an agent or the owner sent and returns it as text, ready to use.
+// CheckInput validates what an agent or the owner sent and returns it as text, ready to use. Its error is in English:
+// Voice.Explain says it in another language.
 func (a FoundAction) CheckInput(in map[string]any) (map[string]string, error) {
-	out, bad := map[string]string{}, map[string]string{}
+	out, bad := map[string]string{}, map[string]Phrase{}
 	fields := map[string]ActionField{}
 	for _, f := range a.Fields {
 		fields[f.Name] = f
@@ -94,7 +95,7 @@ func (a FoundAction) CheckInput(in map[string]any) (map[string]string, error) {
 		at := "input." + Truncate(CleanLine(name), 64)
 		f, ok := fields[name]
 		if !ok {
-			bad[at] = Words.Unknown
+			bad[at] = Phrase{Key: "input.unknown"}
 			continue
 		}
 		var s string
@@ -110,65 +111,65 @@ func (a FoundAction) CheckInput(in map[string]any) (map[string]string, error) {
 			for _, one := range x {
 				text, ok := one.(string)
 				if !ok || f.Most == 0 {
-					bad[at] = Words.OneText
+					bad[at] = Phrase{Key: "input.one_text"}
 					break
 				}
 				s += CleanLine(text) + "\n"
 			}
-			if bad[at] != "" {
+			if bad[at].Key != "" {
 				continue
 			}
 			s = strings.TrimSpace(s)
 		default:
-			bad[at] = Words.BadValue
+			bad[at] = Phrase{Key: "input.bad_value"}
 			continue
 		}
 		if s == "" {
 			continue
 		}
-		if msg := f.check(s); msg != "" {
+		if msg := f.check(s); msg.Key != "" {
 			bad[at] = msg
 			continue
 		}
 		out[name] = s
 	}
 	for _, f := range a.Fields {
-		if at := "input." + f.Name; f.Required && out[f.Name] == "" && bad[at] == "" {
-			bad[at] = Words.Required
+		if at := "input." + f.Name; f.Required && out[f.Name] == "" && bad[at].Key == "" {
+			bad[at] = Phrase{Key: "input.required"}
 		}
 	}
 	if len(bad) > 0 {
-		return nil, Invalid(bad)
+		return nil, Mistaken(bad)
 	}
 	return out, nil
 }
 
-func (f ActionField) check(s string) string {
+func (f ActionField) check(s string) Phrase {
 	if most := cmp.Or(f.Most, maxFieldValue); utf8.RuneCountInString(s) > most {
-		return fmt.Sprintf(Words.TooLong, most)
+		return Phrase{"input.too_long", Args{"n": most}}
 	}
 	switch f.Type {
 	case FieldNumber:
 		if _, err := strconv.ParseFloat(s, 64); err != nil {
-			return Words.Number
+			return Phrase{Key: "input.number"}
 		}
 	case FieldDate:
 		if _, err := time.Parse(time.DateOnly, s); err != nil {
-			return Words.Date
+			return Phrase{Key: "input.date"}
 		}
 	case FieldBoolean:
 		if s != "true" && s != "false" {
-			return Words.Boolean
+			return Phrase{Key: "input.boolean"}
 		}
 	case FieldSelect:
 		for _, o := range f.Options {
 			if o.Value == s {
-				return ""
+				return Phrase{}
 			}
 		}
-		return Words.Choice
+		return Phrase{Key: "input.choice"}
 	}
-	return ""
+	return Phrase{}
 }
 
 // Detail is one answer of a form, as the business reads it in its inbox.
@@ -177,7 +178,15 @@ type Detail struct {
 	Value string `json:"value"`
 }
 
+// Details is DetailsIn with the language of the default Settings.
+//
+// Deprecated: use DetailsIn, with the Voice of an engine.
 func (a FoundAction) Details(values map[string]string) []Detail {
+	return a.DetailsIn(Settings{}.Voice(context.Background()), values)
+}
+
+// DetailsIn are the answers of a form as people read them, in the language of a voice.
+func (a FoundAction) DetailsIn(say Voice, values map[string]string) []Detail {
 	out := []Detail{}
 	for _, f := range a.Fields {
 		v := values[f.Name]
@@ -185,7 +194,7 @@ func (a FoundAction) Details(values map[string]string) []Detail {
 			continue
 		}
 		if f.Type == FieldBoolean {
-			v = map[string]string{"true": Words.Yes, "false": Words.No}[v]
+			v = map[string]string{"true": say.Say(Phrase{Key: "answer.yes"}), "false": say.Say(Phrase{Key: "answer.no"})}[v]
 		}
 		for _, o := range f.Options {
 			if f.Type == FieldSelect && o.Value == v {

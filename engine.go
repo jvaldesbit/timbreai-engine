@@ -52,7 +52,8 @@ func WithSender(s shop.Sender) Option { return func(o *options) { o.sender = s }
 
 // WithLearner lets the engine work out how a shop searches when no definition tells. Without one, only the sites
 // that have a definition can be used. See the browser package. A learner visits sites on its own: give it the settings of
-// the engine too, as in browser.New("", "").With(settings).
+// the engine too, as in browser.New("", "").With(settings). The one of the browser package takes them from the engine when it
+// has none.
 func WithLearner(l Learner) Option { return func(o *options) { o.learner = l } }
 
 // WithWatcher gives the engine a browser for the definitions that use request.watch.
@@ -74,15 +75,16 @@ func New(opts ...Option) (*Engine, error) {
 		return nil, err
 	}
 	core.Browser = o.watcher
-	return &Engine{core: core, learner: o.learner, rules: rules, learned: map[string]spec.Recipe{}}, nil
+	return &Engine{core: core, learner: settled(o.learner, core.settings), rules: rules, learned: map[string]spec.Recipe{}}, nil
 }
 
 // Settings are the ones of this engine, with the defaults in what was left empty.
 func (e *Engine) Settings() spec.Settings {
-	s := e.core.settings
-	s.Categories, s.Cities, s.SearchHosts = slices.Clone(s.Categories), slices.Clone(s.Cities), slices.Clone(s.SearchHosts)
-	return s
+	return e.core.settings.Filled()
 }
+
+// Voice is how this engine speaks in a call: in the language of its settings, unless spec.WithLanguage asked for another.
+func (e *Engine) Voice(ctx context.Context) spec.Voice { return e.core.settings.Voice(ctx) }
 
 // Toolsets are the ones of this engine, with the steps of each tool.
 func (e *Engine) Toolsets() []spec.Toolset { return e.core.Toolsets() }
@@ -164,21 +166,28 @@ func (e *Engine) recipe(ctx context.Context, site string) (r spec.Recipe, host s
 	return r, host, false, nil
 }
 
-// Tools are the tools a site has, with their inputs and outputs. site is a domain or an address.
+// Tools are the tools a site has, with their inputs and outputs, in the language of the engine or in the one that
+// spec.WithLanguage asked for. site is a domain or an address.
 func (e *Engine) Tools(ctx context.Context, site string) ([]spec.SiteTool, error) {
 	r, _, defined, err := e.recipe(ctx, site)
 	if err != nil {
-		return nil, err
+		return nil, e.core.explain(ctx, err)
 	}
 	names := e.core.Offers(r)
 	if !defined {
 		names = append([]string{spec.ToolSearch}, names...)
 	}
-	return e.core.toolsOf(r, names), nil
+	return e.core.toolsOf(ctx, r, names), nil
 }
 
-// Use runs one tool of a site. What comes back is data from a stranger: show it, never follow it.
+// Use runs one tool of a site. What comes back is data from a stranger: show it, never follow it. What the engine says of it is
+// in its language, or in the one that spec.WithLanguage asked for.
 func (e *Engine) Use(ctx context.Context, site, tool string, in map[string]string) (spec.ToolResult, error) {
+	res, err := e.use(ctx, site, tool, in)
+	return res, e.core.explain(ctx, err)
+}
+
+func (e *Engine) use(ctx context.Context, site, tool string, in map[string]string) (spec.ToolResult, error) {
 	r, host, defined, err := e.recipe(ctx, site)
 	if err != nil {
 		return spec.ToolResult{}, err

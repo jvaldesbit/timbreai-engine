@@ -207,7 +207,7 @@ Page formats a definition can read: JSON, data embedded in a page (`script`, `st
 | Add a site | Write a definition. [Guide](docs/definitions.md) |
 | Add a kind of tool | Write a toolset and pass it with `engine.WithRules` |
 | Add a shop platform | Write a platform file and pass it with `engine.WithRules` |
-| Add a function for expressions | `mapping.Register` |
+| Add a function for expressions | `spec.Settings.Functions` |
 | Use your own HTTP client | `engine.WithSender` |
 | Read shops that have no definition | `engine.WithLearner(browser.New("", ""))` |
 | Read pages that need a browser | `engine.WithWatcher` |
@@ -238,6 +238,7 @@ does not get around blocks or CAPTCHAs, and it will not be made to.
 - [Scanning a page nobody described](docs/scanning.md)
 - [Extending the engine](docs/extending.md)
 - [Words of each language](docs/words.md)
+- [What the engine says, and how to add a language](docs/messages.md)
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Contributing](CONTRIBUTING.md)

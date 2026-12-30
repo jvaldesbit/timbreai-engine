@@ -161,7 +161,7 @@ func (c *Client) do(ctx context.Context, method, raw string, body []byte, header
 		return nil, err
 	}
 	if req.URL.Scheme != "https" && req.URL.Scheme != "http" {
-		return nil, fmt.Errorf("esquema no permitido: %q", req.URL.Scheme)
+		return nil, fmt.Errorf("scheme not allowed: %q", req.URL.Scheme)
 	}
 	req.Header.Set("User-Agent", cmp.Or(c.UserAgent, UserAgent))
 	req.Header.Set("Accept", "*/*")
@@ -179,7 +179,7 @@ func (c *Client) do(ctx context.Context, method, raw string, body []byte, header
 			return http.ErrUseLastResponse
 		}
 		if len(via) >= 6 {
-			return errors.New("demasiadas redirecciones")
+			return errors.New("too many redirects")
 		}
 		if r.URL.Scheme != "https" {
 			insecure = true

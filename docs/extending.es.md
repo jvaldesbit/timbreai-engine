@@ -47,6 +47,17 @@ e, err := engine.New(engine.WithSettings(spec.Settings{Language: "nl", Vocabular
 
 [Palabras de cada idioma](words.es.md) dice qué va en el archivo.
 
+Lo que dice el motor, como las descripciones de sus herramientas y qué está mal en un dato, está en otro archivo por idioma.
+Habla español, inglés y portugués:
+
+```go
+said, err := spec.ParseMessages(raw)
+messages, err := spec.NewMessages(append(spec.MessageFiles(), said)...)
+e, err := engine.New(engine.WithSettings(spec.Settings{Language: "nl", Vocabulary: words, Messages: messages}))
+```
+
+[Lo que dice el motor](messages.es.md) tiene el formato, y cómo una llamada pide otro idioma.
+
 ## Un país nuevo
 
 Lo que el motor sabe de un país, además de cómo escribe los números y las horas, es un archivo de
@@ -71,16 +82,18 @@ motor, para sumarle. En la línea de comandos: `timbre serve -cities nz.json`.
 
 ## Una función nueva
 
-Las definiciones llaman funciones en sus expresiones. Agrega las tuyas antes de crear el motor:
+Las definiciones llaman funciones en sus expresiones. Cada motor puede tener algunas propias:
 
 ```go
-mapping.Register("initials", 1, 1, func(in []any) (any, error) {
-	var out string
-	for _, w := range strings.Fields(mapping.Text(in[0])) {
-		out += strings.ToUpper(w[:1])
-	}
-	return out, nil
-})
+e, err := engine.New(engine.WithSettings(spec.Settings{Functions: []spec.Function{{Name: "initials", Least: 1, Most: 1,
+	Do: func(in []any) (any, error) {
+		var out string
+		for _, w := range strings.Fields(mapping.Text(in[0])) {
+			r, _ := utf8.DecodeRuneInString(w)
+			out += strings.ToUpper(string(r))
+		}
+		return out, nil
+	}}}}))
 ```
 
 Una función debe ser pura: recibe valores y devuelve uno. No debe usar la red, el disco ni el reloj, porque las
@@ -122,7 +135,7 @@ var d Definition
 err := spec.Decode(raw, spec.MaxDefinition, &d)
 ```
 
-Cuando esos campos llevan expresiones o peticiones, `mapping.Compile`, `mapping.CompileBody`, `mapping.CheckOwnRequest` y
+Cuando esos campos llevan expresiones o peticiones, `Tools.Compile`, `Tools.CompileBody`, `Tools.CheckOwnRequest` y
 `mapping.NamesSecret` los revisan con las reglas del motor.
 
 ## Lo que un sitio tiene para una persona
@@ -182,7 +195,7 @@ cambio de las reglas antes de usarlo: `CheckRule`, `TryRule`, `RuleSites` y `Rul
 tienda con el archivo de su plataforma y, si no hay, usa tu `Learner`.
 
 Cada `Core` tiene su propia lista de herramientas: `core.SiteTools()` y `core.Toolsets()`. `spec.SiteTools` y
-`spec.Toolsets` son una lista para todo el programa que ningún motor lee ni cambia. Si el tuyo las lee, ponlas al día después
+`spec.Toolsets` son una lista, ya obsoleta, para todo el programa que ningún motor lee ni cambia. Si el tuyo las lee, ponlas al día después
 de `NewCore` y de cada `Load`: `spec.UseToolsets(core.Toolsets())`.
 
 ## Carritos a tu manera
@@ -241,13 +254,13 @@ who := spec.Settings{
 	Categories: []string{"groceries", "plants"},
 	Cities:     []spec.City{{Key: "puebla", Name: "Puebla", Region: "Puebla", Code: "72000", Lat: 19.0414, Lng: -98.2063}},
 }
-e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New("", "").With(who)))
+e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New("", "")))
 ```
 
 | Campo | Qué es | Si falta |
 |---|---|---|
 | `Country` | Dos letras. Lo que se les dice a las tiendas, cómo escriben `money` y `hour`, y cómo se leen los precios de un sitio cuya definición no dice su `country` | `spec.Country`: `US` |
-| `Language` | Sin el país: `es`. El idioma que se les pide a los sitios | `spec.Language`: `en` |
+| `Language` | Sin el país: `es`. El idioma que se les pide a los sitios, y el que habla el motor | `spec.Language`: `en` |
 | `Zone` | Dónde empieza y termina un día: `today`, `day` y `hour` | UTC |
 | `UserAgent` | Cómo te identificas ante los sitios | el nombre del cliente HTTP: `fetch.UserAgent` |
 | `AgentProfile` | Dirección de tu perfil UCP. Las tiendas Shopify lo piden | `spec.AgentProfile`: vacío |
@@ -257,27 +270,26 @@ e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New(""
 | `Units` | `spec.Metric` o `spec.Imperial`: en qué escribe la gente los pesos y las medidas | las del país, métricas si su archivo no dice otra cosa |
 | `SearchHosts` | Las empresas que manejan el buscador de otros sitios, a las que una receta puede preguntar. Suma las tuyas a `spec.SearchHosts` | `spec.SearchHosts` |
 | `Vocabulary` | Las [palabras de cada idioma](words.es.md) que reconoce en una página | `spec.DefaultVocabulary()`: todas las que trae el motor |
+| `Messages` | [Lo que dice el motor](messages.es.md) en cada idioma | `spec.DefaultMessages()`: español, inglés y portugués |
+| `Functions` | [Funciones tuyas](#una-función-nueva) para las expresiones | ninguna |
+| `ProductPages` | Dónde se abre un producto, por dominio, para tiendas cuya búsqueda solo da su nombre corto y su id: `/product/{pid}/{slug}` | ninguna |
 
-Un motor copia las variables de la tercera columna cuando se crea: cambiarlas después no lo cambia. `e.Settings()` da los que
+Un motor copia las variables de la tercera columna una sola vez, cuando se crea: cambiarlas después no lo cambia. Si tu programa las
+usa, ponlas antes, por ejemplo en un `init`. `e.Settings()` da los que
 tiene. Un `Core` los recibe en sus tiendas: `engine.NewCore(shop.Shop{Fetch: web, Settings: who}, rules)`.
 
-Un aprendiz visita los sitios por su cuenta, así que dale los mismos ajustes con `With`. No llegan al servicio de navegador,
-que es otro programa: allá usa `browser.Learner{…}.With(who)`.
+Un aprendiz visita los sitios por su cuenta. El del paquete `browser` toma los ajustes del motor que lo usa, salvo que le hayas dado
+otros con `With`; uno tuyo los recibe si tiene el método `For` de `spec.LearnerFor`. El servicio de navegador es otro programa: cada
+petición le dice el país, el idioma y el nombre de quien pregunta, y allá `browser.Learner{…}.Asked(r)` trabaja con ellos.
 
 Una tienda sin definición puede decir dónde está en su receta: `spec.Recipe` tiene `Country`, `Currency` y `Channel`. Los de su
 definición van primero.
 
 Lo que una expresión tuya dice de días o de montos también depende del motor: compílala con `Tools.Compile` y
-`Tools.CompileBody`. Las funciones `mapping.Compile` y `mapping.CompileBody` usan los ajustes por defecto.
+`Tools.CompileBody`. Las funciones `mapping.Compile` y `mapping.CompileBody`, obsoletas, usan los ajustes por defecto.
 
 El [esquema](../schemas/definition.schema.json) muestra las categorías usuales y acepta cualquier otra: `timbre check -categories`
 dice si la tuya está.
 
-Estos siguen siendo de todo el programa. Ponlos antes de `engine.New`:
-
-| Variable | Qué es | Por defecto |
-|---|---|---|
-| `browser.ProductPages` | Dónde se abre un producto, para tiendas cuya búsqueda solo da su nombre corto y su id | vacío |
-| `spec.Words` | Las frases sobre un dato mal escrito, y el dominio que se muestra de ejemplo | inglés, `example.com` |
-| `Message` de cada `spec.Err…` | Lo que lee una persona cuando algo falla. El `Code` nunca cambia | inglés |
-| `mapping.Register` | Funciones tuyas | ninguna |
+Una cosa todavía se puede poner para todo el programa: el `Message` de cada `spec.Err…`. Un motor deja como está lo que escribas ahí, en
+todos los idiomas. Para decirlo en varios, usa `Messages`.

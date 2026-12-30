@@ -64,8 +64,8 @@ func main() {
 		}
 		mux.Handle("/v1/", http.StripPrefix("/v1", openapi.Handler(e, openapi.Options{Version: version, Server: server})))
 		if *domain != "" {
-			doc, err := poppy.New(poppy.Options{Name: *name, Domain: *domain, APIs: []poppy.API{poppy.MCP("https://"+*domain+"/mcp", ""),
-				{Type: "openapi", URL: server + "/openapi.json", Description: "The same actions over plain HTTP, for agents that do not speak MCP. Read only, no sign-in"}}})
+			doc, err := poppy.New(poppy.Options{Name: *name, Domain: *domain, APIs: []poppy.API{poppy.MCPFor(e.Voice(context.Background()), "https://"+*domain+"/mcp"),
+				poppy.OpenAPIFor(e.Voice(context.Background()), server+"/openapi.json")}})
 			if err != nil {
 				log.Fatal(err)
 			}

@@ -142,6 +142,21 @@ func (g *Core) Offers(r spec.Recipe) []string {
 }
 
 func (g *Core) Use(ctx context.Context, r spec.Recipe, name string, in map[string]string) (spec.ToolResult, error) {
+	res, err := g.use(ctx, r, name, in)
+	return res, g.explain(ctx, err)
+}
+
+// say is a sentence of this Core in the language of a call.
+func (g *Core) say(ctx context.Context, p spec.Phrase) string { return g.settings.Voice(ctx).Say(p) }
+
+func (g *Core) explain(ctx context.Context, err error) error {
+	if err == nil {
+		return nil
+	}
+	return g.settings.Voice(ctx).Explain(err)
+}
+
+func (g *Core) use(ctx context.Context, r spec.Recipe, name string, in map[string]string) (spec.ToolResult, error) {
 	x, ok := g.of(r)
 	if !ok {
 		now := g.state.Load().rules
@@ -160,29 +175,44 @@ func (g *Core) Use(ctx context.Context, r spec.Recipe, name string, in map[strin
 // Toolsets are the ones in use, with the steps of every tool written out.
 func (g *Core) Toolsets() []spec.Toolset { return slices.Clone(g.state.Load().rules.Toolsets) }
 
-// SiteTools are all the tools a site can have in this Core, in the order people see them.
+// SiteTools are all the tools a site can have in this Core, in the order people see them and in its language.
 func (g *Core) SiteTools() []spec.SiteTool { return slices.Clone(g.state.Load().rules.list) }
 
 // ToolsFor are the tools of one site, as Offers names them, with what its definition says of their inputs: the cities to
 // choose, the limits, the units and an example.
-func (g *Core) ToolsFor(r spec.Recipe) []spec.SiteTool { return g.toolsOf(r, g.Offers(r)) }
+//
+// They are in the language of the call: see spec.WithLanguage.
+func (g *Core) ToolsFor(ctx context.Context, r spec.Recipe) []spec.SiteTool {
+	return g.toolsOf(ctx, r, g.Offers(r))
+}
 
-func (g *Core) toolsOf(r spec.Recipe, names []string) (out []spec.SiteTool) {
+func (g *Core) toolsOf(ctx context.Context, r spec.Recipe, names []string) (out []spec.SiteTool) {
 	now := g.state.Load()
 	var site *mapping.Site
 	if u, err := url.Parse(r.Site); err == nil && r.Search.URL == "" {
 		site = now.defined[spec.BareDomain(u.Hostname())].site
 	}
-	for _, t := range now.rules.list {
+	for _, t := range g.SiteToolsFor(ctx) {
 		if !slices.Contains(names, t.Name) {
 			continue
 		}
 		if asks := now.rules.tools.Asks(site, t.Name); asks != nil {
+			for i, f := range t.Input { // the same ones, in the words of the call
+				asks[i].Label, asks[i].Description = f.Label, f.Description
+			}
 			t.Input = asks
 		}
 		out = append(out, t)
 	}
 	return out
+}
+
+// SiteToolsFor is SiteTools in the language that spec.WithLanguage asked for.
+func (g *Core) SiteToolsFor(ctx context.Context) []spec.SiteTool {
+	if spec.LanguageOf(ctx) == "" {
+		return g.SiteTools()
+	}
+	return g.settings.Tools(ctx, g.state.Load().rules.Toolsets)
 }
 
 // named says who asks in every request, whichever client sends them: two engines can share one.

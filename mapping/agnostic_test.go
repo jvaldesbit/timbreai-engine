@@ -16,7 +16,7 @@ import (
 // a toolset or in the definition of a site, not here.
 func TestTheEngineNamesNoTradeAndNoSite(t *testing.T) {
 	words := []string{"cinema", "movie", "film", "theater", "seat", "ticket", "showtime", "bus", "flight", "hotel", "restaurant", "shipment", "parcel", "carrier", "workshop"}
-	for _, set := range spec.Toolsets() {
+	for _, set := range spec.RuleFiles().Toolsets {
 		words = append(words, set.Kind)
 		for _, p := range set.Tools {
 			words = append(words, p.Name)
