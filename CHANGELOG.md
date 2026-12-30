@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.9.1 — 2026-12-30
+
 - `ucp`, for the program that serves it, all optional:
   - `Options.Currency` is the one of a price filter that comes without `context.currency`. Without it, that filter is still left out with a message.
   - `Options.PageSize`, `Options.MaxPageSize`, and `Options.CategoryHelp` to describe the filter `categories`.
