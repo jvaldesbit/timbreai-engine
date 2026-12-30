@@ -93,12 +93,16 @@ persona pidió se llama `asked`. `"like": "otra"` copia los pasos de otra herram
 
 ## Una plataforma
 
-[`spec/platforms/{shopify,vtex,woocommerce}.json`](../spec/platforms) dice cómo se leen todas las tiendas hechas con
+[`spec/platforms/{shopify,tiendanube,vtex,woocommerce}.json`](../spec/platforms) dice cómo se leen todas las tiendas hechas con
 el mismo sistema. Una tienda no necesita lecturas propias: se reconoce por la dirección con la que responde su
 búsqueda (`matches`), y las lecturas escriben `https://HOST/…` donde va el sitio.
 
 Las tiendas Shopify se leen por su entrada oficial para agentes (UCP, `/api/ucp/mcp`), que pregunta quién llama:
 publica tu propio perfil UCP y pon su dirección en `spec.AgentProfile`.
+
+Las tiendas Tiendanube y Nuvemshop cierran su buscador en `robots.txt`, así que se leen de su `sitemap.xml`. Su receta
+lleva las palabras en el fragmento de la dirección (`/sitemap.xml#{query}`), que nunca se envía, y el archivo de la
+plataforma las busca en la lista. Así se puede leer cualquier plataforma que entregue su lista completa.
 
 ## Lo que se rechaza
 

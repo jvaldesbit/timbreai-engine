@@ -223,6 +223,12 @@ func (s Searcher) Search(ctx context.Context, host string, r spec.Recipe, word s
 		if ctx.Err() != nil {
 			return spec.ActionResult{}, spec.ErrActionFailed
 		}
+		if r.Listed() { // there is no other way to ask: what the file says is the answer
+			if err != nil {
+				return spec.ActionResult{}, err
+			}
+			return spec.ActionResult{Message: "The site found no results.", Items: []spec.ResultItem{}}, nil
+		}
 	}
 	return s.Learner.Search(ctx, host, r, word)
 }

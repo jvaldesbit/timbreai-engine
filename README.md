@@ -55,7 +55,7 @@ scale either. The engine sits in between:
 - **A site is data.** One JSON file per site, interpreted — never executed.
 - **Tools are data.** A toolset says what `track_shipment` asks, which steps it follows and what it returns. A site
   gets a tool when it can answer the reads that tool needs.
-- **Platforms are data.** One file reads every Shopify, VTEX or WooCommerce shop.
+- **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce or Tiendanube shop.
 - **Read only.** The engine signs in nowhere, buys nothing and sends nothing.
 
 ## Install
@@ -169,7 +169,7 @@ www.some-shop.com: Shopify [commerce]  (readable without a definition)
 ```
 
 It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) and reads
-three. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
+four. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
 [roadmap](docs/roadmap.md) says what is done, what is next and where help is wanted.
 
 ## What comes with it
@@ -185,8 +185,8 @@ three. Platforms, industries and countries all grow as data, so each one is a JS
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |
 
-Platform files for **Shopify** (through its UCP endpoint), **VTEX** and **WooCommerce**. On those shops the `shop`
-package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where the platform allows it.
+Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce** and
+**Tiendanube / Nuvemshop** (through its sitemap). The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where the platform allows it.
 
 Page formats a definition can read: JSON, data embedded in a page (`script`, `next`), HTML with CSS selectors (`html`)
 and plain text line by line (`lines`).

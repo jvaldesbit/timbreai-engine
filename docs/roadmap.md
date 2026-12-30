@@ -31,7 +31,7 @@ The engine recognizes a system with `detect`, and reads it when it has a platfor
 | Shopify | ✅ | ✅ through its UCP entrance |
 | VTEX | ✅ | ✅ |
 | WooCommerce | ✅ | ✅ |
-| Tiendanube / Nuvemshop | ✅ | next |
+| Tiendanube / Nuvemshop | ✅ | ✅ through its sitemap |
 | Adobe Commerce (Magento) | ✅ | next |
 | PrestaShop | ✅ | next |
 | Jumpseller | ✅ | planned |
@@ -42,7 +42,7 @@ The engine recognizes a system with `detect`, and reads it when it has a platfor
 | Wix, Squarespace, Webflow | ✅ | planned |
 | VTEX FastStore and other headless shops | not yet | planned |
 
-"Next" are the ones with the most shops in Latin America and Europe after the three already read.
+"Next" are the ones with the most shops in Latin America and Europe after the four already read.
 
 ## Industries
 
@@ -103,7 +103,10 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   package variables, and the toolsets in use are shared by every engine in a process.
 - **The `browser` package** expects a separate browser service for anything beyond the fast ways to learn a shop.
   That service is not published yet.
-- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads three of them.
+- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads four of them.
+- **Tiendanube is searched by the addresses of its products.** Its `robots.txt` closes the shop's own search, so the
+  engine looks for the words in the sitemap and opens at most 8 products. A product whose address does not say the word
+  is not found, and neither is a shop whose sitemap is over 2 MB (some 2,500 products). Categories and carts are missing.
 - **Read only, by design.** The engine does not sign in, buy or book. That is not on this roadmap.
 
 ## How to help
