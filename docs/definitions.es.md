@@ -21,10 +21,12 @@ Un sitio solo ofrece las herramientas cuyas lecturas sabe responder: si define `
 
 | Campo | Qué es |
 |---|---|
-| `site`, `name`, `category` | Dominio sin `www`, nombre y una de las categorías del motor, que son las de `spec.CatalogCategories` salvo que sus [ajustes](extending.es.md#ajustes) digan otras. Obligatorios |
+| `site`, `name`, `category` | Dominio sin `www`, nombre y una de las categorías del motor, que son las de `spec.CatalogCategories` y las que solo tiene su país, salvo que sus [ajustes](extending.es.md#ajustes) digan otras. Obligatorios |
 | `address`, `also` | Host que abre, si no es el dominio solo; otros dominios que la gente escribe para este sitio |
 | `country`, `currency` | El país cuya forma de escribir números sigue el sitio (`US`) y la moneda de sus precios (`USD`). Si faltan, los del motor; si solo está `country`, la moneda de ese país |
 | `channel` | El canal de ventas donde se compra, en una tienda que tiene varios. En VTEX es `1` si falta, y va en el carrito |
+| `serves` | Las ciudades donde el sitio tiene sus sedes o lleva sus cosas, con las claves del motor: `["bogota", "cali"]`. `["everywhere"]` para todo su país. Si falta, nadie lo sabe |
+| `inputs` | Lo que pueden ser los datos de sus herramientas en este sitio. Mira [Datos de entrada](#datos-de-entrada) |
 | `hidden` | `true` lo saca de las listas sin borrarlo |
 | `example` | Una búsqueda que sí da resultados. Obligatoria en una tienda; no va si el sitio tiene lecturas o trámites |
 | `sells`, `general` | Palabras de lo que vende; `true` si vende de todo |
@@ -70,6 +72,40 @@ lo fija su archivo de herramientas.
 
 [`timbre scan`](scanning.es.md) dice cuáles de estos tiene una página.
 
+## Datos de entrada
+
+Un archivo de herramientas sirve a los sitios de todos los países, así que no sabe a qué ciudades va una transportadora, cuánto
+puede pesar un paquete ni qué busca la gente allá. Lo dice la definición, por herramienta y por dato:
+
+```json
+"inputs": {
+  "quote_shipment": {
+    "from":   { "options": [{ "value": "ORD", "label": "Chicago" }, { "value": "DEN", "label": "Denver" }] },
+    "weight": { "unit": "lb", "most": 150 },
+    "value":  { "least": 10, "most": 50000, "default": "100" }
+  },
+  "find_offices": { "area": { "example": "Lakeview" } }
+}
+```
+
+| Clave | Qué hace |
+|---|---|
+| `options` | Los únicos valores que acepta. La gente puede escribir el valor o el nombre. En una ciudad, reemplazan a las del motor |
+| `least`, `most` | Los límites de un número |
+| `default` | Lo que toma si nadie lo dice. El dato deja de ser obligatorio |
+| `example` | Algo que tenga sentido allá. Los agentes lo ven junto al dato |
+| `unit` | La unidad en que cuenta el sitio: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km` o `mi` |
+
+`least`, `most` y `default` van en esa unidad, y un monto en la moneda del sitio. La gente escribe en las unidades del motor, `kg` o
+`lb`, y las lecturas siempre reciben el número en la del sitio.
+
+**Una ciudad** les llega a las lecturas como `from.value` y `from.label`. Si es una de las del motor, también como `from.code` (su código
+postal), `from.region`, `from.lat` y `from.lng`. Con `options` propias, usa su clave como valor si quieres esos datos.
+
+Cuando una herramienta necesita una ciudad y nadie la dice, toma la única que haya en `serves`; si no, la `DefaultCity` del motor,
+si el sitio la atiende; y si no, la pregunta. En los pasos de un archivo de herramientas son `site.city`, solo si el sitio
+atiende una, y `site.default_city`.
+
 ## Cómo se escribe un valor
 
 - **Una expresión** del lenguaje [expr](https://expr-lang.org/docs/language-definition): `day(s.starts_at)`,
@@ -103,6 +139,8 @@ Un sitio que no se escribe como en el país del motor lo dice: `"country": "US"`
 | `plain(x.price)`, `plain(x.price, x.currency)` | El precio como texto sin marcas, con los decimales de su moneda: `12.99` en euros, `46000` en pesos colombianos, `1.125` en dinares de Kuwait |
 | `minor(x.cents, x.currency)` | El monto de un sistema que cuenta en la unidad menor de ISO 4217: `1299` centavos de euro son `12.99`, y `1980` yenes son `1980` |
 | `currency()` | El código de la moneda del sitio, para un campo que la página no dice. En los pasos de un conjunto de herramientas es `site.currency` |
+| `currency('R$ 44,90')` | El código que dice un precio, por su signo o sus letras: `BRL`. Nada si solo hay un `$` |
+| `convert(x.libras, 'lb', 'kg')` | Una cantidad en otra unidad |
 
 Las horas se leen como la gente las escribe en muchos lugares, en `clock`, en `ampm` y en lo que piden las personas:
 `7:30 PM`, `19:30`, `19h30`, `19.30`, `19:30 Uhr`.
@@ -129,6 +167,11 @@ persona pidió se llama `asked`. `"like": "otra"` copia los pasos de otra herram
 
 `texts` tiene las palabras para la gente, en `es` y `en`. `show` dice qué líneas dibuja una interfaz con la respuesta
 (`each`, `title`, `detail`, `side`, `href`), así una página puede mostrar cualquier herramienta sin conocerla.
+
+`rules` dice cómo se escribe un dato: `date`, `clock`, `number`, `names`, `option` o `city`. Uno `city` ofrece las ciudades del motor o las
+del sitio, y acepta cualquier texto donde no hay ninguna. Un `number` con `unit` se pide en las unidades del motor;
+`units.weight.asked` y `units.weight.site` dicen las dos. Escribe descripciones que sean ciertas en todos los países, y deja los
+ejemplos y los límites a las definiciones. En `tries`, `cities` son las del motor.
 
 **Un sector nuevo** es un archivo de herramientas y una definición por sitio, sin Go.
 

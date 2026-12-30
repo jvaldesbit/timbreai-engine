@@ -47,6 +47,28 @@ e, err := engine.New(engine.WithSettings(spec.Settings{Language: "nl", Vocabular
 
 [Palabras de cada idioma](words.es.md) dice qué va en el archivo.
 
+## Un país nuevo
+
+Lo que el motor sabe de un país, además de cómo escribe los números y las horas, es un archivo de
+[`spec/places`](../spec/places): sus ciudades principales, las unidades que usa su gente y las categorías de sitio que solo
+tiene él. Escribe el tuyo igual y dáselo a tu motor, o envíanoslo:
+
+```json
+{
+  "country": "NZ",
+  "cities": [{"key": "nelson", "name": "Nelson", "region": "Nelson", "code": "7010", "lat": -41.2706, "lng": 173.284}]
+}
+```
+
+```go
+p, err := spec.ParsePlaces(raw)
+e, err := engine.New(engine.WithSettings(spec.Settings{Country: p.Country, Cities: p.Cities, Units: p.Units}))
+```
+
+`code` es lo que las tiendas reciben como código postal, y `region` el estado, la provincia o el departamento como la gente lo
+escribe en una dirección. `units` es `metric` si falta, o `imperial`. `spec.PlacesOf("MX")` da el archivo de un país que trae el
+motor, para sumarle. En la línea de comandos: `timbre serve -cities nz.json`.
+
 ## Una función nueva
 
 Las definiciones llaman funciones en sus expresiones. Agrega las tuyas antes de crear el motor:
@@ -217,7 +239,7 @@ who := spec.Settings{
 	Country: "MX", Language: "es", Zone: zone,
 	UserAgent:  "my-agent/1.0 (+https://example.com/contact)",
 	Categories: []string{"groceries", "plants"},
-	Cities:     []spec.City{{Key: "puebla", Name: "Puebla", Code: "72000", Lat: 19.0414, Lng: -98.2063}},
+	Cities:     []spec.City{{Key: "puebla", Name: "Puebla", Region: "Puebla", Code: "72000", Lat: 19.0414, Lng: -98.2063}},
 }
 e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New("", "").With(who)))
 ```
@@ -229,8 +251,11 @@ e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New(""
 | `Zone` | Dónde empieza y termina un día: `today`, `day` y `hour` | UTC |
 | `UserAgent` | Cómo te identificas ante los sitios | el nombre del cliente HTTP: `fetch.UserAgent` |
 | `AgentProfile` | Dirección de tu perfil UCP. Las tiendas Shopify lo piden | `spec.AgentProfile`: vacío |
-| `Categories` | Las que puede tener una definición | `spec.CatalogCategories` |
-| `Cities` | Las que ofrecen `find_stores` y `estimate_delivery`. Si no hay ninguna, un sitio no recibe esas herramientas | `spec.CitiesOf` del país: por ahora solo Colombia tiene |
+| `Categories` | Las que puede tener una definición | `spec.CategoriesOf` del país: `spec.CatalogCategories` y las que solo tiene él |
+| `Cities` | Las que ofrece una herramienta donde necesita una. Si no hay ninguna, no se ofrece `find_stores`, `estimate_delivery` pide un código postal y las demás aceptan cualquier texto | `spec.CitiesOf` del país |
+| `DefaultCity` | La clave de la ciudad que toma una herramienta cuando nadie la dice y el sitio no atiende solo una | vacío: la herramienta pregunta |
+| `Units` | `spec.Metric` o `spec.Imperial`: en qué escribe la gente los pesos y las medidas | las del país, métricas si su archivo no dice otra cosa |
+| `SearchHosts` | Las empresas que manejan el buscador de otros sitios, a las que una receta puede preguntar. Suma las tuyas a `spec.SearchHosts` | `spec.SearchHosts` |
 | `Vocabulary` | Las [palabras de cada idioma](words.es.md) que reconoce en una página | `spec.DefaultVocabulary()`: todas las que trae el motor |
 
 Un motor copia las variables de la tercera columna cuando se crea: cambiarlas después no lo cambia. `e.Settings()` da los que
@@ -245,7 +270,8 @@ definición van primero.
 Lo que una expresión tuya dice de días o de montos también depende del motor: compílala con `Tools.Compile` y
 `Tools.CompileBody`. Las funciones `mapping.Compile` y `mapping.CompileBody` usan los ajustes por defecto.
 
-Si usas categorías propias, ponlas en el `enum` de tu copia del [esquema](../schemas/definition.schema.json).
+El [esquema](../schemas/definition.schema.json) muestra las categorías usuales y acepta cualquier otra: `timbre check -categories`
+dice si la tuya está.
 
 Estos siguen siendo de todo el programa. Ponlos antes de `engine.New`:
 

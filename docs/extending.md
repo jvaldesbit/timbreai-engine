@@ -47,6 +47,28 @@ e, err := engine.New(engine.WithSettings(spec.Settings{Language: "nl", Vocabular
 
 [Words of each language](words.md) says what goes in the file.
 
+## A new country
+
+What the engine knows of a country besides how it writes numbers and hours is one file of [`spec/places`](../spec/places): its
+main cities, the units its people use and the categories of site that only it has. Write yours the same way and give it to
+your engine, or send it to us:
+
+```json
+{
+  "country": "NZ",
+  "cities": [{"key": "nelson", "name": "Nelson", "region": "Nelson", "code": "7010", "lat": -41.2706, "lng": 173.284}]
+}
+```
+
+```go
+p, err := spec.ParsePlaces(raw)
+e, err := engine.New(engine.WithSettings(spec.Settings{Country: p.Country, Cities: p.Cities, Units: p.Units}))
+```
+
+`code` is what shops take as the postal code, and `region` the state, province or department as people write it in an address.
+`units` is `metric` without it, or `imperial`. `spec.PlacesOf("MX")` gives the file of a country that comes with the engine, to
+add to it. From the command line: `timbre serve -cities nz.json`.
+
 ## A new function
 
 Definitions call functions in their expressions. Add your own before making the engine:
@@ -218,7 +240,7 @@ who := spec.Settings{
 	Country: "MX", Language: "es", Zone: zone,
 	UserAgent:  "my-agent/1.0 (+https://example.com/contact)",
 	Categories: []string{"groceries", "plants"},
-	Cities:     []spec.City{{Key: "puebla", Name: "Puebla", Code: "72000", Lat: 19.0414, Lng: -98.2063}},
+	Cities:     []spec.City{{Key: "puebla", Name: "Puebla", Region: "Puebla", Code: "72000", Lat: 19.0414, Lng: -98.2063}},
 }
 e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New("", "").With(who)))
 ```
@@ -230,8 +252,11 @@ e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New(""
 | `Zone` | Where a day begins and ends: `today`, `day` and `hour` | UTC |
 | `UserAgent` | How you name yourself to sites | the name of the HTTP client: `fetch.UserAgent` |
 | `AgentProfile` | Address of your UCP profile. Shopify shops ask for it | `spec.AgentProfile`: empty |
-| `Categories` | The ones a definition can have | `spec.CatalogCategories` |
-| `Cities` | The ones `find_stores` and `estimate_delivery` offer. With none, a site does not get those tools | `spec.CitiesOf` the country: for now, only Colombia has some |
+| `Categories` | The ones a definition can have | `spec.CategoriesOf` the country: `spec.CatalogCategories` and the ones that only it has |
+| `Cities` | The ones that a tool offers where it needs one. With none, `find_stores` is not offered, `estimate_delivery` asks for a postal code and the others take any text | `spec.CitiesOf` the country |
+| `DefaultCity` | The key of the city that a tool takes when nobody says one and the site does not serve only one | empty: the tool asks |
+| `Units` | `spec.Metric` or `spec.Imperial`: what people write weights and sizes in | the ones of the country, metric unless its file says other |
+| `SearchHosts` | The companies that run the search box of other sites, which a recipe can ask. Add yours to `spec.SearchHosts` | `spec.SearchHosts` |
 | `Vocabulary` | The [words of each language](words.md) that it recognizes in a page | `spec.DefaultVocabulary()`: all the ones that come with the engine |
 
 An engine copies the variables of the third column when it is made: changing them later does not change it. `e.Settings()`
@@ -246,7 +271,8 @@ of its definition go first.
 What an expression of yours says about days or amounts depends on the engine too: compile it with `Tools.Compile` and
 `Tools.CompileBody`. The functions `mapping.Compile` and `mapping.CompileBody` use the default settings.
 
-With categories of your own, put them in the `enum` of your copy of the [schema](../schemas/definition.schema.json).
+The [schema](../schemas/definition.schema.json) shows the usual categories and takes any other: `timbre check -categories` says
+whether yours is there.
 
 These are still of the whole program. Set them before `engine.New`:
 

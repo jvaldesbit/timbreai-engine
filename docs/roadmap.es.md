@@ -18,9 +18,10 @@ Para eso tienen que crecer tres cosas, y cada una crece como dato, no como códi
 |---|---|---|
 | **Plataformas**: los sistemas con que se hacen los sitios | Una firma para reconocerla, un archivo de plataforma para leerla | Dos archivos JSON |
 | **Industrias**: lo que un tipo de sitio deja hacer | Un archivo de herramientas por sector | Un archivo JSON |
-| **Países**: idioma, moneda, direcciones, hora | Ajustes por motor, nada fijo en el código | Configuración |
+| **Países**: idioma, moneda, direcciones, hora | Un archivo por país y ajustes por motor, nada fijo en el código | Un archivo JSON |
 
-El motor se mantiene agnóstico. Una prueba falla si el intérprete nombra un sector o un sitio.
+El motor se mantiene agnóstico. Una prueba falla si el intérprete nombra un sector o un sitio, y otra si algo
+fuera de los datos de cada país y de cada idioma nombra un país, una ciudad o una moneda.
 
 ## Plataformas
 
@@ -78,10 +79,11 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 - [x] Categorías y ciudades como configuración, no como listas fijas
 - [x] Precios con su moneda, y números y horas leídos y escritos como en cada país
 - [x] Buscar, comparar y escribir direcciones con textos en cualquier escritura
-- [ ] Direcciones y teléfonos por país
+- [ ] Teléfonos y direcciones completas por país, además de la ciudad, la región y el código postal
 - [x] Las palabras que el motor reconoce en una página, y las que prueba el aprendiz de tiendas, [como datos de cada idioma](words.es.md)
 - [ ] Palabras de más idiomas que español, inglés, portugués, alemán, francés, italiano y algo de japonés
-- [ ] Definiciones de ejemplo y pruebas con sitios de al menos cinco países
+- [x] Ciudades, unidades y categorías de un país [como datos](extending.es.md#un-país-nuevo), y lo que cada sitio dice de las suyas
+- [x] Definiciones de ejemplo y pruebas con sitios de al menos cinco países
 
 ## Escanear un sitio que nadie describió
 
@@ -101,15 +103,18 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 
 ## Límites conocidos hoy
 
-- **Algunas herramientas hablan de Colombia.** `cinema`, `shipments`, `trips`, `wholesale` y `workshops` nombran sus
-  ciudades en los textos o en las opciones. Para otro país, pasa las tuyas con `engine.WithRules`.
+- **Ciudades de nueve países.** [`spec/places`](../spec/places) tiene las principales de Alemania, Argentina, Brasil, Chile,
+  Colombia, España, Estados Unidos, México y Perú. En otro país, da las tuyas en `Settings.Cities`. Sin ellas, una transportadora
+  acepta cualquier texto como ciudad, `estimate_delivery` pide el código postal y `find_stores` no se ofrece. En un archivo,
+  `note` dice qué códigos no ha revisado nadie.
+- **Unidades.** Los pesos y las medidas se piden en las unidades del motor, y cada sitio los recibe en las suyas. Dos son siempre
+  las mismas, como dice su nombre: `distance_km` en `find_stores` y el cilindraje de un motor, en cc.
+- **Una entrega se pregunta en el país del motor**, no en el de la tienda.
 - **Una moneda puede ser una suposición.** VTEX no la dice en sus productos: es la de la definición o la de la receta, y si no,
   la del país del motor, hasta que un carrito le pregunta a la tienda. Las otras plataformas dicen la suya. Un `$` solo en una
   página deja la moneda vacía.
 - **El canal de ventas de VTEX va en el carrito y en sus precios.** La búsqueda, los productos y el
   estimado de entrega son los del canal principal.
-- **Ciudades solo de Colombia.** En otro país, `find_stores` y `estimate_delivery` necesitan las de `Settings.Cities`. El
-  campo `bogota` de una definición también viene de ahí.
 - **Todavía de todo el programa:** `spec.Words`, los mensajes de los errores, `browser.ProductPages` y las funciones de
   `mapping.Register`.
 - **El paquete `browser`** espera un servicio de navegador aparte para todo lo que vaya más allá de las formas

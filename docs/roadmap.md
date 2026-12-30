@@ -18,9 +18,10 @@ Three things have to grow for that, and each one grows as data, not as code:
 |---|---|---|
 | **Platforms**: the systems sites are built with | One signature to recognize it, one platform file to read it | Two JSON files |
 | **Industries**: what a kind of site lets you do | One toolset per trade | One JSON file |
-| **Countries**: language, currency, addresses, time | Settings per engine, nothing fixed in the code | Configuration |
+| **Countries**: language, currency, addresses, time | One file per country and settings per engine, nothing fixed in the code | One JSON file |
 
-The engine itself stays agnostic. A test fails if the interpreter names a trade or a site.
+The engine itself stays agnostic. A test fails if the interpreter names a trade or a site, and another one if anything
+outside the data of each country and each language names a country, a city or a currency.
 
 ## Platforms
 
@@ -78,10 +79,11 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 - [x] Categories and cities as configuration, not fixed lists
 - [x] Prices with their currency, and numbers and hours read and written as each country does
 - [x] Searching, comparing and writing addresses with texts in any script
-- [ ] Addresses and phone numbers by country
+- [ ] Phone numbers and whole addresses by country, besides the city, the region and the postal code
 - [x] The words that the engine recognizes in a page, and the ones the shop learner tries, [as data of each language](words.md)
 - [ ] Words for more languages than Spanish, English, Portuguese, German, French, Italian and some Japanese
-- [ ] Example definitions and tests for sites in at least five countries
+- [x] Cities, units and categories of a country [as data](extending.md#a-new-country), and what a site says of its own
+- [x] Example definitions and tests for sites in at least five countries
 
 ## Scanning a site nobody described
 
@@ -101,15 +103,18 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 
 ## Known limits today
 
-- **Some toolsets speak of Colombia.** `cinema`, `shipments`, `trips`, `wholesale` and `workshops` name its cities in their
-  texts or in their options. For another country, pass your own with `engine.WithRules`.
+- **Cities of nine countries.** [`spec/places`](../spec/places) has the main ones of Argentina, Brazil, Chile, Colombia, Germany,
+  Mexico, Peru, Spain and the United States. Elsewhere, give yours in `Settings.Cities`. Without them, a carrier takes any
+  text as a city, `estimate_delivery` asks for the postal code, and `find_stores` is not offered. A `note` in a file says
+  which of its codes nobody checked.
+- **Units.** Weights and sizes are asked for in the units of the engine, and each site gets them in its own. Two are always
+  the same, as their names say: `distance_km` of `find_stores` and the size of an engine, in cc.
+- **A delivery is asked in the country of the engine**, not in the one of the shop.
 - **A currency can be a guess.** VTEX does not say it in its products: it is the one of the definition or of the recipe, else
   the one of the country of the engine, until a cart asks the shop. The other platforms say theirs. A plain `$` in a page
   leaves the currency empty.
 - **The sales channel of VTEX goes in the cart and its prices.** The search, the products and the estimate of
   a delivery are the ones of the main channel.
-- **Cities only for Colombia.** Elsewhere, `find_stores` and `estimate_delivery` need the ones of `Settings.Cities`. The
-  field `bogota` of a definition also stays from there.
 - **Still of the whole program:** `spec.Words`, the messages of the errors, `browser.ProductPages` and the functions of
   `mapping.Register`.
 - **The `browser` package** expects a separate browser service for anything beyond the fast ways to learn a shop.
