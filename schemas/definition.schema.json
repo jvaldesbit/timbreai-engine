@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TimbreAI site definition",
+  "description": "The structure of a site definition. Run timbre check to validate hosts, expressions and toolset-specific rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["site", "name", "category"],
+  "properties": {
+    "site": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The bare domain, such as example.com."
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "category": {
+      "enum": [
+        "banking", "beauty", "books", "entertainment", "family_funds", "fashion",
+        "food", "gifts", "government", "groceries", "hardware", "health", "home",
+        "insurance", "laundry", "music", "pensions", "pets", "pharmacy", "restaurants",
+        "services", "shipping", "sports", "stationery", "technology", "toys", "travel",
+        "utilities", "vehicles", "workshops"
+      ]
+    },
+    "address": { "type": "string" },
+    "also": { "type": "array", "maxItems": 5, "items": { "type": "string" } },
+    "hidden": { "type": "boolean" },
+    "bogota": { "type": "boolean" },
+    "general": { "type": "boolean" },
+    "example": {
+      "type": "string",
+      "description": "A search that works for a shop. Leave empty for a site that defines its own tools."
+    },
+    "sells": { "type": "string" },
+    "login": {
+      "type": "array",
+      "items": { "enum": ["code", "password", "two_steps", "google", "facebook"] }
+    },
+    "color": { "type": "string", "pattern": "^(#[0-9a-f]{6})?$" },
+    "logo": { "type": "string" },
+    "account_page": { "type": "string" },
+    "home": { "type": "string" },
+    "procedures": {
+      "type": "array",
+      "maxItems": 40,
+      "items": { "$ref": "#/$defs/procedure" }
+    },
+    "note": { "type": "string" },
+    "prices": { "type": "string" },
+    "near": { "type": "boolean" },
+    "reads": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "items": { "$ref": "#/$defs/read" }
+      }
+    },
+    "tries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "items": { "$ref": "#/$defs/stringMap" }
+      }
+    }
+  },
+  "$defs": {
+    "stringList": { "type": "array", "items": { "type": "string" } },
+    "stringMap": { "type": "object", "additionalProperties": { "type": "string" } },
+    "procedure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string" },
+        "url": { "type": "string", "minLength": 1 },
+        "source": { "type": "string" },
+        "booking": { "type": "string" }
+      }
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["each", "fields"],
+      "properties": {
+        "when": { "type": "string" },
+        "absent": { "type": "boolean" },
+        "request": { "$ref": "#/$defs/request" },
+        "also": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/detail" } },
+        "let": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/let" } },
+        "each": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "type": "string" }
+        },
+        "where": { "$ref": "#/$defs/stringList" },
+        "detail": { "$ref": "#/$defs/detail" },
+        "fields": { "$ref": "#/$defs/stringMap" }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string" },
+        "method": { "enum": ["", "POST", "DELETE"] },
+        "body": { "type": "object" },
+        "format": { "enum": ["", "json", "script", "next", "html", "lines"] },
+        "key": { "type": "string" },
+        "marks": { "$ref": "#/$defs/stringList" },
+        "keep": { "anyOf": [{ "const": 0 }, { "type": "integer", "minimum": 5, "maximum": 600 }] },
+        "watch": { "$ref": "#/$defs/watch" }
+      }
+    },
+    "watch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answers"],
+      "properties": {
+        "answers": { "type": "string", "minLength": 1 },
+        "until": { "type": "string" },
+        "press": { "type": "string" }
+      }
+    },
+    "detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request", "as"],
+      "properties": {
+        "request": { "$ref": "#/$defs/request" },
+        "when": { "type": "string" },
+        "except": { "$ref": "#/$defs/stringList" },
+        "as": { "type": "string", "minLength": 1 },
+        "optional": { "type": "boolean" }
+      }
+    },
+    "let": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["as", "value"],
+      "properties": {
+        "as": { "type": "string", "minLength": 1 },
+        "value": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

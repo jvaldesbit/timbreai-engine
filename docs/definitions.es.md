@@ -107,6 +107,10 @@ existen; y un valor del sitio que intente cambiar la dirección de una consulta.
 
 ## Revisar tu trabajo
 
+Asocia el [esquema JSON de definiciones](../schemas/definition.schema.json) con
+tu archivo en el editor para obtener autocompletado y comprobar la estructura.
+Usa `timbre check` para validar expresiones, dominios permitidos y reglas del conjunto de herramientas.
+
 ```sh
 timbre check mi-sitio.json    # ¿está bien escrita?
 timbre try   mi-sitio.json    # lee el sitio real y dice qué respondió
