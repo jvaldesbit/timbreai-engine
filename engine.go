@@ -52,20 +52,23 @@ func WithLearner(l Learner) Option { return func(o *options) { o.learner = l } }
 // WithWatcher gives the engine a browser for the definitions that use request.watch.
 func WithWatcher(w Watcher) Option { return func(o *options) { o.watcher = w } }
 
-// New makes an engine with the toolsets and platforms that come with it, and no sites.
+// New makes an engine with the toolsets and platforms that come with it, or the ones of WithRules, and no sites. It gives
+// none when those rules do not pass.
 func New(opts ...Option) (*Engine, error) {
 	o := options{sender: fetch.New()}
 	for _, f := range opts {
 		f(&o)
 	}
-	e := &Engine{core: newCore(shop.Shop{Fetch: o.sender}), learner: o.learner, rules: spec.RuleFiles(), learned: map[string]spec.Recipe{}}
-	if o.watcher != nil {
-		e.core.Browser = o.watcher
-	}
+	rules := spec.RuleFiles()
 	if o.rules != nil {
-		e.rules = *o.rules
+		rules = *o.rules
 	}
-	return e, e.core.Load(e.rules, nil)
+	core, err := NewCore(shop.Shop{Fetch: o.sender}, rules)
+	if err != nil {
+		return nil, err
+	}
+	core.Browser = o.watcher
+	return &Engine{core: core, learner: o.learner, rules: rules, learned: map[string]spec.Recipe{}}, nil
 }
 
 // Add checks definitions and starts using them, together with the ones added before. One that does not pass is left
@@ -78,7 +81,11 @@ func (e *Engine) Add(defs ...spec.Definition) error {
 		next = slices.DeleteFunc(next, func(x spec.Definition) bool { return x.Site == d.Site })
 		next = append(next, d)
 	}
-	err := e.core.Load(e.rules, next)
+	list := make([]Definition, len(next))
+	for i, d := range next {
+		list[i] = Plain{d}
+	}
+	err := e.core.Load(e.rules, list)
 	e.defs = next
 	return err
 }
@@ -99,11 +106,11 @@ func (e *Engine) AddJSON(files ...[]byte) error {
 }
 
 // Check tells whether a definition is well written, without using it and without visiting the site.
-func (e *Engine) Check(d spec.Definition) error { return e.core.Check(d) }
+func (e *Engine) Check(d spec.Definition) error { return e.core.Check(Plain{d}) }
 
 // Try reads the real site with a definition, without adding it, and tells what answered.
 func (e *Engine) Try(ctx context.Context, d spec.Definition) (spec.DefinitionTrial, error) {
-	return e.core.Try(ctx, d)
+	return e.core.Try(ctx, Plain{d})
 }
 
 // Sites lists the sites that have a definition.

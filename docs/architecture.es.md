@@ -21,7 +21,7 @@ El motor tiene tres clases de datos y un intérprete.
 
 | Paquete | Qué es |
 |---|---|
-| `engine` (raíz) | `Engine`: agregar definiciones, listar las herramientas de un sitio, usar una |
+| `engine` (raíz) | `Engine`: agregar definiciones, listar las herramientas de un sitio, usar una. `Core`: la base sobre la que está hecho, para programas cuyas definiciones dicen más o cuyas reglas cambian mientras corren |
 | `spec` | Los tipos: `Definition`, `Toolset`, `Platform`, `Rules`, `ToolResult`, errores. También los archivos de herramientas y plataformas que trae el motor |
 | `mapping` | El intérprete: expresiones, funciones, formatos de página, pasos |
 | `fetch` | El cliente HTTP: solo direcciones públicas, límites de tamaño, sin proxy |

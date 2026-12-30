@@ -14,6 +14,10 @@ import (
 // world is what the engine can reach: public pages, through what this package already keeps of them.
 type world struct{ g *Core }
 
+// World is what the tools of the Core can reach, for a program that runs a tool itself with mapping.Tools.Run. It reads
+// public pages and refuses the requests marked Own and the ones with a Method: those are for the World of the program.
+func (g *Core) World() mapping.World { return world{g} }
+
 func (w world) Ask(ctx context.Context, r mapping.Request) ([]byte, error) {
 	if r.Own || r.Method != "" {
 		return nil, spec.ErrActionFailed // the engine only reads what is public: it has no permission of anybody

@@ -15,6 +15,7 @@ var Words = InputWords{
 	Choice:   "Choose one of the options.",
 	Yes:      "Yes",
 	No:       "No",
+	Site:     "example.com",
 }
 
 // InputWords has one sentence for each thing that can be wrong with an input, and how a ticked box reads.
@@ -30,4 +31,5 @@ type InputWords struct {
 	Boolean  string
 	Choice   string
 	Yes, No  string
+	Site     string // the domain that shows how to write one, when the one of a definition is wrong
 }

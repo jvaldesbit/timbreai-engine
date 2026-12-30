@@ -21,6 +21,7 @@ import (
 type rules struct {
 	spec.Rules
 	written spec.Rules // before Ready, to change one and compile it again
+	asWas   string     // written, as it was then
 	tools   *mapping.Tools
 	sites   sync.Map // platform and host → *mapping.Site, prepared the first time somebody asks
 }
@@ -46,6 +47,20 @@ func compileRules(from spec.Rules) (*rules, error) {
 			return nil, fmt.Errorf("%s: reads: no tool can work with these alone", p.Name)
 		}
 	}
+	return r, nil
+}
+
+// readyRules compiles rules as they are written in their files.
+func readyRules(written spec.Rules) (*rules, error) {
+	x, err := written.Ready()
+	if err != nil {
+		return nil, err
+	}
+	r, err := compileRules(x)
+	if err != nil {
+		return nil, err
+	}
+	r.written, r.asWas = written, asWritten(written)
 	return r, nil
 }
 
@@ -160,7 +175,7 @@ func picture(s string) string {
 }
 
 func (g *Core) usePlatform(ctx context.Context, r *rules, site *mapping.Site, tool string, in map[string]string) (spec.ToolResult, error) {
-	res, err := r.tools.Run(ctx, world{g}, site, tool, in, g.now())
+	res, err := r.tools.Run(ctx, world{g}, site, tool, in, g.Now())
 	if err != nil {
 		return res, err
 	}
@@ -182,6 +197,9 @@ func (g *Core) product(ctx context.Context, r spec.Recipe, at string) (spec.Prod
 	}
 	return p, nil
 }
+
+// Rules are the ones in use, as they are written in their files.
+func (g *Core) Rules() spec.Rules { return g.state.Load().rules.written }
 
 // Learner works out how a site searches when nothing else tells.
 type Learner interface {
@@ -217,18 +235,13 @@ func (g *Core) change(f *spec.RuleFile) (*rules, error) {
 	if err != nil {
 		return nil, wrong(err)
 	}
-	ready, err := written.Ready()
+	next, err := readyRules(written)
 	if err != nil {
 		return nil, wrong(err)
 	}
-	next, err := compileRules(ready)
-	if err != nil {
-		return nil, wrong(err)
-	}
-	next.written = written
 	for _, site := range slices.Sorted(maps.Keys(now.defined)) {
 		if x := now.defined[site]; x.def.Site == site {
-			if _, err := next.prepare(x.def); err != nil {
+			if _, err := next.prepare(x.from); err != nil {
 				return nil, wrong(fmt.Errorf("%s would stop working: %w", site, err))
 			}
 		}
@@ -247,7 +260,7 @@ func (g *Core) uses(r *rules, kind spec.RuleKind, name string, recipes map[strin
 		}
 	}
 	mine := func(s *mapping.Site) bool {
-		return s != nil && slices.ContainsFunc(r.tools.Offers(s), func(n string) bool { return slices.Contains(tools, n) })
+		return s != nil && slices.ContainsFunc(append(r.tools.Offers(s), r.tools.OwnOffers(s)...), func(n string) bool { return slices.Contains(tools, n) })
 	}
 	defs := g.state.Load().defined
 	for _, s := range g.Sites() {
@@ -348,7 +361,7 @@ func (g *Core) TryRule(ctx context.Context, f spec.RuleFile, s spec.CatalogSite,
 func (g *Core) offered(r *rules, s spec.CatalogSite, x spec.Recipe) ([]string, *mapping.Site, error) {
 	site := r.platform(x)
 	if d := g.state.Load().defined[s.Domain]; d.site != nil {
-		p, err := r.prepare(d.def)
+		p, err := r.prepare(d.from)
 		if err != nil {
 			return nil, nil, spec.Invalid(map[string]string{"rule": err.Error()})
 		}
@@ -373,9 +386,9 @@ func (g *Core) answers(ctx context.Context, r *rules, s spec.CatalogSite, x spec
 		if tool == spec.ToolSearch {
 			return []map[string]string{{"query": s.Example}}
 		}
-		return r.tools.Tries(tool, own[tool], answers, g.now())
+		return r.tools.Tries(tool, own[tool], answers, g.Now())
 	}, func(tool string, in map[string]string) (map[string]any, error) {
-		res, err := r.tools.Run(ctx, world{g}, site, tool, in, g.now())
+		res, err := r.tools.Run(ctx, world{g}, site, tool, in, g.Now())
 		if err == nil && spec.EmptyAnswer(res.Data) {
 			err = spec.ErrNotFound
 		}

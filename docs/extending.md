@@ -107,6 +107,47 @@ them with the session of that person, once. The one of the engine refuses them.
 The rules of the interpreter stay: a tool changes something only after a `confirm` that the person answered, every
 change needs another one that undoes it, and what was done is taken back when a later step fails.
 
+## Definitions that say more, in the engine itself
+
+`Engine` takes a `spec.Definition` and nothing else. `Core` is what it is built on: it loads any `engine.Definition`, so
+the fields of your own are checked, prepared and changed together with the rest.
+
+```go
+type definition struct{ Definition }                    // the type above, with its spec.Definition inside
+
+func (d definition) Reading() spec.Definition { return d.Definition.Definition }
+func (d definition) Check() error             { return nil }  // the fields that the engine does not know
+func (d definition) Extend(t *mapping.Tools, s *mapping.Site) (*mapping.Site, any, error) {
+	if s == nil {                                       // the definition only lists the site
+		return nil, nil, nil
+	}
+	s, err := t.Own(s, d.Private, d.Changes)
+	return s, prepared, err                             // anything to keep next to the site
+}
+
+core, err := engine.NewCore(shop.Shop{Fetch: fetch.New()}, rules)
+err = core.Load(rules, []engine.Definition{definition{d}})
+```
+
+`core.Loaded("a.example")` gives the site, the tools it was prepared with, your definition and what `Extend` kept, all of
+the same version. Run its own tools with a `World` that wraps `core.World()`:
+
+```go
+x, ok := core.Loaded("a.example")
+res, err := x.Tools.Run(ctx, signedIn{core.World(), session}, x.Site.Inside(), tool, input, core.Now())
+```
+
+`core.World()` reads public pages and refuses everything else, so only your `World` can use the session. `Core.Use` and
+`Core.Offers` never reach what `Own` added.
+
+`Load` replaces the rules and all the definitions at once, while the engine works. When a site comes twice the last one
+stays, unless it does not pass: put the ones you trust first. `Core` can also check and try a change of the rules before
+you use it: `CheckRule`, `TryRule`, `RuleSites` and `Rules`. `engine.Searcher` asks a shop with the file of its platform and
+falls back to your `Learner`.
+
+The list of tools, `spec.SiteTools`, belongs to the whole process. Two engines with different rules in one program would
+change it for each other.
+
 ## Carts of your own
 
 `shop.Shop` fills a cart and stops there. To do more, wrap it and start from what it already knows:
@@ -160,7 +201,7 @@ If the browser runs in a service apart, `Engine.Ask` gives it a job of a path of
 | `spec.Country`, `spec.Language` | What shops are told about who asks | `US`, `en` |
 | `browser.ProductPages` | Where a product opens, for shops whose search only gives its short name and id | empty |
 | `mapping.Zone` | Time zone of dates shown to people | UTC−5 |
-| `spec.Words` | The sentences about an input that is wrong | English |
+| `spec.Words` | The sentences about an input that is wrong, and the domain shown as an example | English, `example.com` |
 | `Message` of each `spec.Err…` | What a person reads when something fails. The `Code` never changes | English |
 
 Set them before `engine.New`.

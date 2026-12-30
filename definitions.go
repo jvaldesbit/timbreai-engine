@@ -2,15 +2,14 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
 	"net/url"
-	"reflect"
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -21,7 +20,10 @@ import (
 type defined struct {
 	guide // empty when it is only listed
 	site  *mapping.Site
+	extra any
 	def   spec.Definition
+	from  Definition // the one that was loaded, of which def is a part
+	asWas string     // from, as it was when it was prepared
 }
 
 var brandColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)
@@ -29,7 +31,7 @@ var brandColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 // checkListing looks at how the site is shown and at its official pages.
 func checkListing(d spec.Definition) error {
 	if d.Site == "" || d.Site != spec.BareDomain(d.Site) || !strings.Contains(d.Site, ".") {
-		return errors.New("site: write the bare domain, such as example.com")
+		return errors.New("site: write the bare domain, such as " + spec.Words.Site)
 	}
 	if d.Name == "" || d.Name != spec.CleanLine(d.Name) || utf8.RuneCountInString(d.Name) > 80 {
 		return errors.New("name: from 1 to 80 letters")
@@ -38,7 +40,7 @@ func checkListing(d spec.Definition) error {
 		return fmt.Errorf("category: there is no %q", d.Category)
 	}
 	if d.Address != "" && (!spec.OwnHost(d.Site, d.Address) || spec.OfficialPage("https://"+d.Address) != nil || strings.Contains(d.Address, "/")) {
-		return errors.New("address: it must be a host of the site, such as www.example.com")
+		return errors.New("address: it must be a host of the site, such as www." + spec.Words.Site)
 	}
 	for _, x := range d.Also {
 		if x != spec.BareDomain(x) || !strings.Contains(x, ".") || x == d.Site || len(d.Also) > 5 {
@@ -79,8 +81,12 @@ func checkListing(d spec.Definition) error {
 }
 
 // prepare checks a whole definition and leaves its site ready to use. Its error says where the mistake is.
-func (r *rules) prepare(d spec.Definition) (out defined, err error) {
-	if err = checkListing(d); err != nil {
+func (r *rules) prepare(from Definition) (out defined, err error) {
+	d := from.Reading()
+	if err = checkListing(d); err == nil {
+		err = from.Check()
+	}
+	if err != nil {
 		return out, err
 	}
 	read := len(d.Reads) > 0 || d.Near || d.Prices != "" || d.Note != ""
@@ -88,7 +94,8 @@ func (r *rules) prepare(d spec.Definition) (out defined, err error) {
 	case (read || len(d.Procedures) > 0) != (d.Example == ""):
 		return out, errors.New("example: a shop needs a search that works, and a site with tools of its own has none")
 	case !read && len(d.Procedures) == 0:
-		return defined{def: d}, nil
+		_, extra, err := from.Extend(r.tools, nil)
+		return defined{extra: extra, def: d, from: from}, err
 	}
 	if u, e := url.Parse(d.Home); e != nil || mapping.OwnAddress(d.Site, d.Home) != nil || u.RawQuery != "" {
 		return out, errors.New("home: it must be an https address of the site")
@@ -101,6 +108,10 @@ func (r *rules) prepare(d spec.Definition) (out defined, err error) {
 		facts["prices"] = d.Prices
 	}
 	site, err := r.tools.Site(d.Site, facts, d.Reads)
+	if err != nil {
+		return out, err
+	}
+	site, extra, err := from.Extend(r.tools, site)
 	if err != nil {
 		return out, err
 	}
@@ -119,27 +130,39 @@ func (r *rules) prepare(d spec.Definition) (out defined, err error) {
 	if len(names) == 0 {
 		return out, errors.New("reads: no tool can work with these alone")
 	}
-	out = defined{guide{d.Home, names, map[string]tool{}}, site, d}
+	out = defined{guide: guide{d.Home, names, map[string]tool{}}, site: site, extra: extra, def: d, from: from}
 	for _, name := range names {
 		out.tools[name] = func(ctx context.Context, g *Core, in map[string]string) (spec.ToolResult, error) {
-			return r.tools.Run(ctx, world{g}, site, name, in, g.now())
+			return r.tools.Run(ctx, world{g}, site, name, in, g.Now())
 		}
 	}
 	return out, nil
 }
 
-// Load changes the definitions in use, all at once and without stopping. One that does not pass is left out and told
-// in the error, and its site stays with the definition of its file.
-func (g *Core) Load(from spec.Rules, list []spec.Definition) error {
+// Load changes the rules and the definitions in use, all at once and without stopping. The definitions replace the ones
+// that were loaded before. When a site comes twice the last one stays, unless it does not pass: then the one before it
+// does, and the error tells. So a program can put the definitions it trusts first. Those that did not change since the
+// last Load are not prepared again. When the rules do not pass, the ones the Core was made with are used.
+func (g *Core) Load(from spec.Rules, list []Definition) error {
+	before := g.state.Load()
 	now, failed := g.rulesFor(from)
 	next := map[string]defined{}
 	for _, d := range list {
-		x, err := now.prepare(d)
+		site, written := d.Reading().Site, asWritten(d)
+		var x defined
+		if before != nil && before.rules == now {
+			x = before.defined[site]
+		}
+		var err error
+		if written == "" || x.asWas != written {
+			x, err = now.prepare(d)
+			x.asWas = written
+		}
 		if err != nil {
-			failed = errors.Join(failed, fmt.Errorf("%s: %w", d.Site, err))
+			failed = errors.Join(failed, fmt.Errorf("%s: %w", site, err))
 			continue
 		}
-		next[d.Site] = x
+		next[site] = x
 	}
 	for _, x := range slices.Collect(maps.Values(next)) {
 		for _, name := range x.def.Also {
@@ -153,33 +176,34 @@ func (g *Core) Load(from spec.Rules, list []spec.Definition) error {
 	return failed
 }
 
-// rulesFor prepares the rules. When they do not pass, the ones of the program stay and the error tells.
-func (g *Core) rulesFor(from spec.Rules) (*rules, error) {
-	if reflect.DeepEqual(from, spec.RuleFiles()) {
-		return original(), nil
+// asWritten tells whether two are the same even when somebody changes one after giving it to us. It is empty for what
+// cannot be written, which is never the same as anything.
+func asWritten(v any) string {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return ""
 	}
-	x, err := from.Ready()
-	var r *rules
-	if err == nil {
-		r, err = compileRules(x)
-	}
-	if err == nil {
-		r.written = from
-		return r, nil
-	}
-	return original(), fmt.Errorf("rules: %w", err)
+	return string(raw)
 }
 
-// original are the rules that come with the program, and originalSites its files read with them.
-var original = sync.OnceValue(func() *rules {
-	x, bad := spec.RuleFiles().Ready()
-	r, bad2 := compileRules(x)
-	if bad = errors.Join(bad, bad2); bad != nil {
-		panic(bad) // embedded: a test reads them
+// rulesFor prepares the rules, unless they are the ones in use or the ones it was made with, which are ready.
+func (g *Core) rulesFor(from spec.Rules) (*rules, error) {
+	ready := []*rules{g.base}
+	if now := g.state.Load(); now != nil {
+		ready = append(ready, now.rules)
 	}
-	r.written = spec.RuleFiles()
-	return r
-})
+	written := asWritten(from)
+	for _, r := range ready {
+		if written != "" && r.asWas == written {
+			return r, nil
+		}
+	}
+	r, err := readyRules(from)
+	if err != nil {
+		return g.base, fmt.Errorf("rules: %w", err)
+	}
+	return r, nil
+}
 
 // Tries are inputs worth trying with a tool of the engine, given what the others answered. site is a domain or an address.
 func (g *Core) Tries(site, tool string, answers map[string]map[string]any) []map[string]string {
@@ -187,7 +211,7 @@ func (g *Core) Tries(site, tool string, answers map[string]map[string]any) []map
 		site = u.Hostname()
 	}
 	now := g.state.Load()
-	return now.rules.tools.Tries(tool, now.defined[spec.BareDomain(site)].def.Tries[tool], answers, g.now())
+	return now.rules.tools.Tries(tool, now.defined[spec.BareDomain(site)].def.Tries[tool], answers, g.Now())
 }
 
 // Sites are the ones to list, by domain, as the definitions in use say.
@@ -201,7 +225,8 @@ func (g *Core) Sites() (out []spec.CatalogSite) {
 	return out
 }
 
-func (g *Core) Check(d spec.Definition) error {
+// Check tells whether a definition passes with the rules in use, without using it.
+func (g *Core) Check(d Definition) error {
 	if _, err := g.state.Load().rules.prepare(d); err != nil {
 		return spec.Invalid(map[string]string{"definition": err.Error()})
 	}
@@ -209,16 +234,17 @@ func (g *Core) Check(d spec.Definition) error {
 }
 
 // Try uses the real site with a definition that is not in use yet: its official pages, or every tool it gives.
-func (g *Core) Try(ctx context.Context, d spec.Definition) (out spec.DefinitionTrial, err error) {
+func (g *Core) Try(ctx context.Context, d Definition) (out spec.DefinitionTrial, err error) {
 	return g.try(ctx, g.state.Load().rules, d)
 }
 
-func (g *Core) try(ctx context.Context, r *rules, d spec.Definition) (out spec.DefinitionTrial, err error) {
+func (g *Core) try(ctx context.Context, r *rules, from Definition) (out spec.DefinitionTrial, err error) {
 	out.Answers = []spec.ToolTrial{}
-	x, err := r.prepare(d)
+	x, err := r.prepare(from)
 	if err != nil {
 		return out, spec.Invalid(map[string]string{"definition": err.Error()})
 	}
+	d := x.def
 	begin := time.Now()
 	if len(d.Procedures) > 0 {
 		out.Tried, out.Pages, out.Procedures = true, len(d.Procedures), g.open(ctx, d.Procedures)
@@ -233,7 +259,7 @@ func (g *Core) try(ctx context.Context, r *rules, d spec.Definition) (out spec.D
 	names := r.tools.Offers(x.site)
 	why := map[string]error{}
 	good := spec.TryTools(names, func(tool string, answers map[string]map[string]any) []map[string]string {
-		return r.tools.Tries(tool, d.Tries[tool], answers, g.now())
+		return r.tools.Tries(tool, d.Tries[tool], answers, g.Now())
 	}, func(tool string, in map[string]string) (map[string]any, error) {
 		res, err := x.tools[tool](ctx, g, in)
 		if why[tool] = err; err == nil && spec.EmptyAnswer(res.Data) {

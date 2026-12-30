@@ -16,6 +16,13 @@ For programs that keep more than the engine reads:
   `Money` and `Link` are what the package itself uses.
 - `browser`: `Learner.Open` hands over a `Page` to work on, with `LinesScript`, `News` and `Complains` to read what it says.
   `Learner.Search` asks a site without an engine. `Engine.Ask` and `ErrStarted` give the browser service other jobs.
+- `engine`: `NewCore` makes the `Core` an `Engine` is built on. It loads any `Definition`, an interface for types that add to
+  `spec.Definition`; `Plain` is the one that adds nothing. `Core.Loaded` gives a site in use with what was added to it,
+  `Core.World` what the engine can reach, `Core.Rules` the rules in use, and `Core.Now` is its clock.
+- `engine`: adding definitions prepares only the ones that changed.
+- `engine`: `New` gives no engine when the rules of `WithRules` do not pass. Before, it gave one with the rules of the
+  engine, besides the error.
+- `spec.Words.Site`: the domain shown as an example when the one of a definition is wrong.
 - `spec.VariantMark`: what `VariantID` puts between a product and its variant.
 
 ## 0.3.0 — 2026-12-29

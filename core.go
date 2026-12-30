@@ -1,19 +1,13 @@
-// Package engine reads a few sites that no platform connector covers, page by page, when a person asks.
-// It opens public pages under our own name, keeps them a few minutes and never buys. Only account.go signs in, with
-// the account that its person connected.
 package engine
 
 import (
 	"context"
-	"net/http"
+	"fmt"
 	"net/url"
 	"slices"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"golang.org/x/net/html"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/shop"
@@ -38,15 +32,19 @@ type page struct {
 	until time.Time
 }
 
-// Core adds these sites to the ones the shop platforms serve.
+// Core is what an Engine is built on: the sites with a definition, and the shops of the platforms, whose recipes the
+// program keeps. Engine is enough for most programs. Take a Core to embed it in a type of yours that does more, to load
+// definitions that say more, or to change the rules while it runs. See Definition. It is safe for many goroutines.
 type Core struct {
 	shop.Shop
-	Browser interface { // for the pages that only show their data once they run; nil when there is none
-		Watch(context.Context, spec.PageWatch) ([]spec.PageAnswer, error)
-	}
+	// Browser is for the pages that only show their data once they run. Nil when there is none. Set it before using the Core.
+	Browser Watcher
+	// Now is the clock of the tools. A test sets it before using the Core.
+	Now func() time.Time
+
 	mu    sync.Mutex
 	pages map[string]page
-	now   func() time.Time
+	base  *rules // the ones it was made with
 
 	state atomic.Pointer[state]
 }
@@ -57,13 +55,17 @@ type state struct {
 	defined map[string]defined // every site with a definition, and the other names people type for it
 }
 
-func newCore(s shop.Shop) *Core {
-	g := &Core{Shop: s, pages: map[string]page{}, now: time.Now}
-	g.Product = g.product
-	if err := g.Load(spec.RuleFiles(), nil); err != nil {
-		panic(err) // the files come with the program: a test reads them
+// NewCore makes one with the shops of s and these rules, and no sites. When other rules do not pass, it goes back to these.
+//
+// The list of tools, spec.SiteTools, belongs to the whole process: the last Core or Engine that was made or changed sets it.
+func NewCore(s shop.Shop, from spec.Rules) (*Core, error) {
+	base, err := readyRules(from)
+	if err != nil {
+		return nil, fmt.Errorf("rules: %w", err)
 	}
-	return g
+	g := &Core{Shop: s, pages: map[string]page{}, Now: time.Now, base: base}
+	g.Product = g.product
+	return g, g.Load(from, nil)
 }
 
 func (g *Core) guide(site string) (guide, bool) {
@@ -107,15 +109,7 @@ func (g *Core) Use(ctx context.Context, r spec.Recipe, name string, in map[strin
 	return x.tools[name](ctx, g, in)
 }
 
-func (g *Core) read(ctx context.Context, address string) ([]byte, error) {
-	return g.ask(ctx, fetch.Request{Method: http.MethodGet, URL: address, Headers: map[string]string{"Accept": "text/html", "Accept-Language": spec.Language + "-" + spec.Country + "," + spec.Language}})
-}
-
-// ask keeps each answer a few minutes, so many people asking do not become many visits.
-func (g *Core) ask(ctx context.Context, r fetch.Request) ([]byte, error) {
-	return g.askFor(ctx, r, keep)
-}
-
+// askFor keeps each answer a while, so many people asking do not become many visits.
 func (g *Core) askFor(ctx context.Context, r fetch.Request, keep time.Duration) ([]byte, error) {
 	address, key := r.URL, r.URL+" "+string(r.Body)
 	if body, ok := g.kept(key); ok {
@@ -161,44 +155,3 @@ func (g *Core) put(key string, body []byte, keep time.Duration) {
 	}
 	g.pages[key] = page{body, time.Now().Add(keep)}
 }
-
-func attr(n *html.Node, name string) string {
-	for _, a := range n.Attr {
-		if a.Key == name {
-			return a.Val
-		}
-	}
-	return ""
-}
-
-func text(n *html.Node) string {
-	var b strings.Builder
-	for x := range n.Descendants() {
-		if x.Type == html.TextNode && x.Parent.Data != "script" && x.Parent.Data != "style" {
-			b.WriteString(x.Data + " ")
-		}
-	}
-	return strings.Join(strings.Fields(b.String()), " ")
-}
-
-func all(n *html.Node, tag string) (out []*html.Node) {
-	for x := range n.Descendants() {
-		if x.Type == html.ElementNode && x.Data == tag {
-			out = append(out, x)
-		}
-	}
-	return
-}
-
-// matches is true when every word asked for starts some word of the text.
-func matches(words, in string) bool {
-	have := strings.FieldsFunc(spec.Fold(in), notWord)
-	for _, w := range strings.FieldsFunc(spec.Fold(words), notWord) {
-		if len(w) > 2 && !slices.ContainsFunc(have, func(h string) bool { return strings.HasPrefix(h, w) }) {
-			return false
-		}
-	}
-	return true
-}
-
-func notWord(r rune) bool { return (r < 'a' || r > 'z') && (r < '0' || r > '9') }

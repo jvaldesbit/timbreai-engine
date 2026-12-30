@@ -108,6 +108,47 @@ con la sesión de esa persona, una sola vez. El del motor las rechaza.
 Las reglas del intérprete se mantienen: una herramienta solo cambia algo después de un `confirm` que la persona
 respondió, cada cambio necesita otro que lo deshaga, y lo que se hizo se devuelve cuando un paso posterior falla.
 
+## Definiciones que dicen más, en el mismo motor
+
+`Engine` recibe una `spec.Definition` y nada más. `Core` es la base sobre la que está hecho: carga cualquier
+`engine.Definition`, así que tus propios campos se revisan, se preparan y se cambian junto con el resto.
+
+```go
+type definition struct{ Definition }                    // el tipo de arriba, con su spec.Definition adentro
+
+func (d definition) Reading() spec.Definition { return d.Definition.Definition }
+func (d definition) Check() error             { return nil }  // los campos que el motor no conoce
+func (d definition) Extend(t *mapping.Tools, s *mapping.Site) (*mapping.Site, any, error) {
+	if s == nil {                                       // la definición solo lista el sitio
+		return nil, nil, nil
+	}
+	s, err := t.Own(s, d.Private, d.Changes)
+	return s, prepared, err                             // lo que quieras guardar junto al sitio
+}
+
+core, err := engine.NewCore(shop.Shop{Fetch: fetch.New()}, rules)
+err = core.Load(rules, []engine.Definition{definition{d}})
+```
+
+`core.Loaded("a.example")` da el sitio, las herramientas con las que se preparó, tu definición y lo que guardó `Extend`,
+todo de la misma versión. Corre sus herramientas propias con un `World` que envuelva a `core.World()`:
+
+```go
+x, ok := core.Loaded("a.example")
+res, err := x.Tools.Run(ctx, signedIn{core.World(), session}, x.Site.Inside(), tool, input, core.Now())
+```
+
+`core.World()` lee páginas públicas y rechaza todo lo demás, así que solo tu `World` puede usar la sesión. `Core.Use` y
+`Core.Offers` nunca llegan a lo que agregó `Own`.
+
+`Load` reemplaza las reglas y todas las definiciones a la vez, mientras el motor trabaja. Cuando un sitio viene dos veces
+queda la última, salvo que no pase la revisión: pon primero las que te dan confianza. `Core` también revisa y prueba un
+cambio de las reglas antes de usarlo: `CheckRule`, `TryRule`, `RuleSites` y `Rules`. `engine.Searcher` le pregunta a una
+tienda con el archivo de su plataforma y, si no hay, usa tu `Learner`.
+
+La lista de herramientas, `spec.SiteTools`, es de todo el proceso. Dos motores con reglas distintas en un mismo programa se
+la cambiarían el uno al otro.
+
 ## Carritos a tu manera
 
 `shop.Shop` llena un carrito y ahí se detiene. Para hacer más, inclúyelo en un tipo tuyo y parte de lo que ya sabe:
@@ -160,7 +201,7 @@ Si el navegador corre en un servicio aparte, `Engine.Ask` le da un trabajo en un
 | `spec.Country`, `spec.Language` | Lo que se les dice a las tiendas sobre quién pregunta | `US`, `en` |
 | `browser.ProductPages` | Dónde se abre un producto, para tiendas cuya búsqueda solo da su nombre corto y su id | vacío |
 | `mapping.Zone` | Zona horaria de las fechas que ve la gente | UTC−5 |
-| `spec.Words` | Las frases sobre un dato mal escrito | inglés |
+| `spec.Words` | Las frases sobre un dato mal escrito, y el dominio que se muestra de ejemplo | inglés, `example.com` |
 | `Message` de cada `spec.Err…` | Lo que lee una persona cuando algo falla. El `Code` nunca cambia | inglés |
 
 Ponlos antes de `engine.New`.

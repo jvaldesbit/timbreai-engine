@@ -21,7 +21,7 @@ The engine has three kinds of data and one interpreter.
 
 | Package | What it is |
 |---|---|
-| `engine` (root) | `Engine`: add definitions, list the tools of a site, use one |
+| `engine` (root) | `Engine`: add definitions, list the tools of a site, use one. `Core`: what it is built on, for programs whose definitions say more or whose rules change while they run |
 | `spec` | The types: `Definition`, `Toolset`, `Platform`, `Rules`, `ToolResult`, errors. Also the toolsets and platform files that come with the engine |
 | `mapping` | The interpreter: expressions, functions, page formats, steps |
 | `fetch` | The HTTP client: public addresses only, size limits, no proxy |
