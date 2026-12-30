@@ -12,10 +12,9 @@ import (
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
-// cartLink fills the cart of a WooCommerce shop with one address, which these shops have since version 10.
-func (w woocommerce) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolResult, error) {
-	none := spec.ToolResult{}
-	found, missing, err := fill(ctx, list, func(ctx context.Context, at string) (spec.Product, error) {
+// find leaves out what cannot be bought without choosing something on its page.
+func (w woocommerce) find(ctx context.Context, list []spec.CartItem) ([]Line, []spec.MissingLine, error) {
+	return fill(ctx, list, func(ctx context.Context, at string) (spec.Product, error) {
 		p, x, _, err := w.open(ctx, at)
 		if err != nil {
 			return p, err
@@ -26,6 +25,12 @@ func (w woocommerce) cartLink(ctx context.Context, list []spec.CartItem) (spec.T
 		}
 		return p, nil
 	})
+}
+
+// cartLink fills the cart of a WooCommerce shop with one address, which these shops have since version 10.
+func (w woocommerce) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolResult, error) {
+	none := spec.ToolResult{}
+	found, missing, err := w.find(ctx, list)
 	if err != nil {
 		return none, err
 	}
@@ -43,12 +48,12 @@ func (w woocommerce) cartLink(ctx context.Context, list []spec.CartItem) (spec.T
 			})
 		}
 		g.Wait()
-		kept := []inCart{}
+		kept := []Line{}
 		for i, x := range found {
 			if good[i] {
 				kept = append(kept, x)
 			} else {
-				missing = append(missing, leftOut{x.Name, "the shop did not add it"})
+				missing = append(missing, spec.MissingLine{URL: x.Name, Reason: "the shop did not add it"})
 			}
 		}
 		if found = kept; len(found) > 0 {
@@ -61,13 +66,13 @@ func (w woocommerce) cartLink(ctx context.Context, list []spec.CartItem) (spec.T
 	return cartAnswer(at, found, missing, ""), nil
 }
 
-func (w woocommerce) tryLink(ctx context.Context, list []inCart) (string, error) {
+func (w woocommerce) tryLink(ctx context.Context, list []Line) (string, error) {
 	items := make([]string, len(list))
 	for i, x := range list {
-		items[i] = fmt.Sprintf("%s:%d", x.id, x.Quantity)
+		items[i] = fmt.Sprintf("%s:%d", x.ID, x.Quantity)
 	}
-	at := w.at("/checkout-link/?products=" + strings.Join(items, ","))
-	res, err := w.send(ctx, fetch.Request{Method: http.MethodGet, URL: at}, nil)
+	at := w.At("/checkout-link/?products=" + strings.Join(items, ","))
+	res, err := w.Send(ctx, fetch.Request{Method: http.MethodGet, URL: at}, nil)
 	if err != nil {
 		return "", err
 	}

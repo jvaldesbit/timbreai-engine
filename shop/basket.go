@@ -17,19 +17,16 @@ const atOnce = 5 // questions to one shop at the same time
 // errChoose: the person has to pick something on the page of the product.
 var errChoose = errors.New("the person has to choose its options")
 
-type inCart struct {
+// Line is a product that goes in a cart. Who reads the answer of a tool sees what it is and what it costs; the rest is
+// what the shop needs to add it.
+type Line struct {
 	Name     string `json:"name"`
 	Variant  string `json:"variant"`
 	Quantity int    `json:"quantity"`
 	Price    string `json:"price"`
-	url      string
-	id       string
-	seller   string
-}
-
-type leftOut struct {
-	URL    string `json:"url"`
-	Reason string `json:"reason"`
+	URL      string `json:"-"` // as it was asked for
+	ID       string `json:"-"` // of the variant
+	Seller   string `json:"-"` // on the platforms where a shop has several
 }
 
 // shoppingList reads the addresses, each one followed by its quantity or by nothing.
@@ -64,8 +61,8 @@ func shoppingList(in map[string]string) ([]spec.CartItem, error) {
 }
 
 // fill looks for every product. One that is sold out or gone does not spoil the rest: it is reported.
-func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, string) (spec.Product, error)) ([]inCart, []leftOut, error) {
-	lines, errs := make([]inCart, len(list)), make([]error, len(list))
+func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, string) (spec.Product, error)) ([]Line, []spec.MissingLine, error) {
+	lines, errs := make([]Line, len(list)), make([]error, len(list))
 	slots := make(chan struct{}, atOnce)
 	var all sync.WaitGroup
 	for i, w := range list {
@@ -78,11 +75,11 @@ func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, 
 				return
 			}
 			v, err := choose(p, w.Variant)
-			lines[i], errs[i] = inCart{url: w.URL, Name: p.Name, Variant: v.Name, Quantity: w.Quantity, Price: v.Price, id: v.ID, seller: v.Seller}, err
+			lines[i], errs[i] = Line{URL: w.URL, Name: p.Name, Variant: v.Name, Quantity: w.Quantity, Price: v.Price, ID: v.ID, Seller: v.Seller}, err
 		})
 	}
 	all.Wait()
-	found, missing := []inCart{}, []leftOut{}
+	found, missing := []Line{}, []spec.MissingLine{}
 	for i, err := range errs {
 		if err == nil {
 			found = append(found, lines[i])
@@ -97,7 +94,7 @@ func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, 
 		case errors.Is(err, errChoose):
 			reason = "the person has to choose its options on its page"
 		}
-		missing = append(missing, leftOut{spec.Truncate(list[i].URL, 300), reason})
+		missing = append(missing, spec.MissingLine{URL: spec.Truncate(list[i].URL, 300), Reason: reason})
 	}
 	if len(found) == 0 {
 		if errors.Is(errs[0], errChoose) {
@@ -109,7 +106,7 @@ func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, 
 }
 
 // cartAnswer describes the cart behind an address. Without a total from the shop it adds up the prices.
-func cartAnswer(at string, found []inCart, missing []leftOut, priced string) spec.ToolResult {
+func cartAnswer(at string, found []Line, missing []spec.MissingLine, priced string) spec.ToolResult {
 	total := 0.0
 	for _, x := range found {
 		price, err := strconv.ParseFloat(x.Price, 64)
@@ -127,40 +124,47 @@ func cartAnswer(at string, found []inCart, missing []leftOut, priced string) spe
 	if len(missing) > 0 {
 		message += " " + count(len(missing), "product was", "products were") + " left out: see missing."
 	}
-	data := map[string]any{"cart_url": at, "product": name, "variant": found[0].Variant, "products": found, "estimated_total": cmp.Or(priced, money(total))}
+	data := map[string]any{"cart_url": at, "product": name, "variant": found[0].Variant, "products": found, "estimated_total": cmp.Or(priced, Money(total))}
 	if len(missing) > 0 { // an empty list would read as an answer without content
 		data["missing"] = missing
 	}
 	return spec.ToolResult{Message: message, Data: data}
 }
 
+// Find looks for the products of a list in the shop of a recipe. What is sold out, gone or needs a choice of the person is
+// told apart, and it only fails when nothing at all was found.
+func (s Shop) Find(ctx context.Context, r spec.Recipe, list []spec.CartItem) ([]Line, []spec.MissingLine, error) {
+	p := s.of(r)
+	if p == nil {
+		return nil, nil, spec.ErrToolMissing
+	}
+	return p.find(ctx, list)
+}
+
+// CartLink fills a cart with a list of products in one address: cart_url in the data of the answer, next to products,
+// missing and estimated_total. It is ErrToolMissing on a platform we do not know.
+func (s Shop) CartLink(ctx context.Context, r spec.Recipe, list []spec.CartItem) (spec.ToolResult, error) {
+	p := s.of(r)
+	if p == nil {
+		return spec.ToolResult{}, spec.ErrToolMissing
+	}
+	return p.cartLink(ctx, list)
+}
+
 // Cart fills a cart with several products and tells what each one costs.
 func (s Shop) Cart(ctx context.Context, r spec.Recipe, list []spec.CartItem) (spec.ShopCart, error) {
-	var res spec.ToolResult
-	var err error
-	switch p := s.of(r).(type) {
-	case vtex:
-		res, err = p.cart(ctx, list)
-	case shopify:
-		res, err = p.cart(ctx, list)
-	case woocommerce:
-		if res, err = p.cartLink(ctx, list); spec.ErrActionFailed.Is(err) && len(list) == 1 {
-			return p.oneProduct(ctx, list[0]) // shops before version 10
-		}
-	default:
-		err = spec.ErrToolMissing
+	res, err := s.CartLink(ctx, r, list)
+	if w, ok := s.of(r).(woocommerce); ok && spec.ErrActionFailed.Is(err) && len(list) == 1 {
+		return w.oneProduct(ctx, list[0]) // shops before version 10
 	}
 	if err != nil {
 		return spec.ShopCart{}, err
 	}
 	out := spec.ShopCart{URL: res.Data["cart_url"].(string), Total: res.Data["estimated_total"].(string)}
-	for _, x := range res.Data["products"].([]inCart) {
-		out.Lines = append(out.Lines, spec.CartLine{URL: x.url, VariantID: x.id, Name: x.Name, Variant: x.Variant, Price: x.Price, Quantity: x.Quantity})
+	for _, x := range res.Data["products"].([]Line) {
+		out.Lines = append(out.Lines, spec.CartLine{URL: x.URL, VariantID: x.ID, Name: x.Name, Variant: x.Variant, Price: x.Price, Quantity: x.Quantity})
 	}
-	missing, _ := res.Data["missing"].([]leftOut)
-	for _, x := range missing {
-		out.Missing = append(out.Missing, spec.MissingLine(x))
-	}
+	out.Missing, _ = res.Data["missing"].([]spec.MissingLine)
 	return out, nil
 }
 
@@ -179,7 +183,7 @@ func (w woocommerce) oneProduct(ctx context.Context, x spec.CartItem) (spec.Shop
 	}
 	total := ""
 	if price, err := strconv.ParseFloat(v.Price, 64); err == nil {
-		total = money(price * float64(x.Quantity))
+		total = Money(price * float64(x.Quantity))
 	}
 	return spec.ShopCart{URL: res.Data["cart_url"].(string), Total: total,
 		Lines: []spec.CartLine{{URL: x.URL, VariantID: v.ID, Name: p.Name, Variant: v.Name, Price: v.Price, Quantity: x.Quantity}}}, nil

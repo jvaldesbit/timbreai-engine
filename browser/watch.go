@@ -2,9 +2,7 @@ package browser
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"net/url"
 	"strings"
 	"sync"
@@ -98,12 +96,9 @@ func (l Learner) Watch(ctx context.Context, path string, job spec.PageWatch, mor
 		}
 		for try := 0; ; try++ {
 			answered := wait(firstAnswer)
-			v.mu.Lock()
-			home := v.home
-			v.mu.Unlock()
-			if home == 401 || home == 403 || home == 429 {
-				out = nil // a site that says no is left alone, whatever its page still sends
-				return fmt.Errorf("%w: HTTP %d", ErrRefused, home)
+			if err := v.Refused(); err != nil {
+				out = nil // whatever its page still sends
+				return err
 			}
 			if none {
 				return nil
@@ -122,11 +117,7 @@ func (l Learner) Watch(ctx context.Context, path string, job spec.PageWatch, mor
 		for !none && !strings.Contains(out[len(out)-1].Body, job.Until) && len(out) < mostAnswers && wait(firstAnswer) {
 		}
 		for _, text := range job.Press {
-			arg, err := json.Marshal(text)
-			if err != nil {
-				return err
-			}
-			pressed, err := chromedp.Run(v.tab, chromedp.Evaluate[bool](pressText+"("+string(arg)+")"))
+			pressed, err := v.Press(text)
 			if err != nil {
 				return ErrUnreachable
 			}
@@ -145,6 +136,6 @@ func (l Learner) Watch(ctx context.Context, path string, job spec.PageWatch, mor
 // Watch asks the browser service.
 func (e *Engine) Watch(ctx context.Context, job spec.PageWatch) ([]spec.PageAnswer, error) {
 	var out []spec.PageAnswer
-	err := e.ask(ctx, "/watch", job, &out)
+	err := e.Ask(ctx, "/watch", job, &out)
 	return out, err
 }

@@ -12,6 +12,11 @@ For programs that keep more than the engine reads:
   engine.
 - `spec.Decode`: the strict reader of definitions, for a type that adds fields to one.
 - `spec.Words`: the sentences about a wrong input can be changed. The ones that were still in Spanish are now in English.
+- `shop`: `PlatformOf`, `Shop.Find`, `Shop.CartLink` and `Host` let a program prepare a cart its own way. `Line`, `Plain`,
+  `Money` and `Link` are what the package itself uses.
+- `browser`: `Learner.Open` hands over a `Page` to work on, with `LinesScript`, `News` and `Complains` to read what it says.
+  `Learner.Search` asks a site without an engine. `Engine.Ask` and `ErrStarted` give the browser service other jobs.
+- `spec.VariantMark`: what `VariantID` puts between a product and its variant.
 
 ## 0.3.0 — 2026-12-29
 

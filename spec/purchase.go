@@ -26,12 +26,13 @@ type (
 	}
 )
 
-const variantMark = "#variant="
+// VariantMark is what VariantID puts between the address of a product and its variant, for whoever reads one back.
+const VariantMark = "#variant="
 
 // VariantID names one variant of a product everywhere. Without a variant it means the first in stock.
 func VariantID(product, variant string) string {
 	if variant == "" {
 		variant = "any"
 	}
-	return product + variantMark + url.QueryEscape(variant)
+	return product + VariantMark + url.QueryEscape(variant)
 }

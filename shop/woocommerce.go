@@ -36,7 +36,7 @@ func (p wooPrices) read(s string) string {
 	for range min(p.Minor, 4) {
 		n /= 10
 	}
-	return money(n)
+	return Money(n)
 }
 
 type wooProduct struct {
@@ -79,7 +79,7 @@ func (x wooProduct) open(variant string) []string {
 		}
 		for _, a := range v.Attributes {
 			if a.Value == "" {
-				out = append(out, plain(a.Name, 80))
+				out = append(out, Plain(a.Name, 80))
 			}
 		}
 	}
@@ -97,7 +97,7 @@ func (w woocommerce) open(ctx context.Context, at string) (spec.Product, wooProd
 	none := spec.Product{}
 	bad := spec.Invalid(map[string]string{"input.product": "It must be the address of a product of this site."})
 	u, err := url.Parse(strings.TrimSpace(at))
-	if err != nil || u.Host != "" && !spec.OwnHost(spec.BareDomain(w.host), u.Hostname()) {
+	if err != nil || u.Host != "" && !spec.OwnHost(spec.BareDomain(w.Name), u.Hostname()) {
 		return none, wooProduct{}, nil, bad
 	}
 	parts := strings.Split(strings.Trim(u.Path, "/"), "/") // every shop names the folder its own way
@@ -115,30 +115,30 @@ func (w woocommerce) open(ctx context.Context, at string) (spec.Product, wooProd
 	}
 	x := found[i]
 	id := strconv.FormatInt(x.ID, 10)
-	p := spec.Product{Name: plain(x.Name, 200), URL: link(w.at("/"), x.Permalink), Description: plain(cmp.Or(x.Short, x.Description), 1500),
+	p := spec.Product{Name: Plain(x.Name, 200), URL: Link(w.At("/"), x.Permalink), Description: Plain(cmp.Or(x.Short, x.Description), 1500),
 		Variants: []spec.Variant{}, Attributes: []spec.Attribute{}}
 	if len(x.Images) > 0 {
-		p.Image = link(w.at("/"), x.Images[0].URL)
+		p.Image = Link(w.At("/"), x.Images[0].URL)
 	}
 	if len(x.Categories) > 0 {
-		p.Category = plain(x.Categories[0].Name, 100)
+		p.Category = Plain(x.Categories[0].Name, 100)
 	}
 	for _, a := range x.Attributes[:min(len(x.Attributes), 20)] {
 		terms := []string{}
 		for _, t := range a.Terms {
-			terms = append(terms, plain(t.Name, 120))
+			terms = append(terms, Plain(t.Name, 120))
 		}
-		p.Attributes = append(p.Attributes, spec.Attribute{Name: plain(a.Name, 80), Value: spec.Truncate(strings.Join(terms, " | "), 1500)})
+		p.Attributes = append(p.Attributes, spec.Attribute{Name: Plain(a.Name, 80), Value: spec.Truncate(strings.Join(terms, " | "), 1500)})
 	}
 	pages := map[string]string{}
 	add := func(v wooProduct) {
-		one := spec.Variant{ID: strconv.FormatInt(v.ID, 10), Name: plain(v.Variation, 160), Price: v.Prices.read(v.Prices.Price), Available: v.InStock}
+		one := spec.Variant{ID: strconv.FormatInt(v.ID, 10), Name: Plain(v.Variation, 160), Price: v.Prices.read(v.Prices.Price), Available: v.InStock}
 		if before := v.Prices.read(v.Prices.Regular); before != one.Price {
 			one.ListPrice = before
 		}
 		if one.Price != "" { // a variant without a price cannot be bought
 			p.Variants = append(p.Variants, one)
-			pages[one.ID] = link(w.at("/"), v.Permalink)
+			pages[one.ID] = Link(w.At("/"), v.Permalink)
 		}
 	}
 	if x.Type != "variable" {

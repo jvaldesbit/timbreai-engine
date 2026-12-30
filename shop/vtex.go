@@ -33,7 +33,7 @@ func (v vtex) use(ctx context.Context, tool string, in map[string]string) (spec.
 		if err != nil {
 			return none, err
 		}
-		return v.cart(ctx, list)
+		return v.cartLink(ctx, list)
 	}
 	return none, spec.ErrNotFound
 }
@@ -73,11 +73,11 @@ func (v vtex) stores(ctx context.Context, key string) (spec.ToolResult, error) {
 		}
 		at := []string{}
 		for _, s := range []string{p.Address.Street, p.Address.Number, p.Address.Complement, p.Address.Neighborhood} {
-			if s = plain(s, 150); s != "" && !strings.Contains(strings.Join(at, " "), s) {
+			if s = Plain(s, 150); s != "" && !strings.Contains(strings.Join(at, " "), s) {
 				at = append(at, s)
 			}
 		}
-		one := spec.SiteStore{Name: plain(p.Name, 120), Address: strings.Join(at, ", "), City: plain(p.Address.City, 80), Distance: float64(int(x.Distance*10)) / 10, Hours: []spec.OpenHours{}}
+		one := spec.SiteStore{Name: Plain(p.Name, 120), Address: strings.Join(at, ", "), City: Plain(p.Address.City, 80), Distance: float64(int(x.Distance*10)) / 10, Hours: []spec.OpenHours{}}
 		for _, h := range p.Hours {
 			if h.Day >= 0 && h.Day < 7 && len(h.Open) >= 5 && len(h.Close) >= 5 {
 				one.Hours = append(one.Hours, spec.OpenHours{Day: days[h.Day], Open: h.Open[:5], Close: h.Close[:5]})
@@ -109,10 +109,10 @@ func readEstimate(s string) string {
 
 // priced asks the shop what the cart costs, because it is often not what its search says. It corrects
 // each price and returns the total, or nothing when the shop does not answer.
-func (v vtex) priced(ctx context.Context, found []inCart) string {
+func (v vtex) priced(ctx context.Context, found []Line) string {
 	items := make([]map[string]any, len(found))
 	for i, x := range found {
-		items[i] = map[string]any{"id": x.id, "quantity": x.Quantity, "seller": x.seller}
+		items[i] = map[string]any{"id": x.ID, "quantity": x.Quantity, "seller": x.Seller}
 	}
 	body, err := json.Marshal(map[string]any{"items": items})
 	if err != nil {
@@ -128,24 +128,24 @@ func (v vtex) priced(ctx context.Context, found []inCart) string {
 			Value float64 `json:"value"`
 		} `json:"totals"`
 	}
-	if v.json(ctx, fetch.Request{Method: http.MethodPost, URL: v.at("/api/checkout/pub/orderForms/simulation?sc=1"), Headers: map[string]string{"Accept": "application/json"}, Body: body}, &in) != nil || len(in.Items) != len(found) {
+	if v.json(ctx, fetch.Request{Method: http.MethodPost, URL: v.At("/api/checkout/pub/orderForms/simulation?sc=1"), Headers: map[string]string{"Accept": "application/json"}, Body: body}, &in) != nil || len(in.Items) != len(found) {
 		return ""
 	}
 	total := 0.0
 	for i, x := range in.Items {
-		if x.ID != found[i].id || x.Price <= 0 {
+		if x.ID != found[i].ID || x.Price <= 0 {
 			return "" // it did not price them all
 		}
 	}
 	for i, x := range in.Items {
-		found[i].Price = money(x.Price / 100)
+		found[i].Price = Money(x.Price / 100)
 	}
 	for _, t := range in.Totals {
 		if t.ID == "Items" || t.ID == "Discounts" {
 			total += t.Value
 		}
 	}
-	return money(total / 100)
+	return Money(total / 100)
 }
 
 func (v vtex) delivery(ctx context.Context, product, key string) (spec.ToolResult, error) {
@@ -179,18 +179,18 @@ func (v vtex) delivery(ctx context.Context, product, key string) (spec.ToolResul
 			Currency string `json:"currencyCode"`
 		} `json:"storePreferencesData"`
 	}
-	if err := v.json(ctx, fetch.Request{Method: http.MethodPost, URL: v.at("/api/checkout/pub/orderForms/simulation"), Headers: map[string]string{"Accept": "application/json"}, Body: body}, &in); err != nil {
+	if err := v.json(ctx, fetch.Request{Method: http.MethodPost, URL: v.At("/api/checkout/pub/orderForms/simulation"), Headers: map[string]string{"Accept": "application/json"}, Body: body}, &in); err != nil {
 		return none, err
 	}
 	out := []spec.DeliveryOption{}
 	for _, l := range in.Logistics {
 		for _, o := range l.Options {
 			if when := readEstimate(o.Estimate); when != "" && len(out) < 20 {
-				price := money(o.Price / 100)
+				price := Money(o.Price / 100)
 				if price == "" {
 					price = "0"
 				}
-				out = append(out, spec.DeliveryOption{Name: plain(o.Name, 120), Estimate: when, Price: price, Currency: in.Store.Currency, Pickup: o.Channel == "pickup-in-point"})
+				out = append(out, spec.DeliveryOption{Name: Plain(o.Name, 120), Estimate: when, Price: price, Currency: in.Store.Currency, Pickup: o.Channel == "pickup-in-point"})
 			}
 		}
 	}
@@ -200,20 +200,21 @@ func (v vtex) delivery(ctx context.Context, product, key string) (spec.ToolResul
 	return answer(count(len(out), "option", "options")+" for "+city.Name+". The price can change with the exact address.", "options", out)
 }
 
-// start opens the sign-in of customers. Without the shop's name as scope, VTEX opens the one of its
-// staff: it accepts the same calls, but a customer never gets the code.
+func (v vtex) find(ctx context.Context, list []spec.CartItem) ([]Line, []spec.MissingLine, error) {
+	return fill(ctx, list, v.product)
+}
 
-func (v vtex) cart(ctx context.Context, list []spec.CartItem) (spec.ToolResult, error) {
+func (v vtex) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolResult, error) {
 	none := spec.ToolResult{}
-	found, missing, err := fill(ctx, list, v.product)
+	found, missing, err := v.find(ctx, list)
 	if err != nil {
 		return none, err
 	}
 	q := url.Values{"redirect": {"true"}, "sc": {"1"}}
 	for _, x := range found { // the shop pairs them by their position
-		q.Add("sku", x.id)
+		q.Add("sku", x.ID)
 		q.Add("qty", fmt.Sprint(x.Quantity))
-		q.Add("seller", x.seller)
+		q.Add("seller", x.Seller)
 	}
-	return cartAnswer(v.at("/checkout/cart/add?"+q.Encode()), found, missing, v.priced(ctx, found)), nil
+	return cartAnswer(v.At("/checkout/cart/add?"+q.Encode()), found, missing, v.priced(ctx, found)), nil
 }

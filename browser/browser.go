@@ -19,6 +19,20 @@ func (l Learner) Visit(ctx context.Context, path, site string, words []string, m
 	return out, err
 }
 
+// Open opens a page in a browser of its own, which keeps nothing when it closes, and hands it over. It is for what a
+// program does with the permission of a person; the engine itself signs in nowhere. The page closes when do returns, or
+// after FormTime.
+func (l Learner) Open(ctx context.Context, path, at string, do func(*Page) error, more ...chromedp.ExecAllocatorOption) error {
+	return l.open(ctx, path, more, func(l Learner) error {
+		p, shut, err := l.enter(ctx, at)
+		if err != nil {
+			return err
+		}
+		defer shut()
+		return do(p)
+	})
+}
+
 // open starts a browser and closes it at the end, so one site never shares a browser with another.
 // Everything it opens goes through the proxy, loopback included.
 func (l Learner) open(ctx context.Context, path string, more []chromedp.ExecAllocatorOption, do func(Learner) error) error {

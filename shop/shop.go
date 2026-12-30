@@ -1,5 +1,5 @@
-// Package shop fills carts and opens accounts on the platforms behind many shops. How their products are read is data:
-// see spec.Platform. It only reads: nothing here buys, books or changes an account.
+// Package shop fills carts on the platforms behind many shops. How their products are read is data: see spec.Platform.
+// Nothing here buys, books or signs in.
 package shop
 
 import (
@@ -31,8 +31,35 @@ type Shop struct {
 	Product func(ctx context.Context, r spec.Recipe, at string) (spec.Product, error)
 }
 
+// Platform is the system a shop is built on. Its value is the name of its file in spec.
+type Platform string
+
+const (
+	VTEX        Platform = "vtex"
+	Shopify     Platform = "shopify"
+	WooCommerce Platform = "woocommerce"
+)
+
+// PlatformOf tells what a shop is built on, by the address that already answered a search. It is empty when it is none of
+// the above.
+func PlatformOf(r spec.Recipe) Platform {
+	_, path, ok := At(r)
+	switch {
+	case !ok:
+	case strings.Contains(path, "/api/catalog_system/") || strings.Contains(path, "/api/intelligent-search/"):
+		return VTEX
+	case strings.HasSuffix(path, "/search/suggest.json"):
+		return Shopify
+	case strings.HasSuffix(path, wooAPI):
+		return WooCommerce
+	}
+	return ""
+}
+
 type platform interface {
 	tools() []string
+	find(ctx context.Context, list []spec.CartItem) ([]Line, []spec.MissingLine, error)
+	cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolResult, error)
 	use(ctx context.Context, tool string, in map[string]string) (spec.ToolResult, error)
 }
 
@@ -45,19 +72,15 @@ func At(r spec.Recipe) (host, path string, ok bool) {
 	return u.Hostname(), u.Path, true
 }
 
-// of says which platform a recipe talks to, by the address that already answered a search.
 func (s Shop) of(r spec.Recipe) platform {
-	host, path, ok := At(r)
-	if !ok {
-		return nil
-	}
-	c := caller{s.Fetch, host, func(ctx context.Context, at string) (spec.Product, error) { return s.Product(ctx, r, at) }}
-	switch {
-	case strings.Contains(path, "/api/catalog_system/") || strings.Contains(path, "/api/intelligent-search/"):
+	host, _, _ := At(r)
+	c := caller{Host{s.Fetch, host}, func(ctx context.Context, at string) (spec.Product, error) { return s.Product(ctx, r, at) }}
+	switch PlatformOf(r) {
+	case VTEX:
 		return vtex{c}
-	case strings.HasSuffix(path, "/search/suggest.json"):
+	case Shopify:
 		return shopify{c}
-	case strings.HasSuffix(path, wooAPI):
+	case WooCommerce:
 		return woocommerce{c}
 	}
 	return nil
@@ -93,34 +116,40 @@ func (s Shop) Use(ctx context.Context, r spec.Recipe, tool string, in map[string
 	return p.use(ctx, tool, in)
 }
 
-// caller asks one host and nobody else.
+// Host asks one host and nobody else: an answer that comes from another site is refused.
+type Host struct {
+	Fetch Sender
+	Name  string // as At gives it
+}
+
 type caller struct {
-	fetch   Sender
-	host    string
+	Host
 	product func(ctx context.Context, at string) (spec.Product, error)
 }
 
-func (c caller) at(path string) string { return "https://" + c.host + path }
+// At is the address of a path of the host.
+func (h Host) At(path string) string { return "https://" + h.Name + path }
 
-func (c caller) send(ctx context.Context, r fetch.Request, jar http.CookieJar) (*fetch.Response, error) {
-	res, err := c.fetch.Send(ctx, r, jar)
+// Send makes a request and returns the answer whatever its status. The cookies live in the jar, which can be nil.
+func (h Host) Send(ctx context.Context, r fetch.Request, jar http.CookieJar) (*fetch.Response, error) {
+	res, err := h.Fetch.Send(ctx, r, jar)
 	switch {
 	case errors.Is(err, fetch.ErrBlocked):
 		return nil, spec.ErrBlockedAddress
 	case err != nil:
 		return nil, spec.ErrActionFailed
-	case !spec.OwnHost(spec.BareDomain(c.host), res.URL.Hostname()):
+	case !spec.OwnHost(spec.BareDomain(h.Name), res.URL.Hostname()):
 		return nil, spec.ErrActionFailed
 	}
 	return res, nil
 }
 
 func (c caller) get(ctx context.Context, path string, out any) error {
-	return c.json(ctx, fetch.Request{Method: http.MethodGet, URL: c.at(path), Headers: map[string]string{"Accept": "application/json"}}, out)
+	return c.json(ctx, fetch.Request{Method: http.MethodGet, URL: c.At(path), Headers: map[string]string{"Accept": "application/json"}}, out)
 }
 
 func (c caller) json(ctx context.Context, r fetch.Request, out any) error {
-	res, err := c.send(ctx, r, nil)
+	res, err := c.Send(ctx, r, nil)
 	if err != nil {
 		return err
 	}
@@ -171,19 +200,21 @@ var (
 	tag    = regexp.MustCompile(`<[^>]*>`)
 )
 
-func plain(s string, most int) string {
+// Plain turns a fragment of HTML into one line of text.
+func Plain(s string, most int) string {
 	return spec.Truncate(spec.CleanLine(html.UnescapeString(tag.ReplaceAllString(unseen.ReplaceAllString(s, " "), " "))), most)
 }
 
-// money writes an amount without decimals it does not have.
-func money(v float64) string {
+// Money writes an amount without decimals it does not have.
+func Money(v float64) string {
 	if v <= 0 {
 		return ""
 	}
 	return strconv.FormatFloat(v, 'f', -1, 64)
 }
 
-func link(base string, raw string) string {
+// Link is an https address read from a page, whole, or nothing when it is of another kind.
+func Link(base string, raw string) string {
 	b, err := url.Parse(base)
 	if err != nil || raw == "" {
 		return ""

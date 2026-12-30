@@ -107,6 +107,50 @@ them with the session of that person, once. The one of the engine refuses them.
 The rules of the interpreter stay: a tool changes something only after a `confirm` that the person answered, every
 change needs another one that undoes it, and what was done is taken back when a later step fails.
 
+## Carts of your own
+
+`shop.Shop` fills a cart and stops there. To do more, wrap it and start from what it already knows:
+
+```go
+switch shop.PlatformOf(recipe) {                       // VTEX, Shopify, WooCommerce or ""
+case shop.VTEX:
+	found, missing, err := s.Find(ctx, recipe, list)     // each shop.Line has the ID and the Seller a cart needs
+	name, _, _ := shop.At(recipe)
+	host := shop.Host{Fetch: s.Fetch, Name: name}        // asks that host and refuses the answer of another
+	res, err := host.Send(ctx, request, jar)
+default:
+	res, err := s.CartLink(ctx, recipe, list)            // one address that opens the cart
+}
+```
+
+`shop.Plain`, `shop.Money` and `shop.Link` clean what a shop answers the way the rest of the package does.
+
+## A page of your own in the browser
+
+`Learner.Open` opens a page in a browser that keeps nothing, and hands it over:
+
+```go
+l := browser.Learner{Fetch: browser.Fetcher(), Proxy: browser.NewProxy()}
+err := l.Open(ctx, chromium, "https://a.example/", func(p *browser.Page) error {
+	if err := p.Refused(); err != nil {              // the site said no: leave it alone
+		return err
+	}
+	p.Follow()                                       // from here on, watch what the page sends
+	pressed, err := p.Press("Continue")              // or chromedp, on p.Tab()
+	left, waiting, status := p.Sent()                // what came of it
+	return err
+})
+```
+
+`browser.LinesScript`, `browser.News` and `browser.Complains` tell what a page says now that it did not say before, and
+whether it sounds like a problem. The page passes through the same proxy as everything else, so it cannot reach private
+addresses.
+
+If the browser runs in a service apart, `Engine.Ask` gives it a job of a path of yours. A failure that is
+`browser.ErrStarted` may have happened after the job was done: do not repeat what changes something.
+
+`Learner.Search` asks a site what a recipe says, without a browser or an engine.
+
 ## Settings
 
 | Variable | What it is | Default |
@@ -114,6 +158,7 @@ change needs another one that undoes it, and what was done is taken back when a 
 | `fetch.UserAgent` | How you name yourself to sites | `timbreai-engine/0.1 (+repo)` |
 | `spec.AgentProfile` | Address of your UCP profile. Shopify shops ask for it | empty |
 | `spec.Country`, `spec.Language` | What shops are told about who asks | `US`, `en` |
+| `browser.ProductPages` | Where a product opens, for shops whose search only gives its short name and id | empty |
 | `mapping.Zone` | Time zone of dates shown to people | UTC−5 |
 | `spec.Words` | The sentences about an input that is wrong | English |
 | `Message` of each `spec.Err…` | What a person reads when something fails. The `Code` never changes | English |

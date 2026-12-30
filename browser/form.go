@@ -60,8 +60,8 @@ type post struct {
 	failed bool
 }
 
-// visit is one page open to use a form.
-type visit struct {
+// Page is one page open in a browser, for a program that does something of its own in it: see Learner.Open.
+type Page struct {
 	tab context.Context
 
 	mu      sync.Mutex
@@ -71,13 +71,13 @@ type visit struct {
 	alert   string // what a dialog said
 }
 
-func (l Learner) enter(ctx context.Context, at string) (*visit, func(), error) {
+func (l Learner) enter(ctx context.Context, at string) (*Page, func(), error) {
 	l.Proxy.open.Add(1)
 	life, stop := context.WithTimeout(l.Browser, FormTime)
 	tab, shut := chromedp.NewContext(life, chromedp.WithNewBrowserContext(), chromedp.WithNewWindow(true))
 	unhook := context.AfterFunc(ctx, stop)
 	leave := func() { unhook(); shut(); stop(); l.Proxy.open.Add(-1) }
-	v := &visit{tab: tab, posts: map[network.RequestID]*post{}}
+	v := &Page{tab: tab, posts: map[network.RequestID]*post{}}
 	err := chromedp.Listen(tab, v.on)
 	if err == nil {
 		_, err = chromedp.Call(tab, network.Enable, network.EnableParams{})
@@ -101,7 +101,36 @@ func (l Learner) enter(ctx context.Context, at string) (*visit, func(), error) {
 	return v, leave, nil
 }
 
-func (v *visit) on(ev any) {
+// Tab is the context for chromedp. It ends with the page.
+func (v *Page) Tab() context.Context { return v.tab }
+
+// Refused is ErrRefused when the site answered the visit with a no. A site that says no is left alone.
+func (v *Page) Refused() error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.home == 401 || v.home == 403 || v.home == 429 {
+		return fmt.Errorf("%w: HTTP %d", ErrRefused, v.home)
+	}
+	return nil
+}
+
+// Follow starts to watch what the page sends. Call it right before pressing a button; Sent tells how it went.
+func (v *Page) Follow() {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.pressed = true
+}
+
+// Press clicks what has exactly that text. It is false when there is nothing like it, or it is already chosen.
+func (v *Page) Press(text string) (bool, error) {
+	arg, err := json.Marshal(text)
+	if err != nil {
+		return false, err
+	}
+	return chromedp.Run(v.tab, chromedp.Evaluate[bool](pressText+"("+string(arg)+")"))
+}
+
+func (v *Page) on(ev any) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	switch e := ev.(type) {
@@ -135,17 +164,14 @@ func (v *visit) on(ev any) {
 }
 
 // forms waits until the page shows what we came for; pages build themselves.
-func (v *visit) forms(ready func([]spec.PageForm) bool) ([]spec.PageForm, error) {
+func (v *Page) forms(ready func([]spec.PageForm) bool) ([]spec.PageForm, error) {
 	list := []spec.PageForm{}
 	for end := time.Now().Add(formOpen); time.Now().Before(end); {
 		if err := chromedp.Do(v.tab, chromedp.Sleep(500*time.Millisecond)); err != nil {
 			return nil, fmt.Errorf("%w: %v", ErrUnreachable, err)
 		}
-		v.mu.Lock()
-		home := v.home
-		v.mu.Unlock()
-		if home == 401 || home == 403 || home == 429 {
-			return nil, fmt.Errorf("%w: HTTP %d", ErrRefused, home)
+		if err := v.Refused(); err != nil {
+			return nil, err
 		}
 		now, err := chromedp.Run(v.tab, chromedp.Evaluate[[]spec.PageForm](readForms))
 		if err != nil { // the page is moving
@@ -179,7 +205,7 @@ func notSent(reason, message string) spec.FormResult {
 	return spec.FormResult{Status: spec.SubmissionNotSent, Reason: reason, Message: spec.Truncate(spec.CleanLine(message), 300)}
 }
 
-func (v *visit) send(f spec.SiteForm, fills []spec.Fill) (spec.FormResult, error) {
+func (v *Page) send(f spec.SiteForm, fills []spec.Fill) (spec.FormResult, error) {
 	none := spec.FormResult{}
 	is := func(p spec.PageForm) bool { return p.Index == f.Index && p.Fingerprint() == f.Fingerprint }
 	list, err := v.forms(func(l []spec.PageForm) bool { return slices.ContainsFunc(l, is) })
@@ -207,13 +233,11 @@ func (v *visit) send(f spec.SiteForm, fills []spec.Fill) (spec.FormResult, error
 	if err := chromedp.Do(v.tab, chromedp.Sleep(700*time.Millisecond)); err != nil {
 		return none, err
 	}
-	before, err := chromedp.Run(v.tab, chromedp.Evaluate[[]string](pageLines))
+	before, err := chromedp.Run(v.tab, chromedp.Evaluate[[]string](LinesScript))
 	if err != nil {
 		return none, err
 	}
-	v.mu.Lock()
-	v.pressed = true
-	v.mu.Unlock()
+	v.Follow()
 	// From here on nothing is an error: it may have left.
 	pressed, err := chromedp.Run(v.tab, chromedp.Evaluate[string](fmt.Sprintf("(%s)(%d)", pressButton, f.Index)))
 	if err == nil && pressed != "ok" {
@@ -233,8 +257,11 @@ var (
 	sorry  = regexp.MustCompile(`(?i)(error|inv[aá]lid|incorrect|obligatori|requerid|required|falló|failed|no se pudo|could not|try again|int[eé]ntalo|verifica|captcha|spam)`)
 )
 
+// Complains tells whether a text sounds like the site did not take what it was given.
+func Complains(text string) bool { return sorry.MatchString(text) }
+
 // outcome waits for the site to answer and reads it. Only a clear sign counts as sent.
-func (v *visit) outcome(f spec.SiteForm, before []string) spec.FormResult {
+func (v *Page) outcome(f spec.SiteForm, before []string) spec.FormResult {
 	start := time.Now()
 	fresh := ""
 	gone := false
@@ -243,20 +270,20 @@ func (v *visit) outcome(f spec.SiteForm, before []string) spec.FormResult {
 		if v.tab.Err() != nil {
 			break
 		}
-		if after, err := chromedp.Run(v.tab, chromedp.Evaluate[[]string](pageLines)); err == nil {
-			fresh = news(before, after)
+		if after, err := chromedp.Run(v.tab, chromedp.Evaluate[[]string](LinesScript)); err == nil {
+			fresh = News(before, after)
 		}
 		if g, err := chromedp.Run(v.tab, chromedp.Evaluate[bool](fmt.Sprintf("(%s)(%d)", formGone, f.Index))); err == nil {
 			gone = g
 		}
-		left, busy, status := v.left()
+		left, busy, status := v.Sent()
 		said := v.said(fresh)
 		quiet := time.Since(start) > 3*time.Second
-		if !busy && (left && (thanks.MatchString(said) || status >= 400) || sorry.MatchString(said) && quiet || left && gone && quiet || !left && time.Since(start) > 8*time.Second) {
+		if !busy && (left && (thanks.MatchString(said) || status >= 400) || Complains(said) && quiet || left && gone && quiet || !left && time.Since(start) > 8*time.Second) {
 			break
 		}
 	}
-	left, busy, status := v.left()
+	left, busy, status := v.Sent()
 	said := v.said(fresh)
 	res := spec.FormResult{Status: spec.SubmissionUncertain, Message: spec.Truncate(spec.CleanLine(said), 300)}
 	good := left && !busy && status >= 200 && status < 400
@@ -266,7 +293,7 @@ func (v *visit) outcome(f spec.SiteForm, before []string) spec.FormResult {
 		if said != "" {
 			res.Reason = spec.ReasonRejected
 		}
-	case good && thanks.MatchString(said) && !sorry.MatchString(said), good && gone && !sorry.MatchString(said):
+	case good && thanks.MatchString(said) && !Complains(said), good && gone && !Complains(said):
 		res.Status = spec.SubmissionSent
 	case !busy && status >= 400 && status < 500 && status != 408:
 		res.Status, res.Reason = spec.SubmissionNotSent, spec.ReasonRejected
@@ -274,14 +301,14 @@ func (v *visit) outcome(f spec.SiteForm, before []string) spec.FormResult {
 	return res
 }
 
-func (v *visit) said(fresh string) string {
+func (v *Page) said(fresh string) string {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	return strings.TrimSpace(v.alert + " " + fresh)
 }
 
-// left tells whether something went out, whether an answer is still missing, and the worst answer.
-func (v *visit) left() (left, busy bool, status int64) {
+// Sent tells, of what the page did since Follow, whether something went out, whether an answer is still missing, and the worst answer.
+func (v *Page) Sent() (left, busy bool, status int64) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	for _, p := range v.posts {
@@ -295,8 +322,8 @@ func (v *visit) left() (left, busy bool, status int64) {
 	return left, busy, status
 }
 
-// news is the text that was not on the page before.
-func news(before, after []string) string {
+// News is the text that was not on the page before.
+func News(before, after []string) string {
 	old := map[string]bool{}
 	for _, l := range before {
 		old[l] = true
@@ -310,7 +337,7 @@ func news(before, after []string) string {
 	// A new page brings its whole menu: what matters is what it says about the message.
 	if len(out) > 12 {
 		for i, l := range out {
-			if thanks.MatchString(l) || sorry.MatchString(l) {
+			if thanks.MatchString(l) || Complains(l) {
 				return strings.Join(out[i:min(i+3, len(out))], " ")
 			}
 		}
@@ -351,7 +378,8 @@ if(e.tagName==='SELECT'&&e.value!==x.value)return 'an option is no longer there'
 if(!f.noValidate)for(const e of own)if(e.willValidate&&!e.checkValidity()){const l=e.labels&&e.labels[0];return ((l?words(l):e.name)+': '+e.validationMessage).slice(0,250)}
 return ''})`
 
-const pageLines = `(document.body?document.body.innerText:'').slice(0,200000).split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3000)`
+// LinesScript is the text a person sees on a page, line by line: a JavaScript expression that gives a list.
+const LinesScript = `(document.body?document.body.innerText:'').slice(0,200000).split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3000)`
 
 // The answer must come to this tab: one that opens another would leave us blind.
 const pressButton = `(i=>{const f=document.forms[i];f.setAttribute('target','_self');

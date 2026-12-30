@@ -108,6 +108,49 @@ con la sesión de esa persona, una sola vez. El del motor las rechaza.
 Las reglas del intérprete se mantienen: una herramienta solo cambia algo después de un `confirm` que la persona
 respondió, cada cambio necesita otro que lo deshaga, y lo que se hizo se devuelve cuando un paso posterior falla.
 
+## Carritos a tu manera
+
+`shop.Shop` llena un carrito y ahí se detiene. Para hacer más, inclúyelo en un tipo tuyo y parte de lo que ya sabe:
+
+```go
+switch shop.PlatformOf(recipe) {                       // VTEX, Shopify, WooCommerce o ""
+case shop.VTEX:
+	found, missing, err := s.Find(ctx, recipe, list)     // cada shop.Line trae el ID y el Seller que pide un carrito
+	name, _, _ := shop.At(recipe)
+	host := shop.Host{Fetch: s.Fetch, Name: name}        // le pregunta a ese servidor y rechaza la respuesta de otro
+	res, err := host.Send(ctx, request, jar)
+default:
+	res, err := s.CartLink(ctx, recipe, list)            // una sola dirección que abre el carrito
+}
+```
+
+`shop.Plain`, `shop.Money` y `shop.Link` limpian lo que responde una tienda igual que el resto del paquete.
+
+## Una página tuya en el navegador
+
+`Learner.Open` abre una página en un navegador que no guarda nada, y te la entrega:
+
+```go
+l := browser.Learner{Fetch: browser.Fetcher(), Proxy: browser.NewProxy()}
+err := l.Open(ctx, chromium, "https://a.example/", func(p *browser.Page) error {
+	if err := p.Refused(); err != nil {              // el sitio dijo que no: déjalo en paz
+		return err
+	}
+	p.Follow()                                       // desde aquí, observa lo que envía la página
+	pressed, err := p.Press("Continue")              // o chromedp, sobre p.Tab()
+	left, waiting, status := p.Sent()                // en qué terminó
+	return err
+})
+```
+
+`browser.LinesScript`, `browser.News` y `browser.Complains` dicen qué muestra ahora una página que antes no mostraba, y si
+suena a problema. La página pasa por el mismo proxy que todo lo demás, así que no puede llegar a direcciones privadas.
+
+Si el navegador corre en un servicio aparte, `Engine.Ask` le da un trabajo en una ruta tuya. Un error que sea
+`browser.ErrStarted` pudo ocurrir después de hacer el trabajo: no repitas lo que cambia algo.
+
+`Learner.Search` le pregunta a un sitio lo que dice una receta, sin navegador ni motor.
+
 ## Ajustes
 
 | Variable | Qué es | Por defecto |
@@ -115,6 +158,7 @@ respondió, cada cambio necesita otro que lo deshaga, y lo que se hizo se devuel
 | `fetch.UserAgent` | Cómo te identificas ante los sitios | `timbreai-engine/0.1 (+repo)` |
 | `spec.AgentProfile` | Dirección de tu perfil UCP. Las tiendas Shopify lo piden | vacío |
 | `spec.Country`, `spec.Language` | Lo que se les dice a las tiendas sobre quién pregunta | `US`, `en` |
+| `browser.ProductPages` | Dónde se abre un producto, para tiendas cuya búsqueda solo da su nombre corto y su id | vacío |
 | `mapping.Zone` | Zona horaria de las fechas que ve la gente | UTC−5 |
 | `spec.Words` | Las frases sobre un dato mal escrito | inglés |
 | `Message` de cada `spec.Err…` | Lo que lee una persona cuando algo falla. El `Code` nunca cambia | inglés |

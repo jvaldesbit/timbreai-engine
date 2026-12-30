@@ -1,4 +1,4 @@
-// Package engine learns how a website searches by watching its own page do it once, and then asks the same
+// Package browser learns how a website searches by watching its own page do it once, and then asks the same
 // question directly: no browser and no model. What it learns is data, never code.
 package browser
 

@@ -49,17 +49,18 @@ func (e *Engine) Learn(ctx context.Context, host string) (spec.Recipe, error) {
 		return spec.Recipe{}, err
 	}
 	var r spec.Recipe
-	if err := e.ask(ctx, "/learn", map[string]string{"site": site}, &r); err != nil {
+	if err := e.Ask(ctx, "/learn", map[string]string{"site": site}, &r); err != nil {
 		return spec.Recipe{}, err
 	}
 	return r, r.Check(host) // the browser met the page: what it says is checked like anything else from outside
 }
 
-// errStarted marks a failure after the browser took the job: it may have done it.
-var errStarted = errors.New("the browser took the job and did not answer")
+// ErrStarted marks a failure after the browser took the job: it may have done it.
+var ErrStarted = errors.New("the browser took the job and did not answer")
 
-// ask gives the browser a job. What it learns comes from strangers and is checked by whoever asked.
-func (e *Engine) ask(ctx context.Context, path string, in, out any) error {
+// Ask gives the browser service a job of its own path, in JSON. It is not repeated: ErrStarted means it may have been done.
+// What it learns comes from strangers and is checked by whoever asked.
+func (e *Engine) Ask(ctx context.Context, path string, in, out any) error {
 	if e.browser == "" {
 		return spec.ErrPageUnreadable
 	}
@@ -79,17 +80,17 @@ func (e *Engine) ask(ctx context.Context, path string, in, out any) error {
 		if errors.As(err, &dial) && dial.Op == "dial" {
 			return spec.ErrBusy // it never got there: probably restarting
 		}
-		return fmt.Errorf("%w: %v", errStarted, err)
+		return fmt.Errorf("%w: %v", ErrStarted, err)
 	}
 	defer res.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(res.Body, 2<<20))
 	if err != nil {
-		return fmt.Errorf("%w: %v", errStarted, err)
+		return fmt.Errorf("%w: %v", ErrStarted, err)
 	}
 	switch res.StatusCode {
 	case http.StatusOK:
 		if err := json.Unmarshal(raw, out); err != nil {
-			return fmt.Errorf("%w: %v", errStarted, err)
+			return fmt.Errorf("%w: %v", ErrStarted, err)
 		}
 		return nil
 	case http.StatusServiceUnavailable:
@@ -101,13 +102,13 @@ func (e *Engine) ask(ctx context.Context, path string, in, out any) error {
 	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound, http.StatusUnprocessableEntity: // it did not begin
 		return fmt.Errorf("browser: HTTP %d %s", res.StatusCode, spec.Truncate(spec.CleanLine(string(raw)), 200))
 	}
-	return fmt.Errorf("%w: HTTP %d", errStarted, res.StatusCode)
+	return fmt.Errorf("%w: HTTP %d", ErrStarted, res.StatusCode)
 }
 
 // Forms reads the forms of a page.
 func (e *Engine) Forms(ctx context.Context, at string) ([]spec.PageForm, error) {
 	list := []spec.PageForm{}
-	err := e.ask(ctx, "/forms", map[string]string{"page": at}, &list)
+	err := e.Ask(ctx, "/forms", map[string]string{"page": at}, &list)
 	return list, err
 }
 
@@ -120,9 +121,9 @@ type Submission struct {
 // Submit sends a form. Whenever it could have left, the answer is a result and not an error.
 func (e *Engine) Submit(ctx context.Context, f spec.SiteForm, fills []spec.Fill) (spec.FormResult, error) {
 	var r spec.FormResult
-	err := e.ask(ctx, "/submit", Submission{f, fills}, &r)
+	err := e.Ask(ctx, "/submit", Submission{f, fills}, &r)
 	switch {
-	case errors.Is(err, errStarted):
+	case errors.Is(err, ErrStarted):
 		return spec.FormResult{Status: spec.SubmissionUncertain}, nil
 	case spec.ErrSiteRefused.Is(err):
 		return spec.FormResult{Status: spec.SubmissionNotSent, Reason: spec.ReasonRefused}, nil
@@ -134,12 +135,17 @@ func (e *Engine) Submit(ctx context.Context, f spec.SiteForm, fills []spec.Fill)
 
 // Search asks the site. spec.ErrSiteChanged means the recipe no longer works.
 func (e *Engine) Search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
+	return e.learner.Search(ctx, host, r, word)
+}
+
+// Search asks the site what a recipe says, without a browser. spec.ErrSiteChanged means the recipe no longer works.
+func (l Learner) Search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
 	if err := r.Check(host); err != nil {
 		return spec.ActionResult{}, spec.ErrSiteChanged
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	list, res, err := ask(ctx, e.learner.Fetch, r, word)
+	list, res, err := ask(ctx, l.Fetch, r, word)
 	switch {
 	case err == nil:
 		out := spec.ActionResult{Message: fmt.Sprintf("%d results", len(list)), Items: list}
@@ -148,7 +154,7 @@ func (e *Engine) Search(ctx context.Context, host string, r spec.Recipe, word st
 		}
 		return out, nil
 	case errors.Is(err, errEmpty):
-		if list, _, err := ask(ctx, e.learner.Fetch, r, r.Probe); err == nil && len(list) > 0 {
+		if list, _, err := ask(ctx, l.Fetch, r, r.Probe); err == nil && len(list) > 0 {
 			return spec.ActionResult{Message: "The site found no results.", Items: []spec.ResultItem{}}, nil
 		}
 		return spec.ActionResult{}, spec.ErrSiteChanged
