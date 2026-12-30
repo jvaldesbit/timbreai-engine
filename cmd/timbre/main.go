@@ -18,6 +18,7 @@ import (
 
 	engine "github.com/jvaldesbit/timbreai-engine"
 	"github.com/jvaldesbit/timbreai-engine/mcp"
+	"github.com/jvaldesbit/timbreai-engine/poppy"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -36,6 +37,8 @@ func main() {
 		f := flag.NewFlagSet("serve", flag.ExitOnError)
 		dir := f.String("dir", "definitions", "folder with one JSON definition for each site")
 		addr := f.String("addr", "127.0.0.1:8080", "where to listen")
+		domain := f.String("domain", "", "public domain that reaches this server over https: also serves its Poppy document")
+		name := f.String("name", "timbreai-engine", "name of who publishes, in the Poppy document")
 		_ = f.Parse(os.Args[2:])
 		files, _ := filepath.Glob(filepath.Join(*dir, "*.json"))
 		for _, d := range read(files) {
@@ -46,6 +49,14 @@ func main() {
 		log.Printf("%d sites at http://%s/mcp", len(e.Sites()), *addr)
 		mux := http.NewServeMux()
 		mux.Handle("/mcp", mcp.Handler(e, mcp.Options{Version: version}))
+		if *domain != "" {
+			doc, err := poppy.New(poppy.Options{Name: *name, Domain: *domain, APIs: []poppy.API{poppy.MCP("https://"+*domain+"/mcp", "")}})
+			if err != nil {
+				log.Fatal(err)
+			}
+			mux.Handle(poppy.Path, poppy.Handler(doc))
+			log.Printf("Poppy document at https://%s%s", *domain, poppy.Path)
+		}
 		srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 		log.Fatal(srv.ListenAndServe())
 	case "check":
@@ -96,6 +107,6 @@ func read(files []string) (out []spec.Definition) {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] | check FILE... | try FILE... | version")
+	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | check FILE... | try FILE... | version")
 	os.Exit(2)
 }

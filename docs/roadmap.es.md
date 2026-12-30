@@ -16,14 +16,15 @@ está hecho, para que nadie se entere por las malas.
   variables de paquete, y las herramientas en uso se comparten entre todos los motores de un proceso.
 - **El paquete `browser`** espera un servicio de navegador aparte para todo lo que vaya más allá de las formas rápidas
   de aprender una tienda. Ese servicio aún no está publicado.
-- **Sin servidor Poppy ni UCP.** Solo se sirve MCP.
+- **Sin servidor UCP.** Se sirven Poppy y MCP; UCP solo se habla con las tiendas Shopify.
 
 ## Lo que sigue
 
 - [ ] Categorías y ciudades como configuración
 - [ ] Ajustes por motor en lugar de variables de paquete
 - [ ] Publicar el servicio de navegador
-- [ ] Manejadores de Poppy y UCP
+- [x] Documento Poppy (0.2)
+- [ ] Manejador de UCP
 - [ ] Explorar un sitio que nadie describió y proponer acciones
 - [ ] Más definiciones de ejemplo, de sitios con API abierta
 - [ ] JSON Schema para definiciones, herramientas y plataformas

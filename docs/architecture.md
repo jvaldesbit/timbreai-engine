@@ -27,6 +27,7 @@ The engine has three kinds of data and one interpreter.
 | `fetch` | The HTTP client: public addresses only, size limits, no proxy |
 | `shop` | What the shop platforms need code for: carts, stores, delivery |
 | `browser` | Works out how a shop searches; opens pages that only show data in a browser |
+| `poppy` | The discovery document personal agents look for at `/.well-known/poppy.json` |
 | `mcp` | `http.Handler` that serves an engine over the Model Context Protocol |
 | `cmd/timbre` | A small program: `check`, `try`, `serve` |
 

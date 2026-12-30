@@ -16,7 +16,7 @@
   <a href="https://pkg.go.dev/github.com/jvaldesbit/timbreai-engine"><img src="https://img.shields.io/badge/go-reference-14224a?logo=go&logoColor=cfe3ff" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-14224a" alt="License"></a>
   <img src="https://img.shields.io/badge/status-alpha-dd3b28" alt="Status: alpha">
-  <img src="https://img.shields.io/badge/protocol-MCP-cfe3ff?labelColor=14224a" alt="MCP">
+  <img src="https://img.shields.io/badge/protocols-Poppy%20%C2%B7%20MCP-cfe3ff?labelColor=14224a" alt="Poppy and MCP">
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@ It is the engine behind [TimbreAI](https://timbreai.co), extracted so you can bu
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/how-dark.png">
-    <img src=".github/assets/how-light.png" alt="How it works: an AI agent rings over MCP, timbreai-engine reads the public pages of any website from JSON definitions, and the web answers." width="100%">
+    <img src=".github/assets/how-light.png" alt="How it works: a personal agent finds the engine with Poppy and rings over MCP, timbreai-engine reads the public pages of any website from JSON definitions, and the web answers." width="100%">
   </picture>
 </p>
 
@@ -118,15 +118,29 @@ func main() {
 
 Because the site can answer `tracking`, it gets `track_shipment`. Nobody wrote that tool for this site.
 
-## Serve it to agents (MCP)
+## Serve it to agents (Poppy and MCP)
+
+**Poppy** is how a personal agent finds you: it looks for `/.well-known/poppy.json` on your domain and learns where
+your tools are. **MCP** is how it then uses them. The engine serves both.
 
 ```go
-import "github.com/jvaldesbit/timbreai-engine/mcp"
+import (
+	"github.com/jvaldesbit/timbreai-engine/mcp"
+	"github.com/jvaldesbit/timbreai-engine/poppy"
+)
 
 http.Handle("/mcp", mcp.Handler(e, mcp.Options{Version: "1.0.0"}))
+
+doc, _ := poppy.New(poppy.Options{
+	Name:   "Acme",
+	Domain: "acme.com", // the domain that serves the document
+	APIs:   []poppy.API{poppy.MCP("https://acme.com/mcp", "")},
+})
+http.Handle(poppy.Path, poppy.Handler(doc))
 ```
 
-Agents get three tools: `list_sites`, `explore_site` and `use_site_action`.
+An agent that is asked about `acme.com` reads the Poppy document, connects to `/mcp` and gets three tools:
+`list_sites`, `explore_site` and `use_site_action`. It never has to open a page in a browser.
 
 Or without writing Go:
 
@@ -136,6 +150,7 @@ go install github.com/jvaldesbit/timbreai-engine/cmd/timbre@latest
 timbre check ./definitions/*.json          # are they well written?
 timbre try   ./definitions/my-site.json    # read the real site and say what answered
 timbre serve -dir ./definitions            # MCP at http://127.0.0.1:8080/mcp
+timbre serve -dir ./definitions -domain acme.com   # also the Poppy document
 ```
 
 ## What comes with it
