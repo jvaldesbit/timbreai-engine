@@ -4,6 +4,12 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-29
+
+- `detect` package and `timbre detect`: tell what a site is built with. More than twenty systems, as data.
+- `openapi` package: the same actions over plain HTTP, with an OpenAPI 3.1 document. `timbre serve` mounts it at `/v1`.
+- Roadmap rewritten: platforms, industries, countries.
+
 ## 0.2.0 — 2026-12-29
 
 - `poppy` package: write and serve the Poppy discovery document, so personal agents find the engine from a domain.

@@ -17,7 +17,10 @@ import (
 	"time"
 
 	engine "github.com/jvaldesbit/timbreai-engine"
+	"github.com/jvaldesbit/timbreai-engine/detect"
+	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/mcp"
+	"github.com/jvaldesbit/timbreai-engine/openapi"
 	"github.com/jvaldesbit/timbreai-engine/poppy"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -49,8 +52,14 @@ func main() {
 		log.Printf("%d sites at http://%s/mcp", len(e.Sites()), *addr)
 		mux := http.NewServeMux()
 		mux.Handle("/mcp", mcp.Handler(e, mcp.Options{Version: version}))
+		server := ""
 		if *domain != "" {
-			doc, err := poppy.New(poppy.Options{Name: *name, Domain: *domain, APIs: []poppy.API{poppy.MCP("https://"+*domain+"/mcp", "")}})
+			server = "https://" + *domain + "/v1"
+		}
+		mux.Handle("/v1/", http.StripPrefix("/v1", openapi.Handler(e, openapi.Options{Version: version, Server: server})))
+		if *domain != "" {
+			doc, err := poppy.New(poppy.Options{Name: *name, Domain: *domain, APIs: []poppy.API{poppy.MCP("https://"+*domain+"/mcp", ""),
+				{Type: "openapi", URL: server + "/openapi.json", Description: "The same actions over plain HTTP, for agents that do not speak MCP. Read only, no sign-in"}}})
 			if err != nil {
 				log.Fatal(err)
 			}
@@ -59,6 +68,26 @@ func main() {
 		}
 		srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 		log.Fatal(srv.ListenAndServe())
+	case "detect":
+		for _, site := range os.Args[2:] {
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			found, err := detect.Site(ctx, fetch.New(), site)
+			cancel()
+			if err != nil {
+				fmt.Printf("%s: could not be opened\n", site)
+				continue
+			}
+			if len(found) == 0 {
+				fmt.Printf("%s: nothing known\n", site)
+			}
+			for _, m := range found {
+				note := ""
+				if m.Readable {
+					note = "  (readable without a definition)"
+				}
+				fmt.Printf("%s: %s [%s]%s\n", site, m.Name, m.Kind, note)
+			}
+		}
 	case "check":
 		bad := false
 		for _, d := range read(os.Args[2:]) {
@@ -107,6 +136,6 @@ func read(files []string) (out []spec.Definition) {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | check FILE... | try FILE... | version")
+	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | detect SITE... | check FILE... | try FILE... | version")
 	os.Exit(2)
 }

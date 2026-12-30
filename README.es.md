@@ -16,7 +16,7 @@
   <a href="https://pkg.go.dev/github.com/jvaldesbit/timbreai-engine"><img src="https://img.shields.io/badge/go-referencia-14224a?logo=go&logoColor=cfe3ff" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Apache--2.0-14224a" alt="License"></a>
   <img src="https://img.shields.io/badge/estado-alfa-dd3b28" alt="Estado: alfa">
-  <img src="https://img.shields.io/badge/protocols-Poppy%20%C2%B7%20MCP-cfe3ff?labelColor=14224a" alt="Poppy y MCP">
+  <img src="https://img.shields.io/badge/protocols-Poppy%20%C2%B7%20MCP%20%C2%B7%20OpenAPI-cfe3ff?labelColor=14224a" alt="Poppy, MCP y OpenAPI">
 </p>
 
 <p align="center">
@@ -118,14 +118,16 @@ func main() {
 
 Como el sitio puede responder `tracking`, recibe `track_shipment`. Nadie escribió esa herramienta para este sitio.
 
-## Servirlo a los agentes (Poppy y MCP)
+## Servirlo a los agentes (Poppy, MCP y OpenAPI)
 
 **Poppy** es como un agente personal te encuentra: busca `/.well-known/poppy.json` en tu dominio y ahí lee dónde
-están tus herramientas. **MCP** es como después las usa. El motor sirve los dos.
+están tus herramientas. **MCP** es como después las usa. **OpenAPI** da las mismas acciones por HTTP
+simple, para agentes que no hablan MCP. El motor sirve los tres.
 
 ```go
 import (
 	"github.com/jvaldesbit/timbreai-engine/mcp"
+	"github.com/jvaldesbit/timbreai-engine/openapi"
 	"github.com/jvaldesbit/timbreai-engine/poppy"
 )
 
@@ -137,6 +139,8 @@ doc, _ := poppy.New(poppy.Options{
 	APIs:   []poppy.API{poppy.MCP("https://acme.com/mcp", "")},
 })
 http.Handle(poppy.Path, poppy.Handler(doc))
+
+http.Handle("/v1/", http.StripPrefix("/v1", openapi.Handler(e, openapi.Options{Server: "https://acme.com/v1"})))
 ```
 
 Un agente al que le preguntan por `acme.com` lee el documento Poppy, se conecta a `/mcp` y recibe tres herramientas:
@@ -151,7 +155,22 @@ timbre check ./definitions/*.json          # ¿están bien escritas?
 timbre try   ./definitions/mi-sitio.json   # lee el sitio real y dice qué respondió
 timbre serve -dir ./definitions            # MCP en http://127.0.0.1:8080/mcp
 timbre serve -dir ./definitions -domain acme.com   # también el documento Poppy
+timbre detect www.alguna-tienda.com        # ¿con qué está hecha? ¿se puede leer tal cual?
 ```
+
+## Hacia dónde va
+
+**Cualquier sitio web, de cualquier industria, en cualquier país.** El motor dice con qué está hecho un sitio y lo lee
+cuando conoce el sistema:
+
+```sh
+$ timbre detect www.alguna-tienda.com
+www.alguna-tienda.com: Shopify [commerce]  (readable without a definition)
+```
+
+Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) y lee tres. Las
+plataformas, las industrias y los países crecen como datos, así que cada uno es un archivo JSON que alguien puede
+aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue y dónde se necesita ayuda.
 
 ## Qué trae
 
