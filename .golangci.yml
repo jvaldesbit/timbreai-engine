@@ -1,0 +1,20 @@
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - gosec
+    - bodyclose
+    - unconvert
+  exclusions:
+    presets: [std-error-handling]
+    rules:
+      - path: _test\.go
+        linters: [gosec, errcheck, bodyclose]
+      # The command reads the files its user names, and says their names back.
+      - path: ^cmd/
+        linters: [gosec]
+        text: "G304|G703|G706"
+
+formatters:
+  enable: [gofmt]

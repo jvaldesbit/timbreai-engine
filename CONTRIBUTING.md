@@ -27,6 +27,7 @@ You need Go 1.26 or later.
 git clone https://github.com/YOUR-USER/timbreai-engine
 cd timbreai-engine
 make check        # format, vet and tests: what CI runs
+make lint         # static analysis, as CI runs it
 ```
 
 Tests never touch the network, so they run anywhere.
