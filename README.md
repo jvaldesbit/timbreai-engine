@@ -16,7 +16,7 @@
   <a href="https://pkg.go.dev/github.com/jvaldesbit/timbreai-engine"><img src="https://img.shields.io/badge/go-reference-14224a?logo=go&logoColor=cfe3ff" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-14224a" alt="License"></a>
   <img src="https://img.shields.io/badge/status-alpha-dd3b28" alt="Status: alpha">
-  <img src="https://img.shields.io/badge/protocols-Poppy%20%C2%B7%20MCP%20%C2%B7%20OpenAPI-cfe3ff?labelColor=14224a" alt="Poppy, MCP and OpenAPI">
+  <img src="https://img.shields.io/badge/protocols-Poppy%20%C2%B7%20MCP%20%C2%B7%20OpenAPI%20%C2%B7%20UCP-cfe3ff?labelColor=14224a" alt="Poppy, MCP, OpenAPI and UCP">
 </p>
 
 <p align="center">
@@ -118,17 +118,19 @@ func main() {
 
 Because the site can answer `tracking`, it gets `track_shipment`. Nobody wrote that tool for this site.
 
-## Serve it to agents (Poppy, MCP and OpenAPI)
+## Serve it to agents (Poppy, MCP, OpenAPI and UCP)
 
 **Poppy** is how a personal agent finds you: it looks for `/.well-known/poppy.json` on your domain and learns where
 your tools are. **MCP** is how it then uses them. **OpenAPI** gives the same actions over plain HTTP, for
-agents that do not speak MCP. The engine serves the three.
+agents that do not speak MCP. **UCP** is how shopping agents ask what shops sell: search products and look them up. The engine
+serves the four.
 
 ```go
 import (
 	"github.com/jvaldesbit/timbreai-engine/mcp"
 	"github.com/jvaldesbit/timbreai-engine/openapi"
 	"github.com/jvaldesbit/timbreai-engine/poppy"
+	"github.com/jvaldesbit/timbreai-engine/ucp"
 )
 
 http.Handle("/mcp", mcp.Handler(e, mcp.Options{Version: "1.0.0"}))
@@ -141,10 +143,14 @@ doc, _ := poppy.New(poppy.Options{
 http.Handle(poppy.Path, poppy.Handler(doc))
 
 http.Handle("/v1/", http.StripPrefix("/v1", openapi.Handler(e, openapi.Options{Server: "https://acme.com/v1"})))
+
+shops, _ := ucp.New(e, ucp.Options{Endpoint: "https://acme.com/ucp"})
+shops.Mount(http.DefaultServeMux) // also /.well-known/ucp
 ```
 
 An agent that is asked about `acme.com` reads the Poppy document, connects to `/mcp` and gets three tools:
-`list_sites`, `explore_site` and `use_site_action`. It never has to open a page in a browser.
+`list_sites`, `explore_site` and `use_site_action`. It never has to open a page in a browser. UCP only searches and looks up: it sells nothing, and your
+program can [add its own checkout](docs/ucp.md#add-your-cart-or-your-checkout).
 
 Or without writing Go:
 
@@ -153,8 +159,9 @@ go install github.com/jvaldesbit/timbreai-engine/cmd/timbre@latest
 
 timbre check ./definitions/*.json          # are they well written?
 timbre try   ./definitions/my-site.json    # read the real site and say what answered
-timbre serve -dir ./definitions            # MCP at http://127.0.0.1:8080/mcp
+timbre serve -dir ./definitions            # MCP at http://127.0.0.1:8080/mcp, and UCP
 timbre serve -dir ./definitions -domain acme.com   # also the Poppy document
+timbre serve -shops your-shop.com          # shops without a definition, over UCP
 timbre serve -country MX -language es -timezone America/Mexico_City   # who asks, and from where
 timbre serve -cities nz.json -rules ./mine   # with your own cities, toolsets and platforms
 timbre detect www.some-shop.com            # what is it built with? can it be read as it is?
@@ -239,6 +246,7 @@ does not get around blocks or CAPTCHAs, and it will not be made to.
 - [Extending the engine](docs/extending.md)
 - [Words of each language](docs/words.md)
 - [What the engine says, and how to add a language](docs/messages.md)
+- [Shops for shopping agents (UCP)](docs/ucp.md)
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Contributing](CONTRIBUTING.md)

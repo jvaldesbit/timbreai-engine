@@ -4,6 +4,15 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- **`ucp`**, new: it serves the shops of an engine to shopping agents over the
+  [Universal Commerce Protocol](https://ucp.dev/2026-08-25/specification/overview/), version `2026-08-25`, with REST and MCP. It
+  searches products and looks them up, and sells nothing. `ucp.New` takes the shops of the engine, `ucp.NewFor` a catalog of yours, and
+  `Options.Capabilities` with `Options.Operations` put your cart or your checkout next to it. See [docs/ucp.md](docs/ucp.md).
+- `timbre serve` also serves it, and `-shops` adds shops without a definition.
+- `Engine.Learns` tells if an engine can use a shop without a definition. `spec.CatalogSite` has `Country` and `Currency`, as its definition
+  says them.
+- 34 new sentences, `ucp.*`, in the message files. A language of yours without them says them in the one of the engine or in English.
+
 ## 0.8.0 — 2026-12-30
 
 Pages are read in the encoding they come in, and sites are asked in theirs:

@@ -24,7 +24,8 @@ res, err := e.Use(ctx, "a.example", "track_shipment", input)
 ```
 
 The handlers of `mcp` and `openapi` take the language from the context of the request. They do not look at `Accept-Language`:
-which header to trust is up to your program, in a handler that goes before.
+which header to trust is up to your program, in a handler that goes before. [`ucp`](ucp.md) does look at it, because its protocol
+says so.
 
 What has no text in the language of the call is said in the one of the engine; then in English; and then in any that has it.
 `zh-Hant` also tries `zh`, and `pt-BR` tries `pt`.
@@ -93,7 +94,7 @@ is `{n}`:
 | `tool.confirm` | What to ask a person before something changes |
 | `search.` | What came of a search |
 | `shop.`, `estimate.` | Carts, stores and deliveries |
-| `mcp.`, `openapi.`, `poppy.` | How each way in describes itself |
+| `mcp.`, `openapi.`, `poppy.`, `ucp.` | How each way in describes itself |
 | `scan.` | What a [draft](scanning.md) guessed |
 | `example.site` | The domain that is shown as an example: put yours |
 

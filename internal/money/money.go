@@ -128,6 +128,23 @@ func (p Place) Minor(code string) int {
 	return 2
 }
 
+// Units turns an amount as the engine writes it, such as 12.99, into the minor units of its currency: 1299. It says no when
+// the currency is not known, or when the text is not one amount that is zero or more.
+func Units(amount, code string) (int64, bool) {
+	if !Known(code) {
+		return 0, false
+	}
+	v, err := strconv.ParseFloat(amount, 64)
+	if err != nil || !(v >= 0) { // also NaN
+		return 0, false
+	}
+	v = math.Round(v * math.Pow10(Place{}.Minor(code)))
+	if v > 1<<53-1 { // the largest whole number that every reader of JSON understands
+		return 0, false
+	}
+	return int64(v), true
+}
+
 // Round leaves an amount with that many decimals.
 func Round(v float64, digits int) float64 {
 	whole := math.Pow10(digits)

@@ -63,3 +63,16 @@ func TestPricesOfPagesNobodyDescribed(t *testing.T) {
 		}
 	}
 }
+
+func TestUnits(t *testing.T) {
+	for _, x := range []struct {
+		amount, code string
+		want         int64
+		ok           bool
+	}{{"12.99", "EUR", 1299, true}, {"19.9", "USD", 1990, true}, {"89900", "COP", 8990000, true}, {"1980", "JPY", 1980, true}, {"1.5", "KWD", 1500, true}, {"0", "EUR", 0, true}, {"1.005", "USD", 100, true},
+		{"12", "", 0, false}, {"12", "$", 0, false}, {"", "EUR", 0, false}, {"-1", "EUR", 0, false}, {"NaN", "EUR", 0, false}, {"1e300", "EUR", 0, false}, {"12,5", "EUR", 0, false}} {
+		if got, ok := Units(x.amount, x.code); got != x.want || ok != x.ok {
+			t.Errorf("%s %s: %d %v", x.amount, x.code, got, ok)
+		}
+	}
+}

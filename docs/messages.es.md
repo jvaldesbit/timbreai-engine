@@ -24,7 +24,7 @@ res, err := e.Use(ctx, "a.example", "track_shipment", input)
 ```
 
 `mcp` y `openapi` toman el idioma del contexto de la petición. No miran `Accept-Language`: en qué encabezado confiar lo decide tu
-programa, en un handler que vaya antes.
+programa, en un handler que vaya antes. [`ucp`](ucp.es.md) sí lo mira, porque su protocolo lo dice.
 
 Lo que no tiene texto en el idioma de la llamada se dice en el del motor; si no, en inglés; y si no, en cualquiera que lo tenga.
 `zh-Hant` también prueba `zh`, y `pt-BR` prueba `pt`.
@@ -92,7 +92,7 @@ Una frase que cuenta algo puede tener un texto por cada forma del plural de su i
 | `tool.confirm` | Qué preguntarle a una persona antes de que algo cambie |
 | `search.` | Qué salió de una búsqueda |
 | `shop.`, `estimate.` | Carritos, tiendas y entregas |
-| `mcp.`, `openapi.`, `poppy.` | Cómo se describe cada entrada |
+| `mcp.`, `openapi.`, `poppy.`, `ucp.` | Cómo se describe cada entrada |
 | `scan.` | Lo que supuso un [borrador](scanning.es.md) |
 | `example.site` | El dominio que se muestra de ejemplo: pon el tuyo |
 

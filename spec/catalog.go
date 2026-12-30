@@ -19,6 +19,9 @@ type CatalogSite struct {
 	Sells string `json:"sells"`
 	// General shops have a bit of everything, so they are asked when few others match.
 	General bool `json:"general"`
+	// Country and Currency are the ones its definition says. Empty when they are the ones of the engine.
+	Country  string `json:"country,omitempty"`
+	Currency string `json:"currency,omitempty"`
 	// Login is what a person saw on its page, for sites whose platform does not say.
 	Login []LoginMethod `json:"login"`
 

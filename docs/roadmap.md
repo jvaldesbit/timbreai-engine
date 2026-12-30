@@ -99,7 +99,8 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 - [x] MCP (0.1)
 - [x] Poppy discovery document (0.2)
 - [x] OpenAPI, plain HTTP (0.3)
-- [ ] UCP server for shopping agents: catalog search and lookup
+- [x] [UCP server](ucp.md) for shopping agents: catalog search and lookup, over REST and MCP
+- [ ] In UCP, the options of a product one by one, browsing by category without words, and older versions of the protocol
 - [ ] `llms.txt` and agent cards, where they help an agent find the engine
 
 ## Known limits today
