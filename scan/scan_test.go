@@ -18,6 +18,7 @@ import (
 
 	engine "github.com/jvaldesbit/timbreai-engine"
 	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/scan"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -284,6 +285,24 @@ func TestAnAddressInAnotherScript(t *testing.T) {
 	_, d, data := proposed(t, serve(t, map[string]string{at: page}), "https://mugs.example"+at, "browse_category", map[string]string{"category": "カップ"})
 	if got := d.Definition.Reads["goods"][0].Request.URL; got != "https://mugs.example/c/{category}" || len(data["items"].([]any)) != 2 {
 		t.Error(got, data)
+	}
+}
+
+func TestASearchInAnotherEncoding(t *testing.T) {
+	page := charset.Encode("shift_jis", `<html><head><meta charset="Shift_JIS"><title>カップ</title></head><table><tr><th>Product</th><th>Price</th></tr><tr><td>赤いカップ</td><td>900</td></tr><tr><td>青いカップ</td><td>800</td></tr></table>`)
+	at := "/find?s=" + charset.Query("shift_jis", "カップ")
+	s := serve(t, map[string]string{at: page})
+	pages := s.srv.Config.Handler
+	s.srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html") // or the test server says that it is UTF-8
+		pages.ServeHTTP(w, r)
+	})
+	_, d, data := proposed(t, s, "https://mugs.example"+at, "search_site", map[string]string{"query": "カップ"})
+	if got := d.Definition.Reads["found"][0].Request.URL; got != "https://mugs.example/find?s={escape(query, 'shift_jis')}" || rowsOf(t, data, "items", 2)[0]["title"] != "赤いカップ" {
+		t.Error(got, data)
+	}
+	if got := d.Definition.Tries["search_site"][0]["query"]; got != "カップ" {
+		t.Errorf("it would try %q", got)
 	}
 }
 

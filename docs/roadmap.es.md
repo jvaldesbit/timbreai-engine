@@ -114,8 +114,9 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
   `mapping.Register`.
 - **El paquete `browser`** espera un servicio de navegador aparte para todo lo que vaya más allá de las formas
   rápidas de aprender una tienda. Ese servicio aún no está publicado.
-- **Páginas que no están en UTF-8.** No se lee su codificación (Shift_JIS, windows-1251, windows-1252…), así que se pierden sus
-  letras fuera de ASCII, y las búsquedas siempre se envían en UTF-8.
+- **Las páginas que no están en UTF-8** se leen, y se buscan, en la codificación que declaran. Una que no declara ninguna y no está
+  en UTF-8 se lee como windows-1252, así que no se entiende una en japonés o en ruso que no diga nada. En los enlaces de una
+  página en otra codificación, las letras sin escapar después del `?` se toman como UTF-8.
 - **Palabras pegadas.** En árabe y hebreo el artículo y algunas preposiciones son parte de la palabra: `قاهرة` no encuentra
   `القاهرة`. Tampoco `Muenchen` encuentra `München`.
 - **Siete idiomas.** En una página en otro, el motor no sabe qué campos de un formulario piden datos personales, ni qué botón

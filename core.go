@@ -200,7 +200,7 @@ func (g *Core) askFor(ctx context.Context, r fetch.Request, keep time.Duration) 
 	case res.Status != 200 && res.Status != 206 || res.Truncated:
 		return nil, spec.ErrActionFailed
 	}
-	if len(res.Body) <= fetch.MaxBody {
+	if len(res.Received()) <= fetch.MaxBody {
 		g.put(key, res.Body, keep)
 	}
 	return res.Body, nil

@@ -16,6 +16,7 @@ import (
 	"golang.org/x/net/publicsuffix"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -29,21 +30,21 @@ var (
 )
 
 func with(s Step, word string) (fetch.Request, error) {
-	u := strings.ReplaceAll(s.URL, mark, url.QueryEscape(word))
+	u := strings.ReplaceAll(s.URL, mark, charset.Query(s.Charset, word))
 	if path, query, ok := strings.Cut(s.URL, "?"); ok || strings.Contains(path, mark) {
-		u = strings.ReplaceAll(path, mark, url.PathEscape(word))
+		u = strings.ReplaceAll(path, mark, charset.Path(s.Charset, word))
 		if ok {
-			u += "?" + strings.ReplaceAll(query, mark, url.QueryEscape(word))
+			u += "?" + strings.ReplaceAll(query, mark, charset.Query(s.Charset, word))
 		}
 	}
 	body := s.Body
 	if strings.Contains(body, mark) {
-		in := url.QueryEscape(word)
+		in := charset.Query(s.Charset, word)
 		if t := strings.TrimSpace(body); strings.HasPrefix(t, "{") || strings.HasPrefix(t, "[") {
 			raw, _ := json.Marshal(word)
 			in = string(raw[1 : len(raw)-1])
 			if strings.Contains(body, "="+mark) || strings.Contains(body, mark+"&") { // a query string inside JSON
-				in = url.QueryEscape(word)
+				in = charset.Query(s.Charset, word)
 			}
 		}
 		body = strings.ReplaceAll(body, mark, in)

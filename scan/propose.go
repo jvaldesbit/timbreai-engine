@@ -14,6 +14,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	script "github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/mapping"
@@ -271,6 +272,10 @@ func (p *Page) place(words *spec.Vocabulary, h Hint, x *proposal, read *spec.Rea
 				continue
 			}
 			query[i] = k + "={escape(" + h.Given + ")}"
+			if p.charset != "" { // the address of a page in another encoding has its words in it
+				value = charset.Decode(p.charset, value)
+				query[i] = k + "={escape(" + h.Given + ", " + quote(p.charset) + ")}"
+			}
 			read.Request.URL = whole(path, query)
 			x.tries[h.Tool] = []map[string]string{{h.Given: value}}
 			x.guesses = append(x.guesses, fmt.Sprintf("%s: the address takes the words to search in %q", h.Read, k))

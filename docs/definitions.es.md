@@ -83,6 +83,9 @@ lo fija su archivo de herramientas.
   `money(x.price, x.currency)` escribe el código de una moneda que no es la de ese país.
   Lo que escribe el sitio sigue su propio país y su moneda. Mira [Precios](#precios).
   Agrega las tuyas con `mapping.Register`.
+- **Sitios que no están en UTF-8.** Sus páginas llegan ya leídas, sea cual sea su codificación. Si su dirección recibe las
+  palabras en ella, dilo en `escape`: `https://site.example/find?q={escape(query, 'shift_jis')}`. `timbre scan` lo escribe así
+  cuando la página declara una. Si no lo dices, las palabras van en UTF-8.
 - **Textos en cualquier escritura.** `fold` escribe un texto como la gente lo busca: en minúsculas, sin tildes, `ł` como `l`,
   `ß` como `ss`, los dígitos de cualquier escritura como 0-9. Conserva las marcas que hacen otra letra: `が` no es `か`. `slug`
   conserva las letras de toda escritura (`大阪 店舗` es `大阪-店舗`), y `key` sigue aceptando solo `a-z`, `0-9` y `-`. `mentions` busca

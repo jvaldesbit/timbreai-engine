@@ -26,7 +26,7 @@ const (
 	keep       = 10 * time.Minute
 )
 
-// World is all the engine can reach.
+// World is all the engine can reach. What it gives is in UTF-8: see fetch.Text.
 type World interface {
 	Ask(ctx context.Context, r Request) ([]byte, error)
 	Watch(ctx context.Context, w spec.PageWatch, keep time.Duration) ([]spec.PageAnswer, error)

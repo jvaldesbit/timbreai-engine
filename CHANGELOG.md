@@ -4,6 +4,23 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+Pages are read in the encoding they come in, and sites are asked in theirs:
+
+- `fetch`: `Response.Body` is in UTF-8 when it is text: Shift_JIS, EUC-KR, GBK, windows-1251 and the other encodings of browsers.
+  It believes, as they do, the byte order mark, then the header `Content-Type`, then the page (`<meta>` or its XML declaration).
+  When nothing tells, what reads as UTF-8 stays so and the rest is windows-1252. `Response.Raw` and `Response.Received` have
+  what arrived, and `Response.Charset` the encoding that the answer declares. `Client.Max` still counts what arrives, so `Body`
+  can be longer. `fetch.Text` does the same for an answer that did not come from a `Client`.
+- What is not text, and pages in UTF-8 that do not say otherwise, keep their bytes. JSON that is good UTF-8 stays so whatever its
+  header says. A byte order mark is taken out: JSON that began with one could not be read.
+- **A page in UTF-8 whose header or `<meta>` says it is in another encoding is now read as it says**, as in a browser, where
+  people see it wrong too. Before, it was read as UTF-8.
+- `browser`: the recipe of a search learns the encoding of the site, in `spec.Step.Charset`: the `accept-charset` of its form, or
+  the one that its page declares. Empty is UTF-8, so the recipes you have stay as they are. If your browser service is
+  another program, update both: an old one leaves the field out.
+- `escape(query, 'shift_jis')` writes words for a site that reads its addresses in another encoding, and `scan` proposes it when
+  the page declares one. `escape(query)` is still in UTF-8.
+
 ## 0.7.0 — 2026-12-30
 
 Every price has a currency, and every site its own way of writing numbers:

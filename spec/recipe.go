@@ -11,6 +11,7 @@ import (
 	"golang.org/x/net/publicsuffix"
 	"golang.org/x/text/language"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/internal/money"
 )
 
@@ -23,6 +24,8 @@ type Step struct {
 	URL     string            `json:"url"`
 	Headers map[string]string `json:"headers,omitempty"`
 	Body    string            `json:"body,omitempty"`
+	// Charset is the encoding in which the site expects the words, such as shift_jis. Without it, UTF-8.
+	Charset string `json:"charset,omitempty"`
 }
 
 // Recipe is how a site answers a search: data learned by watching it, never code. Before opens an
@@ -87,6 +90,9 @@ func (r Recipe) Check(site string) error {
 		u, err := url.Parse(strings.ReplaceAll(s.URL, QueryMark, "x"))
 		if err != nil || u.Scheme != "https" || u.User != nil || s.Method != "GET" && s.Method != "POST" || len(s.URL) > 8000 || len(s.Body) > 64<<10 || len(s.Headers) > 40 {
 			return errors.New("malformed step")
+		}
+		if s.Charset != "" && charset.Name(s.Charset) == "" {
+			return fmt.Errorf("charset: there is no %q to write words in", s.Charset)
 		}
 		host := strings.ToLower(u.Hostname())
 		if strings.Contains(strings.SplitN(strings.TrimPrefix(s.URL, "https://"), "/", 2)[0], "{") {
