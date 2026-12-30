@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.8.0 — 2026-12-30
+
 Pages are read in the encoding they come in, and sites are asked in theirs:
 
 - `fetch`: `Response.Body` is in UTF-8 when it is text: Shift_JIS, EUC-KR, GBK, windows-1251 and the other encodings of browsers.
