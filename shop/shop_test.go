@@ -164,3 +164,28 @@ func TestFindAndHost(t *testing.T) {
 		t.Error("it took the answer of another site", err)
 	}
 }
+
+// Three times 1.10 is 3.3, in the currency that the product says.
+func TestTotalsHaveTheDecimalsOfTheirCurrency(t *testing.T) {
+	for _, x := range []struct{ price, currency, country, want string }{
+		{"1.10", "EUR", "DE", "3.3"}, {"1.10", "", "US", "3.3"}, {"0.335", "KWD", "US", "1.005"}, {"0.335", "", "KW", "1.005"}, {"1980", "JPY", "JP", "5940"}, {"82000", "COP", "CO", "246000"}, {"14.90", "BRL", "BR", "44.7"},
+	} {
+		s := shop.Shop{Fetch: shops{}, Settings: spec.Settings{Country: x.country}, Product: func(context.Context, spec.Recipe, string) (spec.Product, error) {
+			return spec.Product{Name: "Cup", Currency: x.currency, Variants: []spec.Variant{{ID: "1", Price: x.price, Available: true}}}, nil
+		}}
+		cart, err := s.Cart(t.Context(), onShopify, []spec.CartItem{{URL: "https://shopify.example/cup", Quantity: 1}, {URL: "https://shopify.example/cup", Quantity: 1}, {URL: "https://shopify.example/cup", Quantity: 1}})
+		if err != nil || cart.Total != x.want || cart.Currency != x.currency {
+			t.Errorf("%v: %+v %v", x, cart, err)
+		}
+	}
+}
+
+// The recipe of a shop can say its sales channel.
+func TestSalesChannel(t *testing.T) {
+	r := onVTEX
+	r.Channel = "3"
+	cart, err := open(shops{}).Cart(t.Context(), r, items("vtex.example", "table"))
+	if err != nil || !strings.Contains(cart.URL, "&sc=3&") {
+		t.Error(cart, err)
+	}
+}

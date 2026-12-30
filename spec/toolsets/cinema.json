@@ -691,7 +691,7 @@
           "label": "Time",
           "type": "text",
           "required": false,
-          "description": "As get_showtimes returns it, such as 7:30 PM. Needed when there are several shows",
+          "description": "As get_showtimes returns it, such as 7:30 PM or 19:30. Needed when there are several shows",
           "options": []
         },
         {
@@ -894,11 +894,11 @@
             "time": "show.clock",
             "format": "show.format ?? ''",
             "room": "show.room ?? ''",
-            "currency": "'COP'",
+            "currency": "site.currency",
             "tickets": "asked.tickets",
             "free_seats": "show.free",
-            "options": "map(options, {{seat: .seat, unit_price: plain(.unit), fee: .fee == nil ? '' : plain(.fee), total: plain(.unit * asked.tickets + (.fee ?? 0))}})",
-            "rates": "len(cards) == 0 ? nil : map(cards, {{name: .seat, format: '', price: plain(.unit)}})",
+            "options": "map(options, {{seat: .seat, unit_price: plain(.unit, site.currency), fee: .fee == nil ? '' : plain(.fee, site.currency), total: plain(.unit * asked.tickets + (.fee ?? 0), site.currency)}})",
+            "rates": "len(cards) == 0 ? nil : map(cards, {{name: .seat, format: '', price: plain(.unit, site.currency)}})",
             "source_url": "all[0].source_url",
             "purchase_url": "all[0].buy_url ?? show.url ?? movie.url"
           }
@@ -963,9 +963,9 @@
           "return": {
             "movie": "movie.title",
             "theater": "near[0].name",
-            "currency": "'COP'",
+            "currency": "site.currency",
             "tickets": "asked.tickets",
-            "rates": "map(take(rates, 60), {{name: .name, format: .format, price: plain(.price)}})",
+            "rates": "map(take(rates, 60), {{name: .name, format: .format, price: plain(.price, site.currency)}})",
             "source_url": "all[0].source_url",
             "purchase_url": "movie.url"
           }
@@ -989,7 +989,7 @@
             "movie": "El título, o la dirección que devuelve «Ver la cartelera»",
             "theater": "Parte del nombre, como Unicentro. Es opcional",
             "date": "Como 2026-12-31. Es opcional: sin ella, hoy o el siguiente día con funciones",
-            "time": "Como la muestra «Ver horarios de una película», por ejemplo 7:30 PM. Hace falta si hay varias funciones",
+            "time": "Como la muestra «Ver horarios de una película», por ejemplo 7:30 PM o 19:30. Hace falta si hay varias funciones",
             "format": "Por ejemplo, 3D o subtitulada. Es opcional",
             "seat": "Como la llama el cine, por ejemplo General. Sin él, todas",
             "tickets": "Entre 1 y 10. Sin él, 1"
@@ -1018,7 +1018,7 @@
             "movie": "Its title, or the address that “See what is on” returns",
             "theater": "Part of its name, such as Unicentro. Optional",
             "date": "As 2026-12-31. Optional: without it, today or the next day with shows",
-            "time": "As “See the showtimes of a movie” shows it, such as 7:30 PM. Needed when there are several shows",
+            "time": "As “See the showtimes of a movie” shows it, such as 7:30 PM or 19:30. Needed when there are several shows",
             "format": "Such as 3D or subtitulada. Optional",
             "seat": "As the cinema calls it, such as General. All of them without it",
             "tickets": "Between 1 and 10. 1 without it"
@@ -1090,7 +1090,7 @@
           "label": "Time",
           "type": "text",
           "required": false,
-          "description": "As get_showtimes returns it, such as 7:30 PM. Needed when there are several shows",
+          "description": "As get_showtimes returns it, such as 7:30 PM or 19:30. Needed when there are several shows",
           "options": []
         },
         {
@@ -1391,8 +1391,8 @@
             "back_row": "len(free) == 0 || front == '' || front == back ? nil : back",
             "chosen": "len(free) == 0 || len(chosen) == 0 ? nil : chosen",
             "suggested": "len(free) == 0 || all_free || len(suggested) == 0 ? nil : suggested",
-            "prices": "len(kinds ?? []) == 0 ? nil : map(kinds, {{kind: .kind, rate: .rate ?? '', price: plain(.price), discounted: .discounted == nil ? '' : plain(.discounted)}})",
-            "currency": "len(kinds ?? []) == 0 ? nil : 'COP'"
+            "prices": "len(kinds ?? []) == 0 ? nil : map(kinds, {{kind: .kind, rate: .rate ?? '', price: plain(.price, site.currency), discounted: .discounted == nil ? '' : plain(.discounted, site.currency)}})",
+            "currency": "len(kinds ?? []) == 0 ? nil : site.currency"
           }
         }
       ],
@@ -1414,7 +1414,7 @@
             "movie": "El título, o la dirección que devuelve «Ver la cartelera»",
             "theater": "Parte del nombre, como Unicentro. Es opcional",
             "date": "Como 2026-12-31. Es opcional: sin ella, hoy o el siguiente día con funciones",
-            "time": "Como la muestra «Ver horarios de una película», por ejemplo 7:30 PM. Hace falta si hay varias funciones",
+            "time": "Como la muestra «Ver horarios de una película», por ejemplo 7:30 PM o 19:30. Hace falta si hay varias funciones",
             "format": "Por ejemplo, 3D o subtitulada. Es opcional",
             "tickets": "Entre 1 y 10. Sin él, 1",
             "seats": "Por ejemplo, F10, F11. Es opcional"
@@ -1447,7 +1447,7 @@
             "movie": "Its title, or the address that “See what is on” returns",
             "theater": "Part of its name, such as Unicentro. Optional",
             "date": "As 2026-12-31. Optional: without it, today or the next day with shows",
-            "time": "As “See the showtimes of a movie” shows it, such as 7:30 PM. Needed when there are several shows",
+            "time": "As “See the showtimes of a movie” shows it, such as 7:30 PM or 19:30. Needed when there are several shows",
             "format": "Such as 3D or subtitulada. Optional",
             "tickets": "Between 1 and 10. 1 without it",
             "seats": "Such as F10, F11. Optional"

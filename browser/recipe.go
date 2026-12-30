@@ -3,6 +3,7 @@
 package browser
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -80,7 +81,7 @@ func (l Learner) ask(ctx context.Context, r spec.Recipe, word string) ([]spec.Re
 	if res.Status != 200 {
 		return nil, res, fmt.Errorf("%w: HTTP %d", errStatus, res.Status)
 	}
-	list := items(linksOf(r, res.URL), res.Body, l.country())
+	list := items(linksOf(r, res.URL), res.Body, cmp.Or(r.Country, l.country()))
 	if len(list) == 0 {
 		return nil, res, errEmpty
 	}

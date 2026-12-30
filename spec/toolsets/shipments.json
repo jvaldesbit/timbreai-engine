@@ -613,7 +613,7 @@
             }
           ],
           "return": {
-            "options": "map(rates, {{name: .name, price: plain(.price), currency: 'COP', days: num(.days), billed_weight: num(.billed)}})",
+            "options": "map(rates, {{name: .name, price: plain(.price, site.currency), currency: site.currency, days: num(.days), billed_weight: num(.billed)}})",
             "quote_url": "first(rates).page_url"
           }
         }

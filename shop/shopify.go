@@ -43,5 +43,5 @@ func (s shopify) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolR
 		}
 		at = "/cart/" + strings.Join(items, ",") + "?storefront=true"
 	}
-	return cartAnswer(s.At(at), found, missing, ""), nil
+	return s.cartAnswer(s.At(at), found, missing, ""), nil
 }

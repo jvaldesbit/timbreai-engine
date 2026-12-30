@@ -23,6 +23,8 @@ A site is offered only the tools whose reads it can answer: if it defines `seats
 |---|---|
 | `site`, `name`, `category` | Bare domain (no `www`), name, and one of the categories of the engine, which are `spec.CatalogCategories` unless its [settings](extending.md#settings) say others. Required |
 | `address`, `also` | Host that opens, when it is not the bare domain; other domains people type for this site |
+| `country`, `currency` | The country whose way of writing numbers the site follows (`US`), and the currency of its prices (`USD`). Without them, the ones of the engine; with only `country`, the currency of that country |
+| `channel` | The sales channel to buy in, for a shop that has several. On VTEX it is `1` without it, and it goes in the cart |
 | `hidden` | `true` keeps it out of lists without removing it |
 | `example` | A search that gives results. Required for a shop; absent when the site has reads or procedures |
 | `sells`, `general` | Words for what it sells; `true` when it sells a bit of everything |
@@ -76,15 +78,30 @@ is set by its toolset.
   a missing value means no link, and no value can change where the request goes.
 - The engine's own functions are in [`mapping/functions.go`](../mapping/functions.go): texts (`texts`, `slug`,
   `before`, `after`, `mentions`, `singular`, `escape`), dates and hours (`day`, `hour`, `msday`, `nearday`), safety
-  filters (`key`, `uuid`, `positive`, `phone`), pages (`cells`, `foundAll`) and numbers (`num`, `money`, `amount`).
-  `day`, `hour`, `money` and `amount` follow the zone and the country of the engine. `money(x.price, x.currency)` writes the
-  code of a currency that is not the one of that country.
+  filters (`key`, `uuid`, `positive`, `phone`), pages (`cells`, `foundAll`) and numbers (`num`, `amount`, `plain`, `minor`, `currency`, `money`).
+  What people read follows the zone and the country of the engine: `day`, `hour`, `ampm` (`7:30 PM` or `19:30`) and `money`.
+  `money(x.price, x.currency)` writes the code of a currency that is not the one of that country.
+  What the site writes follows its own country and currency. See [Prices](#prices).
   Add yours with `mapping.Register`.
 - **Texts in any script.** `fold` writes a text as people search it: lower case, without accents, `ł` as `l`, `ß` as `ss`,
   the digits of any script as 0-9. It keeps the marks that make another letter: `が` is not `か`. `slug` keeps the letters of
   every script (`大阪 店舗` is `大阪-店舗`), and `key` still takes only `a-z`, `0-9` and `-`. `mentions` looks for words that start like
   the ones asked for. In Chinese, Japanese, Korean, Thai, Lao, Khmer and Burmese it takes them anywhere in the text, so it
   can find a word inside a longer one. In a pattern, `\w` and `\b` only know Latin letters: write `\p{L}`.
+
+### Prices
+
+A site that is not written as in the country of the engine says so: `"country": "US"`, or `"currency": "USD"`, or both.
+
+| Function | What it gives |
+|---|---|
+| `amount('1.234,50 €')` | The number: `1234.5`. It takes a sign, a code or a common word before or after (`US$ 5`, `Rs. 1,234`, `1,980円`), and nothing for a text that says something else. The country of the site only decides when the figure can be read in two ways, like `1.500` |
+| `plain(x.price)`, `plain(x.price, x.currency)` | The price as a text without marks, with the decimals of its currency: `12.99` in euros, `46000` in Colombian pesos, `1.125` in Kuwaiti dinars |
+| `minor(x.cents, x.currency)` | The amount of a system that counts in the minor unit of ISO 4217: `1299` euro cents are `12.99`, and `1980` yens are `1980` |
+| `currency()` | The code of the currency of the site, for a field that nothing on the page says. In the steps of a toolset it is `site.currency` |
+
+Hours are read as people write them in many places, in `clock`, in `ampm` and in what people ask for: `7:30 PM`, `19:30`,
+`19h30`, `19.30`, `19:30 Uhr`.
 
 ## A toolset
 

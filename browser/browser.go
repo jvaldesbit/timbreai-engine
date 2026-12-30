@@ -50,7 +50,7 @@ func (l Learner) open(ctx context.Context, path string, more []chromedp.ExecAllo
 	opts := append(chromedp.DefaultExecAllocatorOptions[:], chromedp.ProxyServer("http://"+ln.Addr().String()),
 		chromedp.Flag("proxy-bypass-list", "<-loopback>"), chromedp.Flag("disable-quic", true),
 		chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"),
-		chromedp.WindowSize(1280, 900), chromedp.Flag("lang", who.Locale()), chromedp.Flag("accept-lang", who.Locale()+","+who.Language))
+		chromedp.WindowSize(1280, 900), chromedp.Flag("lang", who.Locale()), chromedp.Flag("accept-lang", who.AcceptLanguage()))
 	if path != "" {
 		opts = append(opts, chromedp.ExecPath(path))
 	}

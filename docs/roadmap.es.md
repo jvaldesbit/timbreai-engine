@@ -76,7 +76,7 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 
 - [x] Ajustes por motor y no variables de paquete: país, idioma, zona horaria, identidad del agente
 - [x] Categorías y ciudades como configuración, no como listas fijas
-- [ ] Precios con su moneda, y números escritos como los escribe cada país
+- [x] Precios con su moneda, y números y horas leídos y escritos como en cada país
 - [x] Buscar, comparar y escribir direcciones con textos en cualquier escritura
 - [ ] Direcciones y teléfonos por país
 - [ ] Las palabras que prueba el aprendiz de tiendas, en más idiomas que el español
@@ -100,8 +100,13 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 
 ## Límites conocidos hoy
 
-- **Algunas herramientas hablan de Colombia.** `cinema`, `shipments`, `trips`, `wholesale` y `workshops` responden precios en
-  COP y nombran sus ciudades en los textos o en las opciones. Para otro país, pasa las tuyas con `engine.WithRules`.
+- **Algunas herramientas hablan de Colombia.** `cinema`, `shipments`, `trips`, `wholesale` y `workshops` nombran sus
+  ciudades en los textos o en las opciones. Para otro país, pasa las tuyas con `engine.WithRules`.
+- **Una moneda puede ser una suposición.** VTEX no la dice en sus productos: es la de la definición o la de la receta, y si no,
+  la del país del motor, hasta que un carrito le pregunta a la tienda. Las otras plataformas dicen la suya. Un `$` solo en una
+  página deja la moneda vacía.
+- **El canal de ventas de VTEX va en el carrito y en sus precios.** La búsqueda, los productos y el
+  estimado de entrega son los del canal principal.
 - **Ciudades solo de Colombia.** En otro país, `find_stores` y `estimate_delivery` necesitan las de `Settings.Cities`. El
   campo `bogota` de una definición también viene de ahí.
 - **Todavía de todo el programa:** `spec.Words`, los mensajes de los errores, `browser.ProductPages` y las funciones de

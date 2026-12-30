@@ -2,11 +2,16 @@ package spec
 
 import (
 	"errors"
+	"fmt"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 
 	"golang.org/x/net/publicsuffix"
+	"golang.org/x/text/language"
+
+	"github.com/jvaldesbit/timbreai-engine/internal/money"
 )
 
 // QueryMark stands in a recipe for what the person searches.
@@ -29,6 +34,26 @@ type Recipe struct {
 	Probe  string `json:"probe"` // a word known to have results: tells "nothing found" from "the site changed"
 	// Platform is the name of the file that reads the site, when the address of its search is too common to tell.
 	Platform string `json:"platform,omitempty"`
+	// Country, Currency and Channel are the ones of a Definition, for a shop that has none or whose definition does not say.
+	Country  string `json:"country,omitempty"`
+	Currency string `json:"currency,omitempty"`
+	Channel  string `json:"channel,omitempty"`
+}
+
+var plainChannel = regexp.MustCompile(`^[A-Za-z0-9_-]{0,40}$`)
+
+// CheckPlace tells what is wrong with the country, the currency and the sales channel of a site. Any can be empty.
+func CheckPlace(country, code, channel string) error {
+	if r, err := language.ParseRegion(country); country != "" && (err != nil || len(country) != 2 || country != strings.ToUpper(country) || !r.IsCountry()) {
+		return fmt.Errorf("country: %q is not the two letters of a country, such as MX", country)
+	}
+	if code != "" && !money.Known(code) {
+		return fmt.Errorf("currency: %q is not the three letters of a currency, such as MXN", code)
+	}
+	if !plainChannel.MatchString(channel) {
+		return errors.New("channel: up to 40 letters and digits")
+	}
+	return nil
 }
 
 // Companies that run the search box of other people's sites. Any other host is refused, so a page
@@ -54,6 +79,9 @@ func sibling(site, host string) bool {
 func (r Recipe) Check(site string) error {
 	if len(r.Before) > 4 || r.Probe == "" || !strings.Contains(r.Search.URL+r.Search.Body, QueryMark) {
 		return errors.New("incomplete recipe")
+	}
+	if err := CheckPlace(r.Country, r.Currency, r.Channel); err != nil {
+		return err
 	}
 	for _, s := range append(slices.Clone(r.Before), r.Search) {
 		u, err := url.Parse(strings.ReplaceAll(s.URL, QueryMark, "x"))

@@ -11,6 +11,8 @@ type (
 		Lines   []CartLine    `json:"lines"`
 		Missing []MissingLine `json:"missing"`
 		Total   string        `json:"total"`
+		// Currency is the one of the total and of every price. It is empty when the shop does not tell.
+		Currency string `json:"currency"`
 	}
 	CartLine struct {
 		URL       string `json:"url"`

@@ -1,0 +1,23 @@
+{
+  "minor": {
+    "BIF": 0, "CLP": 0, "DJF": 0, "GNF": 0, "ISK": 0, "JPY": 0, "KMF": 0, "KRW": 0, "PYG": 0, "RWF": 0, "UGX": 0,
+    "UYI": 0, "VND": 0, "VUV": 0, "XAF": 0, "XOF": 0, "XPF": 0,
+    "BHD": 3, "IQD": 3, "JOD": 3, "KWD": 3, "LYD": 3, "OMR": 3, "TND": 3,
+    "CLF": 4, "UYW": 4
+  },
+  "words": {
+    "$": "", "£": "", "¥": "", "￥": "", "€": "EUR", "₹": "INR", "₺": "TRY", "₩": "KRW", "₫": "VND", "₪": "ILS", "₴": "UAH",
+    "₦": "NGN", "₱": "PHP", "₽": "RUB", "฿": "THB", "₲": "PYG", "₡": "CRC", "₸": "KZT", "₵": "GHS", "₾": "GEL", "₼": "AZN",
+    "US$": "USD", "U$S": "USD", "R$": "BRL", "A$": "AUD", "AU$": "AUD", "CA$": "CAD", "NZ$": "NZD", "HK$": "HKD",
+    "NT$": "TWD", "S$": "SGD", "MX$": "MXN", "RD$": "DOP", "JP¥": "JPY", "CN¥": "CNY",
+    "Bs": "", "C$": "", "Ch$": "CLP", "S/": "PEN", "S/.": "PEN", "soles": "PEN", "reais": "BRL",
+    "pesos": "", "Pesos": "", "peso": "", "dollars": "", "dollar": "", "dólares": "", "pounds": "",
+    "euro": "EUR", "euros": "EUR", "Euro": "EUR", "Euros": "EUR",
+    "kr": "", "Kr": "", "Fr": "", "SFr": "CHF", "zł": "PLN", "zl": "PLN", "Kč": "CZK", "Ft": "HUF", "lei": "", "Lei": "", "лв": "BGN",
+    "руб": "RUB", "грн": "UAH", "дин": "", "din": "", "TL": "TRY",
+    "Rs": "", "Rp": "IDR", "RM": "MYR", "Php": "PHP", "đ": "VND", "Tk": "BDT",
+    "円": "JPY", "圓": "", "元": "", "원": "KRW", "บาท": "THB", "yen": "JPY", "won": "KRW", "yuan": "CNY",
+    "KD": "KWD", "Dhs": "AED", "Dh": "", "DH": "", "KSh": "KES", "Ksh": "KES", "TSh": "TZS",
+    "د.ك": "KWD", "ر.س": "SAR", "د.إ": "AED", "ر.ق": "QAR", "د.ب": "BHD", "ر.ع": "OMR", "ج.م": "EGP", "د.ت": "TND"
+  }
+}

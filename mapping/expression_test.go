@@ -42,12 +42,13 @@ func TestExpressions(t *testing.T) {
 }
 
 func TestWhatPeopleWrite(t *testing.T) {
-	for s, want := range map[string]int{"7:30 PM": 1170, "19:30": 1170, "7 p. m.": 1140, "12:05 AM": 5, "12:00 p.m.": 720} {
+	for s, want := range map[string]int{"7:30 PM": 1170, "19:30": 1170, "7 p. m.": 1140, "12:05 AM": 5, "12:00 p.m.": 720,
+		"19h30": 1170, "19 h 30": 1170, "19h": 1140, "19.30": 1170, "19:30 Uhr": 1170, "19 Uhr": 1140, "19:30:00": 1170, "kl. 19.30": 1170, "19:30 hs": 1170, "7.30pm": 1170, "19時30分": 1170, "午後7時30分": 1170, "오후 7:30": 1170} {
 		if n, ok := Minutes(s); !ok || n != want {
 			t.Error(s, n, ok)
 		}
 	}
-	for _, s := range []string{"", "tonight", "25:00", "13 PM", "7:99"} {
+	for _, s := range []string{"", "tonight", "25:00", "13 PM", "7:99", "19.5", "1930", "AM 7 PM", "19:30 or later"} {
 		if _, ok := Minutes(s); ok {
 			t.Error("took", s)
 		}

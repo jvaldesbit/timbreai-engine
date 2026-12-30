@@ -212,7 +212,7 @@ e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New(""
 
 | Field | What it is | Without it |
 |---|---|---|
-| `Country` | Two letters. What shops are told, and how `money` and `amount` write and read numbers | `spec.Country`: `US` |
+| `Country` | Two letters. What shops are told, how `money` and `hour` write, and how the prices of a site are read when its definition does not say its `country` | `spec.Country`: `US` |
 | `Language` | Without the country: `es`. What sites are asked for | `spec.Language`: `en` |
 | `Zone` | Where a day begins and ends: `today`, `day` and `hour` | UTC |
 | `UserAgent` | How you name yourself to sites | the name of the HTTP client: `fetch.UserAgent` |
@@ -225,6 +225,9 @@ gives the ones it has. A `Core` takes them in its shops: `engine.NewCore(shop.Sh
 
 A learner visits sites on its own, so give it the same settings with `With`. They do not reach the browser service, which is
 another program: there, use `browser.Learner{…}.With(who)`.
+
+A shop without a definition can say where it is in its recipe: `spec.Recipe` has `Country`, `Currency` and `Channel`. The ones
+of its definition go first.
 
 What an expression of yours says about days or amounts depends on the engine too: compile it with `Tools.Compile` and
 `Tools.CompileBody`. The functions `mapping.Compile` and `mapping.CompileBody` use the default settings.

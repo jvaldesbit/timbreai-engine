@@ -87,7 +87,7 @@ func TestEnginesDoNotShareTheirSettings(t *testing.T) {
 		{settings: spec.Settings{Country: "CO", Language: "es", Zone: time.FixedZone("west", -5*3600), UserAgent: "one/1", AgentProfile: "https://one.example/ucp", Categories: []string{"plants"}},
 			tool: "read_one", category: "plants", other: "minerals", day: "2026-02-28", hour: "10:30 PM", written: "$ 1.234.567", today: "2026-06-30", by: "es-CO,es", cost: 1234, cities: []string{"bogota"}},
 		{settings: spec.Settings{Country: "gb", Language: "en", UserAgent: "two/2", AgentProfile: "https://two.example/ucp", Categories: []string{"minerals"}, Cities: []spec.City{{Key: "leeds", Name: "Leeds", Code: "LS1"}}},
-			tool: "read_two", category: "minerals", other: "plants", day: "2026-03-01", hour: "3:30 AM", written: "£ 1,234,567", today: "2026-07-01", by: "en-GB,en", cost: 1.234, cities: []string{"leeds"}},
+			tool: "read_two", category: "minerals", other: "plants", day: "2026-03-01", hour: "03:30", written: "£ 1,234,567", today: "2026-07-01", by: "en-GB,en", cost: 1.234, cities: []string{"leeds"}},
 	}
 	cores := make([]*engine.Core, len(both))
 	engines := make([]*engine.Engine, len(both))

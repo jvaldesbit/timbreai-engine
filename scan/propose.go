@@ -14,6 +14,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	script "github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/mapping"
 	"github.com/jvaldesbit/timbreai-engine/spec"
@@ -107,11 +108,7 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 	if err != nil {
 		return nil, err
 	}
-	money, err := moneyOf(settings, tools)
-	if err != nil {
-		return nil, err
-	}
-	w := writer{p, money}
+	w := writer{p, money.Of(settings.Country, "")}
 	draft := &Draft{Definition: p.listing(settings.Categories)}
 	failed := ErrNothing
 	kinds := map[string]bool{}

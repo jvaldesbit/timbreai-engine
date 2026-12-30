@@ -23,8 +23,9 @@ func (w world) Ask(ctx context.Context, r mapping.Request) ([]byte, error) {
 		return nil, spec.ErrActionFailed // the engine only reads what is public: it has no permission of anybody
 	}
 	q := getJSON(r.URL)
+	q.Headers["Accept-Language"] = w.g.settings.AcceptLanguage()
 	if r.Page {
-		q.Headers = map[string]string{"Accept": "text/html", "Accept-Language": w.g.settings.Locale() + "," + w.g.settings.Language}
+		q.Headers["Accept"] = "text/html"
 	}
 	if r.Body != nil {
 		q.Method, q.Body, q.Headers["Content-Type"] = http.MethodPost, r.Body, "application/json"

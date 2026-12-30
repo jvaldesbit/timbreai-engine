@@ -23,6 +23,8 @@ Un sitio solo ofrece las herramientas cuyas lecturas sabe responder: si define `
 |---|---|
 | `site`, `name`, `category` | Dominio sin `www`, nombre y una de las categorías del motor, que son las de `spec.CatalogCategories` salvo que sus [ajustes](extending.es.md#ajustes) digan otras. Obligatorios |
 | `address`, `also` | Host que abre, si no es el dominio solo; otros dominios que la gente escribe para este sitio |
+| `country`, `currency` | El país cuya forma de escribir números sigue el sitio (`US`) y la moneda de sus precios (`USD`). Si faltan, los del motor; si solo está `country`, la moneda de ese país |
+| `channel` | El canal de ventas donde se compra, en una tienda que tiene varios. En VTEX es `1` si falta, y va en el carrito |
 | `hidden` | `true` lo saca de las listas sin borrarlo |
 | `example` | Una búsqueda que sí da resultados. Obligatoria en una tienda; no va si el sitio tiene lecturas o trámites |
 | `sells`, `general` | Palabras de lo que vende; `true` si vende de todo |
@@ -76,9 +78,10 @@ lo fija su archivo de herramientas.
   si falta un valor no hay enlace, y ningún valor puede cambiar a dónde va la consulta.
 - Las funciones del motor están en [`mapping/functions.go`](../mapping/functions.go): textos (`texts`, `slug`,
   `before`, `after`, `mentions`, `singular`, `escape`), fechas y horas (`day`, `hour`, `msday`, `nearday`), filtros de
-  seguridad (`key`, `uuid`, `positive`, `phone`), páginas (`cells`, `foundAll`) y números (`num`, `money`, `amount`).
-  `day`, `hour`, `money` y `amount` siguen la zona y el país del motor. `money(x.price, x.currency)` escribe el código de una
-  moneda que no es la de ese país.
+  seguridad (`key`, `uuid`, `positive`, `phone`), páginas (`cells`, `foundAll`) y números (`num`, `amount`, `plain`, `minor`, `currency`, `money`).
+  Lo que lee la gente sigue la zona y el país del motor: `day`, `hour`, `ampm` (`7:30 PM` o `19:30`) y `money`.
+  `money(x.price, x.currency)` escribe el código de una moneda que no es la de ese país.
+  Lo que escribe el sitio sigue su propio país y su moneda. Mira [Precios](#precios).
   Agrega las tuyas con `mapping.Register`.
 - **Textos en cualquier escritura.** `fold` escribe un texto como la gente lo busca: en minúsculas, sin tildes, `ł` como `l`,
   `ß` como `ss`, los dígitos de cualquier escritura como 0-9. Conserva las marcas que hacen otra letra: `が` no es `か`. `slug`
@@ -86,6 +89,20 @@ lo fija su archivo de herramientas.
   palabras que empiecen como las pedidas. En chino, japonés, coreano, tailandés, lao, jemer y birmano las acepta en cualquier
   parte del texto, así que puede encontrar una palabra dentro de otra más larga. En un patrón, `\w` y `\b` solo conocen
   letras latinas: escribe `\p{L}`.
+
+### Precios
+
+Un sitio que no se escribe como en el país del motor lo dice: `"country": "US"`, `"currency": "USD"`, o los dos.
+
+| Función | Qué da |
+|---|---|
+| `amount('1.234,50 €')` | El número: `1234.5`. Acepta un signo, un código o una palabra común antes o después (`US$ 5`, `Rs. 1,234`, `1,980円`), y no da nada si el texto dice otra cosa. El país del sitio solo decide cuando la cifra se puede leer de dos formas, como `1.500` |
+| `plain(x.price)`, `plain(x.price, x.currency)` | El precio como texto sin marcas, con los decimales de su moneda: `12.99` en euros, `46000` en pesos colombianos, `1.125` en dinares de Kuwait |
+| `minor(x.cents, x.currency)` | El monto de un sistema que cuenta en la unidad menor de ISO 4217: `1299` centavos de euro son `12.99`, y `1980` yenes son `1980` |
+| `currency()` | El código de la moneda del sitio, para un campo que la página no dice. En los pasos de un conjunto de herramientas es `site.currency` |
+
+Las horas se leen como la gente las escribe en muchos lugares, en `clock`, en `ampm` y en lo que piden las personas:
+`7:30 PM`, `19:30`, `19h30`, `19.30`, `19:30 Uhr`.
 
 ## Un archivo de herramientas
 

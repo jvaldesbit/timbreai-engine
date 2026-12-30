@@ -9,11 +9,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"golang.org/x/text/currency"
-	"golang.org/x/text/language"
-
+	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	script "github.com/jvaldesbit/timbreai-engine/internal/words"
-	"github.com/jvaldesbit/timbreai-engine/mapping"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -216,7 +213,7 @@ func plainText(f Field) string {
 
 var (
 	stock  = regexp.MustCompile(`(In|OutOf)Stock$|SoldOut$|PreOrder$|BackOrder$|Discontinued$`)
-	figure = regexp.MustCompile(`[0-9]{1,3}(?:[\s\x{a0}\x{202f}\x{2019}\x27][0-9]{3})+(?:[.,][0-9]+)?|[0-9][0-9.,]*`) // 1 250,50 and 1'250.50 too
+	figure = regexp.MustCompile(money.Figure)
 )
 
 // write is the expression that gives a field the way the read wants it, and what to look at in it.
@@ -248,7 +245,7 @@ func (w writer) write(f Field, as string) (out, note string, ok bool) {
 	case "image", "link":
 		return w.page.address(f, one, as == "link")
 	case "price":
-		return w.money.price(f, one)
+		return w.price(f, one)
 	}
 	return "", "", false
 }
@@ -311,46 +308,18 @@ func sortedKeys(m map[string]int) (out []string) {
 
 // writer writes the reads of a draft for one engine.
 type writer struct {
-	page  *Page
-	money money
-}
-
-// money is what the country of an engine says of figures that can be read in two ways.
-type money struct {
-	read  mapping.Value // an amount as that country writes it
-	three bool          // its money has three decimals: 1.250 is not over a thousand
-}
-
-func moneyOf(s spec.Settings, t *mapping.Tools) (m money, err error) {
-	if region, err := language.ParseRegion(s.Country); err == nil {
-		if coin, ok := currency.FromRegion(region); ok {
-			digits, _ := currency.Standard.Rounding(coin)
-			m.three = digits == 3
-		}
-	}
-	m.read, err = t.Compile("amount(s)", "s")
-	return m, err
-}
-
-// decimals tells if the only mark of a figure, with three digits after it, is the one of the decimals.
-func (m money) decimals(figure string) bool {
-	if !m.three {
-		return false // no price has three
-	}
-	v, err := m.read(mapping.Scope{"s": figure})
-	n, ok := v.(float64)
-	whole, _ := strconv.ParseFloat(strings.NewReplacer(".", "", ",", "").Replace(figure), 64)
-	return err == nil && ok && n != whole
+	page *Page
+	here money.Place // of the engine: it only decides about the figures that can be read in two ways
 }
 
 var thousands = regexp.MustCompile(`^[1-9][0-9]{0,2}\.[0-9]{3}$`)
 
 // grouped is true for figures such as 12.900 that look like plain numbers and are over a thousand.
-func (m money) grouped(values []string) bool {
+func (w writer) grouped(values []string) bool {
 	some := false
 	for _, v := range values {
 		if strings.Contains(v, ".") {
-			if !thousands.MatchString(v) || m.decimals(v) {
+			if !thousands.MatchString(v) || w.here.Mark(v) != 0 {
 				return false
 			}
 			some = true
@@ -361,8 +330,8 @@ func (m money) grouped(values []string) bool {
 
 // price tells how the site writes its numbers from the ones it has. A site writes them its own way, wherever the engine
 // serves, so the country only decides when the figures themselves do not tell.
-func (m money) price(f Field, path string) (out, note string, ok bool) {
-	if f.Kind == "number" && !m.grouped(f.values) {
+func (w writer) price(f Field, path string) (out, note string, ok bool) {
+	if f.Kind == "number" && !w.grouped(f.values) {
 		if !slices.ContainsFunc(f.values, func(v string) bool { return strings.Contains(v, ".") }) {
 			note = "it may be in cents"
 		}
@@ -387,20 +356,20 @@ func (m money) price(f Field, path string) (out, note string, ok bool) {
 			spaced = true
 			return -1
 		}, strings.TrimRight(all[0], ".,"))
-		c, d := strings.LastIndex(n, ","), strings.LastIndex(n, ".")
-		switch {
-		case c >= 0 && d >= 0 && c > d:
-			comma, dot = comma+3, dot-3
-		case c >= 0 && d >= 0:
-			comma, dot = comma-3, dot+3
-		case strings.Count(n, ",") > 1 || c >= 0 && len(n)-c == 4 && !m.decimals(n):
-			comma--
-		case c >= 0:
-			comma += 3
-		case strings.Count(n, ".") > 1 || d >= 0 && len(n)-d == 4 && !m.decimals(n):
-			dot--
-		case d >= 0:
-			dot += 3
+		mark := w.here.Mark(n)
+		for _, x := range []struct {
+			mark  byte
+			count *int
+		}{{',', &comma}, {'.', &dot}} {
+			switch both := strings.Contains(n, ",") && strings.Contains(n, "."); {
+			case !strings.Contains(n, string(x.mark)):
+			case x.mark == mark:
+				*x.count += 3
+			case both: // the other one is surely the one of the decimals
+				*x.count -= 3
+			default:
+				*x.count--
+			}
 		}
 	}
 	if seen*2 < len(f.values) || seen == 0 {

@@ -76,7 +76,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 
 - [x] Settings per engine, not package variables: country, language, time zone, agent identity
 - [x] Categories and cities as configuration, not fixed lists
-- [ ] Prices with their currency, and numbers written as each country writes them
+- [x] Prices with their currency, and numbers and hours read and written as each country does
 - [x] Searching, comparing and writing addresses with texts in any script
 - [ ] Addresses and phone numbers by country
 - [ ] The words the shop learner tries, in more languages than Spanish
@@ -100,8 +100,13 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 
 ## Known limits today
 
-- **Some toolsets speak of Colombia.** `cinema`, `shipments`, `trips`, `wholesale` and `workshops` answer prices in COP and
-  name its cities in their texts or in their options. For another country, pass your own with `engine.WithRules`.
+- **Some toolsets speak of Colombia.** `cinema`, `shipments`, `trips`, `wholesale` and `workshops` name its cities in their
+  texts or in their options. For another country, pass your own with `engine.WithRules`.
+- **A currency can be a guess.** VTEX does not say it in its products: it is the one of the definition or of the recipe, else
+  the one of the country of the engine, until a cart asks the shop. The other platforms say theirs. A plain `$` in a page
+  leaves the currency empty.
+- **The sales channel of VTEX goes in the cart and its prices.** The search, the products and the estimate of
+  a delivery are the ones of the main channel.
 - **Cities only for Colombia.** Elsewhere, `find_stores` and `estimate_delivery` need the ones of `Settings.Cities`. The
   field `bogota` of a definition also stays from there.
 - **Still of the whole program:** `spec.Words`, the messages of the errors, `browser.ProductPages` and the functions of

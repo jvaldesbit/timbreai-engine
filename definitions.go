@@ -47,6 +47,9 @@ func checkListing(d spec.Definition, categories []string) error {
 			return errors.New("also: up to 5 bare domains")
 		}
 	}
+	if err := spec.CheckPlace(d.Country, d.Currency, d.Channel); err != nil {
+		return err
+	}
 	if len(d.Example) > 100 || len(d.Sells) > 400 || len(d.Note) > 600 {
 		return errors.New("example, sells or note: too long")
 	}
@@ -103,7 +106,7 @@ func (r *rules) prepare(from Definition) (out defined, err error) {
 	if d.Prices != "" && mapping.OwnAddress(d.Site, d.Prices) != nil {
 		return out, errors.New("prices: it must be an https address of the site")
 	}
-	facts := mapping.Scope{"site": d.Site, "name": d.Name, "home": d.Home, "note": d.Note, "near": d.Near, "prices": nil}
+	facts := mapping.Scope{"site": d.Site, "name": d.Name, "home": d.Home, "note": d.Note, "near": d.Near, "prices": nil, "country": d.Country, "currency": d.Currency}
 	if d.Prices != "" {
 		facts["prices"] = d.Prices
 	}

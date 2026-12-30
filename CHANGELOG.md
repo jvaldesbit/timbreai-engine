@@ -4,6 +4,43 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+Every price has a currency, and every site its own way of writing numbers:
+
+- A definition takes `country`, `currency` and `channel`, all optional. The first two say how the site writes its prices, which
+  until now were read as in the country of the engine: a German engine read `1,234.56` of a site of the United States as 1.23.
+  `channel` is the sales channel of a VTEX shop, which was always 1. `spec.Recipe` has the same three, for a shop without a
+  definition. `mapping.Tools.Site` takes them from the facts `country` and `currency`, and the tools find `site.currency`.
+- `amount` finds the figure and takes a sign, a code or a common word before or after it: `US$ 5`, `Rs. 1,234`, `1.234,50 TL`,
+  `1,980円`. The country only decides when a figure can be read in two ways.
+- `minor(amount, currency)`, new, for systems that count in minor units: 1980 yens are 1980 and 1500 fils are 1.5. Shopify shops
+  use it: their prices in yens came divided by 100, and the ones in dinars multiplied by 10. `currency()`, also new, is the one of the
+  site.
+- `cinema`, `shipments`, `trips`, `wholesale` and `workshops` say the currency of the site and not always COP, and keep its
+  cents: 12.99 was 13.
+- `spec.Product`, `spec.ShopCart` and `shop.Line` have `Currency`, and the answer of `make_cart_link` has `currency`. It is empty when
+  the shop does not tell. A cart no longer totals 3.3000000000000003.
+- `browser`: a price needs no `$` to be read from a page: `12,99 €`, `1,980円`, `5.00 USD`. `1.500` is one and a half in the
+  currencies with three decimals, and every space and apostrophe separates thousands. Results say the currency when the shop
+  writes it next to the price or inside its offer.
+- Hours are read as `19h30`, `19.30` or `19:30 Uhr` too, and written as in the country of the engine.
+- Requests for data also say `Accept-Language`, and so do the ones that fill a cart. `spec.Settings.AcceptLanguage` gives it.
+- `Core` has its own `Find`, `CartLink` and `Cart`, which know what the definition of the shop says.
+
+How to move from 0.6:
+
+- **`plain` keeps the decimals of the currency.** In a country that uses cents, `plain(12.99)` is `12.99` and not `13`. For a whole
+  number, use `plain(round(x))`. Where nobody writes cents, as with `Country: "CO"` or `"JP"`, it stays as it was. `plain(x, 'EUR')`
+  rounds as euros.
+- **`hour`, `utchour` and `ampm` write `19:30` where people do**, as in Germany, Brazil or Japan. With AM and PM stay, among others,
+  the United States, Mexico and Colombia. `mapping.Hour` always writes AM and PM.
+- `amount` no longer drops the mark that the country does not use: in Colombia or Germany `12.50` was 1250 and is 12.5. `7.000` and
+  `7,000` read as before. A number that is already one stays as it is.
+- Your own copy of `shopify.json` still divides by 100 and gives no currency: use `minor` and add the field `currency`, as in the file of the
+  engine. Your own copies of the other files work as they did; change `'COP'` to `site.currency` if they serve more than one
+  country.
+- Give `spec.Product` its `Currency` if your program fills one for a cart. Structs written without the names of their fields need the
+  new ones.
+
 Texts work in any script, not only in Latin letters:
 
 - `mentions`, `mentionsAll`, `mentionsWhole`, `singular` and `slug` ignored every letter outside `a-z`: looking for 大阪 or

@@ -206,10 +206,10 @@
           ],
           "return": {
             "week": "now.week",
-            "currency": "'COP'",
+            "currency": "site.currency",
             "source": "now.source",
             "source_url": "now.url",
-            "prices": "map(sorted, {{food: .food, market: .market, unit: .unit ?? '', average: plain(.average), lowest: plain(.lowest), highest: plain(.highest), change_percent: .change == nil ? '' : string(.change), url: .url}})"
+            "prices": "map(sorted, {{food: .food, market: .market, unit: .unit ?? '', average: plain(.average, site.currency), lowest: plain(.lowest, site.currency), highest: plain(.highest, site.currency), change_percent: .change == nil ? '' : string(.change), url: .url}})"
           }
         }
       ],

@@ -1,6 +1,7 @@
 package shop
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -113,7 +114,7 @@ func readEstimate(s string) string {
 }
 
 // priced asks the shop what the cart costs, because it is often not what its search says. It corrects
-// each price and returns the total, or nothing when the shop does not answer.
+// each price, with its currency, and returns the total, or nothing when the shop does not answer.
 func (v vtex) priced(ctx context.Context, found []Line) string {
 	items := make([]map[string]any, len(found))
 	for i, x := range found {
@@ -132,8 +133,11 @@ func (v vtex) priced(ctx context.Context, found []Line) string {
 			ID    string  `json:"id"`
 			Value float64 `json:"value"`
 		} `json:"totals"`
+		Store struct {
+			Currency string `json:"currencyCode"`
+		} `json:"storePreferencesData"`
 	}
-	if v.json(ctx, fetch.Request{Method: http.MethodPost, URL: v.At("/api/checkout/pub/orderForms/simulation?sc=1"), Headers: map[string]string{"Accept": "application/json"}, Body: body}, &in) != nil || len(in.Items) != len(found) {
+	if v.json(ctx, fetch.Request{Method: http.MethodPost, URL: v.At("/api/checkout/pub/orderForms/simulation?sc=" + url.QueryEscape(v.channel)), Headers: map[string]string{"Accept": "application/json"}, Body: body}, &in) != nil || len(in.Items) != len(found) {
 		return ""
 	}
 	total := 0.0
@@ -143,7 +147,7 @@ func (v vtex) priced(ctx context.Context, found []Line) string {
 		}
 	}
 	for i, x := range in.Items {
-		found[i].Price = Money(x.Price / 100)
+		found[i].Price, found[i].Currency = Money(x.Price/100), cmp.Or(in.Store.Currency, found[i].Currency)
 	}
 	for _, t := range in.Totals {
 		if t.ID == "Items" || t.ID == "Discounts" {
@@ -219,11 +223,11 @@ func (v vtex) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolResu
 	if err != nil {
 		return none, err
 	}
-	q := url.Values{"redirect": {"true"}, "sc": {"1"}}
+	q := url.Values{"redirect": {"true"}, "sc": {v.channel}}
 	for _, x := range found { // the shop pairs them by their position
 		q.Add("sku", x.ID)
 		q.Add("qty", fmt.Sprint(x.Quantity))
 		q.Add("seller", x.Seller)
 	}
-	return cartAnswer(v.At("/checkout/cart/add?"+q.Encode()), found, missing, v.priced(ctx, found)), nil
+	return v.cartAnswer(v.At("/checkout/cart/add?"+q.Encode()), found, missing, v.priced(ctx, found)), nil
 }

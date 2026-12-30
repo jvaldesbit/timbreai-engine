@@ -211,7 +211,7 @@ e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New(""
 
 | Campo | Qué es | Si falta |
 |---|---|---|
-| `Country` | Dos letras. Lo que se les dice a las tiendas, y cómo `money` y `amount` escriben y leen los números | `spec.Country`: `US` |
+| `Country` | Dos letras. Lo que se les dice a las tiendas, cómo escriben `money` y `hour`, y cómo se leen los precios de un sitio cuya definición no dice su `country` | `spec.Country`: `US` |
 | `Language` | Sin el país: `es`. El idioma que se les pide a los sitios | `spec.Language`: `en` |
 | `Zone` | Dónde empieza y termina un día: `today`, `day` y `hour` | UTC |
 | `UserAgent` | Cómo te identificas ante los sitios | el nombre del cliente HTTP: `fetch.UserAgent` |
@@ -224,6 +224,9 @@ tiene. Un `Core` los recibe en sus tiendas: `engine.NewCore(shop.Shop{Fetch: web
 
 Un aprendiz visita los sitios por su cuenta, así que dale los mismos ajustes con `With`. No llegan al servicio de navegador,
 que es otro programa: allá usa `browser.Learner{…}.With(who)`.
+
+Una tienda sin definición puede decir dónde está en su receta: `spec.Recipe` tiene `Country`, `Currency` y `Channel`. Los de su
+definición van primero.
 
 Lo que una expresión tuya dice de días o de montos también depende del motor: compílala con `Tools.Compile` y
 `Tools.CompileBody`. Las funciones `mapping.Compile` y `mapping.CompileBody` usan los ajustes por defecto.
