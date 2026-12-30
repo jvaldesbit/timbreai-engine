@@ -163,12 +163,12 @@
       {
         "ask": "movie",
         "when": "len(close) == 0",
-        "say": "It is not on the site: use list_movies."
+        "say": "not_listed"
       },
       {
         "ask": "movie",
         "when": "len(close) > 1",
-        "say": "={'Several movies have that name; choose one: ' + join(map(take(close, 6), .title), '; ')}"
+        "say": "several_movies"
       },
       {
         "as": "movie",
@@ -202,7 +202,7 @@
       {
         "ask": "date",
         "when": "day not in days",
-        "say": "={'No shows published for that day. There are on: ' + join(days, ', ')}"
+        "say": "other_days"
       },
       {
         "as": "near",
@@ -223,12 +223,12 @@
       {
         "ask": "theater",
         "when": "len(near) == 0",
-        "say": "No theater with that name has the movie that day: use get_showtimes."
+        "say": "no_theater"
       },
       {
         "ask": "theater",
         "when": "len(theaters) > 1",
-        "say": "={'Choose one: ' + join(theaters, '; ')}"
+        "say": "choose_theater"
       },
       {
         "as": "near",
@@ -237,7 +237,7 @@
       {
         "ask": "format",
         "when": "len(near) == 0",
-        "say": "That theater has no show in that format that day: use get_showtimes."
+        "say": "no_format"
       },
       {
         "as": "times",
@@ -250,12 +250,12 @@
       {
         "ask": "time",
         "when": "len(found) == 0 || len(found) > 1 && asked.time == nil",
-        "say": "={'Choose one of its shows: ' + join(times, ', ')}"
+        "say": "choose_time"
       },
       {
         "ask": "format",
         "when": "len(found) > 1",
-        "say": "={'Several shows start at that time. Choose one: ' + join(uniq(map(found, texts(.format, .room))), '; ')}"
+        "say": "choose_format"
       },
       {
         "as": "show",
@@ -274,9 +274,106 @@
       {
         "ask": "seat",
         "when": "len(options) == 0",
-        "say": "={'Choose one of these: ' + join(uniq(map(prices, .seat)), ', ')}"
+        "say": "choose_seat"
       }
     ]
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "not_listed": "It is not on the site: use list_movies.",
+        "several_movies": "Several movies have that name; choose one: {join(map(take(close, 6), .title), '; ')}",
+        "other_days": "No shows published for that day. There are on: {join(days, ', ')}",
+        "no_theater": "No theater with that name has the movie that day: use get_showtimes.",
+        "choose_theater": "Choose one: {join(theaters, '; ')}",
+        "no_format": "That theater has no show in that format that day: use get_showtimes.",
+        "choose_time": "Choose one of its shows: {join(times, ', ')}",
+        "choose_format": "Several shows start at that time. Choose one: {join(uniq(map(found, texts(.format, .room))), '; ')}",
+        "choose_seat": "Choose one of these: {join(uniq(map(prices, .seat)), ', ')}",
+        "no_showtimes": "This cinema does not publish its showtimes openly: the person sees them, picks seats and pays on the url of the movie.",
+        "rates_tool": "For the rates of a theater use quote_tickets.",
+        "no_shows": "No shows found{site.city == '' ? '' : ' in ' + site.city} for that movie, theater and date. The days with shows are in dates; others may be on movie_url.",
+        "one_timetable": "The cinema publishes one timetable for the whole period: check that the day the person wants is in it. They confirm on movie_url.",
+        "shows": "Shows{site.city == '' ? '' : ' in ' + site.city} for the date given; the person opens movie_url to pick seats and pay. The days with shows are in dates; for any other they look on that page.",
+        "prices_tool": "For prices use quote_tickets.",
+        "theater_for_links": "Give a theater to get the link that opens each show.",
+        "theater_for_seats": "Give a theater to get how many seats are left in each show.",
+        "sold_out": "This show is sold out: offer another one.",
+        "few_seats": {
+          "one": "Only {n} seat is left in this show, fewer than the tickets asked for.",
+          "other": "Only {n} seats are left in this show, fewer than the tickets asked for."
+        },
+        "not_online": "This theater does not sell online now: the person buys there.",
+        "public_prices": "Prices the cinema publishes, without its membership or its cards.",
+        "fee_included": "fee is the service fee for all the tickets and total includes it.",
+        "fee_unknown": "The cinema may add a service fee when paying, which could not be read: total does not include it, say so.",
+        "card_rates": "rates are for one ticket paid with the cards of the cinema, or special ones.",
+        "nothing_reserved": "Nothing is reserved: the person chooses the seats and pays on purchase_url.",
+        "choose_place": "Choose one: {join(map(places, .name), '; ')}",
+        "no_rate": "No rate with those words. Its formats are: {join(formats, ', ')}",
+        "only_rates": "This cinema does not publish the price of each show, only the table of rates of the theater: rates has it, for one ticket. Which line applies depends on the day, holidays, premieres and memberships: show the ones that may apply and do not state a total as final. It does not say whether buying online has a fee. The person sees the final price, chooses the seats and pays on purchase_url.",
+        "not_told_apart": "The table does not tell rates apart by {join(untold, ', ')}: say so.",
+        "more_rates": "These are 60 of {len(rates)} rates: give a format to see the others. Formats: {join(formats, ', ')}.",
+        "write_seats": "Write them as F10, F11.",
+        "all_free": "All the seats asked for are free.",
+        "some_taken": "Some of the seats asked for are not free, or the room does not have them: see chosen, and offer others.",
+        "seats_now": "Seats as the cinema shows them now; they change as others buy. Nothing is held: the person opens purchase_url, signs in, chooses these same seats and pays there. When they want to buy, check their seats again with seats and give them purchase_url, the page of the cinema for this show, with the seats to mark and the total: no wallet or card is needed here.",
+        "sign_in_first": "That page only opens in a browser where they are signed in to the cinema; otherwise it goes to the movie, so they sign in first and open it again. Only if they ask to hold the seats, use hold_seats, which needs their account connected.",
+        "screen_unknown": "The cinema does not say on which side the screen is: tell the person, and never guess it. To draw the room copy map line by line: a number is a free seat, XX a taken one and a gap an aisle.",
+        "screen_known": "The screen is next to row {front}, and row {back} is the farthest: letters change from room to room, so never guess it. To draw the room copy map line by line, with {words.screen} where it is, as the page of the cinema shows it: a number is a free seat, XX a taken one and a gap an aisle.",
+        "suggested_seats": "suggested are seats side by side, near the middle and, when it is known where the screen is, away from it: ask the person which ones they want.",
+        "not_together": "There are not that many free seats side by side: say so and offer them apart, from rows.",
+        "seat_prices": "prices are for one ticket, by kind of seat, as the account of the person sees them; the cinema may add a service fee."
+      }
+    },
+    "es": {
+      "guide": "Para comprar boletas en cualquier cine, dale a la persona la página del cine, purchase_url o movie_url, con el total cuando se conoce: allá elige o marca las sillas y paga, así que no pidas una billetera ni una tarjeta. En un cine que lo permite, hold_seats aparta las sillas que eligió y da el enlace donde paga, y release_seats las suelta: apártalas solo si pide apartarlas. Algunos cines solo les muestran sillas y precios a quienes inician sesión: allí usa get_account_seats, y si la cuenta no está conectada dale a la persona el enlace que devuelve.",
+      "say": {
+        "not_listed": "No está en el sitio: usa list_movies.",
+        "several_movies": "Varias películas tienen ese nombre; elige una: {join(map(take(close, 6), .title), '; ')}",
+        "other_days": "No hay funciones publicadas para ese día. Hay el: {join(days, ', ')}",
+        "no_theater": "Ningún teatro con ese nombre tiene la película ese día: usa get_showtimes.",
+        "choose_theater": "Elige uno: {join(theaters, '; ')}",
+        "no_format": "Ese teatro no tiene funciones en ese formato ese día: usa get_showtimes.",
+        "choose_time": "Elige una de sus funciones: {join(times, ', ')}",
+        "choose_format": "Varias funciones empiezan a esa hora. Elige una: {join(uniq(map(found, texts(.format, .room))), '; ')}",
+        "choose_seat": "Elige una de estas: {join(uniq(map(prices, .seat)), ', ')}",
+        "no_showtimes": "Este cine no publica sus horarios abiertamente: la persona los ve, elige sillas y paga en la url de la película.",
+        "rates_tool": "Para las tarifas de un teatro usa quote_tickets.",
+        "no_shows": "No se encontraron funciones{site.city == '' ? '' : ' en ' + site.city} para esa película, ese teatro y esa fecha. Los días con funciones están en dates; puede haber otros en movie_url.",
+        "one_timetable": "El cine publica un solo horario para todo el periodo: revisa que el día que quiere la persona esté en él. Lo confirma en movie_url.",
+        "shows": "Funciones{site.city == '' ? '' : ' en ' + site.city} en la fecha dada; la persona abre movie_url para elegir sillas y pagar. Los días con funciones están en dates; para cualquier otro mira en esa página.",
+        "prices_tool": "Para los precios usa quote_tickets.",
+        "theater_for_links": "Da un teatro para tener el enlace que abre cada función.",
+        "theater_for_seats": "Da un teatro para saber cuántas sillas quedan en cada función.",
+        "sold_out": "Esta función está agotada: ofrece otra.",
+        "few_seats": {
+          "one": "Solo queda {n} silla en esta función, menos que las boletas pedidas.",
+          "other": "Solo quedan {n} sillas en esta función, menos que las boletas pedidas."
+        },
+        "not_online": "Este teatro no vende en línea ahora: la persona compra allá.",
+        "public_prices": "Precios que publica el cine, sin su membresía ni sus tarjetas.",
+        "fee_included": "fee es el cargo por servicio de todas las boletas y total lo incluye.",
+        "fee_unknown": "El cine puede sumar un cargo por servicio al pagar, que no se pudo leer: total no lo incluye, dilo.",
+        "card_rates": "rates son por una boleta pagada con las tarjetas del cine, o especiales.",
+        "nothing_reserved": "No hay nada reservado: la persona elige las sillas y paga en purchase_url.",
+        "choose_place": "Elige uno: {join(map(places, .name), '; ')}",
+        "no_rate": "Ninguna tarifa tiene esas palabras. Sus formatos son: {join(formats, ', ')}",
+        "only_rates": "Este cine no publica el precio de cada función, solo la tabla de tarifas del teatro: está en rates, por una boleta. Cuál aplica depende del día, los festivos, los estrenos y las membresías: muestra las que puedan aplicar y no des un total como definitivo. No dice si comprar en línea tiene un cargo. La persona ve el precio final, elige las sillas y paga en purchase_url.",
+        "not_told_apart": "La tabla no distingue las tarifas por {join(untold, ', ')}: dilo.",
+        "more_rates": "Estas son 60 de {len(rates)} tarifas: da un formato para ver las demás. Formatos: {join(formats, ', ')}.",
+        "write_seats": "Escríbelas así: F10, F11.",
+        "all_free": "Todas las sillas pedidas están libres.",
+        "some_taken": "Algunas de las sillas pedidas no están libres, o la sala no las tiene: mira chosen, y ofrece otras.",
+        "seats_now": "Sillas como las muestra el cine ahora; cambian a medida que otros compran. No hay nada apartado: la persona abre purchase_url, inicia sesión, elige estas mismas sillas y paga allá. Cuando quiera comprar, revisa otra vez sus sillas con seats y dale purchase_url, la página del cine para esta función, con las sillas que debe marcar y el total: aquí no hace falta billetera ni tarjeta.",
+        "sign_in_first": "Esa página solo abre en un navegador con la sesión del cine iniciada; si no, lleva a la película, así que primero inicia sesión y la abre otra vez. Solo si pide apartar las sillas, usa hold_seats, que necesita su cuenta conectada.",
+        "screen_unknown": "El cine no dice de qué lado está la pantalla: díselo a la persona, y nunca lo adivines. Para dibujar la sala copia map línea por línea: un número es una silla libre, XX una ocupada y un espacio un pasillo.",
+        "screen_known": "La pantalla está junto a la fila {front}, y la fila {back} es la más lejana: las letras cambian de una sala a otra, así que nunca lo adivines. Para dibujar la sala copia map línea por línea, con {words.screen} donde está, como la muestra la página del cine: un número es una silla libre, XX una ocupada y un espacio un pasillo.",
+        "suggested_seats": "suggested son sillas juntas, cerca del centro y, cuando se sabe dónde está la pantalla, lejos de ella: pregúntale a la persona cuáles quiere.",
+        "not_together": "No hay tantas sillas libres juntas: dilo y ofrécelas separadas, de rows.",
+        "seat_prices": "prices son por una boleta, según el tipo de silla, como los ve la cuenta de la persona; el cine puede sumar un cargo por servicio."
+      }
+    }
   },
   "tools": [
     {
@@ -349,11 +446,11 @@
           "message": [
             {
               "when": "!has.showtimes",
-              "say": "This cinema does not publish its showtimes openly: the person sees them, picks seats and pays on the url of the movie."
+              "say": "no_showtimes"
             },
             {
               "when": "!has.showtimes && has.rates",
-              "say": "For the rates of a theater use quote_tickets."
+              "say": "rates_tool"
             },
             {
               "say": "={site.note}"
@@ -375,6 +472,10 @@
           },
           "help": {
             "query": "Palabras para buscar"
+          },
+          "description": "Películas en cartelera y próximos estrenos, con su clasificación, duración y fecha de estreno.",
+          "inputs": {
+            "query": "Título o género. Sin él, todas"
           }
         },
         "en": {
@@ -561,30 +662,30 @@
           "message": [
             {
               "when": "len(theaters) == 0",
-              "say": "No shows found{site.city == '' ? '' : ' in ' + site.city} for that movie, theater and date. The days with shows are in dates; others may be on movie_url."
+              "say": "no_shows"
             },
             {
               "when": "len(theaters) > 0 && period != ''",
-              "say": "The cinema publishes one timetable for the whole period: check that the day the person wants is in it. They confirm on movie_url."
+              "say": "one_timetable"
             },
             {
               "when": "len(theaters) > 0 && period == ''",
-              "say": "Shows{site.city == '' ? '' : ' in ' + site.city} for the date given; the person opens movie_url to pick seats and pay. The days with shows are in dates; for any other they look on that page."
+              "say": "shows"
             },
             {
               "when": "has.prices || has.rates",
-              "say": "For prices use quote_tickets."
+              "say": "prices_tool"
             },
             {
               "say": "={site.note}"
             },
             {
               "when": "!short && any(near, .url != nil)",
-              "say": "Give a theater to get the link that opens each show."
+              "say": "theater_for_links"
             },
             {
               "when": "!short && !any(near, .url != nil) && any(near, .free != nil)",
-              "say": "Give a theater to get how many seats are left in each show."
+              "say": "theater_for_seats"
             }
           ],
           "return": {
@@ -618,6 +719,12 @@
           "words": {
             "prices": "Ver los precios en la página del cine",
             "out": "agotada"
+          },
+          "description": "Funciones de una película, por teatro, con formato e idioma: las de hoy, o las de otra fecha que el cine haya publicado. Para hasta tres teatros, y cuando el cine los da, buy tiene el enlace que abre cada función y cuántas sillas quedan libres. No reserva ni compra: la persona elige sillas y paga allá o en movie_url.",
+          "inputs": {
+            "movie": "Su título, o la url que devuelve list_movies",
+            "theater": "Parte de su nombre. Sin él, todos",
+            "date": "Como 2026-12-31. Sin ella, hoy o el siguiente día con funciones"
           }
         },
         "en": {
@@ -854,37 +961,38 @@
           "message": [
             {
               "when": "show.sold_out == true || show.free == 0",
-              "say": "This show is sold out: offer another one."
+              "say": "sold_out"
             },
             {
               "when": "show.free != nil && show.free > 0 && show.free < asked.tickets",
-              "say": "=Only {show.free} seats are left in this show, fewer than the tickets asked for."
+              "say": "few_seats",
+              "count": "show.free"
             },
             {
               "when": "any(all, .closed == true)",
-              "say": "This theater does not sell online now: the person buys there."
+              "say": "not_online"
             },
             {
               "when": "all[0].say == nil",
-              "say": "Prices the cinema publishes, without its membership or its cards."
+              "say": "public_prices"
             },
             {
               "when": "any(options, .fee != nil)",
-              "say": "fee is the service fee for all the tickets and total includes it."
+              "say": "fee_included"
             },
             {
               "when": "!any(options, .fee != nil)",
-              "say": "The cinema may add a service fee when paying, which could not be read: total does not include it, say so."
+              "say": "fee_unknown"
             },
             {
               "when": "len(cards) > 0",
-              "say": "rates are for one ticket paid with the cards of the cinema, or special ones."
+              "say": "card_rates"
             },
             {
               "say": "{all[0].say}"
             },
             {
-              "say": "Nothing is reserved: the person chooses the seats and pays on purchase_url."
+              "say": "nothing_reserved"
             }
           ],
           "return": {
@@ -919,7 +1027,7 @@
             {
               "ask": "theater",
               "when": "len(near) != 1",
-              "say": "{'Choose one: ' + join(map(places, .name), '; ')}"
+              "say": "choose_place"
             },
             {
               "as": "all",
@@ -938,16 +1046,16 @@
               "let": "uniq(map(all, .format))"
             },
             {
-              "as": "words",
+              "as": "asked_for",
               "let": "filter(split(replace(asked.format, '-', ''), ' '), # != '')"
             },
             {
               "as": "told",
-              "let": "filter(words, let word = #; any(formats, mentionsWhole(replace(#, '-', ''), word)))"
+              "let": "filter(asked_for, let word = #; any(formats, mentionsWhole(replace(#, '-', ''), word)))"
             },
             {
               "as": "untold",
-              "let": "filter(words, !(# in told))"
+              "let": "filter(asked_for, !(# in told))"
             },
             {
               "as": "format",
@@ -960,20 +1068,20 @@
             {
               "ask": "format",
               "when": "len(rates) == 0",
-              "say": "{'No rate with those words. Its formats are: ' + join(formats, ', ')}"
+              "say": "no_rate"
             }
           ],
           "message": [
             {
-              "say": "This cinema does not publish the price of each show, only the table of rates of the theater: rates has it, for one ticket. Which line applies depends on the day, holidays, premieres and memberships: show the ones that may apply and do not state a total as final. It does not say whether buying online has a fee. The person sees the final price, chooses the seats and pays on purchase_url."
+              "say": "only_rates"
             },
             {
               "when": "len(untold) > 0",
-              "say": "The table does not tell rates apart by {join(untold, ', ')}: say so."
+              "say": "not_told_apart"
             },
             {
               "when": "len(rates) > 60",
-              "say": "These are 60 of {len(rates)} rates: give a format to see the others. Formats: {join(formats, ', ')}."
+              "say": "more_rates"
             }
           ],
           "return": {
@@ -1015,6 +1123,14 @@
             "fee": "cargo por servicio",
             "all": "por todas",
             "page": "Elegir sillas y pagar en la página del cine"
+          },
+          "description": "Cuánto cuesta ir a una película: el precio que publica el cine para cada tipo de silla, su cargo por servicio, el total y el enlace donde la persona elige sillas y paga. Cuando el cine solo publica una tabla de tarifas, devuelve la tabla sin un total. No aparta sillas, no reserva y no paga nada.",
+          "inputs": {
+            "movie": "Su título, o la url que devuelve list_movies",
+            "theater": "Parte de su nombre. Hace falta cuando varios tienen la película",
+            "date": "Como 2026-12-31. Sin ella, hoy o el siguiente día con funciones",
+            "time": "Como la devuelve get_showtimes, por ejemplo 7:30 PM o 19:30. Hace falta cuando hay varias funciones",
+            "format": "Por ejemplo, 3D o subtitulada, o parte del nombre de la sala"
           }
         },
         "en": {
@@ -1151,7 +1267,7 @@
           "as": "names",
           "pattern": "[A-Z]{1,2}\\d{1,3}",
           "most": 10,
-          "say": "Write them as F10, F11."
+          "say": "write_seats"
         }
       },
       "output": [
@@ -1352,42 +1468,42 @@
           "message": [
             {
               "when": "len(free) == 0",
-              "say": "This show is sold out: offer another one."
+              "say": "sold_out"
             },
             {
               "when": "len(free) > 0 && all_free",
-              "say": "All the seats asked for are free."
+              "say": "all_free"
             },
             {
               "when": "len(free) > 0 && len(chosen) > 0 && !all_free",
-              "say": "Some of the seats asked for are not free, or the room does not have them: see chosen, and offer others."
+              "say": "some_taken"
             },
             {
-              "say": "Seats as the cinema shows them now; they change as others buy. Nothing is held: the person opens purchase_url, signs in, chooses these same seats and pays there. When they want to buy, check their seats again with seats and give them purchase_url, the page of the cinema for this show, with the seats to mark and the total: no wallet or card is needed here."
+              "say": "seats_now"
             },
             {
               "when": "has.hold",
-              "say": "That page only opens in a browser where they are signed in to the cinema; otherwise it goes to the movie, so they sign in first and open it again. Only if they ask to hold the seats, use hold_seats, which needs their account connected."
+              "say": "sign_in_first"
             },
             {
               "when": "len(free) > 0 && screen == ''",
-              "say": "The cinema does not say on which side the screen is: tell the person, and never guess it. To draw the room copy map line by line: a number is a free seat, XX a taken one and a gap an aisle."
+              "say": "screen_unknown"
             },
             {
               "when": "len(free) > 0 && screen != '' && front != back",
-              "say": "=The screen is next to row {front}, and row {back} is the farthest: letters change from room to room, so never guess it. To draw the room copy map line by line, with SCREEN where it is, as the page of the cinema shows it: a number is a free seat, XX a taken one and a gap an aisle."
+              "say": "screen_known"
             },
             {
               "when": "len(free) > 0 && !all_free && len(suggested) > 0",
-              "say": "suggested are seats side by side, near the middle and, when it is known where the screen is, away from it: ask the person which ones they want."
+              "say": "suggested_seats"
             },
             {
               "when": "len(free) > 0 && !all_free && len(suggested) == 0",
-              "say": "There are not that many free seats side by side: say so and offer them apart, from rows."
+              "say": "not_together"
             },
             {
               "when": "len(free) > 0 && len(kinds ?? []) > 0",
-              "say": "prices are for one ticket, by kind of seat, as the account of the person sees them; the cinema may add a service fee."
+              "say": "seat_prices"
             }
           ],
           "return": {
@@ -1402,7 +1518,7 @@
             "purchase_url": "show.url ?? movie.url",
             "sold_out": "len(free) == 0 ? true : nil",
             "rows": "len(free) == 0 ? nil : map(groups(free, 'line', 'row', 'kind'), {{row: .row, kind: .kind ?? '', free: map(.items, .label)}})",
-            "map": "len(free) == 0 ? nil : drawing(seats, screen == '' ? '' : 'SCREEN', screen == 'bottom')",
+            "map": "len(free) == 0 ? nil : drawing(seats, screen == '' ? '' : words.screen, screen == 'bottom')",
             "front_row": "len(free) == 0 || front == '' || front == back ? nil : front",
             "back_row": "len(free) == 0 || front == '' || front == back ? nil : back",
             "chosen": "len(free) == 0 || len(chosen) == 0 ? nil : chosen",
@@ -1443,7 +1559,18 @@
             "free": "Libre",
             "taken": "Ocupada",
             "unknown": "No existe en esta sala",
-            "page": "Elegir sillas y pagar en la página del cine"
+            "page": "Elegir sillas y pagar en la página del cine",
+            "screen": "PANTALLA"
+          },
+          "description": "Qué sillas de una función están libres ahora, fila por fila desde la pantalla hasta el fondo, y algunas juntas para las boletas pedidas. Da seats para revisar las que eligió la persona. No aparta nada: la persona elige las mismas sillas en purchase_url y paga allá.",
+          "inputs": {
+            "movie": "Su título, o la url que devuelve list_movies",
+            "theater": "Parte de su nombre. Hace falta cuando varios tienen la película",
+            "date": "Como 2026-12-31. Sin ella, hoy o el siguiente día con funciones",
+            "time": "Como la devuelve get_showtimes, por ejemplo 7:30 PM o 19:30. Hace falta cuando hay varias funciones",
+            "format": "Por ejemplo, 3D o subtitulada, o parte del nombre de la sala",
+            "tickets": "Cuántas sillas juntas, entre 1 y 10; sin él, 1",
+            "seats": "Las que quiere la persona, como F10, F11"
           }
         },
         "en": {
@@ -1476,7 +1603,8 @@
             "free": "Free",
             "taken": "Taken",
             "unknown": "Not in this room",
-            "page": "Pick seats and pay on the cinema's page"
+            "page": "Pick seats and pay on the cinema's page",
+            "screen": "SCREEN"
           }
         }
       },

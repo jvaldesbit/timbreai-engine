@@ -118,7 +118,7 @@ atiende una, y `site.default_city`.
   Lo que lee la gente sigue la zona y el país del motor: `day`, `hour`, `ampm` (`7:30 PM` o `19:30`) y `money`.
   `money(x.price, x.currency)` escribe el código de una moneda que no es la de ese país.
   Lo que escribe el sitio sigue su propio país y su moneda. Mira [Precios](#precios).
-  Agrega las tuyas con `mapping.Register`.
+  Agrega las tuyas con [`Settings.Functions`](extending.es.md#una-función-nueva).
 - **Sitios que no están en UTF-8.** Sus páginas llegan ya leídas, sea cual sea su codificación. Si su dirección recibe las
   palabras en ella, dilo en `escape`: `https://site.example/find?q={escape(query, 'shift_jis')}`. `timbre scan` lo escribe así
   cuando la página declara una. Si no lo dices, las palabras van en UTF-8.
@@ -165,7 +165,8 @@ Las horas se leen como la gente las escribe en muchos lugares, en `clock`, en `a
 `return` arma la respuesta, `message` es lo que el agente debe saber y `tries` dice con qué datos se prueba. Lo que la
 persona pidió se llama `asked`. `"like": "otra"` copia los pasos de otra herramienta del mismo archivo.
 
-`texts` tiene las palabras para la gente, en `es` y `en`. `show` dice qué líneas dibuja una interfaz con la respuesta
+`texts` tiene las palabras de cada idioma, en los que quieras: las de una herramienta y, en el archivo, las frases que `say` llama por
+su nombre. Mira [Lo que dice el motor](messages.es.md#los-textos-de-un-archivo-de-herramientas). `show` dice qué líneas dibuja una interfaz con la respuesta
 (`each`, `title`, `detail`, `side`, `href`), así una página puede mostrar cualquier herramienta sin conocerla.
 
 `rules` dice cómo se escribe un dato: `date`, `clock`, `number`, `names`, `option` o `city`. Uno `city` ofrece las ciudades del motor o las

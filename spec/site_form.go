@@ -2,6 +2,7 @@ package spec
 
 import (
 	"cmp"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -98,9 +99,24 @@ func ReadForm(site string, p PageForm) (SiteForm, bool) { return DefaultVocabula
 
 // ReadForm decides what can be done with a form. It is false for the ones that are not a message to
 // the site: search boxes and newsletters.
+//
+// What it says of the fields itself is in English: Settings.ReadForm says it in the language of an engine.
 func (v *Vocabulary) ReadForm(site string, p PageForm) (SiteForm, bool) {
+	return v.readForm(site, p, Voice{})
+}
+
+// ReadForm is Vocabulary.ReadForm with the words of an engine, and in its language or the one of the call.
+func (s Settings) ReadForm(ctx context.Context, site string, p PageForm) (SiteForm, bool) {
+	if s.Vocabulary == nil {
+		s.Vocabulary = DefaultVocabulary()
+	}
+	return s.Vocabulary.readForm(site, p, s.Voice(ctx))
+}
+
+func (v *Vocabulary) readForm(site string, p PageForm, voice Voice) (SiteForm, bool) {
+	say := func(key string) string { return voice.Say(Phrase{Key: "form." + key}) }
 	f := SiteForm{Site: site, Page: p.Page, Index: p.Index, Fingerprint: p.Fingerprint(), Fields: []FormField{}, Consents: []Consent{},
-		Title: cmp.Or(Truncate(CleanLine(p.Heading), 100), Truncate(CleanLine(p.Submit), 100), "Form")}
+		Title: cmp.Or(Truncate(CleanLine(p.Heading), 100), Truncate(CleanLine(p.Submit), 100), say("title"))}
 	used, radios := map[string]bool{}, map[string]int{}
 	texts, search, mails, long := 0, false, 0, false
 	problem := func(x FormProblem) {
@@ -147,15 +163,15 @@ func (v *Vocabulary) ReadForm(site string, p PageForm) (SiteForm, bool) {
 		case "date":
 			x.Type = FieldDate
 		case "time":
-			x.Description = "Time as HH:MM."
+			x.Description = say("time")
 		case "datetime-local":
-			x.Description = "Date and time as YYYY-MM-DDTHH:MM."
+			x.Description = say("date_time")
 		case "month":
-			x.Description = "Month as YYYY-MM."
+			x.Description = say("month")
 		case "email":
-			x.Description = "An email address."
+			x.Description = say("email")
 		case "url":
-			x.Description = "A web address, with https://."
+			x.Description = say("url")
 		case "checkbox":
 			x.Type = FieldBoolean
 		case "select":

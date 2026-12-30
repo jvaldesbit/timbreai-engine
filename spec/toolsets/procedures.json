@@ -66,13 +66,37 @@
       {
         "ask": "procedure",
         "when": "len(found) != 1",
-        "say": "None or several procedures have that name: use the url that list_procedures returns."
+        "say": "which_procedure"
       },
       {
         "as": "procedure",
         "let": "found[0]"
       }
     ]
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "which_procedure": "None or several procedures have that name: use the url that list_procedures returns.",
+        "no_procedure": "No procedure of this office has those words: ask without query to see all of them.",
+        "only_in_browser": "That page only shows its text in the browser of the person, so there are no details here: give them url.",
+        "done_there": "The person does this on url, with their own data. Never ask for their document number, password or codes.",
+        "no_appointment": "There is no online appointment for that procedure: use get_procedure to see how it is done.",
+        "not_booked": "Nothing is booked yet: the person books on booking_url, the official page, with their own account. Never ask for their document number, password or codes.",
+        "no_office": "No office names that area: ask without it to see all of them."
+      }
+    },
+    "es": {
+      "say": {
+        "which_procedure": "Ningún trámite tiene ese nombre, o lo tienen varios: usa la url que devuelve list_procedures.",
+        "no_procedure": "Ningún trámite de esta entidad tiene esas palabras: pregunta sin query para verlos todos.",
+        "only_in_browser": "Esa página solo muestra su texto en el navegador de la persona, así que aquí no hay detalles: dale url.",
+        "done_there": "La persona hace esto en url, con sus propios datos. Nunca le pidas su número de documento, su contraseña ni sus códigos.",
+        "no_appointment": "Ese trámite no tiene cita en línea: usa get_procedure para ver cómo se hace.",
+        "not_booked": "Todavía no hay ninguna cita: la persona la saca en booking_url, la página oficial, con su propia cuenta. Nunca le pidas su número de documento, su contraseña ni sus códigos.",
+        "no_office": "Ninguna oficina nombra esa zona: pregunta sin ella para verlas todas."
+      }
+    }
   },
   "tools": [
     {
@@ -130,7 +154,7 @@
           "message": [
             {
               "when": "len(found) == 0",
-              "say": "No procedure of this office has those words: ask without query to see all of them."
+              "say": "no_procedure"
             }
           ],
           "return": {
@@ -148,6 +172,10 @@
           },
           "help": {
             "query": "Palabras del nombre, en el idioma del sitio. Es opcional"
+          },
+          "description": "Trámites que atiende la entidad, como renovar una licencia de conducción o sacar un pasaporte, cada uno con su página oficial.",
+          "inputs": {
+            "query": "En el idioma del sitio. Sin él, todos"
           }
         },
         "en": {
@@ -245,10 +273,10 @@
           "message": [
             {
               "when": "len(parts) == 0",
-              "say": "That page only shows its text in the browser of the person, so there are no details here: give them url."
+              "say": "only_in_browser"
             },
             {
-              "say": "The person does this on url, with their own data. Never ask for their document number, password or codes."
+              "say": "done_there"
             }
           ],
           "return": {
@@ -272,6 +300,10 @@
             "official": "Página oficial",
             "source": "De dónde se tomó la información",
             "none": "Esta página solo muestra su contenido en tu navegador. Ábrela en el enlace oficial."
+          },
+          "description": "Lo que dice la página oficial de un trámite: costo, condiciones, documentos y pasos. La persona lo hace en url.",
+          "inputs": {
+            "procedure": "Su nombre como lo escribe el sitio, o la url que devuelve list_procedures"
           }
         },
         "en": {
@@ -463,7 +495,7 @@
             {
               "ask": "procedure",
               "when": "len(bookings) == 0",
-              "say": "There is no online appointment for that procedure: use get_procedure to see how it is done."
+              "say": "no_appointment"
             },
             {
               "as": "booking",
@@ -488,21 +520,21 @@
           ],
           "message": [
             {
-              "say": "Nothing is booked yet: the person books on booking_url, the official page, with their own account. Never ask for their document number, password or codes."
+              "say": "not_booked"
             },
             {
               "say": "{booking.note}"
             },
             {
               "when": "len(places ?? []) > 0 && len(near) == 0",
-              "say": "No office names that area: ask without it to see all of them."
+              "say": "no_office"
             }
           ],
           "return": {
             "procedure": "{name: procedure.name, url: procedure.url, summary: procedure.summary ?? '', fees: map(filter(parts, .kind == 'fees'), .text), conditions: map(filter(parts, .kind == 'conditions'), .text), bring: map(filter(parts, .kind == 'bring'), .text), details: map(filter(parts, .kind == nil), .text), source_url: procedure.source_url ?? ''}",
             "booking_url": "booking.booking_url",
             "offices": "len(near) == 0 ? nil : map(near, {{area: .area ?? '', name: .name, address: .address ?? '', hours: .hours, phone: .phone, parking: .parking, services: .services == nil || .services == '' ? nil : type(.services) == 'string' ? [.services] : .services}})",
-            "steps": "booking.steps ?? ['Check the documents and conditions in procedure.', 'Open booking_url and follow the official page to choose the office, the date and the time.', 'Fill in the personal data there, and keep the confirmation.']"
+            "steps": "booking.steps ?? [words.step_check, words.step_book, words.step_keep]"
           }
         }
       ],
@@ -523,7 +555,15 @@
             "booking": "Página oficial de citas",
             "official": "Página oficial",
             "source": "De dónde se tomó la información",
-            "none": "Esta página solo muestra su contenido en tu navegador. Ábrela en el enlace oficial."
+            "none": "Esta página solo muestra su contenido en tu navegador. Ábrela en el enlace oficial.",
+            "step_check": "Revisa los documentos y las condiciones en procedure.",
+            "step_book": "Abre booking_url y sigue la página oficial para elegir la oficina, la fecha y la hora.",
+            "step_keep": "Llena allá los datos personales, y guarda la confirmación."
+          },
+          "description": "Reúne costo, condiciones, documentos y oficinas de un trámite, con la página oficial para sacar la cita. No agenda nada: la persona lo hace allá con su propia cuenta.",
+          "inputs": {
+            "procedure": "Su nombre como lo escribe el sitio, o la url que devuelve list_procedures",
+            "area": "Un barrio, una zona o una ciudad, como lo escribe el sitio. Sin él, todas"
           }
         },
         "en": {
@@ -542,7 +582,10 @@
             "booking": "Official page for appointments",
             "official": "Official page",
             "source": "Where this was read",
-            "none": "This page only shows its text in your browser. Open the official link."
+            "none": "This page only shows its text in your browser. Open the official link.",
+            "step_check": "Check the documents and conditions in procedure.",
+            "step_book": "Open booking_url and follow the official page to choose the office, the date and the time.",
+            "step_keep": "Fill in the personal data there, and keep the confirmation."
           }
         }
       },

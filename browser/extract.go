@@ -32,12 +32,13 @@ type reading struct {
 	language, country, coin                 string // in lowercase
 	where, three                            string // the country in capitals, and in three letters
 	titles, about, links, prices, pics, how []string
+	pages                                   map[string]string // where a product opens, by bare domain
 }
 
 func readingOf(s spec.Settings) reading {
 	s = s.Filled()
 	v := s.Vocabulary
-	r := reading{words: v, where: s.Country, language: s.Language, country: strings.ToLower(s.Country), titles: v.Fields("title"), links: v.Fields("link"),
+	r := reading{pages: s.ProductPages, words: v, where: s.Country, language: s.Language, country: strings.ToLower(s.Country), titles: v.Fields("title"), links: v.Fields("link"),
 		prices: append(v.Fields("price"), v.Fields("other_price")...), pics: v.Fields("image"), how: v.Fields("currency")}
 	r.about = append(slices.Clone(r.titles), v.Fields("description")...) // some only describe what they have
 	region, _ := language.ParseRegion(s.Country)
@@ -205,10 +206,6 @@ func units(v, digits any) (string, bool) {
 	return strconv.FormatFloat(n/math.Pow10(int(d)), 'f', -1, 64), true
 }
 
-// ProductPages is where a product opens, by bare domain, for shops whose search only gives its short name and id:
-// "/product/{pid}/{slug}". It is empty: fill it before the engine is made.
-var ProductPages = map[string]string{}
-
 // readable tells whether a name can be a piece of an address, once escaped.
 func readable(s string) bool {
 	return s != "" && len(s) <= 600 && !strings.ContainsFunc(s, func(r rune) bool { return r != '-' && r != '_' && !words.Is(r) })
@@ -217,7 +214,7 @@ func readable(s string) bool {
 var plainName = regexp.MustCompile(`^[A-Za-z0-9_-]{1,200}$`)
 
 func (r reading) productPage(base *url.URL, o node) string {
-	path, ok := ProductPages[spec.BareDomain(base.Hostname())]
+	path, ok := r.pages[spec.BareDomain(base.Hostname())]
 	pid := first(r.text(o["pid"]), r.text(o["productId"]), r.text(o["id"]))
 	slug := first(r.text(o["slug"]), words.Slug(first(r.text(o["displayName"]), r.text(o["productName"]))))
 	if !ok || !readable(slug) || !plainName.MatchString(pid) {

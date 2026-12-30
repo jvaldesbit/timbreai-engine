@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"golang.org/x/text/language"
@@ -44,6 +45,7 @@ func (v vtex) use(ctx context.Context, tool string, in map[string]string) (spec.
 	return none, spec.ErrNotFound
 }
 
+// days are names for programs, the same in every language.
 var days = []string{"sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"}
 
 func (v vtex) stores(ctx context.Context, key string) (spec.ToolResult, error) {
@@ -92,25 +94,26 @@ func (v vtex) stores(ctx context.Context, key string) (spec.ToolResult, error) {
 		out = append(out, one)
 	}
 	slices.SortStableFunc(out, func(a, b spec.SiteStore) int { return int((a.Distance - b.Distance) * 10) })
-	return answer(count(len(out), "store", "stores")+" near "+city.Name, "stores", out)
+	return answer(v.say(ctx, "shop.stores", spec.Args{"n": len(out), "city": city.Name}), "stores", out)
 }
 
 // estimates come as 3bd, 5d, 17h or 45m.
 var estimate = regexp.MustCompile(`^(\d+)(bd|d|h|m)$`)
 
-func readEstimate(s string) string {
+// readEstimate says one, or nothing when it is not one of those.
+func (v vtex) readEstimate(ctx context.Context, s string) string {
 	m := estimate.FindStringSubmatch(s)
 	if m == nil {
 		return ""
 	}
-	unit := map[string]string{"bd": "business day", "d": "day", "h": "hour", "m": "minute"}[m[2]]
-	if m[1] == "0" {
-		return "same day"
+	n, err := strconv.Atoi(m[1])
+	if err != nil {
+		return ""
 	}
-	if m[1] != "1" {
-		unit += "s"
+	if n == 0 {
+		return v.say(ctx, "estimate.same_day", nil)
 	}
-	return m[1] + " " + unit
+	return v.say(ctx, map[string]string{"bd": "estimate.business_days", "d": "estimate.days", "h": "estimate.hours", "m": "estimate.minutes"}[m[2]], spec.Args{"n": n})
 }
 
 // priced asks the shop what the cart costs, because it is often not what its search says. It corrects
@@ -168,13 +171,13 @@ func (v vtex) goesTo(key, code string) (string, string, error) {
 	case key != "" && !known:
 		return "", "", spec.ErrBadRequest
 	case code != "" && !postalCode.MatchString(code):
-		return "", "", spec.Invalid(map[string]string{"input.postal_code": "Write only the postal code."})
+		return "", "", mistaken("postal_code", "shop.postal_code", nil)
 	case code != "":
 		return code, code, nil
 	case known && city.Code != "":
 		return city.Code, city.Name, nil
 	}
-	return "", "", spec.Invalid(map[string]string{"input.postal_code": "Give the postal code of the address, or one of the cities."})
+	return "", "", mistaken("postal_code", "shop.where", nil)
 }
 
 func (v vtex) delivery(ctx context.Context, product, key, code string) (spec.ToolResult, error) {
@@ -218,7 +221,7 @@ func (v vtex) delivery(ctx context.Context, product, key, code string) (spec.Too
 	out := []spec.DeliveryOption{}
 	for _, l := range in.Logistics {
 		for _, o := range l.Options {
-			if when := readEstimate(o.Estimate); when != "" && len(out) < 20 {
+			if when := v.readEstimate(ctx, o.Estimate); when != "" && len(out) < 20 {
 				price := Money(o.Price / 100)
 				if price == "" {
 					price = "0"
@@ -228,13 +231,13 @@ func (v vtex) delivery(ctx context.Context, product, key, code string) (spec.Too
 		}
 	}
 	if len(out) == 0 {
-		return answer("The shop gave no delivery option for that product in "+place+".", "options", out)
+		return answer(v.say(ctx, "shop.no_delivery", spec.Args{"city": place}), "options", out)
 	}
-	return answer(count(len(out), "option", "options")+" for "+place+". The price can change with the exact address.", "options", out)
+	return answer(v.say(ctx, "shop.delivery", spec.Args{"n": len(out), "city": place}), "options", out)
 }
 
 func (v vtex) find(ctx context.Context, list []spec.CartItem) ([]Line, []spec.MissingLine, error) {
-	return fill(ctx, list, v.product)
+	return v.fill(ctx, list, v.product)
 }
 
 func (v vtex) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolResult, error) {
@@ -249,5 +252,5 @@ func (v vtex) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolResu
 		q.Add("qty", fmt.Sprint(x.Quantity))
 		q.Add("seller", x.Seller)
 	}
-	return v.cartAnswer(v.At("/checkout/cart/add?"+q.Encode()), found, missing, v.priced(ctx, found)), nil
+	return v.cartAnswer(ctx, v.At("/checkout/cart/add?"+q.Encode()), found, missing, v.priced(ctx, found)), nil
 }

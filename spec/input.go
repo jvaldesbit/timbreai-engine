@@ -82,7 +82,7 @@ func (p ToolProgram) Asks(s Settings, own map[string]DefinitionInput) []ActionFi
 		}
 		site, theirs := o.UnitAt(r), s.Units.Of(r.Unit)
 		if theirs != "" {
-			f.Label, f.Unit = f.Label+" ("+theirs+")", theirs
+			f.Label, f.Unit = labelled(f.Label, theirs), theirs
 		}
 		f.Min, f.Max = r.LimitsAt(o)
 		f.Example = o.Example

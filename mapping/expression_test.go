@@ -53,22 +53,22 @@ func TestWhatPeopleWrite(t *testing.T) {
 			t.Error("took", s)
 		}
 	}
-	tools, err := CompileTools(spec.Toolsets())
+	tools, err := CompileTools(spec.RuleFiles().Toolsets)
 	if err != nil {
 		t.Fatal(err)
 	}
 	x, _ := tools.Tool(spec.ToolSeats)
-	if in, err := x.take(spec.Settings{}.Filled(), nil, map[string]string{"seats": "f10, F-11; f 12,F10"}); err != nil || len(in["seats"].([]any)) != 3 || in["seats"].([]any)[1] != "F11" {
+	if in, err := x.take(spec.Settings{}.Filled(), nil, map[string]string{"seats": "f10, F-11; f 12,F10"}, "en"); err != nil || len(in["seats"].([]any)) != 3 || in["seats"].([]any)[1] != "F11" {
 		t.Error(in, err)
 	}
-	if _, err := x.take(spec.Settings{}.Filled(), nil, map[string]string{"seats": "the good ones"}); err == nil {
+	if _, err := x.take(spec.Settings{}.Filled(), nil, map[string]string{"seats": "the good ones"}, "en"); err == nil {
 		t.Error("took words for seats")
 	}
 }
 
 // The daily check quotes a show it has just found; without showtimes, it asks for the rates of a theater.
 func TestTries(t *testing.T) {
-	tools, err := CompileTools(spec.Toolsets())
+	tools, err := CompileTools(spec.RuleFiles().Toolsets)
 	if err != nil {
 		t.Fatal(err)
 	}

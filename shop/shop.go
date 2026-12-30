@@ -7,7 +7,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"html"
 	"maps"
 	"net/http"
@@ -31,7 +30,7 @@ type Shop struct {
 	Fetch Sender
 	// Product reads one product of the site of a recipe, as the file of its platform says.
 	Product func(ctx context.Context, r spec.Recipe, at string) (spec.Product, error)
-	// Settings say the country of a delivery and the cities people can ask about. What is empty takes its default.
+	// Settings say the country of a delivery, the cities people can ask about and the language of what it says. What is empty takes its default.
 	Settings spec.Settings
 }
 
@@ -117,9 +116,10 @@ func (s Shop) Offers(r spec.Recipe) []string {
 func (s Shop) Use(ctx context.Context, r spec.Recipe, tool string, in map[string]string) (spec.ToolResult, error) {
 	p := s.of(r)
 	if p == nil || !slices.Contains(p.tools(), tool) {
-		return spec.ToolResult{}, spec.ErrNotFound
+		return spec.ToolResult{}, s.explain(ctx, spec.ErrNotFound)
 	}
-	return p.use(ctx, tool, in)
+	res, err := p.use(ctx, tool, in)
+	return res, s.explain(ctx, err)
 }
 
 // Host asks one host and nobody else: an answer that comes from another site is refused.
@@ -183,8 +183,8 @@ func (c caller) json(ctx context.Context, r fetch.Request, out any) error {
 
 func quantity(in map[string]string) (int, error) {
 	n, err := strconv.Atoi(cmp.Or(in["quantity"], "1"))
-	if err != nil || n < 1 || n > 20 {
-		return 0, spec.Invalid(map[string]string{"input.quantity": "Use a whole number between 1 and 20."})
+	if err != nil || n < 1 || n > spec.MostOfOne {
+		return 0, mistaken("quantity", "shop.quantity", spec.Args{"most": spec.MostOfOne})
 	}
 	return n, nil
 }
@@ -196,20 +196,13 @@ func choose(p spec.Product, id string) (spec.Variant, error) {
 		}
 	}
 	if id != "" {
-		return spec.Variant{}, spec.Invalid(map[string]string{"input.variant": "This product has no such variant."})
+		return spec.Variant{}, mistaken("variant", "shop.no_variant", nil)
 	}
 	return spec.Variant{}, spec.ErrSoldOut
 }
 
 func answer(message, key string, v any) (spec.ToolResult, error) {
 	return spec.ToolResult{Message: message, Data: map[string]any{key: v}}, nil
-}
-
-func count(n int, one, many string) string {
-	if n == 1 {
-		return "1 " + one
-	}
-	return fmt.Sprintf("%d %s", n, many)
 }
 
 var (

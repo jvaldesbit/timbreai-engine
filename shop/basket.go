@@ -43,7 +43,7 @@ func shoppingList(in map[string]string) ([]spec.CartItem, error) {
 		word = strings.Trim(word, ",;")
 		if n, err := strconv.Atoi(strings.TrimPrefix(word, "x")); err == nil {
 			if counted || n < 1 || n > spec.MostOfOne {
-				return nil, spec.Invalid(map[string]string{"input.product": "After each address, use one whole number between 1 and 20, or nothing."})
+				return nil, mistaken("product", "shop.list_quantity", spec.Args{"most": spec.MostOfOne})
 			}
 			out[len(out)-1].Quantity, counted = n, true
 			continue
@@ -53,17 +53,17 @@ func shoppingList(in map[string]string) ([]spec.CartItem, error) {
 		}
 	}
 	if len(out) == 0 || len(out) > spec.MostCartItems {
-		return nil, spec.Invalid(map[string]string{"input.product": fmt.Sprintf("Use between 1 and %d products.", spec.MostCartItems)})
+		return nil, mistaken("product", "shop.list_size", spec.Args{"most": spec.MostCartItems})
 	}
 	if len(out) > 1 && in["variant"] != "" {
-		return nil, spec.Invalid(map[string]string{"input.variant": "It only works with one product."})
+		return nil, mistaken("variant", "shop.variant_alone", nil)
 	}
 	out[0].Variant = in["variant"]
 	return out, nil
 }
 
 // fill looks for every product. One that is sold out or gone does not spoil the rest: it is reported.
-func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, string) (spec.Product, error)) ([]Line, []spec.MissingLine, error) {
+func (c caller) fill(ctx context.Context, list []spec.CartItem, read func(context.Context, string) (spec.Product, error)) ([]Line, []spec.MissingLine, error) {
 	lines, errs := make([]Line, len(list)), make([]error, len(list))
 	slots := make(chan struct{}, atOnce)
 	var all sync.WaitGroup
@@ -87,28 +87,37 @@ func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, 
 			found = append(found, lines[i])
 			continue
 		}
-		reason := "could not be read"
+		reason := "unread"
 		switch {
 		case spec.ErrSoldOut.Is(err):
-			reason = "sold out"
+			reason = "sold_out"
 		case spec.ErrNotFound.Is(err):
-			reason = "not found"
+			reason = "not_found"
 		case errors.Is(err, errChoose):
-			reason = "the person has to choose its options on its page"
+			reason = "options"
 		}
-		missing = append(missing, spec.MissingLine{URL: spec.Truncate(list[i].URL, 300), Reason: reason})
+		missing = append(missing, spec.MissingLine{URL: spec.Truncate(list[i].URL, 300), Reason: c.say(ctx, "shop.missing."+reason, nil)})
 	}
 	if len(found) == 0 {
 		if errors.Is(errs[0], errChoose) {
-			return nil, nil, spec.Invalid(map[string]string{"input.product": "The person has to choose its options on the page of the product."})
+			return nil, nil, mistaken("product", "shop.options_first", nil)
 		}
 		return nil, nil, cmp.Or(errs...)
 	}
 	return found, missing, nil
 }
 
+// say is a sentence in the language of the call.
+func (c caller) say(ctx context.Context, key string, args spec.Args) string {
+	return c.settings.Voice(ctx).Say(spec.Phrase{Key: key, Args: args})
+}
+
+func mistaken(input, key string, args spec.Args) error {
+	return spec.Mistaken(map[string]spec.Phrase{"input." + input: {Key: key, Args: args}})
+}
+
 // cartAnswer describes the cart behind an address. Without a total from the shop it adds up the prices.
-func (c caller) cartAnswer(at string, found []Line, missing []spec.MissingLine, priced string) spec.ToolResult {
+func (c caller) cartAnswer(ctx context.Context, at string, found []Line, missing []spec.MissingLine, priced string) spec.ToolResult {
 	total := 0.0
 	for _, x := range found {
 		price, err := strconv.ParseFloat(x.Price, 64)
@@ -122,9 +131,9 @@ func (c caller) cartAnswer(at string, found []Line, missing []spec.MissingLine, 
 	if len(found) > 1 {
 		name = fmt.Sprintf("%s + %d", name, len(found)-1)
 	}
-	message := "The person opens this link to review the cart and pay. Nothing was bought. The shop may change prices with the delivery address."
+	message := c.say(ctx, "shop.cart", nil)
 	if len(missing) > 0 {
-		message += " " + count(len(missing), "product was", "products were") + " left out: see missing."
+		message += " " + c.say(ctx, "shop.left_out", spec.Args{"n": len(missing)})
 	}
 	data := map[string]any{"cart_url": at, "product": name, "variant": found[0].Variant, "products": found, "estimated_total": cmp.Or(priced, c.total(total, found[0].Currency)), "currency": found[0].Currency}
 	if len(missing) > 0 { // an empty list would read as an answer without content
@@ -138,14 +147,23 @@ func (c caller) total(v float64, code string) string {
 	return Money(money.Round(v, c.here.Minor(code)))
 }
 
+// explain says a failure in the language of the call.
+func (s Shop) explain(ctx context.Context, err error) error {
+	if err == nil {
+		return nil
+	}
+	return s.Settings.Voice(ctx).Explain(err)
+}
+
 // Find looks for the products of a list in the shop of a recipe. What is sold out, gone or needs a choice of the person is
 // told apart, and it only fails when nothing at all was found.
 func (s Shop) Find(ctx context.Context, r spec.Recipe, list []spec.CartItem) ([]Line, []spec.MissingLine, error) {
 	p := s.of(r)
 	if p == nil {
-		return nil, nil, spec.ErrToolMissing
+		return nil, nil, s.explain(ctx, spec.ErrToolMissing)
 	}
-	return p.find(ctx, list)
+	lines, missing, err := p.find(ctx, list)
+	return lines, missing, s.explain(ctx, err)
 }
 
 // CartLink fills a cart with a list of products in one address: cart_url in the data of the answer, next to products,
@@ -153,16 +171,18 @@ func (s Shop) Find(ctx context.Context, r spec.Recipe, list []spec.CartItem) ([]
 func (s Shop) CartLink(ctx context.Context, r spec.Recipe, list []spec.CartItem) (spec.ToolResult, error) {
 	p := s.of(r)
 	if p == nil {
-		return spec.ToolResult{}, spec.ErrToolMissing
+		return spec.ToolResult{}, s.explain(ctx, spec.ErrToolMissing)
 	}
-	return p.cartLink(ctx, list)
+	res, err := p.cartLink(ctx, list)
+	return res, s.explain(ctx, err)
 }
 
 // Cart fills a cart with several products and tells what each one costs.
 func (s Shop) Cart(ctx context.Context, r spec.Recipe, list []spec.CartItem) (spec.ShopCart, error) {
 	res, err := s.CartLink(ctx, r, list)
 	if w, ok := s.of(r).(woocommerce); ok && spec.ErrActionFailed.Is(err) && len(list) == 1 {
-		return w.oneProduct(ctx, list[0]) // shops before version 10
+		cart, err := w.oneProduct(ctx, list[0]) // shops before version 10
+		return cart, s.explain(ctx, err)
 	}
 	if err != nil {
 		return spec.ShopCart{}, err

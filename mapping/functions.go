@@ -402,7 +402,30 @@ func placed(zone *time.Location, clock string, here, there money.Place) []expr.O
 var nowhere = money.Of("", "")
 
 // registered are the ones of the program, for every engine it makes afterwards.
-var registered []expr.Option
+var (
+	registering sync.Mutex
+	registered  []expr.Option
+)
+
+// added are the functions of the program: the ones of all its engines, and then the ones of one.
+func added(s spec.Settings) []expr.Option {
+	registering.Lock()
+	k := kit{slices.Clone(registered)}
+	registering.Unlock()
+	for _, f := range s.Functions {
+		k.add(f.Name, f.Least, f.Most, f.Do)
+	}
+	return k.options
+}
+
+// taken tells if a function of the program has the name of one of the engine. To make an own version of it would change what
+// the files of the engine say.
+func (lang *dialect) taken(f spec.Function) bool {
+	s := lang.who
+	s.Functions = nil
+	_, _, err := dialectAt(s, lang.site).expression(f.Name+"()", nil)
+	return err == nil || !strings.Contains(err.Error(), "unknown name")
+}
 
 // patterns keeps the ones already compiled: definitions write a few, always the same.
 var patterns sync.Map
@@ -454,10 +477,14 @@ func compare(a, b any) int {
 	return cmp.Compare(Text(a), Text(b))
 }
 
-// Register adds a function that definitions, toolsets and platforms can call in their expressions. It takes from least
-// to most values. Call it before the engine is made: expressions are compiled once. A function must be pure: it gets
-// values and returns one, and never reaches the network or the disk.
+// Register adds a function that definitions, toolsets and platforms can call in their expressions, in every engine made
+// after it. It takes from least to most values. A function must be pure: it gets values and returns one, and never reaches
+// the network, the disk or the clock.
+//
+// Deprecated: use spec.Settings.Functions, which are the ones of one engine.
 func Register(name string, least, most int, f func(in []any) (any, error)) {
+	registering.Lock()
+	defer registering.Unlock()
 	k := kit{registered}
 	k.add(name, least, most, f)
 	registered = k.options

@@ -95,7 +95,7 @@ func (w woocommerce) list(ctx context.Context, q url.Values) ([]wooProduct, erro
 // product also returns the address that puts each variant in the cart, by its id.
 func (w woocommerce) open(ctx context.Context, at string) (spec.Product, wooProduct, map[string]string, error) {
 	none := spec.Product{}
-	bad := spec.Invalid(map[string]string{"input.product": "It must be the address of a product of this site."})
+	bad := mistaken("product", "shop.not_here", nil)
 	u, err := url.Parse(strings.TrimSpace(at))
 	if err != nil || u.Host != "" && !spec.OwnHost(spec.BareDomain(w.Name), u.Hostname()) {
 		return none, wooProduct{}, nil, bad
@@ -183,7 +183,7 @@ func (w woocommerce) cart(ctx context.Context, in map[string]string) (spec.ToolR
 	}
 	data := map[string]any{"cart_url": pages[v.ID], "product": p.Name, "variant": v.Name}
 	if missing := x.open(v.ID); len(missing) > 0 {
-		return spec.ToolResult{Message: "The person opens this page, chooses " + strings.Join(missing, " and ") + ", and adds it to the cart. Nothing was bought.", Data: data}, nil
+		return spec.ToolResult{Message: w.say(ctx, "shop.cart_choose", spec.Args{"options": strings.Join(missing, ", ")}), Data: data}, nil
 	}
 	u, err := url.Parse(pages[v.ID])
 	if err != nil || u.Host == "" || x.Type != "simple" && x.Type != "variable" {
@@ -197,5 +197,5 @@ func (w woocommerce) cart(ctx context.Context, in map[string]string) (spec.ToolR
 	}
 	u.RawQuery = q.Encode()
 	data["cart_url"] = u.String()
-	return spec.ToolResult{Message: "The person opens this link: it adds the product to their cart, where they review and pay. Nothing was bought.", Data: data}, nil
+	return spec.ToolResult{Message: w.say(ctx, "shop.cart_add", nil), Data: data}, nil
 }

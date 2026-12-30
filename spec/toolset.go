@@ -1,6 +1,7 @@
 package spec
 
 import (
+	"context"
 	"embed"
 	"errors"
 	"fmt"
@@ -21,6 +22,18 @@ type Toolset struct {
 	Does   map[string]ActShape   `json:"does,omitempty"`
 	Blocks map[string][]ToolStep `json:"blocks,omitempty"` // steps that several tools share
 	Tools  []ToolProgram         `json:"tools"`
+	// Language is the one that the guide, the titles, the descriptions and the inputs of its tools are written in: en without
+	// it. Texts has what it says in each language, that one too.
+	Language string              `json:"language,omitempty"`
+	Texts    map[string]SetTexts `json:"texts,omitempty"`
+}
+
+// SetTexts are the words that the tools of a set share, in one language.
+type SetTexts struct {
+	Guide string `json:"guide,omitempty"`
+	// Say are the sentences that its steps, its messages and its rules name in their say and confirm: one that is a plain
+	// name, such as sold_out, is looked up here, and any other text is said as it is, in every language.
+	Say map[string]Message `json:"say,omitempty"`
 }
 
 // ReadShape is what a kind of row has, whatever the site it comes from.
@@ -52,7 +65,7 @@ type ToolProgram struct {
 	Account string `json:"account,omitempty"`
 	// Suggest is the kind of place whose preferences of the person help with the answer.
 	Suggest string `json:"suggest,omitempty"`
-	// Texts are its words for people, by language, and Show the lines they read instead of the data.
+	// Texts are its words, by language, as many as you want, and Show the lines that people read instead of the data.
 	Texts map[string]ToolTexts `json:"texts,omitempty"`
 	Show  []ToolLines          `json:"show,omitempty"`
 }
@@ -63,7 +76,11 @@ type ToolTexts struct {
 	Job    string            `json:"job"` // two or three words for a list
 	Fields map[string]string `json:"fields"`
 	Help   map[string]string `json:"help"`
-	Words  map[string]string `json:"words,omitempty"` // the ones Show names
+	Words  map[string]string `json:"words,omitempty"` // the ones that Show, the messages and the answer name
+	// What only agents read, when it is not the same: Text and Help take its place. In the language that the toolset is
+	// written in, agents read the description of the tool and of its inputs.
+	Description string            `json:"description,omitempty"`
+	Inputs      map[string]string `json:"inputs,omitempty"`
 }
 
 // ToolLines makes a line for each item of a list of the answer, called x, or only one without Each.
@@ -93,7 +110,7 @@ type InputRule struct {
 	Default float64 `json:"default,omitempty"`
 	Whole   bool    `json:"whole,omitempty"`   // a number takes the next whole one
 	Pattern string  `json:"pattern,omitempty"` // of each name
-	Say     string  `json:"say,omitempty"`     // how to write it, when it is not
+	Say     string  `json:"say,omitempty"`     // how to write it, when it is not: see SetTexts
 }
 
 type ToolWay struct {
@@ -124,6 +141,8 @@ type ToolStep struct {
 type ToolSentence struct {
 	When string `json:"when,omitempty"`
 	Say  string `json:"say"`
+	// Count is how many things it is about. It chooses the plural form of the sentence, which names it n.
+	Count string `json:"count,omitempty"`
 }
 
 //go:embed toolsets/*.json
@@ -166,7 +185,7 @@ func (s Toolset) expand() (Toolset, error) {
 		x := s.Tools[j]
 		p.Input, p.Output, p.Rules, p.Ways, p.Show, p.Texts = x.Input, x.Output, x.Rules, x.Ways, x.Show, maps.Clone(p.Texts)
 		for l, own := range p.Texts {
-			own.Fields, own.Help, own.Words = x.Texts[l].Fields, x.Texts[l].Help, x.Texts[l].Words
+			own.Fields, own.Help, own.Words, own.Inputs = x.Texts[l].Fields, x.Texts[l].Help, x.Texts[l].Words, x.Texts[l].Inputs
 			p.Texts[l] = own
 		}
 		s.Tools[i] = p
@@ -184,10 +203,12 @@ var inUse atomic.Pointer[rulesInUse]
 // UseToolsets changes what Toolsets and SiteTools give, for a program that has one list of tools for all of it. They must be
 // ready and compiled before. No engine reads this list or changes it: each one has its own, which Core.Toolsets and
 // Core.SiteTools give.
+//
+// Deprecated: one list for a whole program has one language and one country. Use the ones of each engine.
 func UseToolsets(sets []Toolset) { inUse.Store(newRulesInUse(sets)) }
 
 func newRulesInUse(sets []Toolset) *rulesInUse {
-	return &rulesInUse{sets, Settings{}.Filled().Tools(sets)}
+	return &rulesInUse{sets, Settings{}.Filled().Tools(context.Background(), sets)}
 }
 
 func rulesNow() *rulesInUse {
@@ -203,9 +224,14 @@ func rulesNow() *rulesInUse {
 }
 
 // Toolsets are the ones of the last UseToolsets, or the ones that come with the engine.
+//
+// Deprecated: use Toolsets of an engine or a Core.
 func Toolsets() []Toolset { return rulesNow().sets }
 
-// SiteTools are all the tools a site can have with Toolsets, in the order people see them.
+// SiteTools are all the tools a site can have with Toolsets, in the order people see them and in the language of the default
+// Settings.
+//
+// Deprecated: use SiteTools of a Core, or Voice.Tools.
 func SiteTools() []SiteTool { return rulesNow().tools }
 
 // ToolTrial is a tool that answered, and how many rows its longest list had.

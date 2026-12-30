@@ -27,7 +27,7 @@ func (s shopify) use(ctx context.Context, tool string, in map[string]string) (sp
 }
 
 func (s shopify) find(ctx context.Context, list []spec.CartItem) ([]Line, []spec.MissingLine, error) {
-	return fill(ctx, list, s.product)
+	return s.fill(ctx, list, s.product)
 }
 
 func (s shopify) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolResult, error) {
@@ -43,5 +43,5 @@ func (s shopify) cartLink(ctx context.Context, list []spec.CartItem) (spec.ToolR
 		}
 		at = "/cart/" + strings.Join(items, ",") + "?storefront=true"
 	}
-	return s.cartAnswer(s.At(at), found, missing, ""), nil
+	return s.cartAnswer(ctx, s.At(at), found, missing, ""), nil
 }

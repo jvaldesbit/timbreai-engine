@@ -1,6 +1,7 @@
 package spec
 
 import (
+	"context"
 	"slices"
 	"strings"
 )
@@ -55,57 +56,69 @@ func list(name string, fields ...ToolOutput) []ToolOutput {
 }
 
 // ToolsOf are the tools of Settings.Tools with these cities and everything else as by default.
+//
+// Deprecated: use Settings.Tools.
 func ToolsOf(sets []Toolset, cities []City) []SiteTool {
-	return Settings{Cities: append([]City{}, cities...)}.Filled().Tools(sets)
+	return Settings{Cities: append([]City{}, cities...)}.Filled().Tools(context.Background(), sets)
 }
 
 // Tools are all the tools a site can have with some toolsets that are Ready, in the order people see them, in an engine with
-// these settings, which are already Filled. Their inputs offer its cities and take amounts in its units. find_stores is left
-// out when there are no cities, and estimate_delivery only takes a postal code.
-func (s Settings) Tools(sets []Toolset) []SiteTool {
-	// The ones that still need code, with those of the files in place of theirs and after them.
-	product := ActionField{Name: "product", Label: "Address of the product", Type: FieldText, Required: true, Description: "The url of a product, as the other tools return it"}
-	city := ActionField{Name: "city", Label: "City", Type: FieldSelect, Required: true, Options: s.cityOptions()}
-	postal := ActionField{Name: "postal_code", Label: "Postal code", Type: FieldText, Required: true, Description: "The one of the address, for a more exact answer"}
+// these settings, which are already Filled, and in the language of a call: see WithLanguage. Their inputs offer its cities and
+// take amounts in its units. find_stores is left out when there are no cities, and estimate_delivery only takes a postal code.
+func (s Settings) Tools(ctx context.Context, sets []Toolset) []SiteTool {
+	v := s.Voice(ctx)
+	// The ones that still need code, with those of the files in place of theirs and after them. What they say is with the
+	// messages of the engine.
+	product := ActionField{Name: "product", Type: FieldText, Required: true}
+	city := ActionField{Name: "city", Type: FieldSelect, Required: true, Options: s.cityOptions()}
+	postal := ActionField{Name: "postal_code", Type: FieldText, Required: true}
 	to := []ActionField{product, postal}
 	if len(s.Cities) > 0 {
 		near := city
-		near.Required, near.Description = false, "Needed without postal_code"
-		postal.Required, postal.Description = false, "The one of the address, for a more exact answer than the one of the city"
+		near.Required, postal.Required = false, false
 		to = []ActionField{product, near, postal}
 	}
+	many := product
+	many.Most = 12000
 	out := []SiteTool{
 		{Name: ToolSearch}, {Name: ToolProduct}, {Name: ToolCategories}, {Name: ToolBrowse}, // shop.json says what they do
-		{ToolStores, "Find stores", "Stores and pickup points near a city, with address and opening hours.", KindRead, false, []ActionField{city},
-			list("stores", append(texts("name", "address", "city"), ToolOutput{Name: "distance_km", Type: "number"}, ToolOutput{Name: "hours", Type: "list", Fields: texts("day", "open", "close")})...)},
-		{ToolDelivery, "Estimate delivery", "How long one product takes to reach a city and what shipping costs. An estimate of the shop, without an exact address.", KindRead, false, to,
-			list("options", append(texts("name", "estimate", "price", "currency"), yesNo("pickup"))...)},
-		{ToolCart, "Prepare a cart link", "Builds one link that opens the shop with one product, or a whole shopping list, already in the cart. It buys nothing: the person opens it, reviews and pays there.", KindRead, false,
-			[]ActionField{{Name: "product", Label: "Address of the product", Type: FieldText, Required: true, Most: 12000,
-				Description: "The url of a product, as the other tools return it. For a shopping list, up to 40 urls, one per line, each followed by a space and its quantity"},
-				{Name: "variant", Label: "Variant", Type: FieldText, Description: "The id of a variant from get_product; without it, the first one in stock. Only with one product"},
-				{Name: "quantity", Label: "Quantity", Type: FieldNumber, Description: "Between 1 and 20, for the products without their own; 1 without it"}},
-			append(texts("cart_url", "product", "variant", "estimated_total", "currency"),
+		{Name: ToolStores, Effect: KindRead, Input: []ActionField{city},
+			Output: list("stores", append(texts("name", "address", "city"), ToolOutput{Name: "distance_km", Type: "number"}, ToolOutput{Name: "hours", Type: "list", Fields: texts("day", "open", "close")})...)},
+		{Name: ToolDelivery, Effect: KindRead, Input: to,
+			Output: list("options", append(texts("name", "estimate", "price", "currency"), yesNo("pickup"))...)},
+		{Name: ToolCart, Effect: KindRead,
+			Input: []ActionField{many, {Name: "variant", Type: FieldText}, {Name: "quantity", Type: FieldNumber}},
+			Output: append(texts("cart_url", "product", "variant", "estimated_total", "currency"),
 				ToolOutput{Name: "products", Type: "list", Fields: append(texts("name", "variant", "price"), ToolOutput{Name: "quantity", Type: "number"})},
 				ToolOutput{Name: "missing", Type: "list", Fields: texts("url", "reason")})},
-		{ToolOrders, "List my orders", "The latest orders of the person, with status and total.", KindRead, true, []ActionField{},
-			list("orders", texts("id", "date", "status", "total", "currency")...)},
-		{ToolOrder, "Check an order", "Status, products, delivery date and tracking of one order of the person.", KindRead, true,
-			[]ActionField{{Name: "order", Label: "Order", Type: FieldText, Required: true, Description: "The id that list_orders returns"}},
-			[]ToolOutput{{Name: "order", Type: "object", Fields: append(texts("id", "date", "status", "total", "currency", "delivery_date"),
+		{Name: ToolOrders, Effect: KindRead, Login: true, Input: []ActionField{},
+			Output: list("orders", texts("id", "date", "status", "total", "currency")...)},
+		{Name: ToolOrder, Effect: KindRead, Login: true, Input: []ActionField{{Name: "order", Type: FieldText, Required: true}},
+			Output: []ToolOutput{{Name: "order", Type: "object", Fields: append(texts("id", "date", "status", "total", "currency", "delivery_date"),
 				ToolOutput{Name: "products", Type: "list", Fields: append(texts("name", "price"), ToolOutput{Name: "quantity", Type: "number"})},
 				ToolOutput{Name: "tracking", Type: "list", Fields: texts("carrier", "number", "url")})}}},
+	}
+	for i := range out {
+		out[i] = out[i].said(v.coded(out[i].Name))
 	}
 	if len(s.Cities) == 0 {
 		out = slices.DeleteFunc(out, func(t SiteTool) bool { return t.Name == ToolStores })
 	}
+	if v.messages != nil {
+		sets = v.messages.Fill(sets)
+	}
 	for _, set := range sets { // the ones that are data
 		for _, p := range set.Tools {
-			p.Input = p.Asks(s, nil)
-			if i := slices.IndexFunc(out, func(t SiteTool) bool { return t.Name == p.Name }); i >= 0 {
-				out[i] = p.SiteTool
+			t := p.SiteTool
+			if l := v.Choose(p.languages(set)); l != set.language() {
+				t = t.said(p.Texts[l])
+			}
+			p.Input = t.Input
+			t.Input = p.Asks(s, nil)
+			if i := slices.IndexFunc(out, func(o SiteTool) bool { return o.Name == t.Name }); i >= 0 {
+				out[i] = t
 			} else {
-				out = append(out, p.SiteTool)
+				out = append(out, t)
 			}
 		}
 	}

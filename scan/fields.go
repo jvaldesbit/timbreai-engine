@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -56,9 +55,9 @@ func (w writer) assign(h Hint, r Records) (fields map[string]string, guesses []s
 		} else {
 			fields[name] = as
 		}
-		g := fmt.Sprintf("%s.%s: read from %q, as in %q", h.Read, name, f.Name, f.Sample)
+		g := w.guess("from", spec.Args{"field": h.Read + "." + name, "name": f.Name, "sample": f.Sample})
 		if f.Have < r.Count {
-			g += fmt.Sprintf("; only %d of %d rows have it", f.Have, r.Count)
+			g += "; " + w.guess("some_rows", spec.Args{"have": f.Have, "all": r.Count})
 		}
 		if note != "" {
 			g += "; " + note
@@ -95,7 +94,7 @@ func (w writer) assign(h Hint, r Records) (fields map[string]string, guesses []s
 		}
 		if len(pieces) > 1 {
 			fields[x.Name], done = "texts("+strings.Join(pieces, ", ")+")", true
-			guesses = append(guesses, fmt.Sprintf("%s.%s: put together from %d fields", h.Read, x.Name, len(pieces)))
+			guesses = append(guesses, w.guess("joined", spec.Args{"field": h.Read + "." + x.Name, "n": len(pieces)}))
 		}
 		for _, name := range append(slices.Clone(x.From), w.words.Fields(x.Called)...) {
 			if done {
@@ -236,7 +235,7 @@ func (w writer) write(f Field, as string) (out, note string, ok bool) {
 		}
 		return one + " matches '(InStock|LimitedAvailability|OnlineOnly|InStoreOnly)$'", "", true
 	case "image", "link":
-		return w.page.address(f, one, as == "link")
+		return w.address(f, one, as == "link")
 	case "price":
 		return w.price(f, one)
 	}
@@ -244,16 +243,16 @@ func (w writer) write(f Field, as string) (out, note string, ok bool) {
 }
 
 // address writes a whole address. A link has to be of the site: the engine gives no other.
-func (p *Page) address(f Field, path string, own bool) (out, note string, ok bool) {
+func (w writer) address(f Field, path string, own bool) (out, note string, ok bool) {
 	votes := map[string]int{}
-	base := "https://" + strings.ToLower(p.at.Host)
+	base := "https://" + strings.ToLower(w.page.at.Host)
 	for _, v := range f.values {
 		u, err := url.Parse(v)
 		if err != nil || strings.ContainsAny(v, " \n") || strings.HasPrefix(v, "#") || u.Scheme != "" && u.Scheme != "https" && u.Scheme != "http" {
 			votes[""]++
 			continue
 		}
-		if own && u.Host != "" && !spec.OwnHost(spec.BareDomain(p.at.Hostname()), u.Hostname()) {
+		if own && u.Host != "" && !spec.OwnHost(spec.BareDomain(w.page.at.Hostname()), u.Hostname()) {
 			votes[""]++
 			continue
 		}
@@ -267,7 +266,7 @@ func (p *Page) address(f Field, path string, own bool) (out, note string, ok boo
 		case strings.HasPrefix(v, "/"):
 			votes[quote(base)+" + "+path]++
 		case f.Kind == "url" || strings.ContainsAny(v, "./"):
-			folder := p.at.EscapedPath()
+			folder := w.page.at.EscapedPath()
 			votes[quote(base+"/"+strings.TrimPrefix(folder[:strings.LastIndex(folder, "/")+1], "/"))+" + "+path]++
 		default:
 			votes[""]++
@@ -283,7 +282,7 @@ func (p *Page) address(f Field, path string, own bool) (out, note string, ok boo
 		return "", "", false
 	}
 	if len(votes) > 1 {
-		note = "some are written in another way and are left out"
+		note = w.guess("left_out", nil)
 	}
 	if own {
 		best = "own(" + best + ")"
@@ -304,6 +303,7 @@ type writer struct {
 	page  *Page
 	here  money.Place // of the engine: it only decides about the figures that can be read in two ways
 	words *spec.Vocabulary
+	voice spec.Voice
 }
 
 var thousands = regexp.MustCompile(`^[1-9][0-9]{0,2}\.[0-9]{3}$`)
@@ -327,7 +327,7 @@ func (w writer) grouped(values []string) bool {
 func (w writer) price(f Field, path string) (out, note string, ok bool) {
 	if f.Kind == "number" && !w.grouped(f.values) {
 		if !slices.ContainsFunc(f.values, func(v string) bool { return strings.Contains(v, ".") }) {
-			note = "it may be in cents"
+			note = w.guess("cents", nil)
 		}
 		return "priced(" + path + ")", note, true
 	}
@@ -386,12 +386,12 @@ func (w writer) price(f Field, path string) (out, note string, ok bool) {
 	} else {
 		s = "replace(" + s + ", ',', '')"
 	}
-	note = "it is a text and the number is taken out of it"
+	note = w.guess("number_in_text", nil)
 	if f.Kind == "number" {
-		note = "a figure such as " + strconv.Quote(f.Sample) + " is taken as over a thousand"
+		note = w.guess("over_a_thousand", spec.Args{"sample": f.Sample})
 	}
 	if several {
-		note += "; some have more than one number and the first is taken"
+		note += "; " + w.guess("first_number", nil)
 	}
 	return "priced(" + s + ")", note, true
 }

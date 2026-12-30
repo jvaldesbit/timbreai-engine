@@ -3,6 +3,8 @@ package mapping
 import (
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/jvaldesbit/timbreai-engine/spec"
@@ -10,31 +12,32 @@ import (
 
 type lines struct{ each, title, detail, side, href value }
 
-var languages = []string{"es", "en"}
-
-// compileShow checks that a tool can be read by people in every language: its name, its inputs and its answer.
+// compileShow checks that a tool can be read by people in each of its languages: its name, its inputs and its answer.
 func (lang *dialect) compileShow(p spec.ToolProgram) (out []lines, err error) {
-	if len(p.Texts) == 0 && len(p.Show) == 0 {
-		return nil, nil
+	if len(p.Texts) == 0 && len(p.Show) > 0 {
+		return nil, errors.New("texts: a tool with show needs them, in one language at least")
 	}
+	languages := slices.Sorted(maps.Keys(p.Texts))
 	for _, l := range languages {
 		x := p.Texts[l]
 		if x.Title == "" || x.Text == "" || x.Job == "" {
 			return nil, fmt.Errorf("texts: %s needs title, text and job", l)
 		}
-		all := []string{x.Title, x.Text, x.Job}
+		all := []string{x.Title, x.Text, x.Job, x.Description}
 		for _, f := range p.Input {
 			if x.Fields[f.Name] == "" || x.Help[f.Name] == "" {
 				return nil, fmt.Errorf("texts: %s does not tell what %s is", l, f.Name)
 			}
-			all = append(all, x.Fields[f.Name], x.Help[f.Name])
+			all = append(all, x.Fields[f.Name], x.Help[f.Name], x.Inputs[f.Name])
 		}
 		if strings.ContainsAny(strings.Join(all, ""), "{}@|<>") {
 			return nil, errors.New("texts: only words, without { } @ | < or >")
 		}
-		for k := range p.Texts[languages[0]].Words {
-			if x.Words[k] == "" {
-				return nil, fmt.Errorf("texts: %s lacks the word %s", l, k)
+		for _, other := range languages {
+			for k := range p.Texts[other].Words {
+				if x.Words[k] == "" {
+					return nil, fmt.Errorf("texts: %s lacks the word %s", l, k)
+				}
 			}
 		}
 	}
@@ -72,11 +75,8 @@ func (x Tool) lines(data map[string]any) (map[string][]spec.AnswerLine, error) {
 		return nil, nil
 	}
 	out := map[string][]spec.AnswerLine{}
-	for _, l := range languages {
-		words := map[string]any{}
-		for k, v := range x.Texts[l].Words {
-			words[k] = v
-		}
+	for l := range x.Texts {
+		words := x.words(l)
 		out[l] = []spec.AnswerLine{}
 		for _, s := range x.show {
 			items := []any{nil}

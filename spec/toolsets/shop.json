@@ -70,6 +70,44 @@
       ]
     }
   },
+  "texts": {
+    "en": {
+      "say": {
+        "results": {
+          "one": "{n} result",
+          "other": "{n} results"
+        },
+        "not_here": "It must be the address of a product of this site.",
+        "categories": {
+          "one": "{n} category",
+          "other": "{n} categories"
+        },
+        "use_id": "Use an id from list_categories.",
+        "products": {
+          "one": "{n} product",
+          "other": "{n} products"
+        }
+      }
+    },
+    "es": {
+      "say": {
+        "results": {
+          "one": "{n} resultado",
+          "other": "{n} resultados"
+        },
+        "not_here": "Debe ser la dirección de un producto de este sitio.",
+        "categories": {
+          "one": "{n} categoría",
+          "other": "{n} categorías"
+        },
+        "use_id": "Usa un id de los que devuelve list_categories.",
+        "products": {
+          "one": "{n} producto",
+          "other": "{n} productos"
+        }
+      }
+    }
+  },
   "tools": [
     {
       "name": "search_site",
@@ -132,14 +170,40 @@
           ],
           "message": [
             {
-              "say": "{len(items)} {len(items) == 1 ? 'result' : 'results'}"
+              "say": "results",
+              "count": "len(items)"
             }
           ],
           "return": {
             "items": "items"
           }
         }
-      ]
+      ],
+      "texts": {
+        "en": {
+          "title": "Search products",
+          "text": "Searches the shop and shows what it finds, with prices when it publishes them.",
+          "job": "Search products",
+          "fields": {
+            "query": "What to search"
+          },
+          "help": {
+            "query": "Words to search"
+          }
+        },
+        "es": {
+          "title": "Buscar productos",
+          "text": "Busca en la tienda y muestra lo que encuentra, con precios cuando los publica.",
+          "job": "Buscar productos",
+          "fields": {
+            "query": "Qué buscar"
+          },
+          "help": {
+            "query": "Palabras para buscar"
+          },
+          "description": "Busca en el sitio en vivo por palabras y devuelve lo que encuentra, con precios cuando los muestra."
+        }
+      }
     },
     {
       "name": "get_product",
@@ -239,7 +303,7 @@
             {
               "ask": "product",
               "when": "!within(asked.product, site.site)",
-              "say": "It must be the address of a product of this site."
+              "say": "not_here"
             },
             {
               "as": "found",
@@ -259,6 +323,33 @@
           }
         }
       ],
+      "texts": {
+        "en": {
+          "title": "See a product",
+          "text": "Description, brand, price, stock and variants of a product, such as size or color.",
+          "job": "See a product",
+          "fields": {
+            "product": "Product"
+          },
+          "help": {
+            "product": "The address of its page in the shop"
+          }
+        },
+        "es": {
+          "title": "Ver un producto",
+          "text": "Descripción, marca, precio, existencias y variantes de un producto, como talla o color.",
+          "job": "Ver un producto",
+          "fields": {
+            "product": "Producto"
+          },
+          "help": {
+            "product": "La dirección de su página en la tienda"
+          },
+          "inputs": {
+            "product": "La url de un producto, como la devuelven las otras herramientas"
+          }
+        }
+      },
       "tries": "map(take(filter(concat(answers.search_site.items ?? [], answers.browse_category.items ?? []), (.url ?? '') != ''), 4), ({product: .url}))"
     },
     {
@@ -310,14 +401,31 @@
           ],
           "message": [
             {
-              "say": "{len(categories)} {len(categories) == 1 ? 'category' : 'categories'}"
+              "say": "categories",
+              "count": "len(categories)"
             }
           ],
           "return": {
             "categories": "categories"
           }
         }
-      ]
+      ],
+      "texts": {
+        "en": {
+          "title": "See the categories",
+          "text": "The departments of the shop, to look around without searching.",
+          "job": "See the categories",
+          "fields": {},
+          "help": {}
+        },
+        "es": {
+          "title": "Ver las categorías",
+          "text": "Los departamentos de la tienda, para mirar sin buscar.",
+          "job": "Ver las categorías",
+          "fields": {},
+          "help": {}
+        }
+      }
     },
     {
       "name": "browse_category",
@@ -373,7 +481,7 @@
             {
               "ask": "category",
               "when": "!(asked.category matches '^[^?#%&=\\\\\\\\]+$')",
-              "say": "Use an id from list_categories."
+              "say": "use_id"
             },
             {
               "as": "items",
@@ -385,7 +493,8 @@
           ],
           "message": [
             {
-              "say": "{len(items)} {len(items) == 1 ? 'product' : 'products'}"
+              "say": "products",
+              "count": "len(items)"
             }
           ],
           "return": {
@@ -393,6 +502,33 @@
           }
         }
       ],
+      "texts": {
+        "en": {
+          "title": "Browse a category",
+          "text": "The first products of a category.",
+          "job": "Browse a category",
+          "fields": {
+            "category": "Category"
+          },
+          "help": {
+            "category": "One that “See the categories” returns"
+          }
+        },
+        "es": {
+          "title": "Ver una categoría",
+          "text": "Los primeros productos de una categoría.",
+          "job": "Ver una categoría",
+          "fields": {
+            "category": "Categoría"
+          },
+          "help": {
+            "category": "Una de las que devuelve «Ver las categorías»"
+          },
+          "inputs": {
+            "category": "El id que devuelve list_categories"
+          }
+        }
+      },
       "tries": "map(take(answers.list_categories.categories ?? [], 6), ({category: .id}))"
     }
   ]

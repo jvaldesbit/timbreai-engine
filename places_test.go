@@ -104,6 +104,22 @@ func (f fence) in(text string) (out []string) {
 	return out
 }
 
+var twoCapitals = regexp.MustCompile(`\b[A-Z]{2}\b`)
+
+// codesIn gives the two-letter codes of countries inside a sentence. In code they can be anything, so it is only for what the
+// engine says.
+func codesIn(text string) (out []string) {
+	for _, x := range twoCapitals.FindAllString(text, -1) {
+		if slices.Contains([]string{"AM", "PM", "MM", "DD"}, x) { // hours and days: 7:30 PM, HH:MM, YYYY-MM-DD
+			continue
+		}
+		if r, err := language.ParseRegion(x); err == nil && r.IsCountry() {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
 var camel = regexp.MustCompile(`([a-z0-9])([A-Z])`)
 
 // The engine names no country, no city and no currency. If this fails, what you are adding goes in the file of a country
@@ -172,6 +188,11 @@ func TestTheEngineIsOfNoCountry(t *testing.T) {
 				switch x := v.(type) {
 				case string:
 					check(path, at, x)
+					if strings.HasPrefix(path, "spec/messages/") || strings.HasPrefix(path, "spec/toolsets/") {
+						for _, c := range codesIn(x) {
+							t.Errorf("%s:%s names %s: %s", path, at, c, spec.Truncate(spec.CleanLine(x), 100))
+						}
+					}
 				case []any:
 					for i, y := range x {
 						walk(at+"/"+strconv.Itoa(i), y)
@@ -208,6 +229,9 @@ func TestTheFenceSeesWhatItLooksFor(t *testing.T) {
 		if got := f.in(text); !slices.Contains(got, want) {
 			t.Errorf("%q: %v", text, got)
 		}
+	}
+	if got := codesIn("Shops of CO at 7:30 PM"); !slices.Equal(got, []string{"CO"}) {
+		t.Error("a code inside a sentence:", got)
 	}
 	for _, text := range []string{"GET", "the parish of", "calif", "A text of ours", "id", "POST", "", "how it costs"} {
 		if got := f.in(text); len(got) > 0 {

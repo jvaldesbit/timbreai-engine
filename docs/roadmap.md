@@ -81,6 +81,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 - [x] Searching, comparing and writing addresses with texts in any script
 - [ ] Phone numbers and whole addresses by country, besides the city, the region and the postal code
 - [x] The words that the engine recognizes in a page, and the ones the shop learner tries, [as data of each language](words.md)
+- [x] What the engine says, per engine and in any language, [as data](messages.md)
 - [ ] Words for more languages than Spanish, English, Portuguese, German, French, Italian and some Japanese
 - [x] Cities, units and categories of a country [as data](extending.md#a-new-country), and what a site says of its own
 - [x] Example definitions and tests for sites in at least five countries
@@ -115,8 +116,9 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   leaves the currency empty.
 - **The sales channel of VTEX goes in the cart and its prices.** The search, the products and the estimate of
   a delivery are the ones of the main channel.
-- **Still of the whole program:** `spec.Words`, the messages of the errors, `browser.ProductPages` and the functions of
-  `mapping.Register`.
+- **It speaks three languages:** Spanish, English and Portuguese. In another one, [add what it says](messages.md); until then it speaks
+  English. The notes of `timbre scan` about what it could not read, and what is wrong with a definition or a rule, are for whoever
+  writes them and stay in English.
 - **The `browser` package** expects a separate browser service for anything beyond the fast ways to learn a shop.
   That service is not published yet.
 - **Pages that are not in UTF-8** are read, and searched, in the encoding they declare. A page that declares none and is not in

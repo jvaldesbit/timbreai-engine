@@ -89,6 +89,32 @@
       ]
     }
   },
+  "texts": {
+    "en": {
+      "say": {
+        "choose_city": "Choose one of these: {join(take(uniq(map(cities, .name)), 60), ', ')}.",
+        "choose_make": "Choose one of these: {join(take(uniq(map(makes, .name)), 60), ', ')}.",
+        "choose_model": "Choose one of these: {join(take(uniq(map(models, .name)), 60), ', ')}.",
+        "choose_year": "Choose one of these: {join(take(uniq(map(flatten(map(cars, .years)), .name)), 60), ', ')}.",
+        "choose_engine": "Choose one of these: {join(take(uniq(map(engines, .name)), 60), ', ')}.",
+        "no_service": "It quotes no service with those words: use one word, or leave it empty to see all of them.",
+        "estimates": "Estimates of the workshop: nothing is booked. Each price is for that service alone; the quoter sells some together, such as oil with the air filter, so its total can be higher. The person chooses the city, the day and books on booking_url.",
+        "no_price_online": "Without a price online for this car: {join(map(pending, .name), ', ')}."
+      }
+    },
+    "es": {
+      "say": {
+        "choose_city": "Elige una de estas: {join(take(uniq(map(cities, .name)), 60), ', ')}.",
+        "choose_make": "Elige una de estas: {join(take(uniq(map(makes, .name)), 60), ', ')}.",
+        "choose_model": "Elige uno de estos: {join(take(uniq(map(models, .name)), 60), ', ')}.",
+        "choose_year": "Elige uno de estos: {join(take(uniq(map(flatten(map(cars, .years)), .name)), 60), ', ')}.",
+        "choose_engine": "Elige uno de estos: {join(take(uniq(map(engines, .name)), 60), ', ')}.",
+        "no_service": "No cotiza ningún servicio con esas palabras: usa una sola, o déjalo vacío para verlos todos.",
+        "estimates": "Son estimados del taller: no hay nada agendado. Cada precio es solo de ese servicio; el cotizador vende algunos juntos, como el aceite con el filtro de aire, así que su total puede ser mayor. La persona elige la ciudad y el día, y agenda en booking_url.",
+        "no_price_online": "Sin precio en línea para este carro: {join(map(pending, .name), ', ')}."
+      }
+    }
+  },
   "tools": [
     {
       "name": "quote_car_service",
@@ -208,7 +234,7 @@
             {
               "ask": "place",
               "when": "place == nil",
-              "say": "Choose one of these: {join(take(uniq(map(cities, .name)), 60), ', ')}."
+              "say": "choose_city"
             },
             {
               "as": "makes",
@@ -225,7 +251,7 @@
             {
               "ask": "make",
               "when": "make == nil",
-              "say": "Choose one of these: {join(take(uniq(map(makes, .name)), 60), ', ')}."
+              "say": "choose_make"
             },
             {
               "as": "models",
@@ -241,7 +267,7 @@
             {
               "ask": "model",
               "when": "!any(models, fold(.name) == fold(asked.model))",
-              "say": "Choose one of these: {join(take(uniq(map(models, .name)), 60), ', ')}."
+              "say": "choose_model"
             },
             {
               "as": "cars",
@@ -258,7 +284,7 @@
             {
               "ask": "year",
               "when": "car == nil",
-              "say": "Choose one of these: {join(take(uniq(map(flatten(map(cars, .years)), .name)), 60), ', ')}."
+              "say": "choose_year"
             },
             {
               "as": "year",
@@ -284,7 +310,7 @@
             {
               "ask": "engine",
               "when": "len(fit) != 1",
-              "say": "Choose one of these: {join(take(uniq(map(engines, .name)), 60), ', ')}."
+              "say": "choose_engine"
             },
             {
               "as": "engine",
@@ -312,7 +338,7 @@
             {
               "ask": "service",
               "when": "len(some) == 0",
-              "say": "It quotes no service with those words: use one word, or leave it empty to see all of them."
+              "say": "no_service"
             },
             {
               "as": "ready",
@@ -325,11 +351,11 @@
           ],
           "message": [
             {
-              "say": "Estimates of the workshop: nothing is booked. Each price is for that service alone; the quoter sells some together, such as oil with the air filter, so its total can be higher. The person chooses the city, the day and books on booking_url."
+              "say": "estimates"
             },
             {
               "when": "len(pending) > 0",
-              "say": "Without a price online for this car: {join(map(pending, .name), ', ')}."
+              "say": "no_price_online"
             }
           ],
           "return": {
@@ -364,6 +390,11 @@
           },
           "words": {
             "page": "Cotizar y agendar en la página oficial"
+          },
+          "description": "Cuánto cobra el taller por cada servicio de un carro, con repuestos y garantía. Es un estimado: no agenda nada. La persona agenda en booking_url.",
+          "inputs": {
+            "engine": "En cc. Solo cuando ese carro salió con varios: la respuesta dice cuáles",
+            "place": "Sin ella, la habitual del sitio, si hay una"
           }
         },
         "en": {

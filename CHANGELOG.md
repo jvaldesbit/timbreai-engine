@@ -70,6 +70,44 @@ How to move from 0.7:
 - An engine for the United States asks for pounds and inches. For kilos, `Units: spec.Metric`.
 - Your own copies of the toolsets work as they did.
 
+What the engine says is data, in any language and per engine:
+
+- An engine speaks the language of its `Settings`: the titles and descriptions of its tools, their messages, what is wrong with an
+  input, the errors, carts and deliveries, the drafts of `scan`, and what `mcp`, `openapi` and `poppy` say of themselves. Spanish,
+  English and Portuguese come in `spec/messages`. `Settings.Messages` adds others: one JSON file each, with the plural forms of
+  its language. See [What the engine says](docs/messages.md).
+- `spec.WithLanguage(ctx, "pt")` asks for one call in another language. `Engine.Voice` and `Settings.Voice` say things and explain errors.
+- A toolset can have any languages, not only `es` and `en`: `texts` in the toolset, `language`, `count` for plurals, and `description` and
+  `inputs` for agents in the `texts` of a tool. `shop` has texts too.
+- `Settings.Functions` and `Settings.ProductPages` are of one engine.
+- The learner of `browser` takes the settings of the engine that uses it. The browser service is told the country, the language and the
+  name of who asks, in the headers `Engine-Country`, `Engine-Language` and `Engine-Agent`: `browser.Learner.Asked(r)` reads them.
+- New, with the settings of an engine in place of the defaults: `Tools.CheckOwnRequest`, `Tools.CheckTries`, `Core.SiteToolsFor`,
+  `Settings.Tools`, `Settings.ReadForm`, `openapi.DocumentFor`, `poppy.MCPFor` and `poppy.OpenAPIFor`.
+- Two errors of `fetch` were in Spanish.
+
+How to move, for what the engine says:
+
+- **With a `Language` that is not `en`, tools and messages are no longer in English.** Programs that compare those texts must compare
+  names and codes. To keep English for agents, ask with `spec.WithLanguage(ctx, "en")`, or put it in the context of the request
+  before the handler of `mcp` or `openapi`.
+- **Errors come as copies when they are explained.** Change `err == spec.ErrNotFound` to `errors.Is(err, spec.ErrNotFound)`. What you wrote in the
+  `Message` of a `spec.Err…` stays. The errors of `CheckInput` and the rest of `spec` are in English until `Voice.Explain`.
+- **`spec.Words` and `spec.InputWords` are gone.** Put those sentences in a message file: `input.required`, `error.validation`,
+  `input.too_long`, `input.date` and the others that begin with `input.`; the domain of the example is `example.site`.
+- **`browser.ProductPages` is gone**: it is `Settings.ProductPages`. It takes bare domains and paths that begin with `/`.
+- **`scan.Note` is gone**: it is the message `scan.note`.
+- A `say` that is one plain word, such as `"say": "closed"`, is now the name of a sentence of the toolset. Write it as
+  `{'closed'}` to say it as it is.
+- `ToolResult.Lines` and the `Texts` of a tool also have `pt`, and any language you add. Do not suppose that they are two.
+- `browser.New(…)` without `With` no longer works with the defaults inside an engine: it takes the settings of the engine.
+- `openapi.Handler` and `mcp.Handler` answer in the language of the engine.
+- The defaults in `spec.Country`, `spec.Language`, `spec.AgentProfile` and `spec.CatalogCategories` still work: each engine reads them once, when it
+  is made.
+- Deprecated, and still there: `mapping.Register`, `mapping.Compile`, `mapping.CompileBody`, `mapping.CheckOwnRequest`, `mapping.CheckTries`,
+  `mapping.CompileTools`, `spec.UseToolsets`, `spec.Toolsets`, `spec.SiteTools`, `spec.ToolsOf`, `Platform.ReadsAt`, `FoundAction.Details` and
+  `openapi.Document`. Each one says what to use.
+
 ## 0.7.0 — 2026-12-30
 
 Every price has a currency, and every site its own way of writing numbers:

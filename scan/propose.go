@@ -106,11 +106,13 @@ type Draft struct {
 	Answers    []spec.ToolTrial `json:"answers"` // the tools it gives, with how many rows each one read from this same page
 }
 
+// guess says something for a person to look at, in the language of the engine.
+func (w writer) guess(key string, args spec.Args) string {
+	return w.voice.Say(spec.Phrase{Key: "scan.guess." + key, Args: args})
+}
+
 // ErrNothing means that the page has no rows that a draft can read.
 var ErrNothing = errors.New("the page publishes no rows that a definition can read")
-
-// Note is what a draft tells agents until a person reviews it and writes another one.
-const Note = "Draft written by a scan of one page. Nobody has reviewed it: what its fields mean is a guess."
 
 // Propose writes a definition that reads what the page publishes, or only the rows given, which come from Found. It asks
 // the site nothing: it is tried on the page as it was read.
@@ -125,8 +127,8 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 		return nil, err
 	}
 	words := settings.Vocabulary
-	w := writer{p, money.Of(settings.Country, ""), words}
-	draft := &Draft{Definition: p.listing(words, settings.Categories)}
+	w := writer{p, money.Of(settings.Country, ""), words, settings.Voice(context.Background())}
+	draft := &Draft{Definition: p.listing(settings)}
 	failed := ErrNothing
 	kinds := map[string]bool{}
 	var guesses []string
@@ -135,7 +137,7 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 			continue
 		}
 		for _, x := range w.fitting(h, from) {
-			d := p.listing(words, settings.Categories)
+			d := p.listing(settings)
 			d.Reads, d.Tries = x.reads, x.tries
 			if _, err := p.try(e, tools, d); err != nil {
 				failed = fmt.Errorf("no draft passed: %w", err)
@@ -159,24 +161,25 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 	}
 	d := draft.Definition
 	draft.Guesses = append([]string{
-		fmt.Sprintf("name: %q comes from the page; write the one people know", d.Name),
-		fmt.Sprintf("category: %q is a guess from the words of the page", d.Category),
-		"note: it says that nobody reviewed this; write what an agent should know, or take it out",
+		w.guess("name", spec.Args{"name": d.Name}),
+		w.guess("category", spec.Args{"category": d.Category}),
+		w.guess("note", nil),
 	}, guesses...)
 	for _, m := range p.Built {
 		if m.Readable {
-			draft.Guesses = append(draft.Guesses, "the site is built with "+m.Name+", which the engine reads without a definition: this one may not be needed")
+			draft.Guesses = append(draft.Guesses, w.guess("platform", spec.Args{"platform": m.Name}))
 		}
 	}
-	draft.Guesses = append(draft.Guesses, "it reads what this one page sends: rows on other pages, or that the page loads later, are not there",
-		"look at the terms of the site and its robots.txt before using it")
+	draft.Guesses = append(draft.Guesses, w.guess("one_page", nil), w.guess("terms", nil))
 	return draft, nil
 }
 
 // listing is what a definition says of the site besides its reads.
-func (p *Page) listing(words *spec.Vocabulary, categories []string) spec.Definition {
+func (p *Page) listing(s spec.Settings) spec.Definition {
+	words, categories := s.Vocabulary, s.Categories
+	note := s.Voice(context.Background()).Say(spec.Phrase{Key: "scan.note"}) // until a person reviews it and writes another one
 	host := strings.ToLower(p.at.Hostname())
-	d := spec.Definition{Site: spec.BareDomain(host), Home: "https://" + host + "/", Note: Note, Reads: map[string][]spec.Read{}, Tries: map[string][]map[string]string{}}
+	d := spec.Definition{Site: spec.BareDomain(host), Home: "https://" + host + "/", Note: note, Reads: map[string][]spec.Read{}, Tries: map[string][]map[string]string{}}
 	if host != d.Site {
 		d.Address = host
 	}
@@ -223,11 +226,11 @@ func (w writer) fitting(h Hint, from []Records) (out []proposal) {
 			x.score *= 3
 		}
 		read := spec.Read{Request: r.Source, Each: r.Each, Where: r.Where, Fields: fields}
-		if !w.page.place(w.words, h, &x, &read) {
+		if !w.place(h, &x, &read) {
 			continue
 		}
 		x.reads[h.Read] = []spec.Read{read}
-		about := fmt.Sprintf("%s: taken from %d rows of %s", h.Read, r.Count, strings.TrimSpace(called(r.Source)+" "+r.Type))
+		about := w.guess("rows", spec.Args{"read": h.Read, "n": r.Count, "place": strings.TrimSpace(called(r.Source) + " " + r.Type)})
 		x.guesses = append(append([]string{about}, guesses...), x.guesses...)
 		out = append(out, x)
 	}
@@ -239,7 +242,8 @@ func (w writer) fitting(h Hint, from []Records) (out []proposal) {
 var plainPart = regexp.MustCompile(`^(?:[A-Za-z0-9._~-]|%[89A-Fa-f][0-9A-Fa-f])+$`)
 
 // place writes the address of the read, with what changes of it as something that the tool gives.
-func (p *Page) place(words *spec.Vocabulary, h Hint, x *proposal, read *spec.Read) bool {
+func (w writer) place(h Hint, x *proposal, read *spec.Read) bool {
+	p := w.page
 	base := "https://" + strings.ToLower(p.at.Host)
 	path := strings.NewReplacer("{", "%7B", "}", "%7D").Replace(p.at.EscapedPath())
 	if path == "" {
@@ -268,7 +272,7 @@ func (p *Page) place(words *spec.Vocabulary, h Hint, x *proposal, read *spec.Rea
 		for i, pair := range query {
 			k, v, _ := strings.Cut(pair, "=")
 			value, err := url.QueryUnescape(v)
-			if err != nil || value == "" || strings.ContainsAny(value, "{}") || !slices.Contains(p.hints.Search, strings.ToLower(k)) && !words.SearchInput(k) {
+			if err != nil || value == "" || strings.ContainsAny(value, "{}") || !slices.Contains(p.hints.Search, strings.ToLower(k)) && !w.words.SearchInput(k) {
 				continue
 			}
 			query[i] = k + "={escape(" + h.Given + ")}"
@@ -278,7 +282,7 @@ func (p *Page) place(words *spec.Vocabulary, h Hint, x *proposal, read *spec.Rea
 			}
 			read.Request.URL = whole(path, query)
 			x.tries[h.Tool] = []map[string]string{{h.Given: value}}
-			x.guesses = append(x.guesses, fmt.Sprintf("%s: the address takes the words to search in %q", h.Read, k))
+			x.guesses = append(x.guesses, w.guess("search", spec.Args{"read": h.Read, "input": k}))
 			return true
 		}
 		return false
@@ -288,7 +292,7 @@ func (p *Page) place(words *spec.Vocabulary, h Hint, x *proposal, read *spec.Rea
 			value = said
 			parts[last] = "{" + h.Given + "}"
 			read.Request.URL = whole(strings.Join(parts, "/"), query)
-			x.guesses = append(x.guesses, fmt.Sprintf("%s: other pages like this one are supposed to be at %s", h.Read, read.Request.URL))
+			x.guesses = append(x.guesses, w.guess("others_at", spec.Args{"read": h.Read, "url": read.Request.URL}))
 		} else {
 			value = "home"
 			if last > 0 {
@@ -307,7 +311,7 @@ func (p *Page) place(words *spec.Vocabulary, h Hint, x *proposal, read *spec.Rea
 				r.Each[i] = fill.Replace(r.Each[i])
 			}
 			x.reads[kind] = []spec.Read{r}
-			x.guesses = append(x.guesses, kind+": it only has the page that was scanned; add the others by hand")
+			x.guesses = append(x.guesses, w.guess("only_this", spec.Args{"read": kind}))
 		}
 	case "page":
 		if last == 0 || len(query) > 0 || strings.Contains(path, "%7B") {
@@ -318,7 +322,7 @@ func (p *Page) place(words *spec.Vocabulary, h Hint, x *proposal, read *spec.Rea
 		}
 		read.Request.URL = whole(strings.Join(parts, "/"), nil)
 		x.tries[h.Tool] = []map[string]string{{h.Given: whole(path, nil)}}
-		x.guesses = append(x.guesses, h.Read+": every page like this one is supposed to have an address of the same length")
+		x.guesses = append(x.guesses, w.guess("same_length", spec.Args{"read": h.Read}))
 	}
 	return true
 }

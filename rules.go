@@ -33,7 +33,7 @@ func compileRules(from spec.Rules, s spec.Settings) (*rules, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &rules{Rules: from, settings: s, tools: t, list: s.Tools(from.Toolsets)}
+	r := &rules{Rules: from, settings: s, tools: t, list: s.Tools(context.Background(), from.Toolsets)}
 	for i, p := range from.Platforms {
 		if p.Name == "" || p.Title == "" || slices.ContainsFunc(p.Matches, func(s string) bool { return len(s) < 8 }) {
 			return nil, fmt.Errorf("%s: name and title are needed, and each match has at least 8 letters", p.Name)
@@ -207,10 +207,16 @@ func (g *Core) product(ctx context.Context, r spec.Recipe, at string) (spec.Prod
 // Rules are the ones in use, as they are written in their files.
 func (g *Core) Rules() spec.Rules { return g.state.Load().rules.written }
 
-// Learner works out how a site searches when nothing else tells.
-type Learner interface {
-	Learn(ctx context.Context, host string) (spec.Recipe, error)
-	Search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error)
+// Learner works out how a site searches when nothing else tells. One that also has the method For of spec.LearnerFor gets
+// the settings of the engine.
+type Learner = spec.Learner
+
+// settled gives a learner the settings of an engine, if it takes them and nobody gave it others.
+func settled(l Learner, s spec.Settings) Learner {
+	if x, ok := l.(spec.LearnerFor); ok {
+		return x.For(s)
+	}
+	return l
 }
 
 // Searcher searches a site the way its platform prefers, and by what was learned otherwise.
@@ -220,12 +226,17 @@ type Searcher struct {
 }
 
 func (s Searcher) Search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
+	res, err := s.search(ctx, host, r, word)
+	return res, s.Core.explain(ctx, err)
+}
+
+func (s Searcher) search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
 	now := s.Core.state.Load().rules
 	r = s.Core.placed(r)
 	if site := now.platform(r); site != nil && r.CheckWith(host, s.Core.settings.SearchHosts) == nil && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
 		res, err := s.Core.usePlatform(ctx, now, site, spec.ToolSearch, map[string]string{"query": word})
 		if items, ok := res.Data["items"].([]spec.ResultItem); err == nil && ok && len(items) > 0 {
-			return spec.ActionResult{Message: cmp.Or(res.Message, "results"), Items: items}, nil
+			return spec.ActionResult{Message: cmp.Or(res.Message, s.Core.say(ctx, spec.Phrase{Key: "search.results", Args: spec.Args{"n": len(items)}})), Items: items}, nil
 		}
 		if ctx.Err() != nil {
 			return spec.ActionResult{}, spec.ErrActionFailed
@@ -234,10 +245,10 @@ func (s Searcher) Search(ctx context.Context, host string, r spec.Recipe, word s
 			if err != nil {
 				return spec.ActionResult{}, err
 			}
-			return spec.ActionResult{Message: "The site found no results.", Items: []spec.ResultItem{}}, nil
+			return spec.ActionResult{Message: s.Core.say(ctx, spec.Phrase{Key: "search.none"}), Items: []spec.ResultItem{}}, nil
 		}
 	}
-	return s.Learner.Search(ctx, host, r, word)
+	return settled(s.Learner, s.Core.settings).Search(ctx, host, r, word)
 }
 
 // change compiles the rules in use with one changed, and checks every site with them. Its error says where it is wrong.
@@ -305,7 +316,7 @@ func (g *Core) RuleSites(kind spec.RuleKind, name string, recipes map[string]spe
 func (g *Core) CheckRule(f *spec.RuleFile, recipes map[string]spec.Recipe) (sites, breaks []string, err error) {
 	next, err := g.change(f)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, g.explain(context.Background(), err)
 	}
 	now := g.state.Load().rules
 	sites = append(g.uses(now, f.Kind, f.Name, recipes), g.uses(next, f.Kind, f.Name, recipes)...)
@@ -315,6 +326,7 @@ func (g *Core) CheckRule(f *spec.RuleFile, recipes map[string]spec.Recipe) (site
 
 // TryRule uses every tool of a real site with a change. What fails is tried again without it, to know whose fault it is.
 func (g *Core) TryRule(ctx context.Context, f spec.RuleFile, s spec.CatalogSite, x spec.Recipe) (out spec.RuleTrial, err error) {
+	defer func() { err = g.explain(ctx, err) }()
 	begin := time.Now()
 	out = spec.RuleTrial{Site: s.Domain, Answers: []spec.ToolTrial{}}
 	next, err := g.change(&f)

@@ -208,7 +208,7 @@ datos estructurados (`jsonld`, `microdata`), tablas (`tables`), HTML con selecto
 | Agregar un sitio | Escribe una definición. [Guía](docs/definitions.es.md) |
 | Agregar un tipo de herramienta | Escribe un archivo de herramientas y pásalo con `engine.WithRules` |
 | Agregar una plataforma de tiendas | Escribe un archivo de plataforma y pásalo con `engine.WithRules` |
-| Agregar una función para las expresiones | `mapping.Register` |
+| Agregar una función para las expresiones | `spec.Settings.Functions` |
 | Usar tu propio cliente HTTP | `engine.WithSender` |
 | Leer tiendas sin definición | `engine.WithLearner(browser.New("", ""))` |
 | Leer páginas que necesitan navegador | `engine.WithWatcher` |
@@ -241,6 +241,7 @@ detiene y lo dice. No evade bloqueos ni CAPTCHAs, y no se va a modificar para ha
 - [Escanear una página que nadie describió](docs/scanning.es.md)
 - [Extender el motor](docs/extending.es.md)
 - [Palabras de cada idioma](docs/words.es.md)
+- [Lo que dice el motor, y cómo agregar un idioma](docs/messages.es.md)
 - [Arquitectura](docs/architecture.es.md)
 - [Hoja de ruta](docs/roadmap.es.md)
 - [Contribuir](CONTRIBUTING.es.md)

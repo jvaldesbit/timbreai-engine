@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -45,10 +46,30 @@ type Settings struct {
 	// DefaultVocabulary. Language does not choose among them, except for what depends on who asks: the things to try in a
 	// shop and the plural of what somebody writes.
 	Vocabulary *Vocabulary
+	// Messages are what the engine says, in every language it speaks. Language chooses among them, unless a call asks for
+	// another: see WithLanguage. Nil takes DefaultMessages.
+	Messages *Messages
+	// Functions are the ones of the program that definitions, toolsets and platforms can call in their expressions, besides
+	// those of the engine.
+	Functions []Function
+	// ProductPages is where a product opens, by bare domain, for shops whose search only gives its short name and id:
+	// "/product/{pid}/{slug}".
+	ProductPages map[string]string
+
+	filled bool // nothing is left to take from the variables below
 }
 
-// Before there were Settings these were read while the engine worked. Now they are only what an engine copies when it is
-// made and its Settings do not say: changing them later does not change it.
+// Function is one that expressions can call. It takes from Least to Most values. It must be pure: it gets values and returns
+// one, and never reaches the network, the disk or the clock.
+type Function struct {
+	Name        string
+	Least, Most int
+	Do          func(in []any) (any, error)
+}
+
+// Before there were Settings these were read while the engine worked. Now they are read once for each engine: it copies them
+// when it is made, if its Settings do not say, and changing them later does not change it. The functions that take no
+// Settings, all deprecated, read them each time. Set them before anything else, such as in an init, or better use Settings.
 var (
 	// AgentProfile is empty: shops that speak UCP, such as the ones on Shopify, ask for one. Publish your own.
 	AgentProfile = ""
@@ -56,11 +77,19 @@ var (
 	Language     = "en"
 )
 
-// Filled gives the same settings with the defaults in what is empty. It shares nothing with the ones it came from.
+// Filled gives the same settings with the defaults in what is empty. It shares nothing that can change with the ones it came
+// from. Settings that are already filled read no variable again.
 func (s Settings) Filled() Settings {
-	s.Country = strings.ToUpper(cmp.Or(s.Country, Country))
-	s.Language = cmp.Or(s.Language, Language)
-	s.AgentProfile = cmp.Or(s.AgentProfile, AgentProfile)
+	if s.Country == "" {
+		s.Country = Country
+	}
+	s.Country = strings.ToUpper(s.Country)
+	if s.Language == "" {
+		s.Language = Language
+	}
+	if s.AgentProfile == "" && !s.filled {
+		s.AgentProfile = AgentProfile
+	}
 	if s.Zone == nil {
 		s.Zone = time.UTC
 	}
@@ -82,8 +111,15 @@ func (s Settings) Filled() Settings {
 	if s.Vocabulary == nil {
 		s.Vocabulary = DefaultVocabulary()
 	}
+	if s.Messages == nil {
+		s.Messages = DefaultMessages()
+	}
+	s.Functions, s.ProductPages = slices.Clone(s.Functions), maps.Clone(s.ProductPages)
+	s.filled = true
 	return s
 }
+
+var functionName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 var plainLanguage = regexp.MustCompile(`^[a-z]{2,3}(-[A-Z][a-z]{3})?$`)
 
@@ -117,6 +153,16 @@ func (s Settings) Check() error {
 	for _, h := range s.SearchHosts {
 		if h != strings.ToLower(h) || !strings.Contains(h, ".") || strings.ContainsAny(h, "/:* ") || strings.HasPrefix(h, ".") {
 			return fmt.Errorf("search hosts: %q is not a bare domain", h)
+		}
+	}
+	for i, f := range s.Functions {
+		if !functionName.MatchString(f.Name) || f.Do == nil || f.Least < 0 || f.Most < f.Least || slices.ContainsFunc(s.Functions[:i], func(o Function) bool { return o.Name == f.Name }) {
+			return fmt.Errorf("functions: %q is not a name, comes twice, does nothing or takes a wrong number of values", f.Name)
+		}
+	}
+	for site, path := range s.ProductPages {
+		if site != BareDomain(site) || !strings.HasPrefix(path, "/") {
+			return fmt.Errorf("product pages: %q is not a bare domain, or its path does not start with /", site)
 		}
 	}
 	return nil

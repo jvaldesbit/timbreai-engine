@@ -7,6 +7,20 @@
       "need": ["title"]
     }
   },
+  "texts": {
+    "en": {
+      "say": {
+        "no_rows": "None of the {len(all)} rows has those words: ask with fewer, or without query.",
+        "more_rows": "These are 50 of {len(found)}: use query to see the others."
+      }
+    },
+    "es": {
+      "say": {
+        "no_rows": "Ninguna de las {len(all)} filas tiene esas palabras: pregunta con menos, o sin query.",
+        "more_rows": "Estas son 50 de {len(found)}: usa query para ver las demás."
+      }
+    }
+  },
   "tools": [
     {
       "name": "find_records",
@@ -61,8 +75,8 @@
             }
           ],
           "message": [
-            {"when": "len(found) == 0", "say": "None of the {len(all)} rows has those words: ask with fewer, or without query."},
-            {"when": "len(found) > 50", "say": "These are 50 of {len(found)}: use query to see the others."},
+            {"when": "len(found) == 0", "say": "no_rows"},
+            {"when": "len(found) > 50", "say": "more_rows"},
             {"say": "{site.note}"}
           ],
           "return": {
@@ -77,7 +91,9 @@
           "text": "Las filas de una lista o una tabla que el sitio publica, cada una con sus datos.",
           "job": "Buscar en una lista",
           "fields": {"query": "Palabras"},
-          "help": {"query": "Solo las filas que las tienen todas. Es opcional"}
+          "help": {"query": "Solo las filas que las tienen todas. Es opcional"},
+          "description": "Las filas de una lista o una tabla que publica este sitio, cada una con su título y sus datos por nombre.",
+          "inputs": {"query": "Solo las filas que tienen todas estas palabras. Sin ellas, todas"}
         },
         "en": {
           "title": "Look in a list",

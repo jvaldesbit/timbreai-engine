@@ -151,7 +151,7 @@ func TestWhatAProgramAddsIsChecked(t *testing.T) {
 		t.Error(got)
 	}
 	m.Site = "www.club.example"
-	if got := told(m); !strings.HasSuffix(got, "such as "+spec.Words.Site) {
+	if got := told(m); !strings.HasSuffix(got, "such as "+"example.com") {
 		t.Error(got)
 	}
 }

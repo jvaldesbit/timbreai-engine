@@ -73,7 +73,7 @@
       {
         "ask": "number",
         "when": "!(number matches '^[A-Z0-9]{6,20}$')",
-        "say": "Write the tracking number, without words."
+        "say": "only_number"
       },
       {
         "as": "page",
@@ -83,6 +83,26 @@
         }
       }
     ]
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "only_number": "Write the tracking number, without words.",
+        "no_shipment": "The carrier has no shipment with that number. Check the number, or whether another carrier takes it.",
+        "only_on_page": "This carrier only shows the status to people, on its own page. Give the person tracking_url; do not guess where the parcel is.",
+        "which_city": "Say which city.",
+        "final_price": "{first(rates).note} The final price is the one the carrier gives when it weighs and measures the parcel."
+      }
+    },
+    "es": {
+      "say": {
+        "only_number": "Escribe el número de guía, sin palabras.",
+        "no_shipment": "La transportadora no tiene un envío con ese número. Revisa el número, o si lo lleva otra transportadora.",
+        "only_on_page": "Esta transportadora solo les muestra el estado a las personas, en su propia página. Dale tracking_url a la persona; no adivines dónde va el paquete.",
+        "which_city": "Di qué ciudad.",
+        "final_price": "{first(rates).note} El precio final es el que da la transportadora cuando pesa y mide el paquete."
+      }
+    }
   },
   "tools": [
     {
@@ -196,7 +216,7 @@
           "message": [
             {
               "when": "len(now) == 0",
-              "say": "The carrier has no shipment with that number. Check the number, or whether another carrier takes it."
+              "say": "no_shipment"
             }
           ],
           "return": {
@@ -221,7 +241,7 @@
           ],
           "message": [
             {
-              "say": "This carrier only shows the status to people, on its own page. Give the person tracking_url; do not guess where the parcel is."
+              "say": "only_on_page"
             }
           ],
           "return": {
@@ -244,6 +264,10 @@
           "words": {
             "page": "Rastrear en la página oficial",
             "none": "La transportadora no encontró ese número."
+          },
+          "description": "Dónde va un paquete, por su número de guía. Algunas transportadoras solo lo muestran en su propia página: entonces tracking_url es donde lo ve la persona.",
+          "inputs": {
+            "number": "De un envío que la persona hace o espera"
           }
         },
         "en": {
@@ -350,11 +374,11 @@
       "rules": {
         "from": {
           "as": "city",
-          "say": "Say which city."
+          "say": "which_city"
         },
         "to": {
           "as": "city",
-          "say": "Say which city."
+          "say": "which_city"
         },
         "weight": {
           "as": "number",
@@ -447,7 +471,7 @@
           ],
           "message": [
             {
-              "say": "{first(rates).note} The final price is the one the carrier gives when it weighs and measures the parcel."
+              "say": "final_price"
             }
           ],
           "return": {
@@ -483,7 +507,8 @@
             "day": "día",
             "days": "días",
             "page": "Cotizador oficial"
-          }
+          },
+          "description": "Cuánto cuesta enviar un paquete entre dos ciudades y cuánto tarda. Es un estimado de la transportadora: no crea el envío ni paga nada."
         },
         "en": {
           "title": "Quote a shipment",

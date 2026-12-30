@@ -24,6 +24,24 @@
       "unique": "id"
     }
   },
+  "texts": {
+    "en": {
+      "say": {
+        "none_there": "None names that area in the address the site publishes, so these are others: compare the addresses.",
+        "more_offices": "These are 30 of {len(found)}: give a city or a neighborhood in area to see the closest ones.",
+        "no_address": "The site does not publish the address of the ones without it: say so instead of guessing it.",
+        "no_hours": "It does not publish opening hours."
+      }
+    },
+    "es": {
+      "say": {
+        "none_there": "Ninguna nombra esa zona en la dirección que publica el sitio, así que estas son otras: compara las direcciones.",
+        "more_offices": "Estas son 30 de {len(found)}: da una ciudad o un barrio en area para ver las más cercanas.",
+        "no_address": "El sitio no publica la dirección de las que no la tienen aquí: dilo en vez de adivinarla.",
+        "no_hours": "No publica sus horarios."
+      }
+    }
+  },
   "tools": [
     {
       "name": "find_offices",
@@ -116,19 +134,19 @@
           "message": [
             {
               "when": "len(near) == 0",
-              "say": "None names that area in the address the site publishes, so these are others: compare the addresses."
+              "say": "none_there"
             },
             {
               "when": "len(found) > 30",
-              "say": "These are 30 of {len(found)}: give a city or a neighborhood in area to see the closest ones."
+              "say": "more_offices"
             },
             {
               "when": "any(shown, .address == nil)",
-              "say": "The site does not publish the address of the ones without it: say so instead of guessing it."
+              "say": "no_address"
             },
             {
               "when": "!any(places, .hours != nil) && first(places).hours_url == nil",
-              "say": "It does not publish opening hours."
+              "say": "no_hours"
             },
             {
               "say": "{first(places).note}"
@@ -153,6 +171,10 @@
           },
           "words": {
             "hours": "Horarios"
+          },
+          "description": "Oficinas, puntos de atención o teatros con dirección y, cuando el sitio los da, horarios, teléfono, parqueadero y coordenadas.",
+          "inputs": {
+            "area": "Un barrio, una zona o una ciudad, como lo escribe el sitio. Sin él, todas"
           }
         },
         "en": {

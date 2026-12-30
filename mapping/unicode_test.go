@@ -82,7 +82,7 @@ func TestSlugInEveryScript(t *testing.T) {
 func TestShortQuestions(t *testing.T) {
 	names := map[string][]string{"procedures": {"list", "name", "procedure"}, "cinema": {"movies", "title", "movie"}}
 	tried := 0
-	for _, set := range spec.Toolsets() {
+	for _, set := range spec.RuleFiles().Toolsets {
 		n := names[set.Kind]
 		for _, steps := range set.Blocks {
 			for _, step := range steps {

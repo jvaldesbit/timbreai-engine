@@ -154,7 +154,7 @@ func TestEnginesDoNotShareTheirSettings(t *testing.T) {
 	if len(ears.heard) != 2 {
 		t.Error("somebody asked with another name:", len(ears.heard))
 	}
-	if slices.ContainsFunc(spec.SiteTools(), func(s spec.SiteTool) bool { return strings.HasPrefix(s.Name, "read_") }) {
+	if slices.ContainsFunc(spec.SiteTools(), func(s spec.SiteTool) bool { return strings.HasPrefix(s.Name, "read_") }) { //nolint:staticcheck // the old one, which must stay as it is
 		t.Error("an engine changed the tools of the whole program")
 	}
 }

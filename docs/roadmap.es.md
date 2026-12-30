@@ -81,6 +81,7 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 - [x] Buscar, comparar y escribir direcciones con textos en cualquier escritura
 - [ ] Teléfonos y direcciones completas por país, además de la ciudad, la región y el código postal
 - [x] Las palabras que el motor reconoce en una página, y las que prueba el aprendiz de tiendas, [como datos de cada idioma](words.es.md)
+- [x] Lo que dice el motor, en cada motor y en cualquier idioma, [como datos](messages.es.md)
 - [ ] Palabras de más idiomas que español, inglés, portugués, alemán, francés, italiano y algo de japonés
 - [x] Ciudades, unidades y categorías de un país [como datos](extending.es.md#un-país-nuevo), y lo que cada sitio dice de las suyas
 - [x] Definiciones de ejemplo y pruebas con sitios de al menos cinco países
@@ -115,8 +116,9 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
   página deja la moneda vacía.
 - **El canal de ventas de VTEX va en el carrito y en sus precios.** La búsqueda, los productos y el
   estimado de entrega son los del canal principal.
-- **Todavía de todo el programa:** `spec.Words`, los mensajes de los errores, `browser.ProductPages` y las funciones de
-  `mapping.Register`.
+- **Habla tres idiomas:** español, inglés y portugués. Para otro, [agrega lo que dice](messages.es.md); mientras tanto habla en inglés.
+  Las notas de `timbre scan` sobre lo que no pudo leer, y lo que está mal en una definición o una regla, son para quien las
+  escribe y siguen en inglés.
 - **El paquete `browser`** espera un servicio de navegador aparte para todo lo que vaya más allá de las formas
   rápidas de aprender una tienda. Ese servicio aún no está publicado.
 - **Las páginas que no están en UTF-8** se leen, y se buscan, en la codificación que declaran. Una que no declara ninguna y no está

@@ -29,18 +29,19 @@ type defined struct {
 var brandColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 
 // checkListing looks at how the site is shown and at its official pages.
-func checkListing(d spec.Definition, categories []string) error {
+func checkListing(d spec.Definition, s spec.Settings) error {
+	example := s.Voice(context.Background()).Say(spec.Phrase{Key: "example.site"})
 	if d.Site == "" || d.Site != spec.BareDomain(d.Site) || !strings.Contains(d.Site, ".") {
-		return errors.New("site: write the bare domain, such as " + spec.Words.Site)
+		return errors.New("site: write the bare domain, such as " + example)
 	}
 	if d.Name == "" || d.Name != spec.CleanLine(d.Name) || utf8.RuneCountInString(d.Name) > 80 {
 		return errors.New("name: from 1 to 80 letters")
 	}
-	if !slices.Contains(categories, d.Category) {
+	if !slices.Contains(s.Categories, d.Category) {
 		return fmt.Errorf("category: there is no %q", d.Category)
 	}
 	if d.Address != "" && (!spec.OwnHost(d.Site, d.Address) || spec.OfficialPage("https://"+d.Address) != nil || strings.Contains(d.Address, "/")) {
-		return errors.New("address: it must be a host of the site, such as www." + spec.Words.Site)
+		return errors.New("address: it must be a host of the site, such as www." + example)
 	}
 	for _, x := range d.Also {
 		if x != spec.BareDomain(x) || !strings.Contains(x, ".") || x == d.Site || len(d.Also) > 5 {
@@ -102,7 +103,7 @@ func citiesOf(d spec.Definition, s spec.Settings) (only, usual string) {
 // prepare checks a whole definition and leaves its site ready to use. Its error says where the mistake is.
 func (r *rules) prepare(from Definition) (out defined, err error) {
 	d := from.Reading()
-	if err = checkListing(d, r.settings.Categories); err == nil {
+	if err = checkListing(d, r.settings); err == nil {
 		err = from.Check()
 	}
 	if err != nil {
@@ -149,7 +150,7 @@ func (r *rules) prepare(from Definition) (out defined, err error) {
 		if !slices.Contains(names, tool) || len(list) == 0 || len(list) > 4 {
 			return out, fmt.Errorf("tries: this site has no %s, or it does not have from 1 to 4 tries", tool)
 		}
-		if err := mapping.CheckTries(list); err != nil {
+		if err := r.tools.CheckTries(list); err != nil {
 			return out, fmt.Errorf("tries: %w", err)
 		}
 	}
@@ -253,14 +254,15 @@ func (g *Core) Sites() (out []spec.CatalogSite) {
 // Check tells whether a definition passes with the rules in use, without using it.
 func (g *Core) Check(d Definition) error {
 	if _, err := g.state.Load().rules.prepare(d); err != nil {
-		return spec.Invalid(map[string]string{"definition": err.Error()})
+		return g.explain(context.Background(), spec.Invalid(map[string]string{"definition": err.Error()}))
 	}
 	return nil
 }
 
 // Try uses the real site with a definition that is not in use yet: its official pages, or every tool it gives.
 func (g *Core) Try(ctx context.Context, d Definition) (out spec.DefinitionTrial, err error) {
-	return g.try(ctx, g.state.Load().rules, d)
+	out, err = g.try(ctx, g.state.Load().rules, d)
+	return out, g.explain(ctx, err)
 }
 
 func (g *Core) try(ctx context.Context, r *rules, from Definition) (out spec.DefinitionTrial, err error) {
