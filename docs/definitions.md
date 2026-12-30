@@ -106,6 +106,10 @@ exist; and a value from the site that tries to change the address of a request.
 
 ## Checking your work
 
+Associate the [definition JSON Schema](../schemas/definition.schema.json) with
+your file in your editor to get completion and structural checks. Use
+`timbre check` to validate expressions, allowed hosts and toolset rules.
+
 ```sh
 timbre check my-site.json    # well written?
 timbre try   my-site.json    # reads the real site and says what answered
