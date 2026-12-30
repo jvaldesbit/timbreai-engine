@@ -53,7 +53,7 @@ jobs:
       - name: Test with a browser
         # The tests that drive a real browser skip themselves without this path.
         # The pages they open are served by the tests: nothing leaves the machine.
-        run: BROWSER_PATH="$(command -v google-chrome)" go test -count=1 -v ./browser/ | grep -E '^(--- |ok|FAIL|panic)' ; exit "${PIPESTATUS[0]}"
+        run: BROWSER_PATH="$(command -v google-chrome)" go test -count=1 ./browser/
 
   # macOS runs apart, in macos.yml: its hosted machines can wait in the queue
   # past the limit, and a job that never started would mark every commit as failed.
