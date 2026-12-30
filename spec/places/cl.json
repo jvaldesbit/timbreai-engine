@@ -1,0 +1,18 @@
+{
+  "country": "CL",
+  "note": "code is the general one of the commune. These and the ones of the other communes were written from memory: check them before you rely on one.",
+  "cities": [
+    {"key": "santiago", "name": "Santiago", "region": "Región Metropolitana", "code": "8320000", "lat": -33.4489, "lng": -70.6693},
+    {"key": "valparaiso", "name": "Valparaíso", "region": "Valparaíso", "code": "2340000", "lat": -33.0472, "lng": -71.6127},
+    {"key": "vina_del_mar", "name": "Viña del Mar", "region": "Valparaíso", "code": "2520000", "lat": -33.0245, "lng": -71.5518},
+    {"key": "concepcion", "name": "Concepción", "region": "Biobío", "code": "4030000", "lat": -36.8201, "lng": -73.0444},
+    {"key": "antofagasta", "name": "Antofagasta", "region": "Antofagasta", "code": "1240000", "lat": -23.6509, "lng": -70.3975},
+    {"key": "la_serena", "name": "La Serena", "region": "Coquimbo", "code": "1700000", "lat": -29.9027, "lng": -71.2519},
+    {"key": "temuco", "name": "Temuco", "region": "La Araucanía", "code": "4780000", "lat": -38.7359, "lng": -72.5904},
+    {"key": "rancagua", "name": "Rancagua", "region": "O'Higgins", "code": "2820000", "lat": -34.1708, "lng": -70.7444},
+    {"key": "talca", "name": "Talca", "region": "Maule", "code": "3460000", "lat": -35.4264, "lng": -71.6554},
+    {"key": "iquique", "name": "Iquique", "region": "Tarapacá", "code": "1100000", "lat": -20.2141, "lng": -70.1524},
+    {"key": "arica", "name": "Arica", "region": "Arica y Parinacota", "code": "1000000", "lat": -18.4783, "lng": -70.3126},
+    {"key": "puerto_montt", "name": "Puerto Montt", "region": "Los Lagos", "code": "5480000", "lat": -41.4693, "lng": -72.9424}
+  ]
+}

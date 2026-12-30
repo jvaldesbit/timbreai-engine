@@ -86,8 +86,8 @@ func TestPlatforms(t *testing.T) {
 	}
 	nowhere := open(shops{})
 	nowhere.Settings.Cities = []spec.City{}
-	if got := nowhere.Offers(onVTEX); len(got) != 1 || got[0] != spec.ToolCart {
-		t.Error("without cities it asks for one:", got)
+	if got := nowhere.Offers(onVTEX); strings.Join(got, " ") != "estimate_delivery make_cart_link" {
+		t.Error("without cities it looks for stores near one:", got)
 	}
 	away := onShopify
 	away.Site = "https://another.example"

@@ -1,0 +1,55 @@
+{
+  "site": "plazacentral.example",
+  "name": "Plaza Central",
+  "category": "groceries",
+  "serves": ["bogota", "medellin"],
+  "country": "CO",
+  "currency": "COP",
+  "home": "https://plazacentral.example/",
+  "note": "A made-up bulletin of wholesale prices of Colombia.",
+  "inputs": {
+    "get_wholesale_prices": {
+      "food": { "example": "papa" },
+      "market": { "example": "Medellín, Plaza del Norte" }
+    }
+  },
+  "reads": {
+    "bulletin": [
+      {
+        "request": { "url": "https://plazacentral.example/api/boletin" },
+        "each": ["[root] as b"],
+        "fields": {
+          "week": "b.semana",
+          "end": "b.hasta",
+          "source": "'Plaza Central, boletín semanal'",
+          "url": "=https://plazacentral.example/boletin"
+        }
+      }
+    ],
+    "markets": [
+      {
+        "request": { "url": "https://plazacentral.example/api/boletin" },
+        "each": ["root.precios as p"],
+        "fields": { "name": "p.plaza" }
+      }
+    ],
+    "foods": [
+      {
+        "request": { "url": "https://plazacentral.example/api/boletin" },
+        "each": ["root.precios as p"],
+        "fields": {
+          "food": "p.alimento",
+          "market": "p.plaza",
+          "unit": "'kg'",
+          "average": "amount(p.promedio)",
+          "lowest": "amount(p.minimo)",
+          "highest": "amount(p.maximo)",
+          "change": "p.cambio"
+        }
+      }
+    ]
+  },
+  "tries": {
+    "get_wholesale_prices": [{ "food": "papa" }]
+  }
+}

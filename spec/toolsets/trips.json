@@ -47,7 +47,7 @@
           "label": "From",
           "type": "text",
           "required": true,
-          "description": "City it leaves from, such as Bogota",
+          "description": "City it leaves from",
           "options": []
         },
         {
@@ -55,7 +55,7 @@
           "label": "To",
           "type": "text",
           "required": true,
-          "description": "City it goes to, such as Medellin",
+          "description": "City it goes to",
           "options": []
         },
         {
@@ -270,8 +270,8 @@
             "passengers": "Pasajeros"
           },
           "help": {
-            "from": "Ciudad de salida, como Bogotá",
-            "to": "Ciudad de llegada, como Medellín",
+            "from": "Ciudad de salida",
+            "to": "Ciudad de llegada",
             "date": "Como 2026-12-31. Es opcional: sin ella, hoy",
             "after": "Como 6:00 PM o 18:00. Es opcional",
             "passengers": "De 1 a 6. Es opcional: sin este dato, 1"
@@ -294,8 +294,8 @@
             "passengers": "Passengers"
           },
           "help": {
-            "from": "City it leaves from, such as Bogota",
-            "to": "City it goes to, such as Medellin",
+            "from": "City it leaves from",
+            "to": "City it goes to",
             "date": "As 2026-12-31. Optional: today without it",
             "after": "Such as 6:00 PM or 18:00. Optional",
             "passengers": "From 1 to 6. Optional: 1 without it"

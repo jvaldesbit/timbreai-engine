@@ -59,9 +59,9 @@ func CheckPlace(country, code, channel string) error {
 	return nil
 }
 
-// Companies that run the search box of other people's sites. Any other host is refused, so a page
-// cannot teach us to send requests to somebody else.
-var searchProviders = []string{"algolia.net", "algolianet.com", "typesense.net", "doofinder.com", "klevu.com", "ksearchnet.com",
+// SearchHosts are companies that run the search box of other people's sites, for an engine whose Settings have none: it copies
+// them when it is made. Any other host is refused, so a page cannot teach us to send requests to somebody else.
+var SearchHosts = []string{"algolia.net", "algolianet.com", "typesense.net", "doofinder.com", "klevu.com", "ksearchnet.com",
 	"cnstrc.com", "searchspring.io", "bloomreach.com", "dxpapi.com", "empathy.co", "coveo.com", "elastic-cloud.com", "myvtex.com", "vtexcommercestable.com.br"}
 
 // sibling accepts the same name under another ending: example.com for example.com.co.
@@ -78,8 +78,11 @@ func sibling(site, host string) bool {
 	return len(n) >= 5 && n == name(host)
 }
 
-// Check accepts only recipes that stay on the site or on a known search provider.
-func (r Recipe) Check(site string) error {
+// Check accepts only recipes that stay on the site or on one of the variable SearchHosts.
+func (r Recipe) Check(site string) error { return r.CheckWith(site, SearchHosts) }
+
+// CheckWith is Check with the search companies of an engine: Settings.SearchHosts.
+func (r Recipe) CheckWith(site string, searchHosts []string) error {
 	if len(r.Before) > 4 || r.Probe == "" || !strings.Contains(r.Search.URL+r.Search.Body, QueryMark) {
 		return errors.New("incomplete recipe")
 	}
@@ -98,7 +101,7 @@ func (r Recipe) Check(site string) error {
 		if strings.Contains(strings.SplitN(strings.TrimPrefix(s.URL, "https://"), "/", 2)[0], "{") {
 			return errors.New("the query cannot choose the host")
 		}
-		if !OwnHost(site, host) && !sibling(site, host) && !slices.ContainsFunc(searchProviders, func(p string) bool { return strings.HasSuffix(host, "."+p) }) {
+		if !OwnHost(site, host) && !sibling(site, host) && !slices.ContainsFunc(searchHosts, func(p string) bool { return strings.HasSuffix(host, "."+p) }) {
 			return errors.New("host outside the site: " + host)
 		}
 	}

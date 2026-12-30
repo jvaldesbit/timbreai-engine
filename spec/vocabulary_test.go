@@ -189,7 +189,7 @@ func TestEveryLanguageIsWhole(t *testing.T) {
 			}
 		}
 		for c := range f.Categories {
-			if !slices.Contains(CatalogCategories, c) {
+			if !slices.Contains(CatalogCategories, c) && !slices.ContainsFunc(PlaceFiles(), func(p Places) bool { return slices.Contains(p.Categories, c) }) {
 				t.Errorf("%s: there is no category %s", f.Language, c)
 			}
 		}

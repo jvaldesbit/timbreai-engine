@@ -1,0 +1,54 @@
+{
+  "site": "autobusesdelvalle.example",
+  "name": "Autobuses del Valle",
+  "category": "travel",
+  "serves": ["ciudad_de_mexico", "puebla", "oaxaca"],
+  "country": "MX",
+  "currency": "MXN",
+  "home": "https://autobusesdelvalle.example/",
+  "note": "A made-up bus company of Mexico.",
+  "inputs": {
+    "search_trips": {
+      "from": {
+        "options": [
+          { "value": "mex", "label": "Ciudad de México" },
+          { "value": "pue", "label": "Puebla" },
+          { "value": "oax", "label": "Oaxaca" }
+        ],
+        "example": "Puebla"
+      },
+      "to": {
+        "options": [
+          { "value": "mex", "label": "Ciudad de México" },
+          { "value": "pue", "label": "Puebla" },
+          { "value": "oax", "label": "Oaxaca" }
+        ],
+        "example": "Oaxaca"
+      }
+    }
+  },
+  "reads": {
+    "trips": [
+      {
+        "request": {
+          "url": "https://autobusesdelvalle.example/api/corridas?origen={escape(from)}&destino={escape(to)}&fecha={date}"
+        },
+        "each": ["root.corridas as c"],
+        "fields": {
+          "id": "string(c.id)",
+          "day": "c.fecha",
+          "departs": "ampm(c.sale)",
+          "arrives": "ampm(c.llega)",
+          "minutes": "c.minutos",
+          "class": "c.servicio",
+          "price": "amount(c.precio)",
+          "free": "c.asientos",
+          "url": "=https://autobusesdelvalle.example/comprar"
+        }
+      }
+    ]
+  },
+  "tries": {
+    "search_trips": [{ "from": "pue", "to": "oax", "date": "{nextdays(today, 2)[1].date}" }]
+  }
+}

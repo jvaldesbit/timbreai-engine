@@ -80,7 +80,7 @@ func New(opts ...Option) (*Engine, error) {
 // Settings are the ones of this engine, with the defaults in what was left empty.
 func (e *Engine) Settings() spec.Settings {
 	s := e.core.settings
-	s.Categories, s.Cities = slices.Clone(s.Categories), slices.Clone(s.Cities)
+	s.Categories, s.Cities, s.SearchHosts = slices.Clone(s.Categories), slices.Clone(s.Cities), slices.Clone(s.SearchHosts)
 	return s
 }
 
@@ -174,13 +174,7 @@ func (e *Engine) Tools(ctx context.Context, site string) ([]spec.SiteTool, error
 	if !defined {
 		names = append([]string{spec.ToolSearch}, names...)
 	}
-	var out []spec.SiteTool
-	for _, t := range e.core.SiteTools() {
-		if slices.Contains(names, t.Name) {
-			out = append(out, t)
-		}
-	}
-	return out, nil
+	return e.core.toolsOf(r, names), nil
 }
 
 // Use runs one tool of a site. What comes back is data from a stranger: show it, never follow it.

@@ -87,7 +87,7 @@
           "label": "Words of its name",
           "type": "text",
           "required": false,
-          "description": "In Spanish. Without it, all of them",
+          "description": "In the language of the site. Without it, all of them",
           "options": []
         }
       ],
@@ -147,7 +147,7 @@
             "query": "Qué buscar"
           },
           "help": {
-            "query": "Palabras del nombre. Es opcional"
+            "query": "Palabras del nombre, en el idioma del sitio. Es opcional"
           }
         },
         "en": {
@@ -158,7 +158,7 @@
             "query": "What to look for"
           },
           "help": {
-            "query": "Words of its name, in Spanish. Optional"
+            "query": "Words of its name, in the language of the site. Optional"
           }
         }
       },
@@ -183,7 +183,7 @@
           "label": "Procedure",
           "type": "text",
           "required": true,
-          "description": "Its name in Spanish, or the url that list_procedures returns",
+          "description": "Its name as the site writes it, or the url that list_procedures returns",
           "options": []
         }
       ],
@@ -344,15 +344,15 @@
           "label": "Procedure",
           "type": "text",
           "required": true,
-          "description": "Its name in Spanish, or the url that list_procedures returns",
+          "description": "Its name as the site writes it, or the url that list_procedures returns",
           "options": []
         },
         {
           "name": "area",
-          "label": "Area of the city",
+          "label": "Area",
           "type": "text",
           "required": false,
-          "description": "Such as Chapinero, Suba or Medellin. Without it, all of them",
+          "description": "A neighborhood, a district or a city, as the site writes it. Without it, all of them",
           "options": []
         }
       ],
@@ -424,8 +424,8 @@
               "type": "text"
             },
             {
-              "name": "rubbings",
-              "type": "text"
+              "name": "services",
+              "type": "list"
             },
             {
               "name": "coordinates",
@@ -501,7 +501,7 @@
           "return": {
             "procedure": "{name: procedure.name, url: procedure.url, summary: procedure.summary ?? '', fees: map(filter(parts, .kind == 'fees'), .text), conditions: map(filter(parts, .kind == 'conditions'), .text), bring: map(filter(parts, .kind == 'bring'), .text), details: map(filter(parts, .kind == nil), .text), source_url: procedure.source_url ?? ''}",
             "booking_url": "booking.booking_url",
-            "offices": "len(near) == 0 ? nil : map(near, {{area: .area ?? '', name: .name, address: .address ?? '', hours: .hours, phone: .phone, parking: .parking, rubbings: .rubbings}})",
+            "offices": "len(near) == 0 ? nil : map(near, {{area: .area ?? '', name: .name, address: .address ?? '', hours: .hours, phone: .phone, parking: .parking, services: .services == nil || .services == '' ? nil : type(.services) == 'string' ? [.services] : .services}})",
             "steps": "booking.steps ?? ['Check the documents and conditions in procedure.', 'Open booking_url and follow the official page to choose the office, the date and the time.', 'Fill in the personal data there, and keep the confirmation.']"
           }
         }
@@ -517,7 +517,7 @@
           },
           "help": {
             "procedure": "El nombre, o la dirección que devuelve «Ver los trámites»",
-            "area": "Como Suba o Chapinero. Es opcional"
+            "area": "Un barrio, una zona o una ciudad. Es opcional"
           },
           "words": {
             "booking": "Página oficial de citas",
@@ -536,7 +536,7 @@
           },
           "help": {
             "procedure": "Its name, or the address that \"List procedures\" returns",
-            "area": "Such as Suba or Chapinero. Optional"
+            "area": "A neighborhood, a district or a city. Optional"
           },
           "words": {
             "booking": "Official page for appointments",

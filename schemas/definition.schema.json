@@ -13,8 +13,11 @@
     },
     "name": { "type": "string", "minLength": 1, "maxLength": 80 },
     "category": {
-      "enum": [
-        "banking", "beauty", "books", "entertainment", "family_funds", "fashion",
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$",
+      "description": "One of the categories of the engine. These are the usual ones: its settings and its country can have others, so timbre check says whether yours is there.",
+      "examples": [
+        "banking", "beauty", "books", "entertainment", "fashion",
         "food", "gifts", "government", "groceries", "hardware", "health", "home",
         "insurance", "laundry", "music", "pensions", "pets", "pharmacy", "restaurants",
         "services", "shipping", "sports", "stationery", "technology", "toys", "travel",
@@ -24,7 +27,13 @@
     "address": { "type": "string" },
     "also": { "type": "array", "maxItems": 5, "items": { "type": "string" } },
     "hidden": { "type": "boolean" },
-    "bogota": { "type": "boolean" },
+    "serves": {
+      "type": "array",
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 },
+      "description": "The cities where the site has its places or takes its things, by the keys of the engine, or only everywhere for its whole country."
+    },
     "country": {
       "type": "string",
       "pattern": "^([A-Z]{2})?$",
@@ -71,6 +80,14 @@
         "items": { "$ref": "#/$defs/read" }
       }
     },
+    "inputs": {
+      "type": "object",
+      "description": "What the inputs of its tools can be on this site: by tool, and then by input.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "$ref": "#/$defs/input" }
+      }
+    },
     "tries": {
       "type": "object",
       "additionalProperties": {
@@ -84,6 +101,30 @@
   "$defs": {
     "stringList": { "type": "array", "items": { "type": "string" } },
     "stringMap": { "type": "object", "additionalProperties": { "type": "string" } },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "options": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "label"],
+            "properties": {
+              "value": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "least": { "type": "number" },
+        "most": { "type": "number" },
+        "default": { "type": "string", "maxLength": 200 },
+        "example": { "type": "string", "maxLength": 200 },
+        "unit": { "enum": ["", "g", "kg", "oz", "lb", "cm", "m", "km", "in", "ft", "mi"] }
+      }
+    },
     "procedure": {
       "type": "object",
       "additionalProperties": false,

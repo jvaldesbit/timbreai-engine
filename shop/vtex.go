@@ -22,7 +22,7 @@ type vtex struct{ caller }
 
 func (v vtex) tools() []string {
 	if len(v.settings.Cities) == 0 {
-		return []string{spec.ToolCart} // the others ask for one
+		return []string{spec.ToolDelivery, spec.ToolCart} // stores are looked for around one
 	}
 	return []string{spec.ToolStores, spec.ToolDelivery, spec.ToolCart}
 }
@@ -33,7 +33,7 @@ func (v vtex) use(ctx context.Context, tool string, in map[string]string) (spec.
 	case spec.ToolStores:
 		return v.stores(ctx, in["city"])
 	case spec.ToolDelivery:
-		return v.delivery(ctx, in["product"], in["city"])
+		return v.delivery(ctx, in["product"], in["city"], in["postal_code"])
 	case spec.ToolCart:
 		list, err := shoppingList(in)
 		if err != nil {
@@ -157,11 +157,31 @@ func (v vtex) priced(ctx context.Context, found []Line) string {
 	return Money(total / 100)
 }
 
-func (v vtex) delivery(ctx context.Context, product, key string) (spec.ToolResult, error) {
+// postalCode has letters in some countries, and spaces or a dash inside.
+var postalCode = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 -]{1,10}[A-Za-z0-9]$`)
+
+// goesTo is the postal code to ask about and how people call the place: the code they gave, or the one of the city.
+func (v vtex) goesTo(key, code string) (string, string, error) {
+	code = spec.CleanLine(code)
+	city, known := v.settings.City(key)
+	switch {
+	case key != "" && !known:
+		return "", "", spec.ErrBadRequest
+	case code != "" && !postalCode.MatchString(code):
+		return "", "", spec.Invalid(map[string]string{"input.postal_code": "Write only the postal code."})
+	case code != "":
+		return code, code, nil
+	case known && city.Code != "":
+		return city.Code, city.Name, nil
+	}
+	return "", "", spec.Invalid(map[string]string{"input.postal_code": "Give the postal code of the address, or one of the cities."})
+}
+
+func (v vtex) delivery(ctx context.Context, product, key, code string) (spec.ToolResult, error) {
 	none := spec.ToolResult{}
-	city, ok := v.settings.City(key)
-	if !ok {
-		return none, spec.ErrBadRequest
+	code, place, err := v.goesTo(key, code)
+	if err != nil {
+		return none, err
 	}
 	p, err := v.product(ctx, product)
 	if err != nil {
@@ -175,7 +195,7 @@ func (v vtex) delivery(ctx context.Context, product, key string) (spec.ToolResul
 	if err != nil {
 		return none, spec.ErrActionFailed
 	}
-	body, err := json.Marshal(map[string]any{"items": []any{map[string]any{"id": x.ID, "quantity": 1, "seller": x.Seller}}, "country": country.ISO3(), "postalCode": city.Code})
+	body, err := json.Marshal(map[string]any{"items": []any{map[string]any{"id": x.ID, "quantity": 1, "seller": x.Seller}}, "country": country.ISO3(), "postalCode": code})
 	if err != nil {
 		return none, err
 	}
@@ -208,9 +228,9 @@ func (v vtex) delivery(ctx context.Context, product, key string) (spec.ToolResul
 		}
 	}
 	if len(out) == 0 {
-		return answer("The shop gave no delivery option for that product in "+city.Name+".", "options", out)
+		return answer("The shop gave no delivery option for that product in "+place+".", "options", out)
 	}
-	return answer(count(len(out), "option", "options")+" for "+city.Name+". The price can change with the exact address.", "options", out)
+	return answer(count(len(out), "option", "options")+" for "+place+". The price can change with the exact address.", "options", out)
 }
 
 func (v vtex) find(ctx context.Context, list []spec.CartItem) ([]Line, []spec.MissingLine, error) {

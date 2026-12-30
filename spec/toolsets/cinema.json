@@ -1,7 +1,7 @@
 {
   "kind": "cinema",
   "rank": 1,
-  "guide": "To buy tickets in any cinema, give the person its own page, purchase_url or movie_url, with the total when it is known: they choose or mark the seats and pay there, so do not ask for a wallet or a card. In a cinema that allows it, hold_seats holds the seats they chose and gives the link where they pay, and release_seats lets them go: hold only if they ask to hold them. Some cinemas, such as cinemasroyal.com, show seats and prices only to who signed in: there use get_account_seats, and if the account is not connected give the person the link it returns.",
+  "guide": "To buy tickets in any cinema, give the person its own page, purchase_url or movie_url, with the total when it is known: they choose or mark the seats and pay there, so do not ask for a wallet or a card. In a cinema that allows it, hold_seats holds the seats they chose and gives the link where they pay, and release_seats lets them go: hold only if they ask to hold them. Some cinemas show seats and prices only to who signed in: there use get_account_seats, and if the account is not connected give the person the link it returns.",
   "reads": {
     "movies": {
       "fields": [
@@ -402,7 +402,7 @@
     {
       "name": "get_showtimes",
       "title": "Get showtimes",
-      "description": "Showtimes of a movie in Bogota, by theater, with format and language: today's, or those of another date the cinema has published. For up to three theaters, and when the cinema gives them, buy has the link that opens each show and how many seats are free. It reserves and buys nothing: the person picks seats and pays there or on movie_url.",
+      "description": "Showtimes of a movie, by theater, with format and language: today's, or those of another date the cinema has published. For up to three theaters, and when the cinema gives them, buy has the link that opens each show and how many seats are free. It reserves and buys nothing: the person picks seats and pays there or on movie_url.",
       "effect": "read",
       "login": false,
       "input": [
@@ -419,7 +419,7 @@
           "label": "Theater",
           "type": "text",
           "required": false,
-          "description": "Part of its name, such as Unicentro. Without it, all of them",
+          "description": "Part of its name. Without it, all of them",
           "options": []
         },
         {
@@ -561,7 +561,7 @@
           "message": [
             {
               "when": "len(theaters) == 0",
-              "say": "No shows found in Bogota for that movie, theater and date. The days with shows are in dates; others may be on movie_url."
+              "say": "No shows found{site.city == '' ? '' : ' in ' + site.city} for that movie, theater and date. The days with shows are in dates; others may be on movie_url."
             },
             {
               "when": "len(theaters) > 0 && period != ''",
@@ -569,7 +569,7 @@
             },
             {
               "when": "len(theaters) > 0 && period == ''",
-              "say": "Shows in Bogota for the date given; the person opens movie_url to pick seats and pay. The days with shows are in dates; for any other they look on that page."
+              "say": "Shows{site.city == '' ? '' : ' in ' + site.city} for the date given; the person opens movie_url to pick seats and pay. The days with shows are in dates; for any other they look on that page."
             },
             {
               "when": "has.prices || has.rates",
@@ -590,7 +590,7 @@
           "return": {
             "movie": "movie.title",
             "movie_url": "movie.url",
-            "city": "'Bogotá'",
+            "city": "site.city == '' ? nil : site.city",
             "date": "period == '' ? day ?? '' : ''",
             "period": "period",
             "theaters": "theaters",
@@ -603,7 +603,7 @@
       "texts": {
         "es": {
           "title": "Ver horarios de una película",
-          "text": "Las funciones en Bogotá, por teatro y fecha. No compra: la persona elige sillas y paga en la página del cine.",
+          "text": "Las funciones, por teatro y fecha. No compra: la persona elige sillas y paga en la página del cine.",
           "job": "Ver horarios de cine",
           "fields": {
             "movie": "Película",
@@ -612,7 +612,7 @@
           },
           "help": {
             "movie": "El título, o la dirección que devuelve «Ver la cartelera»",
-            "theater": "Parte del nombre, como Unicentro. Es opcional",
+            "theater": "Parte del nombre. Es opcional",
             "date": "Como 2026-12-31. Es opcional: sin ella, hoy o el siguiente día con funciones"
           },
           "words": {
@@ -622,7 +622,7 @@
         },
         "en": {
           "title": "See the showtimes of a movie",
-          "text": "Showtimes in Bogotá, by theater and date. It buys nothing: the person picks seats and pays on the cinema's page.",
+          "text": "Showtimes, by theater and date. It buys nothing: the person picks seats and pays on the cinema's page.",
           "job": "See movie showtimes",
           "fields": {
             "movie": "Movie",
@@ -631,7 +631,7 @@
           },
           "help": {
             "movie": "Its title, or the address that “See what is on” returns",
-            "theater": "Part of its name, such as Unicentro. Optional",
+            "theater": "Part of its name. Optional",
             "date": "As 2026-12-31. Optional: without it, today or the next day with shows"
           },
           "words": {
@@ -675,7 +675,7 @@
           "label": "Theater",
           "type": "text",
           "required": false,
-          "description": "Part of its name, such as Salitre. Needed when several have the movie",
+          "description": "Part of its name. Needed when several have the movie",
           "options": []
         },
         {
@@ -699,7 +699,7 @@
           "label": "Format",
           "type": "text",
           "required": false,
-          "description": "Such as 3D or subtitulada, or part of the name of the room",
+          "description": "Such as 3D or subtitled, or part of the name of the room",
           "options": []
         },
         {
@@ -938,12 +938,24 @@
               "let": "uniq(map(all, .format))"
             },
             {
+              "as": "words",
+              "let": "filter(split(replace(asked.format, '-', ''), ' '), # != '')"
+            },
+            {
+              "as": "told",
+              "let": "filter(words, let word = #; any(formats, mentionsWhole(replace(#, '-', ''), word)))"
+            },
+            {
+              "as": "untold",
+              "let": "filter(words, !(# in told))"
+            },
+            {
               "as": "format",
-              "let": "replace(without(asked.format, '(?i)(sala +[0-9]+|doblada|subtitulada|español)'), '-', '')"
+              "let": "join(told, ' ')"
             },
             {
               "as": "rates",
-              "let": "filter(all, mentionsAll(.format, format) && mentionsAll(texts(.name, .format), asked.seat))"
+              "let": "filter(all, mentionsAll(replace(.format, '-', ''), format) && mentionsAll(texts(.name, .format), asked.seat))"
             },
             {
               "ask": "format",
@@ -954,6 +966,10 @@
           "message": [
             {
               "say": "This cinema does not publish the price of each show, only the table of rates of the theater: rates has it, for one ticket. Which line applies depends on the day, holidays, premieres and memberships: show the ones that may apply and do not state a total as final. It does not say whether buying online has a fee. The person sees the final price, chooses the seats and pays on purchase_url."
+            },
+            {
+              "when": "len(untold) > 0",
+              "say": "The table does not tell rates apart by {join(untold, ', ')}: say so."
             },
             {
               "when": "len(rates) > 60",
@@ -987,7 +1003,7 @@
           },
           "help": {
             "movie": "El título, o la dirección que devuelve «Ver la cartelera»",
-            "theater": "Parte del nombre, como Unicentro. Es opcional",
+            "theater": "Parte del nombre. Es opcional",
             "date": "Como 2026-12-31. Es opcional: sin ella, hoy o el siguiente día con funciones",
             "time": "Como la muestra «Ver horarios de una película», por ejemplo 7:30 PM o 19:30. Hace falta si hay varias funciones",
             "format": "Por ejemplo, 3D o subtitulada. Es opcional",
@@ -1016,10 +1032,10 @@
           },
           "help": {
             "movie": "Its title, or the address that “See what is on” returns",
-            "theater": "Part of its name, such as Unicentro. Optional",
+            "theater": "Part of its name. Optional",
             "date": "As 2026-12-31. Optional: without it, today or the next day with shows",
             "time": "As “See the showtimes of a movie” shows it, such as 7:30 PM or 19:30. Needed when there are several shows",
-            "format": "Such as 3D or subtitulada. Optional",
+            "format": "Such as 3D or subtitled. Optional",
             "seat": "As the cinema calls it, such as General. All of them without it",
             "tickets": "Between 1 and 10. 1 without it"
           },
@@ -1074,7 +1090,7 @@
           "label": "Theater",
           "type": "text",
           "required": false,
-          "description": "Part of its name, such as Salitre. Needed when several have the movie",
+          "description": "Part of its name. Needed when several have the movie",
           "options": []
         },
         {
@@ -1098,7 +1114,7 @@
           "label": "Format",
           "type": "text",
           "required": false,
-          "description": "Such as 3D or subtitulada, or part of the name of the room",
+          "description": "Such as 3D or subtitled, or part of the name of the room",
           "options": []
         },
         {
@@ -1412,7 +1428,7 @@
           },
           "help": {
             "movie": "El título, o la dirección que devuelve «Ver la cartelera»",
-            "theater": "Parte del nombre, como Unicentro. Es opcional",
+            "theater": "Parte del nombre. Es opcional",
             "date": "Como 2026-12-31. Es opcional: sin ella, hoy o el siguiente día con funciones",
             "time": "Como la muestra «Ver horarios de una película», por ejemplo 7:30 PM o 19:30. Hace falta si hay varias funciones",
             "format": "Por ejemplo, 3D o subtitulada. Es opcional",
@@ -1445,10 +1461,10 @@
           },
           "help": {
             "movie": "Its title, or the address that “See what is on” returns",
-            "theater": "Part of its name, such as Unicentro. Optional",
+            "theater": "Part of its name. Optional",
             "date": "As 2026-12-31. Optional: without it, today or the next day with shows",
             "time": "As “See the showtimes of a movie” shows it, such as 7:30 PM or 19:30. Needed when there are several shows",
-            "format": "Such as 3D or subtitulada. Optional",
+            "format": "Such as 3D or subtitled. Optional",
             "tickets": "Between 1 and 10. 1 without it",
             "seats": "Such as F10, F11. Optional"
           },

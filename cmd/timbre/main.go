@@ -5,29 +5,33 @@
 //	timbre try   ./definitions/example.com.json
 //	timbre scan  -o draft.json https://www.example.com/list
 //
-// The four take flags that say who asks and from where, before the files: -country, -language, -timezone, -agent,
-// -ucp-profile and -categories.
+// They take flags that say who asks and from where, before the files: -country, -language, -timezone, -agent,
+// -ucp-profile, -categories, -cities, -default-city, -units and -search-hosts; and -rules, for your own toolsets and platforms.
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 	_ "time/tzdata" // the time zones, for systems that do not have them
 
 	engine "github.com/jvaldesbit/timbreai-engine"
 	"github.com/jvaldesbit/timbreai-engine/detect"
-	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/mcp"
 	"github.com/jvaldesbit/timbreai-engine/openapi"
 	"github.com/jvaldesbit/timbreai-engine/poppy"
+	"github.com/jvaldesbit/timbreai-engine/scan"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -48,7 +52,7 @@ func main() {
 		files, _ := filepath.Glob(filepath.Join(*dir, "*.json"))
 		for _, d := range read(files) {
 			if err := e.Add(d); err != nil {
-				log.Printf("left out: %v", err)
+				log.Printf("left out: %s", reason(err))
 			}
 		}
 		log.Printf("%d sites at http://%s/mcp", len(e.Sites()), *addr)
@@ -71,9 +75,15 @@ func main() {
 		srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 		log.Fatal(srv.ListenAndServe())
 	case "detect":
-		for _, site := range os.Args[2:] {
+		f := flag.NewFlagSet("detect", flag.ExitOnError)
+		who, _, err := configure(f, os.Args[2:])
+		if err != nil {
+			log.Fatal(err)
+		}
+		web := scan.Client(who)
+		for _, site := range f.Args() {
 			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-			found, err := detect.Site(ctx, fetch.New(), site)
+			found, err := detect.Site(ctx, web, site)
 			cancel()
 			if err != nil {
 				fmt.Printf("%s: could not be opened\n", site)
@@ -109,7 +119,7 @@ func main() {
 		bad := false
 		for _, d := range read(f.Args()) {
 			if err := e.Check(d); err != nil {
-				fmt.Printf("%s: %v\n", d.Site, err)
+				fmt.Printf("%s: %s\n", d.Site, reason(err))
 				bad = true
 				continue
 			}
@@ -126,7 +136,7 @@ func main() {
 		for _, d := range read(f.Args()) {
 			res, err := e.Try(ctx, d)
 			if err != nil {
-				fmt.Printf("%s: %v\n", d.Site, err)
+				fmt.Printf("%s: %s\n", d.Site, reason(err))
 				continue
 			}
 			out, _ := json.MarshalIndent(res, "", "  ")
@@ -141,28 +151,115 @@ func main() {
 
 // start reads the flags of a command and makes its engine with the ones that say who asks and from where.
 func start(f *flag.FlagSet) *engine.Engine {
-	var s spec.Settings
-	f.StringVar(&s.Country, "country", "", "two letters of the country of the people it serves (default US)")
-	f.StringVar(&s.Language, "language", "", "their language, without the country (default en)")
-	f.StringVar(&s.UserAgent, "agent", "", "how it names itself to the sites: your program and a way to reach you")
-	f.StringVar(&s.AgentProfile, "ucp-profile", "", "address of your UCP profile, which some shops ask for")
-	zone := f.String("timezone", "UTC", "where their days begin and end, such as America/Mexico_City")
-	categories := f.String("categories", "", "the ones a definition can have, with commas between them, instead of the usual ones")
-	_ = f.Parse(os.Args[2:])
-	var err error
-	if s.Zone, err = time.LoadLocation(*zone); err != nil {
+	who, rules, err := configure(f, os.Args[2:])
+	if err != nil {
 		log.Fatal(err)
 	}
-	if *categories != "" {
-		for _, c := range strings.Split(*categories, ",") {
-			s.Categories = append(s.Categories, strings.TrimSpace(c))
-		}
-	}
-	e, err := engine.New(engine.WithSettings(s))
+	e, err := engine.New(engine.WithSettings(who), engine.WithRules(rules))
 	if err != nil {
 		log.Fatal(err)
 	}
 	return e
+}
+
+// configure reads the flags that every command takes, with the ones that f already has.
+func configure(f *flag.FlagSet, args []string) (s spec.Settings, rules spec.Rules, err error) {
+	f.StringVar(&s.Country, "country", "", "two letters of the country of the people it serves (default "+spec.Country+")")
+	f.StringVar(&s.Language, "language", "", "their language, without the country (default "+spec.Language+")")
+	f.StringVar(&s.UserAgent, "agent", "", "how it names itself to the sites: your program and a way to reach you")
+	f.StringVar(&s.AgentProfile, "ucp-profile", "", "address of your UCP profile, which some shops ask for")
+	f.StringVar(&s.DefaultCity, "default-city", "", "key of the city a tool takes when nobody says one")
+	f.Func("units", "metric or imperial, for weights and sizes (default the ones of the country)", func(x string) error { s.Units = spec.Units(x); return nil })
+	zone := f.String("timezone", "UTC", "where their days begin and end: the name of a time zone, as Area/City")
+	categories := f.String("categories", "", "the ones a definition can have, with commas between them, instead of the usual ones")
+	cities := f.String("cities", "", "file with the cities people can ask about, written as the ones of spec/places")
+	hosts := f.String("search-hosts", "", "more companies that run the search box of other sites, with commas between them")
+	mine := f.String("rules", "", "files or folders with your own toolsets and platforms, with commas between them. One with the name of another takes its place")
+	if err = f.Parse(args); err != nil {
+		return s, rules, err
+	}
+	if s.Zone, err = time.LoadLocation(*zone); err != nil {
+		return s, rules, err
+	}
+	if s.Categories = list(*categories); *cities != "" {
+		if err = places(&s, *cities); err != nil {
+			return s, rules, fmt.Errorf("%s: %w", *cities, err)
+		}
+	}
+	if *hosts != "" {
+		s.SearchHosts = append(slices.Clone(spec.SearchHosts), list(*hosts)...)
+	}
+	if rules, err = ruleFiles(list(*mine)); err != nil {
+		return s, rules, err
+	}
+	return s, rules, s.Filled().Check()
+}
+
+func list(s string) (out []string) {
+	for _, x := range strings.Split(s, ",") {
+		if x = strings.TrimSpace(x); x != "" {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// places takes from the file of a country what the flags did not say.
+func places(s *spec.Settings, file string) error {
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	p, err := spec.ParsePlaces(raw)
+	if err != nil {
+		return err
+	}
+	if s.Country != "" && !strings.EqualFold(s.Country, p.Country) {
+		return fmt.Errorf("it has the cities of %s, and -country is %s", p.Country, s.Country)
+	}
+	s.Country, s.Cities, s.Units = p.Country, p.Cities, cmp.Or(s.Units, p.Units)
+	if len(s.Categories) == 0 && len(p.Categories) > 0 {
+		s.Categories = slices.Concat(spec.CatalogCategories, p.Categories)
+	}
+	return nil
+}
+
+// ruleFiles are the rules of the engine with the ones of some files or folders.
+func ruleFiles(paths []string) (spec.Rules, error) {
+	rules := spec.RuleFiles()
+	for _, path := range paths {
+		files := []string{path}
+		if info, err := os.Stat(path); err != nil {
+			return rules, err
+		} else if info.IsDir() {
+			if files, err = filepath.Glob(filepath.Join(path, "*.json")); err != nil {
+				return rules, err
+			}
+			if len(files) == 0 {
+				return rules, fmt.Errorf("%s: there are no .json files", path)
+			}
+		}
+		for _, file := range files {
+			raw, err := os.ReadFile(file)
+			if err != nil {
+				return rules, err
+			}
+			var is struct {
+				Kind string `json:"kind"` // only a toolset has it
+			}
+			if err := json.Unmarshal(raw, &is); err != nil {
+				return rules, fmt.Errorf("%s: %w", file, err)
+			}
+			f := spec.RuleFile{Kind: spec.RulePlatform, Body: raw}
+			if is.Kind != "" {
+				f.Kind = spec.RuleTools
+			}
+			if rules, err = rules.With(&f); err != nil {
+				return rules, fmt.Errorf("%s: %w", file, err)
+			}
+		}
+	}
+	return rules, nil
 }
 
 func read(files []string) (out []spec.Definition) {
@@ -175,13 +272,25 @@ func read(files []string) (out []spec.Definition) {
 		if err != nil {
 			log.Fatalf("%s: %v", f, err)
 		}
+		for _, x := range spec.OldFields(raw) {
+			fmt.Fprintf(os.Stderr, "%s: %s\n", f, x)
+		}
 		out = append(out, d)
 	}
 	return out
 }
 
+// reason is where a definition is wrong, which the error keeps apart from its message.
+func reason(err error) string {
+	if e := (*spec.Error)(nil); errors.As(err, &e) && len(e.Fields) > 0 {
+		out := slices.Sorted(maps.Values(e.Fields))
+		return strings.Join(out, "; ")
+	}
+	return err.Error()
+}
+
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | detect SITE... | scan [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
-	fmt.Fprintln(os.Stderr, "serve, scan, check and try also take -country, -language, -timezone, -agent, -ucp-profile and -categories")
+	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | detect [-agent NAME] SITE... | scan [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
+	fmt.Fprintln(os.Stderr, "all but version take -country, -language, -timezone, -agent, -ucp-profile, -categories, -cities, -default-city, -units, -search-hosts and -rules")
 	os.Exit(2)
 }

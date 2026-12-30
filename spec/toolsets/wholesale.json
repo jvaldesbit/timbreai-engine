@@ -47,7 +47,7 @@
     {
       "name": "get_wholesale_prices",
       "title": "Get wholesale food prices",
-      "description": "What fruit, vegetables, eggs, meat and staples cost this week in the wholesale markets of Colombia, such as Corabastos, and what went up or down. For a food, it compares the markets, the cheapest first. They are not the prices of a shop.",
+      "description": "What fruit, vegetables, eggs, meat and staples cost this week in the wholesale markets of a country, and what went up or down. For a food, it compares the markets, the cheapest first. They are not the prices of a shop.",
       "effect": "read",
       "login": false,
       "input": [
@@ -56,7 +56,7 @@
           "label": "Food",
           "type": "text",
           "required": false,
-          "description": "In Spanish, such as papa or tomate. Without it, all of them, what fell the most first",
+          "description": "In the language of the site. Without it, all of them, what fell the most first",
           "options": []
         },
         {
@@ -64,7 +64,7 @@
           "label": "Wholesale market",
           "type": "text",
           "required": false,
-          "description": "A city or the name of the market, such as Medellin or Corabastos. Without it, all of them for a food, or Bogota",
+          "description": "A city or the name of the market. Without it, all of them for a food, or the usual one of the site",
           "options": []
         }
       ],
@@ -124,7 +124,6 @@
           ]
         }
       ],
-      "tries": "[{food: 'papa'}]",
       "ways": [
         {
           "steps": [
@@ -146,7 +145,12 @@
             },
             {
               "as": "market",
-              "let": "asked.food == '' && asked.market == '' ? 'Bogotá' : asked.market"
+              "let": "asked.food == '' && asked.market == '' ? site.default_city : asked.market"
+            },
+            {
+              "ask": "market",
+              "when": "asked.food == '' && market == ''",
+              "say": "Give a food, or choose one of these: {join(map(markets, .name), '; ')}"
             },
             {
               "as": "near",
@@ -215,16 +219,16 @@
       ],
       "texts": {
         "es": {
-          "title": "Ver precios de plaza mayorista",
-          "text": "Cuánto cuestan esta semana las frutas, verduras y otros alimentos en centrales como Corabastos, y qué bajó o subió. No son precios de tienda.",
-          "job": "Ver precios de plaza",
+          "title": "Ver precios de mercado mayorista",
+          "text": "Cuánto cuestan esta semana las frutas, verduras y otros alimentos en los mercados mayoristas, y qué bajó o subió. No son precios de tienda.",
+          "job": "Ver precios mayoristas",
           "fields": {
             "food": "Alimento",
-            "market": "Plaza mayorista"
+            "market": "Mercado mayorista"
           },
           "help": {
-            "food": "Por ejemplo, papa o tomate. Sin él, todos",
-            "market": "Una ciudad o plaza, como Medellín o Corabastos. Es opcional"
+            "food": "En el idioma del sitio. Sin él, todos",
+            "market": "Una ciudad o un mercado. Es opcional"
           },
           "words": {
             "page": "Fuente y precios completos"
@@ -232,15 +236,15 @@
         },
         "en": {
           "title": "See wholesale food prices",
-          "text": "What fruit, vegetables and other foods cost this week in wholesale markets such as Corabastos, and what fell or rose. They are not shop prices.",
+          "text": "What fruit, vegetables and other foods cost this week in wholesale markets, and what fell or rose. They are not shop prices.",
           "job": "See wholesale prices",
           "fields": {
             "food": "Food",
             "market": "Wholesale market"
           },
           "help": {
-            "food": "In Spanish, such as papa or tomate. All of them without it",
-            "market": "A city or a market, such as Medellin or Corabastos. Optional"
+            "food": "In the language of the site. All of them without it",
+            "market": "A city or a market. Optional"
           },
           "words": {
             "page": "Source and all the prices"

@@ -1,0 +1,47 @@
+{
+  "site": "lichtspielhaus.example",
+  "name": "Lichtspielhaus",
+  "category": "entertainment",
+  "serves": ["berlin"],
+  "country": "DE",
+  "currency": "EUR",
+  "home": "https://lichtspielhaus.example/",
+  "note": "A made-up cinema of Germany.",
+  "inputs": {
+    "get_showtimes": {
+      "theater": { "example": "Am Ufer" }
+    }
+  },
+  "reads": {
+    "movies": [
+      {
+        "request": { "url": "https://lichtspielhaus.example/api/filme" },
+        "each": ["root.filme as f"],
+        "fields": {
+          "id": "string(f.id)",
+          "title": "f.titel",
+          "original": "f.originaltitel",
+          "url": "=https://lichtspielhaus.example/film/{key(f.slug)}",
+          "genres": "f.genre",
+          "minutes": "f.dauer",
+          "showing": "true"
+        }
+      }
+    ],
+    "showtimes": [
+      {
+        "request": { "url": "https://lichtspielhaus.example/api/filme/{movie.id}/vorstellungen" },
+        "each": ["root.vorstellungen as v"],
+        "fields": {
+          "id": "string(v.id)",
+          "theater": "v.kino",
+          "day": "v.tag",
+          "clock": "ampm(v.beginn)",
+          "format": "v.fassung",
+          "room": "v.saal",
+          "url": "=https://lichtspielhaus.example/karten/{key(string(v.id))}"
+        }
+      }
+    ]
+  }
+}

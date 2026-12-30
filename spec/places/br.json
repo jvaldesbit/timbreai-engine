@@ -1,0 +1,17 @@
+{
+  "country": "BR",
+  "cities": [
+    {"key": "sao_paulo", "name": "São Paulo", "region": "SP", "code": "01001-000", "lat": -23.5505, "lng": -46.6333},
+    {"key": "rio_de_janeiro", "name": "Rio de Janeiro", "region": "RJ", "code": "20040-002", "lat": -22.9068, "lng": -43.1729},
+    {"key": "brasilia", "name": "Brasília", "region": "DF", "code": "70040-010", "lat": -15.7939, "lng": -47.8828},
+    {"key": "salvador", "name": "Salvador", "region": "BA", "code": "40010-000", "lat": -12.9777, "lng": -38.5016},
+    {"key": "fortaleza", "name": "Fortaleza", "region": "CE", "code": "60025-000", "lat": -3.7319, "lng": -38.5267},
+    {"key": "belo_horizonte", "name": "Belo Horizonte", "region": "MG", "code": "30130-010", "lat": -19.9167, "lng": -43.9345},
+    {"key": "manaus", "name": "Manaus", "region": "AM", "code": "69005-010", "lat": -3.119, "lng": -60.0217},
+    {"key": "curitiba", "name": "Curitiba", "region": "PR", "code": "80020-000", "lat": -25.4284, "lng": -49.2733},
+    {"key": "recife", "name": "Recife", "region": "PE", "code": "50030-000", "lat": -8.0476, "lng": -34.877},
+    {"key": "goiania", "name": "Goiânia", "region": "GO", "code": "74003-010", "lat": -16.6869, "lng": -49.2648},
+    {"key": "belem", "name": "Belém", "region": "PA", "code": "66010-000", "lat": -1.4558, "lng": -48.4902},
+    {"key": "porto_alegre", "name": "Porto Alegre", "region": "RS", "code": "90010-000", "lat": -30.0346, "lng": -51.2177}
+  ]
+}

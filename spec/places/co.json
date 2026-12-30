@@ -1,0 +1,27 @@
+{
+  "country": "CO",
+  "categories": ["family_funds"],
+  "note": "code is the one of the municipality, which is what shops take there as the postal code.",
+  "cities": [
+    {"key": "bogota", "name": "Bogotá", "region": "Bogotá, D.C.", "code": "11001", "lat": 4.711, "lng": -74.0721},
+    {"key": "medellin", "name": "Medellín", "region": "Antioquia", "code": "05001", "lat": 6.2442, "lng": -75.5812},
+    {"key": "cali", "name": "Cali", "region": "Valle del Cauca", "code": "76001", "lat": 3.4516, "lng": -76.532},
+    {"key": "barranquilla", "name": "Barranquilla", "region": "Atlántico", "code": "08001", "lat": 10.9685, "lng": -74.7813},
+    {"key": "cartagena", "name": "Cartagena", "region": "Bolívar", "code": "13001", "lat": 10.391, "lng": -75.4794},
+    {"key": "cucuta", "name": "Cúcuta", "region": "Norte de Santander", "code": "54001", "lat": 7.8939, "lng": -72.5078},
+    {"key": "bucaramanga", "name": "Bucaramanga", "region": "Santander", "code": "68001", "lat": 7.1193, "lng": -73.1227},
+    {"key": "pereira", "name": "Pereira", "region": "Risaralda", "code": "66001", "lat": 4.8087, "lng": -75.6906},
+    {"key": "santa_marta", "name": "Santa Marta", "region": "Magdalena", "code": "47001", "lat": 11.2408, "lng": -74.199},
+    {"key": "ibague", "name": "Ibagué", "region": "Tolima", "code": "73001", "lat": 4.4389, "lng": -75.2322},
+    {"key": "villavicencio", "name": "Villavicencio", "region": "Meta", "code": "50001", "lat": 4.142, "lng": -73.6266},
+    {"key": "manizales", "name": "Manizales", "region": "Caldas", "code": "17001", "lat": 5.0703, "lng": -75.5138},
+    {"key": "neiva", "name": "Neiva", "region": "Huila", "code": "41001", "lat": 2.9273, "lng": -75.2819},
+    {"key": "armenia", "name": "Armenia", "region": "Quindío", "code": "63001", "lat": 4.5339, "lng": -75.6811},
+    {"key": "pasto", "name": "Pasto", "region": "Nariño", "code": "52001", "lat": 1.2136, "lng": -77.2811},
+    {"key": "monteria", "name": "Montería", "region": "Córdoba", "code": "23001", "lat": 8.7479, "lng": -75.8814},
+    {"key": "popayan", "name": "Popayán", "region": "Cauca", "code": "19001", "lat": 2.4448, "lng": -76.6147},
+    {"key": "valledupar", "name": "Valledupar", "region": "Cesar", "code": "20001", "lat": 10.4631, "lng": -73.2532},
+    {"key": "chia", "name": "Chía", "region": "Cundinamarca", "code": "25175", "lat": 4.8588, "lng": -74.0594},
+    {"key": "soacha", "name": "Soacha", "region": "Cundinamarca", "code": "25754", "lat": 4.5794, "lng": -74.2168}
+  ]
+}

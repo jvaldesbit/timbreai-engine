@@ -1,6 +1,7 @@
 package mapping
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -65,6 +66,8 @@ type Site struct {
 	name  string
 	own   *own
 	lang  *dialect // with the numbers and the currency of the site
+	// what it says of the inputs of its tools: by tool, and then by input
+	inputs map[string]map[string]spec.DefinitionInput
 }
 
 // own is what a program reads and changes on a site for one person, besides what everybody reads.
@@ -139,8 +142,11 @@ func (t *Tools) compile(s spec.Toolset, p spec.ToolProgram) (out Tool, err error
 	}
 	for k, r := range p.Rules {
 		x := rule{InputRule: r}
-		if !inputs[k] || !slices.Contains([]string{"date", "clock", "number", "names", "option"}, r.As) {
+		if !inputs[k] || !slices.Contains([]string{"date", "clock", "number", "names", "option", "city"}, r.As) {
 			return out, fmt.Errorf("rules: %s is not an input, or %q is not a way to write it", k, r.As)
+		}
+		if _, known := spec.Convert(1, r.Unit, r.Unit); r.Unit != "" && (!known || r.As != "number") {
+			return out, fmt.Errorf("rules: %s: unit: %q is not one of a number", k, r.Unit)
 		}
 		if x.pattern, err = regexp.Compile("^(?:" + r.Pattern + ")$"); err != nil {
 			return out, fmt.Errorf("rules: %w", err)
@@ -166,13 +172,13 @@ func (t *Tools) compile(s spec.Toolset, p spec.ToolProgram) (out Tool, err error
 		out.ways = append(out.ways, x)
 	}
 	if p.Tries != "" {
-		out.tries, _, err = t.lang.expression(p.Tries, []string{"answers", "today"})
+		out.tries, _, err = t.lang.expression(p.Tries, []string{"answers", "today", "cities"})
 	}
 	return out, err
 }
 
 func (t *Tools) way(s spec.Toolset, w spec.ToolWay, inputs map[string]bool, writes bool) (out way, err error) {
-	names := []string{"asked", "site", "has", "today"}
+	names := []string{"asked", "site", "has", "today", "units"}
 	optional := func(e string, f func(string, []string) (value, error)) (value, error) {
 		if e == "" {
 			return nil, nil
@@ -319,7 +325,8 @@ func (lang *dialect) sentenceOf(s string, names []string) (value, error) {
 
 // Site checks how a site is read and leaves it ready. facts are what the tools can say of it, such as its note. Two of them
 // also say how its prices are written: country, in two letters, and currency, in three. Without them they are written as in
-// the country of the engine. The tools always find a currency in site.currency.
+// the country of the engine. The tools always find a currency in site.currency. city is the name of the only one it serves;
+// site.default_city is that one or, when the facts do not say, the DefaultCity of the engine.
 func (t *Tools) Site(domainName string, facts Scope, reads map[string][]spec.Read) (*Site, error) {
 	lang, err := t.lang.at(Text(facts["country"]), Text(facts["currency"]))
 	if err != nil {
@@ -332,7 +339,47 @@ func (t *Tools) Site(domainName string, facts Scope, reads map[string][]spec.Rea
 	said := Scope{}
 	maps.Copy(said, facts)
 	said["currency"] = lang.site.Code()
+	if _, told := facts["default_city"]; !told {
+		said["default_city"] = cmp.Or(Text(facts["city"]), t.lang.who.CityName(t.lang.who.DefaultCity))
+	}
 	return &Site{name: domainName, facts: said, reads: ready, rows: map[string]Rows{}, lang: lang}, nil
+}
+
+// WithInputs is the same site with what it says of the inputs of its tools, by tool and by input, once it is checked.
+func (t *Tools) WithInputs(s *Site, inputs map[string]map[string]spec.DefinitionInput) (*Site, error) {
+	for _, tool := range slices.Sorted(maps.Keys(inputs)) {
+		x, ok := t.Tool(tool)
+		if !ok {
+			return nil, fmt.Errorf("inputs: there is no tool %q", tool)
+		}
+		for _, name := range slices.Sorted(maps.Keys(inputs[tool])) {
+			if !slices.ContainsFunc(x.Input, func(f spec.ActionField) bool { return f.Name == name }) {
+				return nil, fmt.Errorf("inputs: %s does not take %q", tool, name)
+			}
+			o := inputs[tool][name]
+			if err := o.Check(x.Rules[name]); err != nil {
+				return nil, fmt.Errorf("inputs: %s: %s: %w", tool, name, err)
+			}
+			if o.Default == "" {
+				continue
+			}
+			if _, err := x.takeOne(t.lang.who, inputs[tool], name, ""); err != nil {
+				return nil, fmt.Errorf("inputs: %s: %s: default: %q cannot be written there", tool, name, o.Default)
+			}
+		}
+	}
+	out := *s
+	out.inputs = inputs
+	return &out, nil
+}
+
+// Asks are the inputs of a tool on this site: with the options, the limits and the units it says.
+func (t *Tools) Asks(s *Site, tool string) []spec.ActionField {
+	x, ok := t.Tool(tool)
+	if !ok || s == nil {
+		return nil
+	}
+	return x.Asks(t.lang.who, s.inputs[tool])
 }
 
 func (t *Tools) readers(lang *dialect, site string, reads map[string][]spec.Read, as who) (map[string][]reader, error) {
@@ -451,71 +498,142 @@ func ask(input, message string) error {
 	return spec.Invalid(map[string]string{"input." + input: message})
 }
 
-// take reads what the person or their agent wrote.
-func (x Tool) take(in map[string]string) (Scope, error) {
+// take reads what the person or their agent wrote, on a site that says own of the inputs.
+func (x Tool) take(who spec.Settings, own map[string]spec.DefinitionInput, in map[string]string) (Scope, error) {
 	out := Scope{}
 	for _, f := range x.Input {
-		s := strings.TrimSpace(in[f.Name])
-		r, ruled := x.rules[f.Name]
-		if !ruled {
-			out[f.Name] = s
-			continue
+		v, err := x.takeOne(who, own, f.Name, in[f.Name])
+		if err != nil {
+			return nil, err
 		}
-		switch r.As {
-		case "date":
-			if _, err := time.Parse(time.DateOnly, s); s != "" && err != nil {
-				return nil, ask(f.Name, "Write it as 2026-12-31.")
-			}
-			out[f.Name] = s
-		case "clock":
-			if s == "" {
-				continue
-			}
-			n, ok := Minutes(s)
-			if !ok {
-				return nil, ask(f.Name, "Write it as "+x.hour+".")
-			}
-			out[f.Name] = n
-		case "number":
-			n, ok := r.Default, true
-			if s != "" {
-				n, ok = number(s)
-			}
-			if r.Whole {
-				n = math.Ceil(n)
-			}
-			if !ok || n < r.Least || n > r.Most {
-				return nil, ask(f.Name, fmt.Sprintf("Between %s and %s.", Text(r.Least), Text(r.Most)))
-			}
-			out[f.Name] = n
-		case "option": // the value and the label of the one chosen
-			i := slices.IndexFunc(f.Options, func(o spec.Option) bool { return o.Value == s || spec.Fold(o.Label) == spec.Fold(s) })
-			if i < 0 {
-				if s == "" && !f.Required {
-					continue
-				}
-				return nil, ask(f.Name, r.Say)
-			}
-			out[f.Name] = map[string]any{"value": f.Options[i].Value, "label": f.Options[i].Label}
-		case "names":
-			names := []any{}
-			for _, one := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ';' || r == '\n' }) {
-				one = strings.ToUpper(strings.NewReplacer(" ", "", "-", "").Replace(spec.Fold(one)))
-				if one == "" || slices.Contains(names, any(one)) {
-					continue
-				}
-				if !r.pattern.MatchString(one) {
-					return nil, ask(f.Name, r.Say)
-				}
-				names = append(names, one)
-			}
-			if r.Most > 0 && len(names) > int(r.Most) {
-				return nil, ask(f.Name, fmt.Sprintf("At most %s.", Text(r.Most)))
-			}
-			out[f.Name] = names
+		if v != nil {
+			out[f.Name] = v
 		}
 	}
 	return out, nil
+}
+
+// takeOne reads one input. It is nil when nobody wrote it and there is nothing to put in its place.
+func (x Tool) takeOne(who spec.Settings, own map[string]spec.DefinitionInput, name, s string) (any, error) {
+	f := x.Input[slices.IndexFunc(x.Input, func(f spec.ActionField) bool { return f.Name == name })]
+	r, o := x.rules[name], own[name]
+	s = strings.TrimSpace(s)
+	theirs := who.Units.Of(r.Unit) // what people write it in; a default is written in the one of the site
+	if s == "" {
+		s, theirs = o.Default, o.UnitAt(r.InputRule)
+	}
+	if len(o.Options) > 0 {
+		f.Options = o.Options
+	}
+	choose := func() int {
+		return slices.IndexFunc(f.Options, func(o spec.Option) bool { return o.Value == s || spec.Fold(o.Label) == spec.Fold(s) })
+	}
+	switch r.As {
+	case "date":
+		if _, err := time.Parse(time.DateOnly, s); s != "" && err != nil {
+			return nil, ask(name, "Write it as 2026-12-31.")
+		}
+	case "clock":
+		if s == "" {
+			return nil, nil
+		}
+		n, ok := Minutes(s)
+		if !ok {
+			return nil, ask(name, "Write it as "+x.hour+".")
+		}
+		return n, nil
+	case "number":
+		return r.number(s, theirs, f, o)
+	case "option": // the value and the label of the one chosen
+		i := choose()
+		if i < 0 {
+			if s == "" && !f.Required {
+				return nil, nil
+			}
+			return nil, ask(name, r.Say)
+		}
+		return map[string]any{"value": f.Options[i].Value, "label": f.Options[i].Label}, nil
+	case "city": // the same, with what the engine knows of it
+		if len(o.Options) == 0 {
+			f.Options = nil
+			for _, c := range who.Cities {
+				f.Options = append(f.Options, spec.Option{Value: c.Key, Label: c.Name})
+			}
+		}
+		if s == "" && !f.Required {
+			return nil, nil
+		}
+		value, label := s, s
+		if i := choose(); i >= 0 {
+			value, label = f.Options[i].Value, f.Options[i].Label
+		} else if s == "" || len(f.Options) > 0 || len(s) > 200 {
+			return nil, ask(name, r.Say)
+		}
+		city := map[string]any{"value": value, "label": label}
+		if c, ok := who.City(value); ok {
+			city["code"], city["region"], city["lat"], city["lng"] = c.Code, c.Region, c.Lat, c.Lng
+		}
+		return city, nil
+	case "names":
+		names := []any{}
+		for _, one := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ';' || r == '\n' }) {
+			one = strings.ToUpper(strings.NewReplacer(" ", "", "-", "").Replace(spec.Fold(one)))
+			if one == "" || slices.Contains(names, any(one)) {
+				continue
+			}
+			if !r.pattern.MatchString(one) {
+				return nil, ask(name, r.Say)
+			}
+			names = append(names, one)
+		}
+		if r.Most > 0 && len(names) > int(r.Most) {
+			return nil, ask(name, fmt.Sprintf("At most %s.", Text(r.Most)))
+		}
+		return names, nil
+	}
+	if len(o.Options) > 0 && s != "" { // a text of which the site only takes some
+		i := choose()
+		if i < 0 {
+			return nil, ask(name, r.Say)
+		}
+		s = f.Options[i].Value
+	}
+	return s, nil
+}
+
+// number reads an amount written in the unit of those people and gives it in the one of the site.
+func (r rule) number(s, theirs string, f spec.ActionField, o spec.DefinitionInput) (any, error) {
+	site := o.UnitAt(r.InputRule)
+	n, ok := r.Default, true
+	if s != "" {
+		n, ok = number(s)
+	} else {
+		theirs = r.Unit // the default of the tool is in the unit of the tool
+	}
+	if theirs != site {
+		n, _ = spec.Convert(n, theirs, site)
+	}
+	if r.Whole {
+		n = math.Ceil(n)
+	}
+	least, most := r.LimitsAt(o)
+	if ok && s == "" && r.Default == 0 && !f.Required {
+		return n, nil // nobody said it
+	}
+	if ok && n >= least && (most == 0 || n <= most) {
+		return n, nil
+	}
+	shown := func(x float64) string {
+		if theirs == "" {
+			return Text(x)
+		}
+		x, _ = spec.Convert(x, site, theirs)
+		return Text(math.Round(x*100)/100) + " " + theirs
+	}
+	if most == 0 {
+		return nil, ask(f.Name, fmt.Sprintf("At least %s.", shown(least)))
+	}
+	return nil, ask(f.Name, fmt.Sprintf("Between %s and %s.", shown(least), shown(most)))
 }
 
 // Run follows the steps of a tool on a site and gives its answer.
@@ -609,7 +727,7 @@ func (r *running) back() {
 
 func (t *Tools) follow(r *running, x Tool, y *way, in map[string]string, now time.Time) (Scope, error) {
 	ctx, w, s := r.ctx, r.w, r.site
-	taken, err := x.take(in)
+	taken, err := x.take(t.lang.who, s.inputs[x.Name], in)
 	if err != nil {
 		return nil, err
 	}
@@ -620,7 +738,13 @@ func (t *Tools) follow(r *running, x Tool, y *way, in map[string]string, now tim
 	for k := range t.acts {
 		has[k] = s.has(k) || s.own != nil && s.own.does[k] != nil // a tool for everybody can tell that there is more inside
 	}
-	sc := Scope{"asked": taken, "site": s.facts, "has": has, "today": t.lang.today(now)}
+	units := map[string]any{} // of each input: the one people use, and the one the site counts in
+	for k, r := range x.rules {
+		if r.Unit != "" {
+			units[k] = map[string]any{"asked": t.lang.who.Units.Of(r.Unit), "site": s.inputs[x.Name][k].UnitAt(r.InputRule)}
+		}
+	}
+	sc := Scope{"asked": taken, "site": s.facts, "has": has, "today": t.lang.today(now), "units": units}
 	failed := func(where string, err error) error {
 		slog.WarnContext(ctx, "a tool could not follow a step", "tool", x.Name, "site", s.facts["site"], "step", where, "error", err.Error())
 		return spec.ErrActionFailed
@@ -750,7 +874,7 @@ func (t *Tools) Tries(tool string, own []map[string]string, answers map[string]m
 	for k, v := range answers {
 		all[k] = v
 	}
-	v, err := x.tries(Scope{"answers": all, "today": t.lang.today(now)})
+	v, err := x.tries(Scope{"answers": all, "today": t.lang.today(now), "cities": t.lang.cities()})
 	if err != nil {
 		return nil
 	}

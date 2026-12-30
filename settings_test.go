@@ -174,7 +174,7 @@ func TestAnEngineKeepsTheDefaultsItWasMadeWith(t *testing.T) {
 	if got := ears.all("", ""); !strings.Contains(got, `"BR"`) || strings.Contains(got, "late.example") {
 		t.Error("it asked with what changed later:", got)
 	}
-	if s := e.Settings(); s.AgentProfile != "" || s.Country != "BR" || !slices.Equal(s.Categories, categories) || s.Zone != time.UTC || len(s.Cities) != 0 {
+	if s := e.Settings(); s.AgentProfile != "" || s.Country != "BR" || !slices.Equal(s.Categories, categories) || s.Zone != time.UTC || len(s.Cities) == 0 || s.Cities[0].Region == "" {
 		t.Errorf("%+v", s)
 	}
 	mine := e.Settings()

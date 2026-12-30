@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/mapping"
 	"github.com/jvaldesbit/timbreai-engine/shop"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -161,6 +162,28 @@ func (g *Core) Toolsets() []spec.Toolset { return slices.Clone(g.state.Load().ru
 
 // SiteTools are all the tools a site can have in this Core, in the order people see them.
 func (g *Core) SiteTools() []spec.SiteTool { return slices.Clone(g.state.Load().rules.list) }
+
+// ToolsFor are the tools of one site, as Offers names them, with what its definition says of their inputs: the cities to
+// choose, the limits, the units and an example.
+func (g *Core) ToolsFor(r spec.Recipe) []spec.SiteTool { return g.toolsOf(r, g.Offers(r)) }
+
+func (g *Core) toolsOf(r spec.Recipe, names []string) (out []spec.SiteTool) {
+	now := g.state.Load()
+	var site *mapping.Site
+	if u, err := url.Parse(r.Site); err == nil && r.Search.URL == "" {
+		site = now.defined[spec.BareDomain(u.Hostname())].site
+	}
+	for _, t := range now.rules.list {
+		if !slices.Contains(names, t.Name) {
+			continue
+		}
+		if asks := now.rules.tools.Asks(site, t.Name); asks != nil {
+			t.Input = asks
+		}
+		out = append(out, t)
+	}
+	return out
+}
 
 // named says who asks in every request, whichever client sends them: two engines can share one.
 type named struct {
