@@ -25,6 +25,7 @@ import (
 
 	"github.com/jvaldesbit/timbreai-engine/detect"
 	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/mapping"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -41,6 +42,7 @@ type Page struct {
 	hints       *Hints
 	at          *url.URL
 	body        []byte
+	charset     string // the encoding its address and its forms are in, when it is not UTF-8
 	description string
 }
 
@@ -115,10 +117,14 @@ func (h *Hints) Site(ctx context.Context, g detect.Getter, address string) (*Pag
 	case res.Truncated:
 		return nil, errors.New("the page is too big for the engine to read")
 	}
-	return h.Read(res.URL, res.Header, res.Body)
+	p, err := h.Read(res.URL, res.Header, res.Body)
+	if err == nil {
+		p.charset = charset.Form("", res.Charset)
+	}
+	return p, err
 }
 
-// Read is Site for a page that is already here.
+// Read is Site for a page that is already here, in UTF-8: see fetch.Text.
 func Read(at *url.URL, header http.Header, body []byte) (*Page, error) {
 	return DefaultHints().Read(at, header, body)
 }

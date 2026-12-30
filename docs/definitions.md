@@ -83,6 +83,9 @@ is set by its toolset.
   `money(x.price, x.currency)` writes the code of a currency that is not the one of that country.
   What the site writes follows its own country and currency. See [Prices](#prices).
   Add yours with `mapping.Register`.
+- **Sites that are not in UTF-8.** Their pages arrive already read, whatever their encoding. When their address takes the words in
+  that encoding, say it in `escape`: `https://site.example/find?q={escape(query, 'shift_jis')}`. `timbre scan` writes it so when
+  the page declares one. Without it, words go in UTF-8.
 - **Texts in any script.** `fold` writes a text as people search it: lower case, without accents, `ł` as `l`, `ß` as `ss`,
   the digits of any script as 0-9. It keeps the marks that make another letter: `が` is not `か`. `slug` keeps the letters of
   every script (`大阪 店舗` is `大阪-店舗`), and `key` still takes only `a-z`, `0-9` and `-`. `mentions` looks for words that start like

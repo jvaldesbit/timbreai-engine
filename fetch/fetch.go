@@ -19,6 +19,8 @@ import (
 	"net/url"
 	"syscall"
 	"time"
+
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 )
 
 // UserAgent is how a Client without a name of its own names itself to the sites. New copies it. An engine can have another:
@@ -64,12 +66,32 @@ func control(_, address string, _ syscall.RawConn) error {
 }
 
 type Response struct {
-	URL       *url.URL // after redirects
-	Status    int
-	Header    http.Header
-	Body      []byte
-	Truncated bool
+	URL    *url.URL // after redirects
+	Status int
+	Header http.Header
+	// Body is what the site sent, in UTF-8 when it is text, whatever the encoding it came in. What is not text comes as it is.
+	Body []byte
+	// Raw is what the site sent, byte by byte. It is nil when Body is just that: Received gives the right one.
+	Raw []byte
+	// Charset is the encoding that the answer declares, such as shift_jis, or empty when it declares none.
+	Charset   string
+	Truncated bool // Max counts what arrives, so a Body that was read from another encoding can be longer
 	Insecure  bool // some hop was not HTTPS
+}
+
+// Received is what the site sent, before reading its encoding.
+func (r *Response) Received() []byte {
+	if r.Raw != nil {
+		return r.Raw
+	}
+	return r.Body
+}
+
+// Text gives in UTF-8 an answer that arrived by other means, and the encoding it declares: what a Client does with every
+// answer. The encoding is the one of its byte order mark, of the header Content-Type or of the page itself, in that order,
+// as in browsers. A Sender that is not a Client should use it.
+func Text(contentType string, raw []byte) (text []byte, declared string) {
+	return charset.Text(contentType, raw, false)
 }
 
 type Client struct {
@@ -175,9 +197,16 @@ func (c *Client) do(ctx context.Context, method, raw string, body []byte, header
 	if err != nil && len(b) == 0 {
 		return nil, err
 	}
-	out := &Response{URL: res.Request.URL, Status: res.StatusCode, Header: res.Header, Body: b, Insecure: insecure}
+	out := &Response{URL: res.Request.URL, Status: res.StatusCode, Header: res.Header, Insecure: insecure}
 	if len(b) > limit {
-		out.Body, out.Truncated = b[:limit], true
+		b, out.Truncated = b[:limit], true
+	}
+	out.Body = b
+	if res.Header.Get("Content-Encoding") != "" { // still packed, because the caller asked for it so
+		return out, nil
+	}
+	if out.Body, out.Charset = charset.Text(res.Header.Get("Content-Type"), b, err != nil || out.Truncated); !bytes.Equal(out.Body, b) {
+		out.Raw = b
 	}
 	return out, nil
 }

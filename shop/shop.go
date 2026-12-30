@@ -22,7 +22,7 @@ import (
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
-// Sender is the guarded HTTP client.
+// Sender is the guarded HTTP client. The Body of its answers is in UTF-8: see fetch.Text.
 type Sender interface {
 	Send(ctx context.Context, r fetch.Request, jar http.CookieJar) (*fetch.Response, error)
 }

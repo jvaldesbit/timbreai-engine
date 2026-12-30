@@ -71,7 +71,7 @@ e, err := engine.New(engine.WithSender(mine))   // implements shop.Sender
 ```
 
 The default, `fetch.New()`, refuses private addresses and does not follow proxies. If you replace it, keep those
-guarantees. In tests, a `Sender` that answers from a map keeps them off the network: see
+guarantees, and give the `Body` in UTF-8: `fetch.Text(contentType, raw)` reads the encoding of an answer. In tests, a `Sender` that answers from a map keeps them off the network: see
 [`engine_test.go`](../engine_test.go).
 
 ## Shops without a definition

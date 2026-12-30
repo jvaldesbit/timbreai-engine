@@ -3,6 +3,7 @@ package mapping
 import (
 	"cmp"
 	"errors"
+	"fmt"
 	"html"
 	"math"
 	"net/url"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/expr-lang/expr"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	"github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/spec"
@@ -45,6 +47,10 @@ func (k *kit) moment(name string, f func(time.Time) string) {
 		}
 		return f(t)
 	})
+}
+
+func noCharset(label string) error {
+	return fmt.Errorf("escape: there is no encoding %q to write in, such as shift_jis or windows-1251", label)
 }
 
 // functions are the only ones a definition can call, besides those of the language (filter, map, len, sum, join…).
@@ -79,7 +85,15 @@ var functions = func() []expr.Option {
 	text("dashes", func(s string) string {
 		return url.PathEscape(strings.ToLower(strings.ReplaceAll(strings.TrimSpace(s), " ", "-")))
 	})
-	text("escape", func(s string) string { return strings.ReplaceAll(url.QueryEscape(s), "+", "%20") }) // any text as one piece of an address
+	add("escape", 1, 2, func(in []any) (any, error) { // any text as one piece of an address, in UTF-8 or in the encoding that the site reads
+		label := ""
+		if len(in) == 2 {
+			if label = Text(in[1]); charset.Name(label) == "" {
+				return nil, noCharset(label)
+			}
+		}
+		return strings.ReplaceAll(charset.Query(label, Text(in[0])), "+", "%20"), nil
+	})
 	text("unescape", func(s string) string { out, _ := url.PathUnescape(s); return out })
 	text("pathof", func(s string) string { // /a/b of https://site.co/a/b?c
 		u, err := url.Parse(strings.TrimSpace(s))

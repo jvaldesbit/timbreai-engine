@@ -13,6 +13,8 @@ import (
 	"github.com/expr-lang/expr/ast"
 	"github.com/expr-lang/expr/types"
 	"github.com/expr-lang/expr/vm"
+
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 )
 
 // Scope has the values an expression can name.
@@ -44,6 +46,21 @@ func (u used) Visit(n *ast.Node) {
 	}
 }
 
+// encodings tells when an expression is written that it escapes for an encoding nobody knows, and not on its first use.
+type encodings struct{ wrong *error }
+
+func (e encodings) Visit(n *ast.Node) {
+	c, ok := (*n).(*ast.CallNode)
+	if !ok || len(c.Arguments) != 2 {
+		return
+	}
+	f, ok := c.Callee.(*ast.IdentifierNode)
+	label, fixed := c.Arguments[1].(*ast.StringNode)
+	if ok && fixed && f.Value == "escape" && charset.Name(label.Value) == "" {
+		*e.wrong = noCharset(label.Value)
+	}
+}
+
 const longest = 2000 // letters of one expression
 
 // expression compiles s once. It can only name what is in names and call the closed list of functions.
@@ -56,11 +73,15 @@ func (lang *dialect) expression(s string, names []string) (value, map[string]boo
 		env[n] = types.Any
 	}
 	u := used{env, map[string]bool{}}
-	options := append([]expr.Option{expr.Env(env), expr.Patch(u), expr.Patch(lenient{}), expr.DisableBuiltin("now"), expr.DisableBuiltin("upper"), expr.DisableBuiltin("lower"), expr.DisableBuiltin("join")}, lang.functions...)
+	var wrong error
+	options := append([]expr.Option{expr.Env(env), expr.Patch(u), expr.Patch(encodings{&wrong}), expr.Patch(lenient{}), expr.DisableBuiltin("now"), expr.DisableBuiltin("upper"), expr.DisableBuiltin("lower"), expr.DisableBuiltin("join")}, lang.functions...)
 	p, err := expr.Compile(s, options...)
 	if err != nil {
 		first, _, _ := strings.Cut(err.Error(), "\n")
 		return nil, nil, fmt.Errorf("%q: %s", s, first)
+	}
+	if wrong != nil {
+		return nil, nil, fmt.Errorf("%q: %w", s, wrong)
 	}
 	return func(sc Scope) (any, error) { return run(p, sc) }, u.names, nil
 }

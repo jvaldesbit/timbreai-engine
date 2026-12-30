@@ -13,6 +13,7 @@ import (
 
 	"golang.org/x/net/html"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -50,7 +51,7 @@ func (l *Learner) Shortcut(ctx context.Context, site string, words []string) (Ou
 		return Outcome{}, ErrNoCall
 	}
 	v, language := l.words(), l.Settings.Filled().Language
-	labels, forms, speaks := readHome(v, res.URL, res.Body)
+	labels, forms, speaks := readHome(v, res.URL, res.Body, res.Charset)
 	if len(words) < 2 {
 		words = append(pickWords(v, labels, 3, res.URL.Host), trials(v, language, speaks)...)
 	}
@@ -65,9 +66,7 @@ func (l *Learner) Shortcut(ctx context.Context, site string, words []string) (Ou
 			steps = append(steps, s)
 		}
 	}
-	for _, f := range forms[:min(len(forms), 2)] {
-		steps = append(steps, Step{Method: "GET", URL: f})
-	}
+	steps = append(steps, forms[:min(len(forms), 2)]...)
 	found := make([]*Outcome, len(steps))
 	var wg sync.WaitGroup
 	for i, s := range steps {
@@ -100,8 +99,9 @@ func trials(v *spec.Vocabulary, own, page string) (out []string) {
 	return out
 }
 
-// readHome also gives the language that the page says it is in, without its country.
-func readHome(v *spec.Vocabulary, base *url.URL, body []byte) (labels, forms []string, language string) {
+// readHome also gives the language that the page says it is in, without its country. The forms send their words in the
+// encoding that the page declares, unless they ask for another.
+func readHome(v *spec.Vocabulary, base *url.URL, body []byte, encoding string) (labels []string, forms []Step, language string) {
 	root, err := html.Parse(bytes.NewReader(body))
 	if err != nil {
 		return
@@ -117,8 +117,8 @@ func readHome(v *spec.Vocabulary, base *url.URL, body []byte) (labels, forms []s
 			case "a":
 				labels = append(labels, inner(n))
 			case "input":
-				if u := searchForm(v, base, form, n); u != "" && !slices.Contains(forms, u) {
-					forms = append(forms, u)
+				if s, ok := searchForm(v, base, form, n, encoding); ok && !slices.ContainsFunc(forms, func(f Step) bool { return f.URL == s.URL && f.Charset == s.Charset }) {
+					forms = append(forms, s)
 				}
 			}
 		}
@@ -130,21 +130,22 @@ func readHome(v *spec.Vocabulary, base *url.URL, body []byte) (labels, forms []s
 	return
 }
 
-func searchForm(v *spec.Vocabulary, base *url.URL, form, in *html.Node) string {
+func searchForm(v *spec.Vocabulary, base *url.URL, form, in *html.Node, encoding string) (Step, bool) {
 	name, kind := attr(in, "name"), strings.ToLower(attr(in, "type"))
 	if form == nil || name == "" || strings.EqualFold(attr(form, "method"), "post") || kind != "" && kind != "text" && kind != "search" {
-		return ""
+		return Step{}, false
 	}
 	if kind != "search" && !v.SearchInput(name) && !strings.EqualFold(name, "text") {
-		return ""
+		return Step{}, false
 	}
 	u, err := base.Parse(attr(form, "action"))
 	if err != nil || u.Scheme != "https" || u.Host != base.Host {
-		return ""
+		return Step{}, false
 	}
 	u.Fragment = ""
 	u.RawQuery = ""
-	return u.String() + "?" + url.QueryEscape(name) + "=" + mark
+	encoding = charset.Form(attr(form, "accept-charset"), encoding)
+	return Step{Method: "GET", URL: u.String() + "?" + charset.Query(encoding, name) + "=" + mark, Charset: encoding}, true
 }
 
 // prove asks several words until two get answers that fit and differ. When the first words fit nothing in

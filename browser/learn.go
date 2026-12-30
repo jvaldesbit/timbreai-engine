@@ -22,6 +22,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -173,7 +174,7 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 		w.mu.Lock()
 		l.Trace("%s: %d requests seen, %d finished, word %q", site, w.order, len(w.done), w.probe)
 		for _, s := range w.all {
-			if carries(s.step, w.probe) {
+			if carries(s.step, w.probe, w.encoding) {
 				l.Trace("   %s %s %d items=%d about=%d %s %.110s | %.60s", s.kind, s.step.Method, s.status, len(s.items), about(s.items, w.probe), s.note, s.step.URL, s.step.Body)
 			}
 		}
@@ -227,6 +228,11 @@ func (w *watcher) ask(word string) error {
 		if ok, _ := chromedp.Run(w.tab, chromedp.Evaluate[bool](w.script)); !ok {
 			continue
 		}
+		if of, err := chromedp.Run(w.tab, chromedp.Evaluate[[]string](boxEncoding)); err == nil && len(of) == 4 {
+			w.mu.Lock()
+			w.encoding, w.form = charset.Form(of[1], of[0]), of[2] != "" && (w.declared || of[3] != "")
+			w.mu.Unlock()
+		}
 		if err := chromedp.Do(w.tab, chromedp.KeyEvent(word), chromedp.Sleep(900*time.Millisecond)); err != nil {
 			return err
 		}
@@ -255,7 +261,7 @@ func (w *watcher) asked() bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return slices.ContainsFunc(w.all, func(s *seen) bool {
-		return (s.kind == network.ResourceTypeXHR || s.kind == network.ResourceTypeFetch || s.kind == network.ResourceTypeDocument) && !tracker.MatchString(s.step.URL) && carries(s.step, w.probe)
+		return (s.kind == network.ResourceTypeXHR || s.kind == network.ResourceTypeFetch || s.kind == network.ResourceTypeDocument) && !tracker.MatchString(s.step.URL) && carries(s.step, w.probe, w.encoding)
 	})
 }
 
@@ -264,18 +270,22 @@ var hint = regexp.MustCompile(`(?i)(suggest|autocomplete|typeahead)`)
 var tracker = regexp.MustCompile(`(?i)(google|doubleclick|facebook|tiktok|clarity|hotjar|insider|segment\.|newrelic|nr-data|datadog|sentry|analytics|collect|/events?\b|pixel|telemetry|kevel)`)
 
 type watcher struct {
-	tab     context.Context
-	script  string // finds the search box
-	mu      sync.Mutex
-	open    map[network.RequestID]*seen
-	done    []*seen
-	all     []*seen
-	probe   string
-	site    string // its host
-	reading reading
-	order   int
-	first   int64 // how the site answered the visit
-	found   chan struct{}
+	tab    context.Context
+	script string // finds the search box
+	mu     sync.Mutex
+	open   map[network.RequestID]*seen
+	done   []*seen
+	all    []*seen
+	probe  string
+	site   string // its host
+	// encoding is the one in which the page of the search box sends its words, when it is not UTF-8.
+	encoding string
+	declared bool // the header of the page says its encoding
+	form     bool // the box is in a form of a page that says its encoding
+	reading  reading
+	order    int
+	first    int64 // how the site answered the visit
+	found    chan struct{}
 }
 
 func (w *watcher) word(s string) { w.mu.Lock(); w.probe = s; w.mu.Unlock() }
@@ -324,6 +334,10 @@ func (w *watcher) on(ev any) {
 			s.status = e.Response.Status
 			if w.first == 0 && e.Type == network.ResourceTypeDocument {
 				w.first = s.status
+				for k, v := range e.Response.Headers {
+					t, _ := v.(string)
+					w.declared = w.declared || strings.EqualFold(k, "content-type") && strings.Contains(strings.ToLower(t), "charset=")
+				}
 			}
 		}
 	case *network.EventLoadingFinished:
@@ -332,7 +346,7 @@ func (w *watcher) on(ev any) {
 			return
 		}
 		w.done = append(w.done, s)
-		if w.probe == "" || s.status != 200 || !carries(s.step, w.probe) || e.EncodedDataLength > 6<<20 {
+		if w.probe == "" || s.status != 200 || !carries(s.step, w.probe, w.encoding) || e.EncodedDataLength > 6<<20 {
 			return
 		}
 		probe := w.probe
@@ -382,8 +396,13 @@ func (w *watcher) settle(ctx context.Context, most time.Duration) {
 	}
 }
 
-func spellings(word string) []string {
-	return []string{word, url.QueryEscape(word), url.PathEscape(word)}
+// spellings are the ways to write a word in a request, in UTF-8 and in the encoding of the page when it has another.
+func spellings(word, encoding string) []string {
+	out := []string{word, url.QueryEscape(word), url.PathEscape(word)}
+	if encoding != "" {
+		out = append(out, charset.Query(encoding, word), charset.Path(encoding, word))
+	}
+	return out
 }
 
 // split parts an address after its host: a shop's name in its domain is not the word it was asked.
@@ -397,21 +416,26 @@ func split(u string) (host, path string) {
 	return u, ""
 }
 
-func carries(s Step, word string) bool {
+func carries(s Step, word, encoding string) bool {
 	_, path := split(s.URL)
 	all := strings.ToLower(path + " " + s.Body)
-	return slices.ContainsFunc(spellings(word), func(x string) bool { return strings.Contains(all, strings.ToLower(x)) })
+	return slices.ContainsFunc(spellings(word, encoding), func(x string) bool { return strings.Contains(all, strings.ToLower(x)) })
 }
 
-func generic(s Step, word string) Step {
-	for _, x := range spellings(word) {
+// generic is the same request for any word. A word that is written the same in both encodings, as camisa is, does not tell
+// which one the site expects: a form sends the one of its page, and a script sends UTF-8.
+func generic(s Step, word, encoding string, form bool) Step {
+	if encoding != "" && !carries(s, word, "") || form && charset.Encode(encoding, word) == word {
+		s.Charset = encoding
+	}
+	for _, x := range spellings(word, encoding) {
 		re := regexp.MustCompile(`(?i)` + regexp.QuoteMeta(x))
 		host, path := split(s.URL)
 		s.URL, s.Body = host+re.ReplaceAllLiteralString(path, mark), re.ReplaceAllLiteralString(s.Body, mark)
 	}
 	h := map[string]string{}
 	for k, v := range s.Headers {
-		if !slices.ContainsFunc(spellings(word), func(x string) bool { return strings.Contains(strings.ToLower(v), strings.ToLower(x)) }) {
+		if !slices.ContainsFunc(spellings(word, encoding), func(x string) bool { return strings.Contains(strings.ToLower(v), strings.ToLower(x)) }) {
 			h[k] = v
 		}
 	}
@@ -426,7 +450,7 @@ func (w *watcher) candidates() []*seen {
 	defer w.mu.Unlock()
 	out, had := []*seen{}, map[string]bool{}
 	for _, s := range w.all {
-		if w.probe == "" || !carries(s.step, w.probe) || tracker.MatchString(s.step.URL) {
+		if w.probe == "" || !carries(s.step, w.probe, w.encoding) || tracker.MatchString(s.step.URL) {
 			continue
 		}
 		// A search for one word may lead to a page made by hand; other words will tell.
@@ -435,8 +459,8 @@ func (w *watcher) candidates() []*seen {
 			continue
 		}
 		c := *s
-		c.step = generic(s.step, w.probe)
-		if k := c.step.Method + c.step.URL + c.step.Body; !had[k] {
+		c.step = generic(s.step, w.probe, w.encoding, w.form && s.kind == network.ResourceTypeDocument)
+		if k := c.step.Method + c.step.URL + c.step.Body + c.step.Charset; !had[k] {
 			had[k] = true
 			out = append(out, &c)
 		}
@@ -474,7 +498,7 @@ func (w *watcher) openings(c *seen) [][]Step {
 		}
 		if s.kind == network.ResourceTypeDocument && home == nil {
 			home = &s.step
-		} else if u.Host == at.Host && !carries(s.step, w.probe) && len(session) < 3 {
+		} else if u.Host == at.Host && !carries(s.step, w.probe, w.encoding) && len(session) < 3 {
 			session = append(session, s.step)
 		}
 	}
@@ -610,5 +634,10 @@ if(i&&Date.now()-(window.__t||0)>3000){window.__t=Date.now();(i.closest('button,
 if(!b||!shown(b[1]))return false;b[1].focus();b[1].click();b[1].focus();if(b[1].value)b[1].select();return true})()`
 
 const whatIsTyped = `(()=>{let a=document.activeElement;while(a&&a.shadowRoot)a=a.shadowRoot.activeElement;return (a&&a.value)||''})()`
+
+// boxEncoding gives the encoding of the page, the one that the form of the box asks for, if it is in one, and if the page
+// itself says which it is in.
+const boxEncoding = `(()=>{let a=document.activeElement;while(a&&a.shadowRoot)a=a.shadowRoot.activeElement;const f=a&&a.form;
+return [document.characterSet,f&&f.getAttribute('accept-charset')||'',f?'form':'',document.querySelector('meta[charset],meta[http-equiv="content-type" i]')?'said':'']})()`
 
 const siteWords = `[...document.querySelectorAll('a[href],h2,h3')].map(e=>(e.innerText||e.getAttribute('title')||'').trim()).filter(t=>t.length>(/[^\u0000-\u024f]/.test(t)?1:4)&&t.length<90).slice(0,500)`

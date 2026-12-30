@@ -114,8 +114,9 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   `mapping.Register`.
 - **The `browser` package** expects a separate browser service for anything beyond the fast ways to learn a shop.
   That service is not published yet.
-- **Pages that are not in UTF-8.** Their encoding (Shift_JIS, windows-1251, windows-1252…) is not read, so their letters
-  outside ASCII are lost, and searches are always sent in UTF-8.
+- **Pages that are not in UTF-8** are read, and searched, in the encoding they declare. A page that declares none and is not in
+  UTF-8 is read as windows-1252, so one in Japanese or Russian that says nothing is not understood. In the links of a page in
+  another encoding, letters that are not escaped after the `?` are taken as UTF-8.
 - **Words stuck together.** In Arabic and Hebrew the article and some prepositions are part of the word: `قاهرة` does not find
   `القاهرة`. `Muenchen` does not find `München` either.
 - **Seven languages.** In a page in another one, the engine does not know which fields of a form ask for personal data, nor
