@@ -14,6 +14,7 @@ import (
 
 	"github.com/expr-lang/expr"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -71,7 +72,7 @@ var functions = func() []expr.Option {
 		}
 		return strings.Join(parts, Text(in[1])), nil
 	})
-	text("slug", slug)
+	text("slug", words.Slug)
 	text("dashes", func(s string) string {
 		return url.PathEscape(strings.ToLower(strings.ReplaceAll(strings.TrimSpace(s), " ", "-")))
 	})
@@ -114,8 +115,8 @@ var functions = func() []expr.Option {
 		if !ok || n < 0 {
 			return nil, errors.New("cut needs how many letters")
 		}
-		r := []rune(Text(in[0]))
-		return string(r[:min(int(n), len(r))]), nil
+		s := Text(in[0])
+		return spec.Cut(s, int(min(n, float64(len(s))))), nil
 	})
 	add("before", 2, 2, func(in []any) (any, error) {
 		s, _, _ := strings.Cut(Text(in[0]), Text(in[1]))
@@ -173,24 +174,24 @@ var functions = func() []expr.Option {
 		return "", nil
 	})
 	// mentions is true when every word asked for starts some word of the text, whatever the accents. The short ones
-	// do not count, so "de la" never decides; mentionsAll counts them: 2D is not 3D.
-	add("mentions", 2, 2, func(in []any) (any, error) { return mentions(Text(in[0]), Text(in[1]), 3), nil })
-	add("mentionsAll", 2, 2, func(in []any) (any, error) { return mentions(Text(in[0]), Text(in[1]), 1), nil })
+	// do not count, so "de la" never decides; mentionsAll counts them: 2D is not 3D. In a script without spaces, like the
+	// Japanese one, the word can be anywhere in the text.
+	add("mentions", 2, 2, func(in []any) (any, error) { return words.Mentions(Text(in[0]), Text(in[1]), 3, false), nil })
+	add("mentionsAll", 2, 2, func(in []any) (any, error) { return words.Mentions(Text(in[0]), Text(in[1]), 1, false), nil })
 	// mentionsWhole wants the words whole: papa is not papaya. singular takes the plural off them first.
 	add("mentionsWhole", 2, 2, func(in []any) (any, error) {
-		have := wordsOf(Text(in[0]))
-		return !slices.ContainsFunc(wordsOf(Text(in[1])), func(w string) bool { return len(w) > 2 && !slices.Contains(have, w) }), nil
+		return words.Mentions(Text(in[0]), Text(in[1]), 3, true), nil
 	})
 	text("singular", func(s string) string {
-		words := wordsOf(s)
-		for i, w := range words {
+		list := words.Of(s)
+		for i, w := range list {
 			if len(w) > 5 && strings.HasSuffix(w, "es") {
-				words[i] = strings.TrimSuffix(w, "es")
+				list[i] = strings.TrimSuffix(w, "es")
 			} else if len(w) > 3 {
-				words[i] = strings.TrimSuffix(w, "s")
+				list[i] = strings.TrimSuffix(w, "s")
 			}
 		}
-		return strings.Join(words, " ")
+		return strings.Join(list, " ")
 	})
 
 	// Days and hours.
@@ -401,22 +402,6 @@ var (
 	unseen = regexp.MustCompile(`(?is)<(script|style)\b.*?</(script|style)>`)
 	tag    = regexp.MustCompile(`<[^>]*>`)
 )
-
-var gap = regexp.MustCompile(`[^a-z0-9]+`)
-
-func slug(s string) string { return strings.Trim(gap.ReplaceAllString(spec.Fold(s), "-"), "-") }
-
-func wordsOf(s string) []string { return strings.Fields(gap.ReplaceAllString(spec.Fold(s), " ")) }
-
-func mentions(in, words string, least int) bool {
-	have := wordsOf(in)
-	for _, w := range wordsOf(words) {
-		if len(w) >= least && !slices.ContainsFunc(have, func(h string) bool { return strings.HasPrefix(h, w) }) {
-			return false
-		}
-	}
-	return true
-}
 
 func number(v any) (float64, bool) {
 	switch x := v.(type) {

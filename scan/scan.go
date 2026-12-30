@@ -203,7 +203,7 @@ func (p *Page) about(doc *html.Node) {
 	}
 }
 
-var titleParts = regexp.MustCompile(`\s+[-|–—·:]\s+`)
+var titleParts = regexp.MustCompile(`\s+[-|–—·:]\s+|\s*[｜：]\s*`)
 
 // worth puts first what most looks like the data of the page: many rows with many fields, better if the page says what
 // they are.

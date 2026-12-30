@@ -12,7 +12,9 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
+	script "github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/mapping"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -170,12 +172,12 @@ func (p *Page) listing(categories []string) spec.Definition {
 	if d.Category = words.Category; !slices.Contains(categories, d.Category) && len(categories) > 0 {
 		d.Category = categories[0]
 	}
-	said := strings.FieldsFunc(spec.Fold(p.Name+" "+p.Title+" "+p.description), func(r rune) bool { return (r < 'a' || r > 'z') && (r < '0' || r > '9') })
+	said := script.Read(p.Name + " " + p.Title + " " + p.description)
 	best := 0
 	for _, c := range categories {
 		n := 0
 		for _, w := range append(strings.Fields(spec.Fold(spec.CategoryWords[c])), c) {
-			if len(w) > 3 && slices.Contains(said, w) {
+			if script.Long(w, 4) && said.Has(w, true) {
 				n++
 			}
 		}
@@ -221,7 +223,8 @@ func (w writer) fitting(h hint, from []Records) (out []proposal) {
 	return out[:min(len(out), 5)]
 }
 
-var plainPart = regexp.MustCompile(`^[A-Za-z0-9._~-]+$`)
+// A piece of an address that people can say: plain letters, or the ones of another script, which come escaped.
+var plainPart = regexp.MustCompile(`^(?:[A-Za-z0-9._~-]|%[89A-Fa-f][0-9A-Fa-f])+$`)
 
 // place writes the address of the read, with what changes of it as something that the tool gives.
 func (p *Page) place(h hint, x *proposal, read *spec.Read) bool {
@@ -265,7 +268,8 @@ func (p *Page) place(h hint, x *proposal, read *spec.Read) bool {
 		return false
 	case "part":
 		value := parts[last]
-		if plainPart.MatchString(value) {
+		if said, err := url.PathUnescape(value); err == nil && utf8.ValidString(said) && plainPart.MatchString(value) {
+			value = said
 			parts[last] = "{" + h.Given + "}"
 			read.Request.URL = whole(strings.Join(parts, "/"), query)
 			x.guesses = append(x.guesses, fmt.Sprintf("%s: other pages like this one are supposed to be at %s", h.Read, read.Request.URL))
