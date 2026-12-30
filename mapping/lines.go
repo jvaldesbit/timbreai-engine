@@ -77,7 +77,7 @@ func linesOf(doc *html.Node, whole bool) []string {
 			switch {
 			case c.Type == html.TextNode:
 				inline += c.Data + " "
-			case c.Type != html.ElementNode || skipped[c.Data] && !(whole && c.Data == "form"):
+			case c.Type != html.ElementNode || skipped[c.Data] && (!whole || c.Data != "form"):
 			case ownLine[c.Data] || hasBlock(c):
 				add(oneLine(inline))
 				inline = ""

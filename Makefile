@@ -1,4 +1,4 @@
-.PHONY: check fmt vet test build
+.PHONY: check fmt vet test lint build
 
 check: fmt vet test ## everything CI runs
 
@@ -10,6 +10,9 @@ vet:
 
 test:
 	go test -race ./...
+
+lint:
+	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run ./...
 
 build:
 	go build -o timbre ./cmd/timbre

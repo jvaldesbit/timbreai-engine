@@ -28,6 +28,7 @@ Necesitas Go 1.26 o posterior.
 git clone https://github.com/TU-USUARIO/timbreai-engine
 cd timbreai-engine
 make check        # formato, revisión y pruebas: lo mismo que corre el CI
+make lint         # análisis estático, como lo corre el CI
 ```
 
 Las pruebas nunca tocan la red, así que corren en cualquier parte.
