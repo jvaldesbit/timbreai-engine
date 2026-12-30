@@ -1,0 +1,365 @@
+package scan
+
+import (
+	"context"
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"maps"
+	"net/url"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/jvaldesbit/timbreai-engine/mapping"
+	"github.com/jvaldesbit/timbreai-engine/spec"
+)
+
+//go:embed hints.json
+var hintsFile []byte
+
+// words are what the scan knows of the reads of the toolsets, as data: which fields usually go by which names.
+var words = func() (out hints) {
+	if err := spec.Decode(hintsFile, spec.MaxRule, &out); err != nil {
+		panic(err) // embedded: a test reads it
+	}
+	for i, h := range out.Hints {
+		for _, o := range out.Hints {
+			if h.Like != "" && o.Read == h.Like {
+				out.Hints[i].Types, out.Hints[i].Fields = o.Types, o.Fields
+			}
+		}
+	}
+	return out
+}()
+
+type hints struct {
+	Wrappers []string `json:"wrappers"` // names that say nothing of what they hold
+	Ignore   []string `json:"ignore"`   // types that are about the page itself
+	Names    []string `json:"names"`    // types whose name is the one of the site
+	Tracking []string `json:"tracking"` // inputs of an address that only follow the visitor
+	Search   []string `json:"search"`   // inputs of an address that carry what somebody looks for
+	Category string   `json:"category"` // when no word gives a better one
+	Hints    []hint   `json:"hints"`    // in the order they are tried
+}
+
+// hint tells when some rows can be the ones of a read.
+type hint struct {
+	Read    string               `json:"read"`
+	Kind    string               `json:"kind"` // of the hints with the same one, only the first that fits is used. The one without it is for when nothing else fits
+	Like    string               `json:"like,omitempty"`
+	Tool    string               `json:"tool"`
+	Address string               `json:"address,omitempty"` // what of the address changes: search, part (its last part), page (all of it) or nothing
+	Given   string               `json:"given,omitempty"`   // what the read calls it
+	One     bool                 `json:"one,omitempty"`     // the page is about one thing
+	Types   []string             `json:"types,omitempty"`
+	Fields  []hintField          `json:"fields,omitempty"`
+	Beside  map[string]spec.Read `json:"beside,omitempty"` // other reads the tool goes with; $value and $title are those of the page
+}
+
+type hintField struct {
+	Name  string   `json:"name"`
+	As    string   `json:"as,omitempty"` // text | long | link | image | price | number | yes
+	From  []string `json:"from,omitempty"`
+	Join  []string `json:"join,omitempty"`  // pieces that make it together, when there are several
+	Any   bool     `json:"any,omitempty"`   // when no name is known, the field that looks most like it
+	Rest  bool     `json:"rest,omitempty"`  // everything that the others did not take
+	Part  bool     `json:"part,omitempty"`  // only for the ones that write
+	Write string   `json:"write,omitempty"` // an expression with the parts as $name
+	Need  bool     `json:"need,omitempty"`
+}
+
+// Engine is who the draft is for: an engine.Engine. Its settings and its toolsets decide how amounts are read, which
+// categories there are and which tools the draft can give.
+type Engine interface {
+	Check(spec.Definition) error
+	Settings() spec.Settings
+	Toolsets() []spec.Toolset
+}
+
+// Draft is a definition for a person to review. It passed the checks of the engine and it reads the page it came from.
+// Whether each field means what its name says is not known.
+type Draft struct {
+	Definition spec.Definition  `json:"definition"`
+	Guesses    []string         `json:"guesses"` // what a person has to look at
+	Answers    []spec.ToolTrial `json:"answers"` // the tools it gives, with how many rows each one read from this same page
+}
+
+// ErrNothing means that the page has no rows that a draft can read.
+var ErrNothing = errors.New("the page publishes no rows that a definition can read")
+
+// Note is what a draft tells agents until a person reviews it and writes another one.
+const Note = "Draft written by a scan of one page. Nobody has reviewed it: what its fields mean is a guess."
+
+// Propose writes a definition that reads what the page publishes, or only the rows given, which come from Found. It asks
+// the site nothing: it is tried on the page as it was read.
+func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
+	from := p.Found
+	if len(only) > 0 {
+		from = only
+	}
+	settings, sets := e.Settings(), e.Toolsets()
+	tools, err := mapping.CompileToolsFor(settings, sets)
+	if err != nil {
+		return nil, err
+	}
+	money, err := moneyOf(settings, tools)
+	if err != nil {
+		return nil, err
+	}
+	w := writer{p, money}
+	draft := &Draft{Definition: p.listing(settings.Categories)}
+	failed := ErrNothing
+	kinds := map[string]bool{}
+	var guesses []string
+	for _, h := range words.Hints {
+		if kinds[h.Kind] || h.Kind == "" && len(kinds) > 0 || !slices.ContainsFunc(sets, func(t spec.Toolset) bool { _, ok := t.Reads[h.Read]; return ok }) {
+			continue
+		}
+		for _, x := range w.fitting(h, from) {
+			d := p.listing(settings.Categories)
+			d.Reads, d.Tries = x.reads, x.tries
+			if _, err := p.try(e, tools, d); err != nil {
+				failed = fmt.Errorf("no draft passed: %w", err)
+				continue
+			}
+			kinds[h.Kind] = true
+			maps.Copy(draft.Definition.Reads, x.reads)
+			maps.Copy(draft.Definition.Tries, x.tries)
+			guesses = append(guesses, x.guesses...)
+			break
+		}
+	}
+	if len(draft.Definition.Reads) == 0 {
+		return nil, failed
+	}
+	if len(draft.Definition.Tries) == 0 {
+		draft.Definition.Tries = nil
+	}
+	if draft.Answers, err = p.try(e, tools, draft.Definition); err != nil {
+		return nil, err
+	}
+	d := draft.Definition
+	draft.Guesses = append([]string{
+		fmt.Sprintf("name: %q comes from the page; write the one people know", d.Name),
+		fmt.Sprintf("category: %q is a guess from the words of the page", d.Category),
+		"note: it says that nobody reviewed this; write what an agent should know, or take it out",
+	}, guesses...)
+	for _, m := range p.Built {
+		if m.Readable {
+			draft.Guesses = append(draft.Guesses, "the site is built with "+m.Name+", which the engine reads without a definition: this one may not be needed")
+		}
+	}
+	draft.Guesses = append(draft.Guesses, "it reads what this one page sends: rows on other pages, or that the page loads later, are not there",
+		"look at the terms of the site and its robots.txt before using it")
+	return draft, nil
+}
+
+// listing is what a definition says of the site besides its reads.
+func (p *Page) listing(categories []string) spec.Definition {
+	host := strings.ToLower(p.at.Hostname())
+	d := spec.Definition{Site: spec.BareDomain(host), Home: "https://" + host + "/", Note: Note, Reads: map[string][]spec.Read{}, Tries: map[string][]map[string]string{}}
+	if host != d.Site {
+		d.Address = host
+	}
+	if d.Name = spec.Truncate(spec.CleanLine(p.Name), 80); d.Name == "" {
+		d.Name = d.Site
+	}
+	if d.Category = words.Category; !slices.Contains(categories, d.Category) && len(categories) > 0 {
+		d.Category = categories[0]
+	}
+	said := strings.FieldsFunc(spec.Fold(p.Name+" "+p.Title+" "+p.description), func(r rune) bool { return (r < 'a' || r > 'z') && (r < '0' || r > '9') })
+	best := 0
+	for _, c := range categories {
+		n := 0
+		for _, w := range append(strings.Fields(spec.Fold(spec.CategoryWords[c])), c) {
+			if len(w) > 3 && slices.Contains(said, w) {
+				n++
+			}
+		}
+		if n > best {
+			best, d.Category = n, c
+		}
+	}
+	return d
+}
+
+type proposal struct {
+	reads   map[string][]spec.Read
+	tries   map[string][]map[string]string
+	guesses []string
+	score   int
+}
+
+// fitting gives the best ways to answer a read with some of the rows.
+func (w writer) fitting(h hint, from []Records) (out []proposal) {
+	for _, r := range from {
+		typed := slices.Contains(h.Types, r.Type)
+		if h.One && (r.Count != 1 || !typed) || r.Count == 1 && !typed || slices.Contains(words.Ignore, r.Type) {
+			continue
+		}
+		fields, guesses, ok := w.assign(h, r)
+		if !ok {
+			continue
+		}
+		x := proposal{reads: map[string][]spec.Read{}, tries: map[string][]map[string]string{}, score: r.worth()}
+		if typed {
+			x.score *= 3
+		}
+		read := spec.Read{Request: r.Source, Each: r.Each, Where: r.Where, Fields: fields}
+		if !w.page.place(h, &x, &read) {
+			continue
+		}
+		x.reads[h.Read] = []spec.Read{read}
+		about := fmt.Sprintf("%s: taken from %d rows of %s", h.Read, r.Count, strings.TrimSpace(called(r.Source)+" "+r.Type))
+		x.guesses = append(append([]string{about}, guesses...), x.guesses...)
+		out = append(out, x)
+	}
+	slices.SortStableFunc(out, func(a, b proposal) int { return b.score - a.score })
+	return out[:min(len(out), 5)]
+}
+
+var plainPart = regexp.MustCompile(`^[A-Za-z0-9._~-]+$`)
+
+// place writes the address of the read, with what changes of it as something that the tool gives.
+func (p *Page) place(h hint, x *proposal, read *spec.Read) bool {
+	base := "https://" + strings.ToLower(p.at.Host)
+	path := strings.NewReplacer("{", "%7B", "}", "%7D").Replace(p.at.EscapedPath())
+	if path == "" {
+		path = "/"
+	}
+	var query []string
+	for _, pair := range strings.Split(p.at.RawQuery, "&") {
+		if pair != "" && !slices.ContainsFunc(words.Tracking, func(t string) bool { return strings.HasPrefix(pair, t) }) {
+			query = append(query, strings.NewReplacer("{", "%7B", "}", "%7D").Replace(pair))
+		}
+	}
+	whole := func(path string, query []string) string {
+		if len(query) == 0 {
+			return base + path
+		}
+		return base + path + "?" + strings.Join(query, "&")
+	}
+	parts := strings.Split(path, "/")
+	last := len(parts) - 1
+	for last > 0 && parts[last] == "" {
+		last--
+	}
+	read.Request.URL = whole(path, query)
+	switch h.Address {
+	case "search":
+		for i, pair := range query {
+			k, v, _ := strings.Cut(pair, "=")
+			value, err := url.QueryUnescape(v)
+			if err != nil || value == "" || strings.ContainsAny(value, "{}") || !slices.Contains(words.Search, strings.ToLower(k)) {
+				continue
+			}
+			query[i] = k + "={escape(" + h.Given + ")}"
+			read.Request.URL = whole(path, query)
+			x.tries[h.Tool] = []map[string]string{{h.Given: value}}
+			x.guesses = append(x.guesses, fmt.Sprintf("%s: the address takes the words to search in %q", h.Read, k))
+			return true
+		}
+		return false
+	case "part":
+		value := parts[last]
+		if plainPart.MatchString(value) {
+			parts[last] = "{" + h.Given + "}"
+			read.Request.URL = whole(strings.Join(parts, "/"), query)
+			x.guesses = append(x.guesses, fmt.Sprintf("%s: other pages like this one are supposed to be at %s", h.Read, read.Request.URL))
+		} else {
+			value = "home"
+			if last > 0 {
+				value = "page"
+			}
+			read.When = h.Given + " == " + quote(value)
+		}
+		title := p.Title
+		if title == "" {
+			title = value
+		}
+		fill := strings.NewReplacer("$value", quote(value), "$title", quote(spec.Truncate(title, 100)))
+		for kind, r := range h.Beside {
+			r.Each = slices.Clone(r.Each)
+			for i := range r.Each {
+				r.Each[i] = fill.Replace(r.Each[i])
+			}
+			x.reads[kind] = []spec.Read{r}
+			x.guesses = append(x.guesses, kind+": it only has the page that was scanned; add the others by hand")
+		}
+	case "page":
+		if last == 0 || len(query) > 0 || strings.Contains(path, "%7B") {
+			return false
+		}
+		for i := 1; i <= last; i++ {
+			parts[i] = fmt.Sprintf("{split(pathof(%s), '/')[%d]}", h.Given, i)
+		}
+		read.Request.URL = whole(strings.Join(parts, "/"), nil)
+		x.tries[h.Tool] = []map[string]string{{h.Given: whole(path, nil)}}
+		x.guesses = append(x.guesses, h.Read+": every page like this one is supposed to have an address of the same length")
+	}
+	return true
+}
+
+// try checks a definition and uses its tools on the page that was scanned.
+func (p *Page) try(e Engine, tools *mapping.Tools, d spec.Definition) ([]spec.ToolTrial, error) {
+	raw, err := json.Marshal(d)
+	if err != nil {
+		return nil, err
+	}
+	if _, err = spec.ParseDefinition(raw); err != nil {
+		return nil, err
+	}
+	if err = e.Check(d); err != nil {
+		var said *spec.Error
+		if errors.As(err, &said) {
+			return nil, fmt.Errorf("%w %v", err, said.Fields)
+		}
+		return nil, err
+	}
+	site, err := tools.Site(d.Site, mapping.Scope{"site": d.Site, "name": d.Name, "home": d.Home, "note": d.Note, "near": false, "prices": nil}, d.Reads)
+	if err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	names := tools.Offers(site)
+	good := spec.TryTools(names, func(tool string, answers map[string]map[string]any) []map[string]string {
+		return tools.Tries(tool, d.Tries[tool], answers, now)
+	}, func(tool string, in map[string]string) (map[string]any, error) {
+		res, err := tools.Run(context.Background(), again{p}, site, tool, in, now)
+		if err == nil && spec.EmptyAnswer(res.Data) {
+			err = spec.ErrNotFound
+		}
+		return res.Data, err
+	})
+	out := []spec.ToolTrial{}
+	for _, name := range names {
+		if good[name] == nil {
+			return nil, fmt.Errorf("%s reads nothing from the page", name)
+		}
+		out = append(out, spec.ToolTrial{Tool: name, Rows: spec.AnswerRows(good[name])})
+	}
+	return out, nil
+}
+
+// again is a World with only the page that was scanned.
+type again struct{ p *Page }
+
+func (w again) Ask(_ context.Context, r mapping.Request) ([]byte, error) {
+	at, err := url.Parse(r.URL)
+	if err != nil || r.Body != nil || r.Own || r.Method != "" || at.Path != w.p.at.Path && at.Path+w.p.at.Path != "/" {
+		return nil, spec.ErrNotFound
+	}
+	for k, v := range at.Query() {
+		if !slices.Equal(v, w.p.at.Query()[k]) {
+			return nil, spec.ErrNotFound
+		}
+	}
+	return w.p.body, nil
+}
+
+func (again) Watch(context.Context, spec.PageWatch, time.Duration) ([]spec.PageAnswer, error) {
+	return nil, spec.ErrPageUnreadable
+}

@@ -56,6 +56,7 @@ The engine recognizes a system with `detect`, and reads it when it has a platfor
 | Branches and offices | `places` | ✅ |
 | Car workshops | `workshops` | ✅ |
 | Wholesale prices | `wholesale` | ✅ |
+| Any list or table, whatever it is about | `records` | ✅ |
 | Pharmacies | availability by branch, on-duty pharmacies | planned |
 | Supermarkets | price by store, delivery windows | planned |
 | Mobile plans and SIM cards | plans, coverage, prices | planned |
@@ -84,8 +85,8 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 
 - [x] Tell what a site is built with (`detect`, 0.3)
 - [x] Learn the search of a shop on a known platform
-- [ ] Find the public data of a page on its own: embedded JSON, structured data, tables
-- [ ] Propose a definition for a site, for a person to review
+- [x] Find the public data of a page on its own: embedded JSON, structured data, tables ([`scan`](scanning.md))
+- [x] Propose a definition for a site, for a person to review
 - [ ] Notice when a site changed and say what broke
 
 ## Protocols

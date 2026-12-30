@@ -84,6 +84,9 @@ func (e *Engine) Settings() spec.Settings {
 	return s
 }
 
+// Toolsets are the ones of this engine, with the steps of each tool.
+func (e *Engine) Toolsets() []spec.Toolset { return e.core.Toolsets() }
+
 // Add checks definitions and starts using them, together with the ones added before. One that does not pass is left
 // out and named in the error; the others are used.
 func (e *Engine) Add(defs ...spec.Definition) error {

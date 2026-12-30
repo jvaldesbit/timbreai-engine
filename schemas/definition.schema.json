@@ -109,7 +109,7 @@
         "url": { "type": "string" },
         "method": { "enum": ["", "POST", "DELETE"] },
         "body": { "type": "object" },
-        "format": { "enum": ["", "json", "script", "next", "html", "lines"] },
+        "format": { "enum": ["", "json", "script", "state", "next", "jsonld", "microdata", "tables", "html", "lines"] },
         "key": { "type": "string" },
         "marks": { "$ref": "#/$defs/stringList" },
         "keep": { "anyOf": [{ "const": 0 }, { "type": "integer", "minimum": 5, "maximum": 600 }] },

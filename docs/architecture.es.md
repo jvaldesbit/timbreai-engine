@@ -28,10 +28,11 @@ El motor tiene tres clases de datos y un intérprete.
 | `shop` | Lo que las plataformas de tiendas necesitan en código: carritos, sedes, envío |
 | `browser` | Descubre cómo busca una tienda; abre páginas que solo muestran datos en un navegador |
 | `detect` | Dice con qué está hecho un sitio, con firmas guardadas como datos |
+| `scan` | Dice qué datos publica una página y escribe un borrador de su definición, para que una persona lo revise |
 | `openapi` | Las mismas acciones por HTTP simple, con su documento OpenAPI |
 | `poppy` | El documento de descubrimiento que los agentes personales buscan en `/.well-known/poppy.json` |
 | `mcp` | `http.Handler` que sirve un motor por el Model Context Protocol |
-| `cmd/timbre` | Un programa pequeño: `check`, `try`, `serve` |
+| `cmd/timbre` | Un programa pequeño: `check`, `try`, `serve`, `detect`, `scan` |
 
 ## Cómo recibe un sitio sus herramientas
 
