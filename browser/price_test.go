@@ -3,6 +3,8 @@ package browser
 import (
 	"net/url"
 	"testing"
+
+	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
 // The prices of a shop nobody described, as an engine of each country reads them.
@@ -23,7 +25,7 @@ func TestPricesWithTheirCurrency(t *testing.T) {
 		{"US", `[{"title":"Blue tea cup","price":10.917}]`, "10.917", ""}, {"CO", `[{"title":"Blue tea cup","price":349.999}]`, "349999", ""},
 		{"US", `[{"title":"Blue tea cup","price":1125,"fractionDigits":3,"currency":"KWD"}]`, "1.125", "KWD"},
 	} {
-		got := items(base, []byte(x.body), x.country)
+		got := readingOf(spec.Settings{Country: x.country}).items(base, []byte(x.body))
 		if len(got) != 1 || got[0].Price != x.price || got[0].Currency != x.currency {
 			t.Errorf("%s: %s gave %+v", x.country, x.body, got)
 		}

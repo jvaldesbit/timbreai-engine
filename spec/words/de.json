@@ -1,0 +1,109 @@
+{
+  "language": "de",
+  "form": {
+    "sensitive": [
+      "ausweis", "reisepass", "passnummer", "fuhrerschein", "fuehrerschein", "personenkennzahl", "identitatsnummer", "identitatskarte", "sozialversicherung", "rentenversicherung", "ahv nummer", "steuernummer", "steuer nr", "steuer id", "steueridentifikation", "steuerliche identifikation",
+      "kreditkarte", "bankkarte", "ec karte", "girokarte", "kartennummer", "karteninhaber", "prufnummer", "pruefnummer", "prufziffer", "pruefziffer", "sicherheitscode", "gultig bis", "gueltig bis", "ablaufdatum", "kontonummer", "kontoinhaber", "bankverbindung", "bankdaten", "bankleitzahl", " blz ",
+      "passwort", "kennwort", "geheimzahl", "sicherheitsfrage", "geheimfrage", "madchenname", "maedchenname",
+      "geburt", " geb datum",
+      "diagnos", "symptom", "krankheit", "krankenkasse", "krankenversicher", "krankenschein", "versichertennummer", "versicherungsnummer", "erkrankung", "allergi", "medikament", "arznei", "schwanger", "behinderung", "blutgruppe", "impfung", "impfstatus", "patient", "gesundheitszustand", "gesundheitsdaten", "gesundheitsfragen",
+      "religion", "religios", "konfession", "ethnisch", "ethnie", "sexuelle orientierung", "politische meinung", "gewerkschaft", "biometri", "vorstrafen", "fuhrungszeugnis"
+    ],
+    "consent": [
+      "stimme", "zustimm", "einverstanden", "einverstandnis", "einwillig", "akzeptier", " agb ", " agbs ", "datenschutz", "nutzungsbedingungen", "geschaftsbedingungen", "geschaeftsbedingungen", "teilnahmebedingungen", "bedingungen", "gelesen", "personenbezogen", " dsgvo ", "widerruf", "bestatige", "bestaetige", "ich erklare", "ich erklaere", "ich erlaube", "zur kenntnis", "kenntnis genommen", "volljahrig", "werbung erhalten", "verarbeitung meiner"
+    ],
+    "payment": [
+      "zahlungspflichtig", "kostenpflichtig", "bestellen", "bestellung abschicken", "bestellung absenden", "bestellung abschliessen", "bestellung aufgeben", "kaufen", "kauf abschliessen", "bezahl", "zahlen", "zahlung", "zur kasse", "warenkorb", "in den einkaufswagen", "spenden", "spende "
+    ],
+    "trap": ["leer lassen", "leer zu lassen", "freilassen", "frei lassen", "nicht ausfull", "nicht ausfuell", "wenn sie ein mensch"],
+    "mail": ["mailadresse"],
+    "thanks": [" danke ", "vielen dank", "besten dank", "herzlichen dank", "erfolgreich", "wurde gesendet", "wurde versendet", "wurde verschickt", "wurde abgeschickt", "wurde ubermittelt", "nachricht gesendet", "nachricht erhalten", "anfrage erhalten", "ist bei uns eingegangen", "melden uns", "bei ihnen melden", "bei dir melden"],
+    "problem": [
+      "fehler", "fehlgeschlagen", "ungultig", "ungueltig", "nicht gultig", "nicht gueltig", "falsch", "nicht korrekt", "pflichtfeld", "erforderlich", "konnte nicht", "konnten nicht", "kann nicht", "nicht gesendet", "nicht versendet", "nicht erfolgreich", "nicht moglich", "erneut versuchen", "versuchen sie es", "versuche es", "noch einmal versuchen", "leider", "bitte korrigieren", "bitte geben", "bitte gib", "bitte fullen", "bitte fuellen", "bitte ausfullen", "bitte ausfuellen", "bitte wahlen", "muss ausgefullt"
+    ]
+  },
+  "search": {
+    "says": [" suche", "suchbox", "suchleiste", "suchformular", "suchmaske", "suchtext", "suchfeld", "suchbegriff", "suchwort", "produktsuche", "artikelsuche", "shopsuche", "volltextsuche", "stichwort", "wonach such"],
+    "names": ["suche", "suchen", "suchbegriff", "suchwort", "suchtext", "stichwort"],
+    "not": ["stadt", "adresse", "strasse", " plz ", "postleitzahl", "ortschaft", "wohnort"]
+  },
+  "shop": {
+    "try": ["schwarz", "wasser", "kaffee", "buch"],
+    "skip": [
+      "startseite", "uber", "ueber", "kontakt", "angebote", "angebot", "laden", "filialen", "hilfe", "konto", "mein", "meine", "warenkorb", "anmelden", "registrieren", "impressum", "datenschutz", "bedingungen", "geschaftsbedingungen", "produkte", "produkt", "artikel", "dienste", "service", "kategorien", "kategorie", "alle", "alles", "kaufen", "versand", "versandkosten", "lieferung", "lieferzeit", "kostenlos", "gratis", "neue", "neuer", "neues", "neuheiten", "rabatt", "rabatte", "marken", "marke",
+      "bestellungen", "bestellung", "bestellen", "karriere", "zubehor", "herren", "damen", "kinder", "aktionen", "aktion", "katalog", "hinzufugen", "favoriten", "merkliste", "wunschliste", "unser", "unsere", "unseren", "jetzt", "entdecken", "entdecke", "mehr", "weitere", "weiter", "anzeigen", "ansehen", "daten", "seite", "details", "ruckgabe", "ruckversand", "widerruf", "widerrufsrecht", "zahlung", "zahlungsarten", "fragen", "haufige", "kunden", "kundenservice", "kundendienst",
+      "weihnachten", "fur", "diese", "dieser", "dieses", "einer", "eine", "einen", "oder", "nicht", "schliessen", "offnen", "punkte", "geschenk", "geschenke", "gutschein", "gutscheine", "auswahlen", "auswahl", "optionen", "inhalt", "springen", "bewertung", "bewertungen", "beliebt", "bestseller", "reduziert", "inkl", "mwst", "zzgl", "suche", "suchen", "stuck", "sofort", "verfugbar", "ratgeber", "deutschland", "osterreich", "schweiz"
+    ]
+  },
+  "data": {
+    "fields": {
+      "title": ["produktname", "artikelname", "artikelbezeichnung", "produktbezeichnung", "bezeichnung", "titel", "produkt", "artikel"],
+      "description": ["beschreibung", "produktbeschreibung", "artikelbeschreibung", "kurzbeschreibung", "zusammenfassung"],
+      "price": ["angebotspreis", "aktionspreis", "sonderpreis", "verkaufspreis", "endpreis", "preis", "bruttopreis"],
+      "other_price": ["listenpreis", "grundpreis", "normalpreis", "nettopreis"],
+      "link": ["verweis", "produktlink", "produkturl"],
+      "image": ["bild", "bilder", "hauptbild", "bildurl", "produktbild", "vorschaubild"],
+      "currency": ["wahrung", "waehrung"],
+      "available": ["verfugbar", "verfuegbar", "lieferbar", "auflager"],
+      "brand": ["marke", "hersteller"],
+      "category": ["kategorie"],
+      "place": ["filiale", "standort", "niederlassung", "zweigstelle", "geschaftsstelle", "geschaeftsstelle"],
+      "address": ["adresse", "anschrift", "strasse", "straße"],
+      "area": ["stadt", "ort", "gemeinde", "stadtteil", "bezirk"],
+      "hours": ["offnungszeiten", "oeffnungszeiten", "geschaftszeiten"],
+      "phone": ["telefon", "telefonnummer", "rufnummer"],
+      "date": ["datum", "veroffentlicht", "veroeffentlicht", "startdatum"]
+    },
+    "not_results": ["filter", "kategori", "vorschlage$", "suchvorschlage", " marken ", "zahlungsarten", "raten$", "steuern$", "eigenschaften", "varianten", "verkaufer$", "merkmale", "optionen", "bilder", "beliebte suchen"],
+    "has_price": ["preis", "angebot"],
+    "old_price": ["listenpreis", "grundpreis", "normalpreis", "netto", " ohne ", " alt", " uvp ", "vorher", "ursprung", "statt"]
+  },
+  "menu": ["suche", "suchen", "teilen", "teilen auf", "drucken", "startseite", "zuruck", "nach oben", "zum inhalt", "zum inhalt springen", "seite drucken"],
+  "singular": {
+    "words": {"eier": "ei", "kinder": "kind", "bucher": "buch", "hauser": "haus", "bretter": "brett", "messer": "messer", "essen": "essen", "manner": "mann", "nusse": "nuss", "wein": "wein", "stuhle": "stuhl", "tische": "tisch", "brote": "brot", "hosen": "hose"},
+    "endings": [
+      {"end": "s", "to": "", "least": 4},
+      {"end": "ss", "to": "ss", "least": 3},
+      {"end": "is", "to": "is", "least": 3},
+      {"end": "us", "to": "us", "least": 3},
+      {"end": "as", "to": "as", "least": 3},
+      {"end": "aus", "to": "aus", "least": 4},
+      {"end": "innen", "to": "in", "least": 7},
+      {"end": "ungen", "to": "ung", "least": 7},
+      {"end": "en", "to": "e", "least": 5},
+      {"end": "eln", "to": "el", "least": 5}
+    ]
+  },
+  "categories": {
+    "banking": ["bank", "banken", "sparkasse", "konto", "girokonto", "kredit", "kredite"],
+    "beauty": ["schonheit", "kosmetik", "parfum", "make up", "hautpflege"],
+    "books": ["bucher", "buch", "buchhandlung"],
+    "entertainment": ["unterhaltung", "tickets", "eintrittskarten", "kino", "theater", "konzerte"],
+    "family_funds": ["familienkasse", "kindergeld"],
+    "fashion": ["mode", "kleidung", "schuhe", "bekleidung"],
+    "food": ["lebensmittel", "essen", "kaffee", "backerei", "wein"],
+    "gifts": ["geschenke", "blumen"],
+    "government": ["behorde", "behorden", "burgeramt", "ministerium", "stadtverwaltung", "rathaus", "reisepass", "antrag"],
+    "groceries": ["supermarkt", "einkauf", "lebensmittelmarkt"],
+    "hardware": ["baumarkt", "werkzeug", "werkzeuge", "eisenwaren", "farben"],
+    "health": ["gesundheit", "arzt", "arzte", "klinik", "krankenhaus", "praxis", "labor", "termine"],
+    "home": ["wohnen", "mobel", "einrichtung", "kuche", "haushalt"],
+    "insurance": ["versicherung", "versicherungen"],
+    "laundry": ["wascherei", "reinigung", "textilreinigung"],
+    "music": ["musik", "instrumente", "musikinstrumente"],
+    "pensions": ["rente", "renten", "altersvorsorge", "pension"],
+    "pets": ["haustiere", "tierbedarf", "tierarzt", "hunde", "katzen"],
+    "pharmacy": ["apotheke", "arzneimittel", "medikamente"],
+    "restaurants": ["restaurant", "restaurants", "speisekarte", "tisch reservieren", "mittagessen", "abendessen"],
+    "services": ["dienstleistungen", "dienstleistung", "gebaudereinigung"],
+    "shipping": ["versand", "paket", "pakete", "sendung", "sendungsverfolgung", "spedition"],
+    "sports": ["sport", "fitness", "camping", "fahrrader"],
+    "stationery": ["schreibwaren", "schulbedarf", "burobedarf", "hefte"],
+    "technology": ["technik", "elektronik", "computer", "handys", "notebooks"],
+    "toys": ["spielzeug", "spielwaren", "spiele"],
+    "travel": ["reisen", "reise", "fluge", "hotels", "bahn", "gepack", "urlaub"],
+    "utilities": ["strom", "gas", "wasser", "internet", "stadtwerke", "stromtarife"],
+    "vehicles": ["autos", "fahrzeuge", "motorrader", "ersatzteile", "reifen"],
+    "workshops": ["werkstatt", "autowerkstatt", "olwechsel", "bremsen", "inspektion"]
+  }
+}

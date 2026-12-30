@@ -11,18 +11,15 @@ import (
 	"strings"
 )
 
-// Rules shared by everything that reads a form, whatever the language of the site.
-var (
-	// Rule 6 of docs/PRODUCTO.md: never asked for, whatever the form says.
-	SensitiveField = regexp.MustCompile(`(?i)(c[eé]dula|documento|pasaporte|passport|\bdni\b|\brut\b|\bcurp\b|\bssn\b|tarjeta|card|cvv|cvc|contrase|passw|diagn[oó]stic|s[ií]ntoma|enfermedad|alergia|medicament|historia[-_ ]?cl[ií]nica|\beps\b|birth|nacimiento)`)
-	TrapField      = regexp.MustCompile(`(?i)(honeypot|\bhp[-_]|_gotcha|captcha|csrf|nonce|token|_wpcf7|^alternative\b|leave (this|it) (field )?(empty|blank)|en blanco|vac[ií]o)`)
-	// Only the person can accept terms.
-	ConsentField = regexp.MustCompile(`(?i)(t[eé]rminos|terms|pol[ií]tica|policy|privacy|privacidad|acep|accep|agree|de acuerdo|consent|autoriz|authoriz|habeas|condici|condition|tratamiento|datos personales|personal data|\bt ?[y&]? ?c\b|gdpr)`)
+var nonName = regexp.MustCompile(`[^a-z0-9]+`)
 
-	payButton  = regexp.MustCompile(`(?i)(\bpagar\b|\bpago\b|comprar|checkout|place order|\bpay\b|\bbuy\b|purchase|donar|donate|add to cart|al carrito|a la bolsa)`)
-	searchName = regexp.MustCompile(`(?i)^(q|s|query|search.*|busca.*|keys|keyword.*|ft|term)$`)
-	mailField  = regexp.MustCompile(`(?i)(e-?mail|correo)`)
-	nonName    = regexp.MustCompile(`[^a-z0-9]+`)
+// The words of DefaultVocabulary, for a program that reads forms on its own. The engine does not read these variables.
+//
+// Deprecated: use the methods of a Vocabulary.
+var (
+	SensitiveField = DefaultVocabulary().sensitive
+	TrapField      = DefaultVocabulary().trap
+	ConsentField   = DefaultVocabulary().consent
 )
 
 // FormControl is one control as the browser saw it, in the order the page has them.
@@ -96,9 +93,12 @@ type SiteForm struct {
 
 const maxFormFields = 30
 
+// ReadForm is Vocabulary.ReadForm with the words of every language that comes with the engine.
+func ReadForm(site string, p PageForm) (SiteForm, bool) { return DefaultVocabulary().ReadForm(site, p) }
+
 // ReadForm decides what can be done with a form. It is false for the ones that are not a message to
 // the site: search boxes and newsletters.
-func ReadForm(site string, p PageForm) (SiteForm, bool) {
+func (v *Vocabulary) ReadForm(site string, p PageForm) (SiteForm, bool) {
 	f := SiteForm{Site: site, Page: p.Page, Index: p.Index, Fingerprint: p.Fingerprint(), Fields: []FormField{}, Consents: []Consent{},
 		Title: cmp.Or(Truncate(CleanLine(p.Heading), 100), Truncate(CleanLine(p.Submit), 100), "Form")}
 	used, radios := map[string]bool{}, map[string]int{}
@@ -119,11 +119,11 @@ func ReadForm(site string, p PageForm) (SiteForm, bool) {
 		case typ == "hidden" || typ == "submit" || typ == "button" || typ == "image" || typ == "reset":
 			continue
 		case !c.Visible:
-			if c.Required && !TrapField.MatchString(about) {
+			if c.Required && !v.Trap(about) {
 				problem(ProblemSteps)
 			}
 			continue
-		case TrapField.MatchString(c.Name+" "+c.ID) || TrapField.MatchString(label):
+		case v.Trap(c.Name+" "+c.ID) || v.Trap(label):
 			continue
 		case typ == "password":
 			problem(ProblemAccount)
@@ -131,10 +131,10 @@ func ReadForm(site string, p PageForm) (SiteForm, bool) {
 		case strings.HasPrefix(c.Autocomplete, "cc-"):
 			problem(ProblemPayment)
 			continue
-		case typ == "checkbox" && (c.Required || ConsentField.MatchString(strings.NewReplacer("-", " ", "_", " ").Replace(about))): // when in doubt, it is the person's
+		case typ == "checkbox" && (c.Required || v.Consent(about)): // when in doubt, it is the person's
 			f.Consents = append(f.Consents, Consent{Control: i, Label: cmp.Or(label, c.Name), Required: c.Required})
 			continue
-		case typ == "file" || SensitiveField.MatchString(about):
+		case typ == "file" || v.Sensitive(about):
 			if c.Required {
 				problem(ProblemSensitive)
 			}
@@ -173,8 +173,8 @@ func ReadForm(site string, p PageForm) (SiteForm, bool) {
 		}
 		if x.Type == FieldText {
 			texts++
-			search = search || typ == "search" || searchName.MatchString(c.Name)
-			if typ == "email" || mailField.MatchString(about) {
+			search = search || typ == "search" || v.SearchInput(c.Name)
+			if typ == "email" || v.Mail(about) {
 				mails++
 			}
 		}
@@ -190,7 +190,7 @@ func ReadForm(site string, p PageForm) (SiteForm, bool) {
 		}
 		f.Fields = append(f.Fields, x)
 	}
-	if payButton.MatchString(p.Submit) {
+	if v.Payment(p.Submit) {
 		problem(ProblemPayment)
 	}
 	if p.Captcha {

@@ -20,22 +20,21 @@ var ownLine = map[string]bool{"address": true, "article": true, "blockquote": tr
 
 var skipped = map[string]bool{"nav": true, "header": true, "footer": true, "form": true, "script": true, "style": true, "noscript": true, "aside": true, "svg": true, "template": true}
 
-// Buttons to share or print, which many pages put among their text.
-var chrome = map[string]bool{"buscar": true, "compartir": true, "compartir en:": true, "facebook": true, "imprimir": true, "inicio": true, "linkedin": true, "twitter": true, "whatsapp": true}
-
 // tooShort is the size of a page that only gave its frame.
 const tooShort = 300
 
 // Lines returns what the main part of a page says. Some offices wrap the whole page in a form, or leave
 // the main part empty: when little comes out, the whole page is read.
-func Lines(raw []byte) ([]any, error) {
+func Lines(raw []byte) ([]any, error) { return linesWith(spec.DefaultVocabulary(), raw) }
+
+func linesWith(words *spec.Vocabulary, raw []byte) ([]any, error) {
 	doc, err := html.Parse(bytes.NewReader(raw))
 	if err != nil {
 		return nil, err
 	}
-	out := linesOf(doc, false)
+	out := linesOf(words, doc, false)
 	if size(out) < tooShort {
-		if more := linesOf(doc, true); size(more) > size(out) {
+		if more := linesOf(words, doc, true); size(more) > size(out) {
 			out = more
 		}
 	}
@@ -49,8 +48,8 @@ func size(list []string) (n int) {
 	return n
 }
 
-// linesOf reads a page without its menus, each line once. whole also reads its forms and what is outside the main part.
-func linesOf(doc *html.Node, whole bool) []string {
+// linesOf reads a page without its menus and the buttons to share or print, which many put among their text, each line once. whole also reads its forms and what is outside the main part.
+func linesOf(words *spec.Vocabulary, doc *html.Node, whole bool) []string {
 	root := doc
 	for n := range doc.Descendants() {
 		if n.Type == html.ElementNode && n.Data == "body" {
@@ -63,7 +62,7 @@ func linesOf(doc *html.Node, whole bool) []string {
 	}
 	out, seen, size := []string{}, map[string]bool{}, 0
 	add := func(line string) {
-		if len(line) < 3 || seen[line] || chrome[spec.Fold(line)] || len(out) >= maxLines || size+len(line) > maxText {
+		if len(line) < 3 || seen[line] || words.Button(line) || len(out) >= maxLines || size+len(line) > maxText {
 			return
 		}
 		seen[line] = true

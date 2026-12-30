@@ -36,7 +36,7 @@ func TestPickWordsInEveryScript(t *testing.T) {
 		{[]string{"Ayakkabı", "Çanta"}, []string{"ayakkabi", "canta"}},
 		{[]string{"Morrales", "Camisas 500mg", "Zapatos", "Té", "Morral niña"}, []string{"morrales", "camisas", "zapatos", "morral", "nina"}},
 	} {
-		if got := pickWords(x.labels, 9, "shop.test"); !slices.Equal(got, x.want) {
+		if got := pickWords(spec.DefaultVocabulary(), x.labels, 9, "shop.test"); !slices.Equal(got, x.want) {
 			t.Errorf("%q gave %q, not %q", x.labels, got, x.want)
 		}
 	}
@@ -60,7 +60,7 @@ func TestCardsInEveryScript(t *testing.T) {
 		"メンズ靴下三足組": true, "무선이어폰": true, "รองเท้าผ้าใบ": true, "Зимние ботинки": true, "كتاب جديد": true, "नया जूता लाल": true, "Camisa azul": true,
 		"購入": false, "カート": false, "Дом 2": false, "Contáctanos": false, "Comprar": false, "Ver más": false,
 	} {
-		got := fromHTML(base, []byte(`<main><a href="/products/1">`+title+`</a></main>`), "")
+		got := readingOf(spec.Settings{}).fromHTML(base, []byte(`<main><a href="/products/1">`+title+`</a></main>`))
 		if (len(got) == 1 && got[0].Title == title) != want {
 			t.Errorf("%q: %+v", title, got)
 		}
@@ -72,11 +72,11 @@ func TestProductPageOfANameInAnyScript(t *testing.T) {
 	defer func() { ProductPages = map[string]string{} }()
 	base, _ := url.Parse("https://shop.test/")
 	for name, want := range map[string]string{"靴下 赤": "https://shop.test/p/7/%E9%9D%B4%E4%B8%8B-%E8%B5%A4", "Silla Ergonómica": "https://shop.test/p/7/silla-ergonomica", "★": ""} {
-		if got := productPage(base, node{"displayName": name, "id": "7"}); got != want {
+		if got := readingOf(spec.Settings{}).productPage(base, node{"displayName": name, "id": "7"}); got != want {
 			t.Errorf("%q: %q", name, got)
 		}
 	}
-	if got := productPage(base, node{"slug": "a/../b", "id": "7"}); got != "" {
+	if got := readingOf(spec.Settings{}).productPage(base, node{"slug": "a/../b", "id": "7"}); got != "" {
 		t.Error("it left its folder:", got)
 	}
 }

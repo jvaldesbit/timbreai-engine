@@ -119,7 +119,7 @@ func (r *rules) prepare(from Definition) (out defined, err error) {
 		return out, err
 	}
 	if len(d.Procedures) > 0 {
-		site = official(site, d.Procedures)
+		site = official(r.tools, site, d.Procedures)
 	}
 	names := r.tools.Offers(site)
 	for tool, list := range d.Tries {

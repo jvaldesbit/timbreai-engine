@@ -79,7 +79,8 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 - [x] Precios con su moneda, y números y horas leídos y escritos como en cada país
 - [x] Buscar, comparar y escribir direcciones con textos en cualquier escritura
 - [ ] Direcciones y teléfonos por país
-- [ ] Las palabras que prueba el aprendiz de tiendas, en más idiomas que el español
+- [x] Las palabras que el motor reconoce en una página, y las que prueba el aprendiz de tiendas, [como datos de cada idioma](words.es.md)
+- [ ] Palabras de más idiomas que español, inglés, portugués, alemán, francés, italiano y algo de japonés
 - [ ] Definiciones de ejemplo y pruebas con sitios de al menos cinco países
 
 ## Escanear un sitio que nadie describió
@@ -117,6 +118,8 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
   letras fuera de ASCII, y las búsquedas siempre se envían en UTF-8.
 - **Palabras pegadas.** En árabe y hebreo el artículo y algunas preposiciones son parte de la palabra: `قاهرة` no encuentra
   `القاهرة`. Tampoco `Muenchen` encuentra `München`.
+- **Siete idiomas.** En una página en otro, el motor no sabe qué campos de un formulario piden datos personales, ni qué botón
+  paga. [Agrega sus palabras](words.es.md) antes de dejar que un agente envíe formularios allí.
 - **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee cuatro.
 - **Tiendanube solo tiene búsqueda y productos.** Faltan las categorías y el carrito, una búsqueda da la primera página de
   resultados, y de una tienda que vende en varios países solo se lee el principal.

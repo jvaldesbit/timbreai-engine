@@ -1,0 +1,104 @@
+{
+  "language": "fr",
+  "form": {
+    "sensitive": [
+      "carte d identite", "carte identite", "piece d identite", "numero d identite", "carte nationale", "carte de sejour", "titre de sejour", "passeport", "permis de conduire", "securite sociale", "numero de secu", " num secu", " nir ", "carte vitale", " vitale ", "numero fiscal", "identifiant fiscal", "numero national",
+      "carte bancaire", "carte bleue", "carte de credit", "carte de paiement", "numero de carte", "numero de la carte", "titulaire de la carte", "cryptogramme", "code de securite", "date d expiration", "expiration", "compte bancaire", "numero de compte", "coordonnees bancaires", "releve d identite", " rib ",
+      "mot de passe", " mdp ", "code secret", "code confidentiel", "question secrete", "question de securite", "nom de jeune fille",
+      "naissance", "anniversaire", " ne le ", " nee le ",
+      "diagnostic", "symptome", "maladie", "allergi", "medicament", "ordonnance", "traitement medical", "dossier medical", "antecedents", "etat de sante", "donnees de sante", "assurance maladie", "mutuelle", "grossesse", "enceinte", "handicap", "groupe sanguin", "vaccin", "patient",
+      "religion", "religieu", "ethni", "origine raciale", "orientation sexuelle", "opinion politique", "opinions politiques", "syndicale", "biometri", "casier judiciaire"
+    ],
+    "consent": [
+      "accept", "j ai lu", " lu et ", "conditions", "confidentialite", "politique", " cgu ", " cgv ", " rgpd ", "donnees personnelles", "caractere personnel", "vie privee", "protection des donnees", "consens", "consent", "autoris", "mentions legales", "en accord", "d accord", "certifi", "je reconnais", "je declare", "je confirme", "majeur", "recevoir des offres", "recevoir les offres", "recevoir par"
+    ],
+    "payment": [
+      "acheter", " achat", "commander", "passer commande", "passer la commande", "passer ma commande", "valider la commande", "valider ma commande", "valider mon panier", "confirmer la commande", "finaliser", "payer", "paiement", "au panier", "au sac", "regler ma", "regler la commande", "obligation de paiement", "faire un don", "faire don", "je donne"
+    ],
+    "trap": ["laisser vide", "laissez vide", "laisser ce champ", "laissez ce champ", "champ vide", "ne pas remplir", "ne remplissez pas", "si vous etes humain", "si vous etes un humain"],
+    "mail": ["courriel", "adresse mail", "adresse electronique"],
+    "thanks": [" merci ", "a bien ete", "ont bien ete", "a ete envoye", "ont ete envoye", "a ete transmis", "message envoye", "demande envoyee", "bien recu", "avons recu", "avec succes", "vous repondrons", "vous recontacter", "vous contacterons"],
+    "problem": [
+      "erreur", "invalide", "non valide", "pas valide", "incorrect", "obligatoire", " requis ", "echec", "echoue", "n a pas pu", "n a pas ete", "n ont pas ete", "ne peut pas", "impossible", "reessay", "essayez a nouveau", "essayer a nouveau", "veuillez corriger", "veuillez remplir", "veuillez renseigner", "veuillez saisir", "veuillez entrer", "veuillez indiquer", "veuillez selectionner", "veuillez cocher", "veuillez completer", "ressaisir", "merci de remplir", "merci de corriger", "merci de renseigner", "merci de saisir", "merci de completer", "merci d indiquer", "merci d entrer", "merci de selectionner", "merci de cocher", "champ manquant", "verifier les champs", "verifiez les champs", "corrigez"
+    ]
+  },
+  "search": {
+    "says": ["recherch", " chercher", "trouver un produit", "trouvez un produit", "que cherchez", "mot cle", "mots cles"],
+    "names": ["recherche", "rechercher", "chercher", "motcle", "motscles"],
+    "not": [" ville ", "adresse", "code postal", "quartier", "commune", "courriel", "infolettre"]
+  },
+  "shop": {
+    "try": ["noir", "savon", "cafe", "livre"],
+    "skip": [
+      "accueil", "propos", "contact", "offres", "offre", "magasins", "magasin", "boutique", "boutiques", "aide", "compte", "panier", "connexion", "connecter", "inscription", "inscrire", "politique", "conditions", "generales", "mentions", "legales", "produits", "produit", "services", "service", "categories", "categorie", "tous", "toutes", "tout", "toute", "acheter", "livraison", "livraisons", "gratuit", "gratuite", "nouveau", "nouveaux", "nouvelle", "nouveautes", "remise", "remises", "soldes", "promotions", "promo", "marques", "marque",
+      "commandes", "commande", "commander", "confidentialite", "recrutement", "carrieres", "accessoires", "homme", "hommes", "femme", "femmes", "enfant", "enfants", "catalogue", "ajouter", "favoris", "decouvrir", "decouvrez", "notre", "votre", "vous", "nous", "dans", "avec", "pour", "sans", "plus", "voir", "maintenant", "profitez", "donnees", "personnelles", "site", "details", "detail", "retours", "retour", "remboursement", "questions", "frequentes", "client", "clients",
+      "noel", "avis", "cette", "comme", "fermer", "ouvrir", "points", "carte", "cartes", "cadeau", "cadeaux", "choisir", "selectionner", "options", "contenu", "aller", "recherche", "rechercher", "paiement", "securise", "suivre", "suivi", "france", "belgique", "suisse"
+    ]
+  },
+  "data": {
+    "fields": {
+      "title": ["nomproduit", "nomduproduit", "nom", "titre", "libelle", "intitule", "designation", "produit", "article"],
+      "description": ["descriptif", "descriptioncourte", "resume"],
+      "price": ["prixpromo", "prixsolde", "prixdevente", "prixvente", "prixfinal", "prixactuel", "prix", "prixttc", "tarif"],
+      "other_price": ["prixbarre", "prixnormal", "prixpublic", "prixht", "prixcatalogue"],
+      "link": ["lien", "adresseweb"],
+      "image": ["visuel", "imageprincipale", "vignette"],
+      "currency": ["devise", "monnaie"],
+      "available": ["disponible", "enstock"],
+      "brand": ["marque", "fabricant"],
+      "category": ["categorie"],
+      "place": ["nom", "agence", "magasin", "bureau", "succursale", "boutique"],
+      "address": ["adresse", "rue"],
+      "area": ["ville", "commune", "quartier", "localite", "departement"],
+      "hours": ["horaire", "horaires", "horairesdouverture", "heuresdouverture"],
+      "phone": ["telephone", "numerodetelephone", "tel"],
+      "date": ["datedepublication", "datepublication", "datedebut", "publiele"]
+    },
+    "not_results": ["filtre", "recherches populaires", " marques ", "moyens de paiement", "mensualites", " taxes ", "caracteristiques", "proprietes", "variantes", "vendeurs", "attributs", "visuels"],
+    "has_price": ["prix", "tarif", "offre"],
+    "old_price": ["barre", " sans ", "avant", "ancien", "normal", "catalogue", " ht "]
+  },
+  "menu": ["rechercher", "recherche", "partager", "partager sur", "imprimer", "accueil", "retour", "haut de page", "retour en haut", "aller au contenu"],
+  "singular": {
+    "words": {"yeux": "oeil", "travaux": "travail", "bijoux": "bijou", "choux": "chou", "genoux": "genou", "bois": "bois", "mois": "mois", "pois": "pois", "ananas": "ananas", "bras": "bras", "souris": "souris", "tapis": "tapis", "jus": "jus", "riz": "riz", "noyaux": "noyau", "tuyaux": "tuyau"},
+    "endings": [
+      {"end": "s", "to": "", "least": 4},
+      {"end": "ss", "to": "ss", "least": 3},
+      {"end": "eaux", "to": "eau", "least": 5},
+      {"end": "aux", "to": "al", "least": 5},
+      {"end": "eux", "to": "eu", "least": 5}
+    ]
+  },
+  "categories": {
+    "banking": ["banque", "banques", "compte", "credit", "pret", "epargne", "bancaire"],
+    "beauty": ["beaute", "maquillage", "cosmetiques", "parfum", "parfums"],
+    "books": ["livres", "librairie", "lecture"],
+    "entertainment": ["divertissement", "billets", "billetterie", "spectacles", "cinema", "concerts"],
+    "family_funds": ["allocations familiales", "caisse d allocations"],
+    "fashion": ["mode", "vetements", "chaussures"],
+    "food": ["alimentation", "epicerie fine", "boulangerie", "cafe", "vins"],
+    "gifts": ["cadeaux", "fleurs", "fleuriste"],
+    "government": ["mairie", "prefecture", "ministere", "gouvernement", "demarches", "service public", "passeport"],
+    "groceries": ["supermarche", "epicerie", "courses"],
+    "hardware": ["bricolage", "quincaillerie", "outils", "outillage", "peinture"],
+    "health": ["sante", "medecin", "medecins", "clinique", "hopital", "laboratoire", "rendez vous medical"],
+    "home": ["maison", "meubles", "decoration", "cuisine"],
+    "insurance": ["assurance", "assurances", "mutuelle"],
+    "laundry": ["blanchisserie", "pressing", "laverie", "nettoyage a sec"],
+    "music": ["musique", "instruments"],
+    "pensions": ["retraite", "retraites", "pension"],
+    "pets": ["animaux", "animalerie", "veterinaire", "chiens", "chats"],
+    "pharmacy": ["pharmacie", "parapharmacie", "medicaments"],
+    "restaurants": ["restaurant", "restaurants", "reserver une table", "dejeuner", "diner"],
+    "services": ["services", "menage", "nettoyage"],
+    "shipping": ["colis", "livraison", "transporteur", "messagerie", "suivi de colis"],
+    "sports": ["sport", "sports", "fitness", "camping", "velos"],
+    "stationery": ["papeterie", "fournitures scolaires", "cahiers"],
+    "technology": ["technologie", "electronique", "informatique", "ordinateurs", "smartphones"],
+    "toys": ["jouets", "jeux"],
+    "travel": ["voyages", "voyage", "vols", "hotels", "trains", "bagages", "sejours"],
+    "utilities": ["electricite", "gaz", "eau", "internet", "factures", "fournisseur d energie"],
+    "vehicles": ["voitures", "vehicules", "motos", "pieces detachees", "pneus"],
+    "workshops": ["garage", "mecanicien", "vidange", "freins", "revision"]
+  }
+}

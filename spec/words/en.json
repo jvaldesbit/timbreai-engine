@@ -1,0 +1,115 @@
+{
+  "language": "en",
+  "form": {
+    "sensitive": [
+      "passport", "social security", "ssn number", "national id", "national insurance", "identity card", "identity number", "identity document", "identification number", "id number", " id card", "id document",
+      "tax id", "tax number", "taxpayer", " tin number", " nin ", " nino ", " sin number", "aadhaar", "aadhar", " pan card", " pan number", " nric ", "driver license", "drivers license", "driver s license", "driver s licence", "driving licence", "driving license", "driver licence", "drivers licence", "voter id", "visa number",
+      "card", "expiry", "expiration", "security code", "bank account", "account number", "account no", "routing number", "sort code", "bank details",
+      "password", "passcode", "passphrase", " pin ", "secret question", "security question", "mother s maiden", "mothers maiden",
+      "birth", " dob ", " bday",
+      "diagnos", "symptom", "disease", "illness", "allerg", "medication", "medicine", "medical", "prescription", "health condition", "health history", "health insurance", "health information", "insurance number", "medicare", "medicaid", "patient", "blood type", "blood group", "pregnan", "disabilit", "vaccin",
+      "religio", "ethnic", "racial", " race ", "sexual", "political opinion", "trade union", "biometric", "criminal record"
+    ],
+    "consent": [
+      "terms", "policy", "policies", "privacy", "accept", "agree", "consent", "authoriz", "authoris", "condition", "personal data", "personal information", "data protection", "i have read", "read and understood", "i understand", "i confirm", "i certify", "i declare", "marketing", "opt in", "legal notice", "disclaimer", "waiver", " eula "
+    ],
+    "payment": [
+      "checkout", "check out", "place order", "place your order", "place my order", "submit order", "complete order", "complete your order", "confirm order", "order now", " pay ", "payment", " buy ", "purchase", "donate", "donation", "add to cart", "add to basket", "add to bag", "add to trolley", "proceed to pay"
+    ],
+    "trap": [
+      "^alternative ", "leave this empty", "leave this blank", "leave it empty", "leave it blank", "leave this field empty", "leave this field blank", "leave it field empty", "leave it field blank", "leave empty", "leave blank", "do not fill", "don t fill", "must be left blank", "should be left blank", "if you are human", "if you re human"
+    ],
+    "mail": ["mail address"],
+    "thanks": [
+      "thank", "success", "with you soon", "with you shortly", "in touch soon", "in touch shortly", "has been sent", "was sent", "message sent", "has been submitted", "was submitted", "received", "we ll get back to you", "we will get back to you"
+    ],
+    "problem": [
+      "error", "invalid", "incorrect", "required", "failed", "failure", "could not", "couldn t", "cannot", "can t be", "unable to", "try again", "not sent", "not been sent", "not submitted", "not delivered", "not valid", "unsuccess", "not success", "went wrong", "please correct", "please enter", "please fill", "please complete", "please select", "is missing"
+    ]
+  },
+  "search": {
+    "says": ["search", "keyword", "find a product", "find products", "looking for"],
+    "names": ["search"],
+    "not": ["city", "address", "zip code", "postcode", "postal code", "subscribe"]
+  },
+  "shop": {
+    "try": ["black", "water", "coffee", "book"],
+    "skip": [
+      "about", "contact", "help", "support", "sale", "sales", "stores", "store", "shop", "shopping", "cart", "basket", "checkout", "register", "sign", "terms", "conditions", "policy", "policies", "privacy", "legal", "products", "product", "services", "service", "categories", "category", "collections", "collection", "brands", "brand",
+      "shipping", "delivery", "returns", "free", "offers", "offer", "deals", "discount", "discounts", "gift", "gifts", "card", "cards", "careers", "news", "newsletter", "subscribe", "follow", "your", "with", "from", "this", "that", "more", "view", "read", "learn", "find", "open", "close", "skip", "content", "search",
+      "orders", "order", "wishlist", "favorites", "favourites", "customer", "customers", "questions", "accessories", "women", "kids", "best", "sellers", "arrivals", "featured", "popular", "trending", "now", "all", "select", "options", "choose", "quick", "price", "regular", "sold", "stock", "review", "reviews", "rating", "christmas", "summer", "winter", "clearance",
+      "united", "states", "kingdom", "canada", "australia", "ireland", "india"
+    ]
+  },
+  "data": {
+    "fields": {
+      "title": ["displayname", "productname", "fulltitle", "title", "name", "itemname", "producttitle", "articlename"],
+      "description": ["mediadescription", "description", "shortdescription", "summary", "excerpt", "abstract"],
+      "price": ["offerprice", "saleprice", "specialprice", "bestprice", "discountprice", "price", "pricevalue", "sellingprice", "finalprice", "currentprice"],
+      "other_price": ["fullprice", "listprice", "lowprice", "lowestprice", "baseprice", "pricewithouttax"],
+      "image": ["image", "imageurl", "mediaurls", "featuredimage", "mainimage", "primaryimage", "defaultimage", "thumbnail", "thumbnailurl", "thumb", "img", "picture", "photo", "images", "media", "gallery"],
+      "available": ["available", "instock", "isavailable", "availableforsale", "availability"],
+      "brand": ["brand", "manufacturer", "vendor"],
+      "category": ["category"],
+      "place": ["storename", "branch", "branchname", "office", "location", "locationname"],
+      "address": ["address", "streetaddress", "address1", "street"],
+      "area": ["city", "town", "area", "region", "neighborhood", "neighbourhood", "district"],
+      "hours": ["openinghours", "hours", "schedule", "opentimes"],
+      "phone": ["telephone", "phone", "phonenumber"],
+      "date": ["datepublished", "startdate", "date", "publishedat", "published", "createdat"]
+    },
+    "not_results": [
+      "facet", "filter", "breadcrumb", "categor", "navigation", "menu", "header", "footer", "banner", "suggest terms", "suggested terms", "suggestion$", "suggestions$", "popular", "trending", "sort", "brand", "translations", "locale", "payment", "installment", "tax", "specification", "propert", "cluster", "teaser", "image", "variation", "seller", "reference", "attribute", "option", "^terms$"
+    ],
+    "has_price": ["pric", "offer", "^items$", "^sellers$", "^skus$", "^variants$"],
+    "old_price": ["list", "without", " old", "oldprice", "before", "original", "regular", " rrp ", " msrp "]
+  },
+  "menu": ["search", "share", "share on", "print", "home", "back", "back to top", "skip to content", "email"],
+  "singular": {
+    "words": {"men": "man", "women": "woman", "children": "child", "people": "person", "feet": "foot", "teeth": "tooth", "mice": "mouse", "geese": "goose", "buses": "bus", "leaves": "leaf", "loaves": "loaf", "knives": "knife", "shelves": "shelf", "halves": "half", "series": "series", "species": "species", "news": "news", "gas": "gas", "shoes": "shoe", "movies": "movie", "cookies": "cookie", "calories": "calorie"},
+    "endings": [
+      {"end": "s", "to": "", "least": 4},
+      {"end": "ss", "to": "ss", "least": 3},
+      {"end": "us", "to": "us", "least": 3},
+      {"end": "is", "to": "is", "least": 3},
+      {"end": "ies", "to": "y", "least": 5},
+      {"end": "sses", "to": "ss", "least": 5},
+      {"end": "shes", "to": "sh", "least": 5},
+      {"end": "ches", "to": "ch", "least": 5},
+      {"end": "xes", "to": "x", "least": 4},
+      {"end": "oes", "to": "o", "least": 6}
+    ]
+  },
+  "categories": {
+    "banking": ["bank", "banks", "banking", "account", "accounts", "loan", "loans", "credit", "mortgage", "savings"],
+    "beauty": ["beauty", "makeup", "cosmetics", "skincare", "perfume", "hair"],
+    "books": ["books", "book", "bookstore", "bookshop", "reading"],
+    "entertainment": ["entertainment", "tickets", "movies", "cinema", "theater", "theatre", "concerts", "shows"],
+    "family_funds": ["family fund", "family allowance", "child benefit"],
+    "fashion": ["fashion", "clothes", "clothing", "shoes", "apparel", "dresses", "jewelry", "jewellery"],
+    "food": ["food", "foods", "snacks", "coffee", "bakery", "chocolate", "wine"],
+    "gifts": ["gifts", "gift", "flowers", "florist"],
+    "government": ["government", "ministry", "council", "public office", "procedures", "passport", "permits"],
+    "groceries": ["groceries", "grocery", "supermarket", "supermarkets"],
+    "hardware": ["hardware", "tools", "construction", "paint", "plumbing"],
+    "health": ["health", "clinic", "hospital", "doctor", "doctors", "medical", "laboratory", "appointments"],
+    "home": ["home", "furniture", "decor", "kitchen", "bedding"],
+    "insurance": ["insurance", "insurer", "coverage"],
+    "laundry": ["laundry", "dry cleaning", "ironing"],
+    "music": ["music", "instruments", "guitars", "pianos", "records"],
+    "pensions": ["pension", "pensions", "retirement"],
+    "pets": ["pets", "pet", "veterinary", "dogs", "cats"],
+    "pharmacy": ["pharmacy", "drugstore", "medicines"],
+    "restaurants": ["restaurant", "restaurants", "lunch", "dinner", "reservations"],
+    "services": ["services", "cleaning", "maintenance"],
+    "shipping": ["shipping", "courier", "parcels", "parcel", "packages", "freight", "tracking"],
+    "sports": ["sports", "sport", "gym", "fitness", "camping", "bikes"],
+    "stationery": ["stationery", "school supplies", "notebooks", "pens"],
+    "technology": ["technology", "electronics", "computers", "laptops", "phones"],
+    "toys": ["toys", "toy", "games"],
+    "travel": ["travel", "flights", "hotels", "hotel", "buses", "trains", "airline", "luggage"],
+    "utilities": ["utilities", "electricity", "water", "gas", "internet", "bills"],
+    "vehicles": ["vehicles", "cars", "motorcycles", "spare parts", "tires", "tyres"],
+    "workshops": ["workshop", "car repair", "mechanic", "oil change", "brakes"]
+  }
+}

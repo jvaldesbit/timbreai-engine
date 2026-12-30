@@ -1,0 +1,101 @@
+{
+  "language": "es",
+  "form": {
+    "sensitive": [
+      "cedula", "documento", "pasaporte", " dni ", " rut ", " curp ", " rfc ", " cuit ", " cuil ", " nif ", " nie ", " ine ", " nss ", " nuip ", "identificacion", "numero de identidad", "carnet de identidad", "carne de identidad", "seguridad social", "seguro social", "licencia de conducir", "licencia de conduccion", "carnet de conducir", "permiso de conducir",
+      "tarjeta", "vencimiento", "caducidad", "codigo de seguridad", "cuenta bancaria", "numero de cuenta", "cuenta corriente", "cuenta de ahorro", "datos bancarios", " clabe ", " cbu ",
+      "contrase", "clave de acceso", "clave secreta", "clave dinamica", "clave personal", "tu clave", "su clave", "pregunta secreta", "pregunta de seguridad", "apellido de soltera",
+      "nacimiento", "cumpleanos",
+      "diagnostic", "sintoma", "enfermedad", "alergia", "medicament", "medicacion", "historia clinica", "historial clinico", "historial medico", "condicion medica", "estado de salud", "discapacidad", "embaraz", "grupo sanguineo", "tipo de sangre", " eps ", " isapre ", "obra social", "seguro medico", "vacuna", "paciente",
+      "religion", "religios", "etnia", "etnico", "origen racial", "orientacion sexual", "opinion politica", "opiniones politicas", "afiliacion sindical", "biometric", "antecedentes penales"
+    ],
+    "consent": [
+      "terminos", "politica", "privacidad", "acep", "de acuerdo", "consent", "consient", "autoriz", "habeas", "condici", "tratamiento", "datos personales", "proteccion de datos", " rgpd ", "aviso legal", "he leido", "leido y", "declar", "confirmo que", "mayor de edad", "recibir publicidad", "recibir promociones", "comunicaciones comerciales"
+    ],
+    "payment": [
+      " pagar ", " pago ", "pagar ahora", "comprar", "finalizar compra", "finalizar la compra", "finalizar pedido", "completar compra", "confirmar compra", "confirmar pedido", "realizar pedido", "hacer pedido", "tramitar pedido", "donar", "donacion", "al carrito", "al carro", "a la bolsa", "a la cesta"
+    ],
+    "trap": ["en blanco", "vacio", "no rellen", "no llen", "no complet", "si eres humano"],
+    "mail": ["correo"],
+    "thanks": ["gracias", "enviado", "enviada", "enviamos tu", "recibid", "recibim", "hemos recibido", "exitos", "con exito", "contactaremos", "te responderemos", "le responderemos", "nos pondremos en contacto"],
+    "problem": [
+      "error", "invalid", "no valid", "no es valid", "incorrect", "obligatori", "requerid", " fallo ", "fallid", "no se pudo", "no se ha podido", "no pudimos", "no hemos podido", "intentalo", "intentelo", "intenta de nuevo", "intente de nuevo", "intenta nuevamente", "intente nuevamente", "vuelve a intentar", "vuelva a intentar", "verifica", "verifique los", "revisa los", "revise los", "corrige", "corrija", "no fue enviad", "no enviad", "no ha sido enviad", "no se envio", "no se ha enviado", "debe ingresar", "debes ingresar", "completa este", "complete este", "rellena este", "rellene este"
+    ]
+  },
+  "search": {
+    "says": ["busca", "busqueda", "encuentra"],
+    "names": ["busca", "buscar", "busqueda", "buscador"],
+    "not": ["ciudad", "direcci", "barrio", "departamento", "codigo postal", "correo", "boletin"]
+  },
+  "shop": {
+    "try": ["negro", "agua", "cafe", "libro"],
+    "skip": [
+      "inicio", "nosotros", "contacto", "ofertas", "tiendas", "ayuda", "cuenta", "carrito", "ingresar", "registrate", "politica", "terminos", "condiciones", "productos", "servicios", "categorias", "todos", "todas", "comprar", "envio", "gratis", "nuevo", "nueva", "descuento", "descuentos", "marcas", "pedidos", "privacidad", "legal", "trabaja", "accesorios", "hombre", "mujer", "ninos",
+      "promociones", "novedades", "catalogo", "compra", "producto", "agregar", "favoritos", "conoce", "sobre", "desde", "hasta", "ahora", "lanzamiento", "aprovecha", "cuidado", "datos", "personales", "visitar", "sitio", "carro", "detalle", "pedido", "politicas", "devoluciones", "preguntas", "frecuentes", "sesion", "iniciar", "nuestra", "nuestras", "nuestros", "servicio", "cliente", "atencion", "todo", "navidad", "diciembre",
+      "aviso", "hogar", "habituales", "para", "esta", "este", "como", "mas", "ver", "tienda", "cerrar", "puntos", "credito", "tarjeta", "regalo", "regalos", "sale", "marca", "seleccionar", "opciones", "anadir", "alternar", "contenido", "promocion", "valorado", "cesta", "rebajas", "envios",
+      "colombia", "mexico", "argentina", "chile", "peru", "ecuador", "uruguay", "paraguay", "bolivia", "venezuela", "guatemala", "panama", "espana"
+    ]
+  },
+  "data": {
+    "fields": {
+      "title": ["nombre", "titulo", "producto", "nombreproducto", "nombredelproducto", "articulo"],
+      "description": ["descripcion", "descripcioncorta", "resumen", "detalle"],
+      "price": ["preciooferta", "precioventa", "preciofinal", "precioactual", "precio"],
+      "other_price": ["preciolista", "precionormal", "precioregular", "precioanterior"],
+      "link": ["enlace", "vinculo", "direccionweb"],
+      "image": ["imagen", "imagenprincipal", "urlimagen", "imagenes", "foto", "fotos"],
+      "currency": ["moneda", "divisa"],
+      "available": ["disponible"],
+      "brand": ["marca"],
+      "category": ["categoria"],
+      "place": ["nombre", "sede", "oficina", "sucursal", "tienda", "agencia"],
+      "address": ["direccion", "domicilio"],
+      "area": ["ciudad", "municipio", "barrio", "localidad", "poblacion", "provincia"],
+      "hours": ["horario", "horarios", "horariodeatencion", "horariosdeatencion"],
+      "phone": ["telefono", "telefonos", "celular", "movil"],
+      "date": ["fecha", "fechapublicacion", "fechadepublicacion", "fechainicio"]
+    },
+    "not_results": ["filtro", "navegacion", "sugerencias$", "busquedas populares", " marcas ", "medios de pago", "cuotas", "impuesto", "especificacion", "propiedades", "variaciones", "vendedores", "atributo", "opciones", "imagenes"],
+    "has_price": ["precio", "oferta"],
+    "old_price": [" lista", " sin ", "antes", "anterior", "normal"]
+  },
+  "menu": ["buscar", "compartir", "compartir en", "imprimir", "inicio", "volver", "volver arriba", "saltar al contenido", "ir al contenido"],
+  "singular": {
+    "endings": [
+      {"end": "s", "to": "", "least": 4},
+      {"end": "es", "to": "", "least": 6}
+    ]
+  },
+  "categories": {
+    "banking": ["banco", "cuenta", "tarjeta", "certificado", "bancario"],
+    "beauty": ["belleza", "maquillaje", "cosmeticos"],
+    "books": ["libros", "libreria"],
+    "entertainment": ["entretenimiento", "boletas", "entradas", "espectaculos"],
+    "family_funds": ["caja de compensacion", "compensacion", "subsidio", "subsidio familiar", "familiar", "recreacion", "afiliacion"],
+    "fashion": ["moda", "ropa", "zapatos", "calzado"],
+    "food": ["comida", "alimentos", "cafe"],
+    "gifts": ["regalos"],
+    "government": ["tramites", "citas", "gobierno", "licencia", "pasaporte", "alcaldia", "ministerio", "ayuntamiento"],
+    "groceries": ["mercado", "supermercado"],
+    "hardware": ["ferreteria", "herramientas", "construccion", "pintura"],
+    "health": ["salud", "eps", "citas", "medicas", "medico", "laboratorio", "autorizaciones", "afiliacion"],
+    "home": ["hogar", "casa", "muebles", "decoracion"],
+    "insurance": ["seguros", "soat", "poliza"],
+    "laundry": ["lavanderia", "lavado", "lavado en seco", "ropa", "planchado"],
+    "music": ["musica", "instrumentos"],
+    "pensions": ["pensiones", "cesantias", "fondos", "afp"],
+    "pets": ["mascotas", "veterinaria"],
+    "pharmacy": ["farmacia", "drogueria", "medicamentos"],
+    "restaurants": ["restaurantes", "reservas", "mesa", "reservar", "almuerzo", "cena", "carta"],
+    "services": ["servicios", "domicilio", "aseo", "limpieza"],
+    "shipping": ["mensajeria", "envios", "transportadora", "paquetes", "encomiendas", "guia"],
+    "sports": ["deportes", "gimnasio", "camping"],
+    "stationery": ["papeleria", "utiles", "escolares", "cuadernos"],
+    "technology": ["tecnologia", "electronica", "computadores", "ordenadores", "celulares"],
+    "toys": ["juguetes", "jugueteria"],
+    "travel": ["viajes", "vuelos", "hoteles", "buses", "tiquetes", "aerolinea", "equipaje"],
+    "utilities": ["servicios publicos", "luz", "agua", "gas", "internet", "factura", "recibo", "pagar"],
+    "vehicles": ["vehiculos", "carros", "coches", "motos", "repuestos"],
+    "workshops": ["taller", "mecanico", "carro", "cambio de aceite", "aceite", "frenos", "revision", "mantenimiento"]
+  }
+}

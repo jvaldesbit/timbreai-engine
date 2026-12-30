@@ -34,6 +34,19 @@ e, err := engine.New(engine.WithRules(rules))
 Los archivos de [`spec/toolsets`](../spec/toolsets) y [`spec/platforms`](../spec/platforms) son los mejores ejemplos.
 [`trips.json`](../spec/toolsets/trips.json) es un sector completo en un solo archivo.
 
+## Un idioma nuevo
+
+Las palabras que el motor busca en las páginas de otros, como el nombre que un formulario le da a una tarjeta, están en un
+archivo por idioma. Suma el tuyo a los que trae:
+
+```go
+mine, err := spec.ParseWords(raw)
+words, err := spec.NewVocabulary(append(spec.WordFiles(), mine)...)
+e, err := engine.New(engine.WithSettings(spec.Settings{Language: "nl", Vocabulary: words}))
+```
+
+[Palabras de cada idioma](words.es.md) dice qué va en el archivo.
+
 ## Una función nueva
 
 Las definiciones llaman funciones en sus expresiones. Agrega las tuyas antes de crear el motor:
@@ -218,6 +231,7 @@ e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New(""
 | `AgentProfile` | Dirección de tu perfil UCP. Las tiendas Shopify lo piden | `spec.AgentProfile`: vacío |
 | `Categories` | Las que puede tener una definición | `spec.CatalogCategories` |
 | `Cities` | Las que ofrecen `find_stores` y `estimate_delivery`. Si no hay ninguna, un sitio no recibe esas herramientas | `spec.CitiesOf` del país: por ahora solo Colombia tiene |
+| `Vocabulary` | Las [palabras de cada idioma](words.es.md) que reconoce en una página | `spec.DefaultVocabulary()`: todas las que trae el motor |
 
 Un motor copia las variables de la tercera columna cuando se crea: cambiarlas después no lo cambia. `e.Settings()` da los que
 tiene. Un `Core` los recibe en sus tiendas: `engine.NewCore(shop.Shop{Fetch: web, Settings: who}, rules)`.

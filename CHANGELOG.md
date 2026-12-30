@@ -58,6 +58,30 @@ Texts work in any script, not only in Latin letters:
 - `scan`: the name of a column keeps its letters in any script, and an address like `/c/カップ` gives its last part as a category.
 - The toolsets `cinema` and `procedures` search with a name of two characters when it is not in Latin letters.
 
+The words that the engine recognizes in a page are data, one file per language ([docs/words.md](docs/words.md)):
+
+- Spanish, English, Portuguese, German, French, Italian and some Japanese, all used at once. `spec.WordFiles`, `spec.ParseWords` and
+  `spec.NewVocabulary` add, change or take away a language, and `Settings.Vocabulary` gives them to one engine.
+- **Forms.** Personal data, consent and payment were only seen in Spanish and English, and not all of it: `CPF`, `Kreditkarte`,
+  `Codice fiscale`, `マイナンバー` and `Social Security Number` could be filled by an agent. More fields are now left to the person,
+  and boxes to receive advertising count as consent.
+- A form that answers with a problem in one of those languages is no longer reported as sent.
+- `browser`: search boxes are found by their name in every language, the words to try are the ones of the engine or of the
+  page, and products are read from JSON with names such as `bezeichnung` and `preis`. Any ISO currency or language can end
+  the name of a field, and a price takes the currency of its name: `price_eur_double`.
+- `scan`: names of fields and categories in every language. `scan.Hints`, `scan.ParseHints` and `scan.DefaultHints` let a program
+  bring its own.
+
+What changes for a program that uses the engine:
+
+- `singular` follows the `Language` of the engine, which is `en` if you do not say. For the rule it had, set `Language: "es"`.
+- `spec.SensitiveField`, `spec.TrapField` and `spec.ConsentField` are a `*spec.Matcher`, not a `*regexp.Regexp`: they only have
+  `MatchString`. They are deprecated: use `Sensitive`, `Trap` and `Consent` of `Settings.Vocabulary`.
+- `spec.CategoryWords` has the words of all the languages, not only the Spanish ones, and changing it no longer changes what
+  `scan` proposes. It is deprecated: use `Vocabulary.CategoryWords`, which takes the languages you want.
+- `spec.ReadForm`, `browser.News`, `browser.Complains` and `mapping.Lines` use the words that come with the engine. With your own, use
+  `Vocabulary.ReadForm`, `Page.News`, `Page.Complains` and `Tools.Lines`.
+
 ## 0.6.0 — 2026-12-30
 
 Each engine has its own settings, so two of them can serve different countries in one program (#3, #4, #12):

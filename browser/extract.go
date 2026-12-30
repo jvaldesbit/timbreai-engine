@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"golang.org/x/net/html"
+	"golang.org/x/text/currency"
 	"golang.org/x/text/language"
 
 	"github.com/jvaldesbit/timbreai-engine/internal/money"
@@ -24,38 +25,108 @@ const maxItems = 20
 
 type node = map[string]any
 
-// Names sites use for the same thing, best first.
-var (
-	titleKeys = []string{"displayname", "productname", "product_name", "fulltitle", "title", "name", "nombre", "titulo", "mediadescription", "description", "descripcion"}
-	linkKeys  = []string{"url", "link", "producturl", "product_url", "permalink", "href", "pdpurl", "canonicalurl", "slug", "linktext", "handle", "urlkey"}
-	priceKeys = []string{"offerprice", "saleprice", "sale_price", "specialprice", "bestprice", "discountprice", "price", "pricevalue", "precio", "fullprice", "listprice", "lowprice", "lowestprice", "baseprice", "pricewithouttax"}
-	imageKeys = []string{"image", "imageurl", "mediaurls", "image_url", "featured_image", "featuredimage", "mainimage", "primaryimage", "defaultimage", "thumbnail", "thumbnailurl", "thumb", "img", "picture", "photo", "imagen", "images", "media", "gallery"}
-	coinKeys  = []string{"currency", "pricecurrency", "currencycode", "currency_code", "moneda"}
-	// Lists that look like results and are not: menus, filters and the searches other people made.
-	notResults = regexp.MustCompile(`(?i)(facet|filter|breadcrumb|categor|navigation|menu|header|footer|banner|suggest(ed)?terms|suggestions?$|popular|trending|sort|brand|translations|locale|payment|installment|tax|specification|propert|cluster|teaser|image|variation|seller|reference|attribute|option|^terms$)`)
-)
-
-// Some shops (SAP Commerce, Solr) write the type and the language into the name: name_text_es, price_cop_double.
-var suffix = regexp.MustCompile(`(_(es|en|cop))*_(text|string|double|int|long|boolean)(_mv)?(_(es|en|cop))*$`)
-
-func key(s string) string {
-	return suffix.ReplaceAllString(strings.ToLower(strings.ReplaceAll(s, "-", "_")), "")
+// reading is how the answers of sites are read for one engine: the names a field can have, and which of its languages,
+// currencies and countries goes first.
+type reading struct {
+	words                                   *spec.Vocabulary
+	language, country, coin                 string // in lowercase
+	where, three                            string // the country in capitals, and in three letters
+	titles, about, links, prices, pics, how []string
 }
 
-func pick(o node, keys []string) any {
-	low := map[string]any{}
-	for k, v := range o {
-		low[key(k)] = v
+func readingOf(s spec.Settings) reading {
+	s = s.Filled()
+	v := s.Vocabulary
+	r := reading{words: v, where: s.Country, language: s.Language, country: strings.ToLower(s.Country), titles: v.Fields("title"), links: v.Fields("link"),
+		prices: append(v.Fields("price"), v.Fields("other_price")...), pics: v.Fields("image"), how: v.Fields("currency")}
+	r.about = append(slices.Clone(r.titles), v.Fields("description")...) // some only describe what they have
+	region, _ := language.ParseRegion(s.Country)
+	r.three = strings.ToLower(region.ISO3())
+	if coin, ok := currency.FromRegion(region); ok {
+		r.coin = strings.ToLower(coin.String())
 	}
-	for _, k := range keys {
-		if v, ok := low[k]; ok && v != nil && v != "" {
-			return v
+	return r
+}
+
+// Some shops (SAP Commerce, Solr) write the type, the language and the currency into the name: name_text_es,
+// price_eur_double.
+var typed = regexp.MustCompile(`^(.+)_(?:text|string|double|int|long|boolean)(?:_mv)?((?:_[a-z]{2,3})*)$`)
+
+// isCode is true for the two letters of a language and the three of a currency.
+func isCode(s string) bool {
+	if len(s) == 3 {
+		_, err := currency.ParseISO(s)
+		return err == nil
+	}
+	_, err := language.ParseBase(s)
+	return len(s) == 2 && err == nil
+}
+
+// key is the plain name of a field, and the languages and currencies that were written into it.
+func key(s string) (name string, codes []string) {
+	s = strings.ToLower(strings.ReplaceAll(s, "-", "_"))
+	m := typed.FindStringSubmatch(s)
+	if m == nil {
+		return spec.FieldName(s), nil
+	}
+	codes = strings.FieldsFunc(m[2], func(r rune) bool { return r == '_' })
+	if slices.ContainsFunc(codes, func(c string) bool { return !isCode(c) }) {
+		return spec.FieldName(s), nil
+	}
+	name = m[1]
+	for {
+		i := strings.LastIndex(name, "_")
+		if i <= 0 || name[i+1:] == "id" || !isCode(name[i+1:]) { // product_id_string is not in Indonesian
+			return spec.FieldName(name), codes
+		}
+		name, codes = name[:i], append(codes, name[i+1:])
+	}
+}
+
+// plain is a thing with its fields by their plain names. When one comes in several languages or currencies, the ones of
+// the engine go first. coins are the currencies that were written into the names.
+func (r reading) plain(o node) (low map[string]any, coins map[string]string) {
+	low, coins = map[string]any{}, map[string]string{}
+	rank := map[string]int{}
+	for _, k := range slices.Sorted(keysOf(o)) {
+		name, codes := key(k)
+		n := 2
+		if len(codes) > 0 {
+			n = 1
+		}
+		if slices.ContainsFunc(codes, func(c string) bool { return c == r.language || c == r.coin || c == r.country }) {
+			n = 3
+		}
+		if o[k] == nil || o[k] == "" {
+			n = 0
+		}
+		if had, ok := rank[name]; !ok || n > had {
+			low[name], rank[name], coins[name] = o[k], n, ""
+			if i := slices.IndexFunc(codes, func(c string) bool { return len(c) == 3 }); i >= 0 {
+				coins[name] = strings.ToUpper(codes[i])
+			}
 		}
 	}
-	return nil
+	return low, coins
 }
 
-func text(v any) string {
+// pick is the text of the first of some names that has one, as it is or with the language of the engine: name, name_de.
+func (r reading) pick(low map[string]any, names []string) string {
+	for _, k := range names {
+		if s := first(r.text(low[k]), r.text(low[k+r.language])); s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
+// named is the name of a thing that says it as one.
+func (r reading) named(o node) string {
+	low, _ := r.plain(o)
+	return r.pick(low, r.titles)
+}
+
+func (r reading) text(v any) string {
 	switch v := v.(type) {
 	case string:
 		return spec.Truncate(spec.CleanLine(html.UnescapeString(tag.ReplaceAllString(v, " "))), 200)
@@ -63,16 +134,40 @@ func text(v any) string {
 		return strconv.FormatFloat(v, 'f', -1, 64)
 	case []any:
 		if len(v) > 0 {
-			return text(v[0])
+			return r.text(v[0])
 		}
 	case node:
-		for _, k := range []string{"value", "default", "label", "text", "name", "es", "amount", "formatted", "price", "sales", "centamount"} {
-			if s := text(v[k]); s != "" {
+		for _, k := range []string{"value", "default", "label", "text", "name", r.language, "amount", "formatted", "price", "sales", "centamount"} {
+			if s := r.text(v[k]); s != "" {
 				return s
 			}
 		}
+		return r.text(r.translated(v))
 	}
 	return ""
+}
+
+// translated is what a thing says in the language of the engine, or in another, when all it has is the same in several
+// languages: {"de": …, "en": …}, {"pt-BR": …}.
+func (r reading) translated(o node) any {
+	best, score := "", -1
+	for _, k := range slices.Sorted(keysOf(o)) {
+		base, _, _ := strings.Cut(strings.ReplaceAll(k, "-", "_"), "_")
+		if len(base) != 2 || !isCode(base) {
+			return nil
+		}
+		n := 0
+		if base == "en" {
+			n = 1
+		}
+		if base == r.language {
+			n = 2
+		}
+		if n > score {
+			best, score = k, n
+		}
+	}
+	return o[best]
 }
 
 var tag = regexp.MustCompile(`<[^>]*>`)
@@ -121,10 +216,10 @@ func readable(s string) bool {
 
 var plainName = regexp.MustCompile(`^[A-Za-z0-9_-]{1,200}$`)
 
-func productPage(base *url.URL, o node) string {
+func (r reading) productPage(base *url.URL, o node) string {
 	path, ok := ProductPages[spec.BareDomain(base.Hostname())]
-	pid := first(text(o["pid"]), text(o["productId"]), text(o["id"]))
-	slug := first(text(o["slug"]), words.Slug(first(text(o["displayName"]), text(o["productName"]))))
+	pid := first(r.text(o["pid"]), r.text(o["productId"]), r.text(o["id"]))
+	slug := first(r.text(o["slug"]), words.Slug(first(r.text(o["displayName"]), r.text(o["productName"]))))
 	if !ok || !readable(slug) || !plainName.MatchString(pid) {
 		return ""
 	}
@@ -133,27 +228,27 @@ func productPage(base *url.URL, o node) string {
 
 // price looks one or two levels down, where shops keep it. code is the currency that the levels above say; it gives the one
 // of the price.
-func price(o node, code, country string, depth int) (out, coin string) {
-	low := map[string]any{}
-	for k, v := range o {
-		low[key(k)] = v
-	}
-	if c := strings.ToUpper(text(pick(o, coinKeys))); money.Known(c) {
+func (r reading) price(o node, code string, depth int) (out, coin string) {
+	low, coins := r.plain(o)
+	if c := strings.ToUpper(r.pick(low, r.how)); money.Known(c) {
 		code = c
 	}
-	region, _ := language.ParseRegion(country)
-	three := strings.ToLower(region.ISO3())
+	type one struct {
+		value any
+		coin  string
+	}
 	// Salesforce names its price lists, one for each country; the one for club members is not for everyone.
-	for _, k := range append(slices.Clone(priceKeys), "price_sale_"+three, "price_list_"+three) { // a zero means there is no such price, not that it is free
-		for _, v := range []any{low[k], low[k+"_"+strings.ToLower(country)]} { // shops of several countries write one price for each
-			if s := text(v); strings.ContainsAny(s, "123456789") && len(s) < 30 {
-				if u, ok := units(v, low["fractiondigits"]); ok {
+	for _, k := range append(slices.Clone(r.prices), "pricesale"+r.three, "pricelist"+r.three) { // a zero means there is no such price, not that it is free
+		for _, x := range []one{{low[k], coins[k]}, {low[k+r.country], ""}, {low[k+r.coin], strings.ToUpper(r.coin)}} { // shops of several countries write one price for each
+			if s := r.text(x.value); strings.ContainsAny(s, "123456789") && len(s) < 30 {
+				code = first(x.coin, code)
+				if u, ok := units(x.value, low["fractiondigits"]); ok {
 					return u, code
 				}
-				if numeric(v, code, country) {
+				if numeric(x.value, code, r.where) {
 					return s, code
 				}
-				s, coin = amount(s, code, country)
+				s, coin = amount(s, code, r.where)
 				return s, first(coin, code)
 			}
 		}
@@ -161,19 +256,21 @@ func price(o node, code, country string, depth int) (out, coin string) {
 	if depth == 0 {
 		return "", ""
 	}
-	keys := slices.Sorted(keysOf(o))
-	slices.SortStableFunc(keys, func(a, b string) int { return listed(a) - listed(b) })
-	for _, k := range keys {
-		low := key(k)
-		if !strings.Contains(low, "pric") && !strings.Contains(low, "offer") && !strings.Contains(low, "precio") && low != "items" && low != "sellers" && low != "skus" && low != "variants" {
-			continue
+	last := func(k string) int { // the price before the discount
+		if r.words.OldPrice(k) {
+			return 1
 		}
+		return 0
+	}
+	keys := slices.Sorted(keysOf(o))
+	slices.SortStableFunc(keys, func(a, b string) int { return last(a) - last(b) })
+	for _, k := range keys {
 		v := o[k]
 		if l, ok := v.([]any); ok && len(l) > 0 {
 			v = l[0]
 		}
-		if m, ok := v.(node); ok {
-			if s, coin := price(m, code, country, depth-1); s != "" {
+		if m, ok := v.(node); ok && r.words.HasPrice(k) {
+			if s, coin := r.price(m, code, depth-1); s != "" {
 				return s, coin
 			}
 		}
@@ -181,22 +278,11 @@ func price(o node, code, country string, depth int) (out, coin string) {
 	return "", ""
 }
 
-// listed puts the price before the discount last.
-func listed(k string) int {
-	if k = key(k); strings.Contains(k, "list") || strings.Contains(k, "without") || strings.Contains(k, "old") {
-		return 1
-	}
-	return 0
-}
-
 // picture is the first photo of a thing. Some shops keep it inside its first variant.
-func picture(base *url.URL, o node, depth int) string {
-	low := map[string]any{}
-	for k, v := range o {
-		low[key(k)] = v
-	}
-	for _, k := range imageKeys {
-		if u := photo(base, low[k], 3); u != "" {
+func (r reading) picture(base *url.URL, o node, depth int) string {
+	low, _ := r.plain(o)
+	for _, k := range r.pics {
+		if u := r.photo(base, low[k], 3); u != "" {
 			return u
 		}
 	}
@@ -206,7 +292,7 @@ func picture(base *url.URL, o node, depth int) string {
 	for _, k := range []string{"items", "skus", "variants"} {
 		if l, ok := low[k].([]any); ok && len(l) > 0 {
 			if in, ok := l[0].(node); ok {
-				if u := picture(base, in, depth-1); u != "" {
+				if u := r.picture(base, in, depth-1); u != "" {
 					return u
 				}
 			}
@@ -215,22 +301,19 @@ func picture(base *url.URL, o node, depth int) string {
 	return ""
 }
 
-func photo(base *url.URL, v any, depth int) string {
+func (r reading) photo(base *url.URL, v any, depth int) string {
 	switch v := v.(type) {
 	case string:
 		return address(base, v)
 	case []any:
 		if len(v) > 0 && depth > 0 {
-			return photo(base, v[0], depth-1)
+			return r.photo(base, v[0], depth-1)
 		}
 	case node:
-		low := map[string]any{}
-		for k, x := range v {
-			low[key(k)] = x
-		}
-		for _, k := range []string{"src", "url", "imageurl", "image_url", "href", "original", "large", "medium", "image", "value", "link"} {
+		low, _ := r.plain(v)
+		for _, k := range []string{"src", "url", "imageurl", "href", "original", "large", "medium", "image", "value", "link"} {
 			if low[k] != nil && depth > 0 {
-				if u := photo(base, low[k], depth-1); u != "" {
+				if u := r.photo(base, low[k], depth-1); u != "" {
 					return u
 				}
 			}
@@ -268,39 +351,40 @@ func keysOf(o node) func(func(string) bool) {
 	}
 }
 
-func toItem(base *url.URL, v any, country string) (spec.ResultItem, bool) {
+func (r reading) toItem(base *url.URL, v any) (spec.ResultItem, bool) {
 	o, ok := v.(node)
 	if !ok {
 		return spec.ResultItem{}, false
 	}
 	for _, wrap := range []string{"_source", "document", "node", "product", "item", "data", "attributes", "hit"} { // the thing itself, one level in
-		if in, ok := o[wrap].(node); ok && pick(o, titleKeys[:6]) == nil {
+		if in, ok := o[wrap].(node); ok && r.named(o) == "" {
 			o = in
 		}
 	}
-	t := text(pick(o, titleKeys))
+	low, _ := r.plain(o)
+	t := r.pick(low, r.about)
 	if len(t) < 3 || !strings.ContainsFunc(t, func(r rune) bool { return r >= 'A' }) {
 		return spec.ResultItem{}, false
 	}
-	it := spec.ResultItem{Title: t, Currency: text(pick(o, coinKeys)), Image: picture(base, o, 1)}
+	it := spec.ResultItem{Title: t, Currency: r.pick(low, r.how), Image: r.picture(base, o, 1)}
 	coin := ""
-	if it.Price, coin = price(o, "", country, 4); it.Currency == "" || utf8.RuneCountInString(it.Currency) > 5 {
+	if it.Price, coin = r.price(o, "", 4); it.Currency == "" || utf8.RuneCountInString(it.Currency) > 5 {
 		it.Currency = coin
 	}
-	if raw := text(pick(o, linkKeys[:9])); raw != "" { // a bare slug does not say where the page is
+	if raw := r.pick(low, r.links); raw != "" { // a bare slug does not say where the page is
 		if u, err := base.Parse(raw); err == nil && (u.Scheme == "https" || u.Scheme == "http") && strings.ContainsAny(raw, "/") && !strings.Contains(raw, "/dw/shop/") { // that is the API of Salesforce, not a page
 			it.URL = u.String()
 		}
 	}
 	if it.URL == "" {
-		it.URL = productPage(base, o)
+		it.URL = r.productPage(base, o)
 	}
 	return it, true
 }
 
 // fromJSON finds the list of results inside any answer: the longest one whose things have a name, preferring
 // those with a price or a link.
-func fromJSON(base *url.URL, doc any, country string) (best []spec.ResultItem) {
+func (r reading) fromJSON(base *url.URL, doc any) (best []spec.ResultItem) {
 	score := 0
 	var walk func(v any, name string, depth int)
 	walk = func(v any, name string, depth int) {
@@ -314,9 +398,9 @@ func fromJSON(base *url.URL, doc any, country string) (best []spec.ResultItem) {
 			}
 		case []any:
 			items, points := []spec.ResultItem{}, 0
-			if !notResults.MatchString(name) {
+			if !r.words.NotResults(name) {
 				for _, x := range v {
-					if it, ok := toItem(base, x, country); ok {
+					if it, ok := r.toItem(base, x); ok {
 						points++
 						if it.Price != "" {
 							points += 3
@@ -346,7 +430,7 @@ func fromJSON(base *url.URL, doc any, country string) (best []spec.ResultItem) {
 }
 
 // fromHTML reads the data a page carries for its own scripts, then its markup.
-func fromHTML(base *url.URL, body []byte, country string) []spec.ResultItem {
+func (r reading) fromHTML(base *url.URL, body []byte) []spec.ResultItem {
 	root, err := html.Parse(bytes.NewReader(body))
 	if err != nil {
 		return nil
@@ -363,7 +447,7 @@ func fromHTML(base *url.URL, body []byte, country string) []spec.ResultItem {
 				if n.FirstChild != nil && (strings.Contains(kind, "json") || attr(n, "id") == "__NEXT_DATA__") {
 					var doc any
 					if json.Unmarshal([]byte(n.FirstChild.Data), &doc) == nil {
-						if l := fromJSON(base, doc, country); len(l) > len(best) || len(l) == len(best) && priced(l) > priced(best) {
+						if l := r.fromJSON(base, doc); len(l) > len(best) || len(l) == len(best) && priced(l) > priced(best) {
 							best = l
 						}
 					}
@@ -379,7 +463,7 @@ func fromHTML(base *url.URL, body []byte, country string) []spec.ResultItem {
 				chrome = chrome || !content
 			case "a":
 				if !chrome {
-					if it, ok := card(base, n, country); ok && !seen[it.URL] {
+					if it, ok := card(base, n, r.where); ok && !seen[it.URL] {
 						seen[it.URL] = true
 						cards = append(cards, it)
 					}
@@ -520,16 +604,16 @@ func first(s ...string) string {
 	return ""
 }
 
-// items are what an answer lists, with the prices of a country when the site gives one for each.
-func items(base *url.URL, body []byte, country string) []spec.ResultItem {
+// items are what an answer lists.
+func (r reading) items(base *url.URL, body []byte) []spec.ResultItem {
 	b := bytes.TrimSpace(body)
 	if len(b) > 0 && (b[0] == '{' || b[0] == '[') {
 		var doc any
 		if json.Unmarshal(b, &doc) == nil {
-			return fromJSON(base, doc, country)
+			return r.fromJSON(base, doc)
 		}
 	}
-	return fromHTML(base, body, country)
+	return r.fromHTML(base, body)
 }
 
 // stem is a word without the ending that changes in the plural, where words have one.

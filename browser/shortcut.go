@@ -49,9 +49,10 @@ func (l *Learner) Shortcut(ctx context.Context, site string, words []string) (Ou
 	if res.URL.Scheme != "https" {
 		return Outcome{}, ErrNoCall
 	}
-	labels, forms := readHome(res.URL, res.Body)
+	v, language := l.words(), l.Settings.Filled().Language
+	labels, forms, speaks := readHome(v, res.URL, res.Body)
 	if len(words) < 2 {
-		words = append(pickWords(labels, 3, res.URL.Host), "negro", "agua", "cafe", "libro")
+		words = append(pickWords(v, labels, 3, res.URL.Host), trials(v, language, speaks)...)
 	}
 	steps := []Step{}
 	page := bytes.ToLower(res.Body)
@@ -85,7 +86,22 @@ func (l *Learner) Shortcut(ctx context.Context, site string, words []string) (Ou
 	return Outcome{}, ErrNoCall
 }
 
-func readHome(base *url.URL, body []byte) (labels, forms []string) {
+// trials are words to try in a shop that does not say what it sells: in the language of the engine and in the one of the
+// page, one of each, since only a few are asked.
+func trials(v *spec.Vocabulary, own, page string) (out []string) {
+	a, b := v.Trials(own, page), v.Trials(page, own)
+	for i := range max(len(a), len(b)) {
+		for _, list := range [][]string{a, b} {
+			if i < len(list) && !slices.Contains(out, list[i]) {
+				out = append(out, list[i])
+			}
+		}
+	}
+	return out
+}
+
+// readHome also gives the language that the page says it is in, without its country.
+func readHome(v *spec.Vocabulary, base *url.URL, body []byte) (labels, forms []string, language string) {
 	root, err := html.Parse(bytes.NewReader(body))
 	if err != nil {
 		return
@@ -94,12 +110,14 @@ func readHome(base *url.URL, body []byte) (labels, forms []string) {
 	walk = func(n, form *html.Node) {
 		if n.Type == html.ElementNode {
 			switch n.Data {
+			case "html":
+				language, _, _ = strings.Cut(strings.ToLower(strings.TrimSpace(attr(n, "lang"))), "-")
 			case "form":
 				form = n
 			case "a":
 				labels = append(labels, inner(n))
 			case "input":
-				if u := searchForm(base, form, n); u != "" && !slices.Contains(forms, u) {
+				if u := searchForm(v, base, form, n); u != "" && !slices.Contains(forms, u) {
 					forms = append(forms, u)
 				}
 			}
@@ -112,12 +130,12 @@ func readHome(base *url.URL, body []byte) (labels, forms []string) {
 	return
 }
 
-func searchForm(base *url.URL, form, in *html.Node) string {
+func searchForm(v *spec.Vocabulary, base *url.URL, form, in *html.Node) string {
 	name, kind := attr(in, "name"), strings.ToLower(attr(in, "type"))
 	if form == nil || name == "" || strings.EqualFold(attr(form, "method"), "post") || kind != "" && kind != "text" && kind != "search" {
 		return ""
 	}
-	if kind != "search" && !slices.Contains([]string{"q", "s", "query", "search", "buscar", "keyword", "text"}, strings.ToLower(name)) {
+	if kind != "search" && !v.SearchInput(name) && !strings.EqualFold(name, "text") {
 		return ""
 	}
 	u, err := base.Parse(attr(form, "action"))
@@ -181,7 +199,7 @@ func (l *Learner) prove(ctx context.Context, r spec.Recipe, words []string) (Out
 				titles = append(titles, it.Title)
 			}
 			at, _ := url.Parse(r.Search.URL)
-			for _, w := range pickWords(titles, 6, at.Host) {
+			for _, w := range pickWords(l.words(), titles, 6, at.Host) {
 				if !slices.Contains(pool, w) {
 					pool = slices.Insert(pool, min(len(pool), i+1+len(pool)-len(words)), w)
 				}

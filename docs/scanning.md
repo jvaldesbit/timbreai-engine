@@ -40,7 +40,7 @@ It uses no browser and no language model: the same page always gives the same an
 ## How it writes the draft
 
 1. It compares the names of the fields with the ones in [`scan/hints.json`](../scan/hints.json), which say what a read of a
-   toolset usually calls its fields. A list with names and prices becomes the reads of a shop; one with names and addresses,
+   toolset usually calls its fields, and with the [words of each language](words.md). A list with names and prices becomes the reads of a shop; one with names and addresses,
    those of `places`.
 2. When nothing more particular fits, it uses `records`, a toolset for any list or table: a title, a link and the other
    fields by name.
@@ -82,5 +82,6 @@ draft, err = p.Propose(e, p.Found[1])   // from the rows you choose
 fmt.Println(draft.Guesses)
 ```
 
-`scan.Read` does the same with a page you already have. To teach it other names for a field, or a new toolset, add them to
-`hints.json`.
+`scan.Read` does the same with a page you already have. Names of a field in one more language go
+in the [vocabulary](words.md) of the engine that proposes the draft. For a new toolset, take `scan.DefaultHints()` or write
+yours, read it with `scan.ParseHints`, and use its `Site` and `Read` instead of the ones of the package.

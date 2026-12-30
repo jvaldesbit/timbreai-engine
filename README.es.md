@@ -239,6 +239,7 @@ detiene y lo dice. No evade bloqueos ni CAPTCHAs, y no se va a modificar para ha
 - [Escribir definiciones](docs/definitions.es.md)
 - [Escanear una página que nadie describió](docs/scanning.es.md)
 - [Extender el motor](docs/extending.es.md)
+- [Palabras de cada idioma](docs/words.es.md)
 - [Arquitectura](docs/architecture.es.md)
 - [Hoja de ruta](docs/roadmap.es.md)
 - [Contribuir](CONTRIBUTING.es.md)

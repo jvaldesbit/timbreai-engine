@@ -40,7 +40,7 @@ No usa navegador ni modelo de lenguaje: la misma página siempre da la misma res
 ## Cómo escribe el borrador
 
 1. Compara los nombres de los campos con los de [`scan/hints.json`](../scan/hints.json), que dicen cómo suelen llamarse los
-   campos de cada lectura de un conjunto de herramientas. Una lista con nombres y precios se vuelve las lecturas de una
+   campos de cada lectura de un conjunto de herramientas, y con las [palabras de cada idioma](words.es.md). Una lista con nombres y precios se vuelve las lecturas de una
    tienda; una con nombres y direcciones, las de `places`.
 2. Cuando nada más particular encaja, usa `records`, un conjunto de herramientas para cualquier lista o tabla: un título, un
    enlace y los demás campos por su nombre.
@@ -83,5 +83,6 @@ draft, err = p.Propose(e, p.Found[1])   // con las filas que escojas
 fmt.Println(draft.Guesses)
 ```
 
-`scan.Read` hace lo mismo con una página que ya tienes. Para enseñarle otros nombres de un campo, o un conjunto de
-herramientas nuevo, agrégalos a `hints.json`.
+`scan.Read` hace lo mismo con una página que ya tienes. Los nombres de un campo en un idioma más van
+en el [vocabulario](words.es.md) del motor que propone el borrador. Para un conjunto de herramientas nuevo, toma
+`scan.DefaultHints()` o escribe el tuyo, léelo con `scan.ParseHints`, y usa sus `Site` y `Read` en vez de los del paquete.

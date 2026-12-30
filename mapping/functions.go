@@ -185,17 +185,6 @@ var functions = func() []expr.Option {
 	add("mentionsWhole", 2, 2, func(in []any) (any, error) {
 		return words.Mentions(Text(in[0]), Text(in[1]), 3, true), nil
 	})
-	text("singular", func(s string) string {
-		list := words.Of(s)
-		for i, w := range list {
-			if len(w) > 5 && strings.HasSuffix(w, "es") {
-				list[i] = strings.TrimSuffix(w, "es")
-			} else if len(w) > 3 {
-				list[i] = strings.TrimSuffix(w, "s")
-			}
-		}
-		return strings.Join(list, " ")
-	})
 
 	// Days and hours.
 	add("clock", 1, 1, func(in []any) (any, error) {

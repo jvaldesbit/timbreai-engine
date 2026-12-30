@@ -12,7 +12,7 @@ import (
 
 // official gives the rows of a site whose definition only lists its official pages, the short way to write one. Those
 // pages may be of another office, so they are opened only because the list has them.
-func official(s *mapping.Site, list []spec.DefinitionProcedure) *mapping.Site {
+func official(t *mapping.Tools, s *mapping.Site, list []spec.DefinitionProcedure) *mapping.Site {
 	rows, bookings := []any{}, false
 	for _, p := range list {
 		rows = append(rows, map[string]any{"name": p.Name, "url": p.URL, "summary": p.Summary, "source_url": p.Source})
@@ -36,7 +36,7 @@ func official(s *mapping.Site, list []spec.DefinitionProcedure) *mapping.Site {
 		if err != nil {
 			return nil, err
 		}
-		lines, err := mapping.Lines(raw)
+		lines, err := t.Lines(raw)
 		if err != nil {
 			return nil, spec.ErrActionFailed
 		}
