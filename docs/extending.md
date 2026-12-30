@@ -145,8 +145,10 @@ stays, unless it does not pass: put the ones you trust first. `Core` can also ch
 you use it: `CheckRule`, `TryRule`, `RuleSites` and `Rules`. `engine.Searcher` asks a shop with the file of its platform and
 falls back to your `Learner`.
 
-The list of tools, `spec.SiteTools`, belongs to the whole process. Two engines with different rules in one program would
-change it for each other.
+Each `Core` has its own list of tools: `core.SiteTools()` and `core.Toolsets()`. `spec.SiteTools` and `spec.Toolsets` are a
+list for the whole program that no engine reads or changes. If yours reads them, keep them up to date after `NewCore` and
+after each `Load`:
+`spec.UseToolsets(core.Toolsets())`.
 
 ## Carts of your own
 
@@ -194,14 +196,46 @@ If the browser runs in a service apart, `Engine.Ask` gives it a job of a path of
 
 ## Settings
 
+Who asks and from where. Each engine has its own, fixed when it is made, so two of them in one program can serve different
+countries:
+
+```go
+zone, err := time.LoadLocation("America/Mexico_City")
+who := spec.Settings{
+	Country: "MX", Language: "es", Zone: zone,
+	UserAgent:  "my-agent/1.0 (+https://example.com/contact)",
+	Categories: []string{"groceries", "plants"},
+	Cities:     []spec.City{{Key: "puebla", Name: "Puebla", Code: "72000", Lat: 19.0414, Lng: -98.2063}},
+}
+e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New("", "").With(who)))
+```
+
+| Field | What it is | Without it |
+|---|---|---|
+| `Country` | Two letters. What shops are told, and how `money` and `amount` write and read numbers | `spec.Country`: `US` |
+| `Language` | Without the country: `es`. What sites are asked for | `spec.Language`: `en` |
+| `Zone` | Where a day begins and ends: `today`, `day` and `hour` | UTC |
+| `UserAgent` | How you name yourself to sites | the name of the HTTP client: `fetch.UserAgent` |
+| `AgentProfile` | Address of your UCP profile. Shopify shops ask for it | `spec.AgentProfile`: empty |
+| `Categories` | The ones a definition can have | `spec.CatalogCategories` |
+| `Cities` | The ones `find_stores` and `estimate_delivery` offer. With none, a site does not get those tools | `spec.CitiesOf` the country: for now, only Colombia has some |
+
+An engine copies the variables of the third column when it is made: changing them later does not change it. `e.Settings()`
+gives the ones it has. A `Core` takes them in its shops: `engine.NewCore(shop.Shop{Fetch: web, Settings: who}, rules)`.
+
+A learner visits sites on its own, so give it the same settings with `With`. They do not reach the browser service, which is
+another program: there, use `browser.Learner{…}.With(who)`.
+
+What an expression of yours says about days or amounts depends on the engine too: compile it with `Tools.Compile` and
+`Tools.CompileBody`. The functions `mapping.Compile` and `mapping.CompileBody` use the default settings.
+
+With categories of your own, put them in the `enum` of your copy of the [schema](../schemas/definition.schema.json).
+
+These are still of the whole program. Set them before `engine.New`:
+
 | Variable | What it is | Default |
 |---|---|---|
-| `fetch.UserAgent` | How you name yourself to sites | `timbreai-engine/0.1 (+repo)` |
-| `spec.AgentProfile` | Address of your UCP profile. Shopify shops ask for it | empty |
-| `spec.Country`, `spec.Language` | What shops are told about who asks | `US`, `en` |
 | `browser.ProductPages` | Where a product opens, for shops whose search only gives its short name and id | empty |
-| `mapping.Zone` | Time zone of dates shown to people | UTC−5 |
 | `spec.Words` | The sentences about an input that is wrong, and the domain shown as an example | English, `example.com` |
 | `Message` of each `spec.Err…` | What a person reads when something fails. The `Code` never changes | English |
-
-Set them before `engine.New`.
+| `mapping.Register` | Functions of your own | none |

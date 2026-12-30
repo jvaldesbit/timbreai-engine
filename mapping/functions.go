@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"errors"
 	"html"
-	"math"
 	"net/url"
 	"regexp"
 	"slices"
@@ -18,35 +17,43 @@ import (
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
+// kit is where functions are written down, each with how many values it takes.
+type kit struct{ options []expr.Option }
+
+func (k *kit) add(name string, least, most int, f func([]any) (any, error)) {
+	k.options = append(k.options, expr.Function(name, func(in ...any) (any, error) {
+		if len(in) < least || len(in) > most {
+			return nil, errors.New(name + " takes another number of values")
+		}
+		return f(in)
+	}))
+}
+
+func (k *kit) text(name string, f func(string) string) {
+	k.add(name, 1, 1, func(in []any) (any, error) { return f(Text(in[0])), nil })
+}
+
+func (k *kit) moment(name string, f func(time.Time) string) {
+	k.text(name, func(s string) string {
+		t, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			return ""
+		}
+		return f(t)
+	})
+}
+
 // functions are the only ones a definition can call, besides those of the language (filter, map, len, sum, join…).
-// None can reach the network, the disk or a key, and every one serves any site.
-var functions = func() (out []expr.Option) {
-	add := func(name string, least, most int, f func([]any) (any, error)) {
-		out = append(out, expr.Function(name, func(in ...any) (any, error) {
-			if len(in) < least || len(in) > most {
-				return nil, errors.New(name + " takes another number of values")
-			}
-			return f(in)
-		}))
-	}
-	text := func(name string, f func(string) string) {
-		add(name, 1, 1, func(in []any) (any, error) { return f(Text(in[0])), nil })
-	}
+// The ones of placed go with them. None can reach the network, the disk or a key, and every one serves any site.
+var functions = func() []expr.Option {
+	var k kit
+	add, text, moment := k.add, k.text, k.moment
 	pattern := func(name string, p *regexp.Regexp) {
 		text(name, func(s string) string {
 			if p.MatchString(s) {
 				return s
 			}
 			return ""
-		})
-	}
-	moment := func(name string, f func(time.Time) string) {
-		text(name, func(s string) string {
-			t, err := time.Parse(time.RFC3339, s)
-			if err != nil {
-				return ""
-			}
-			return f(t)
 		})
 	}
 
@@ -186,9 +193,7 @@ var functions = func() (out []expr.Option) {
 		return strings.Join(words, " ")
 	})
 
-	// Days and hours, in the time of Colombia.
-	moment("day", func(t time.Time) string { return t.In(Zone).Format(time.DateOnly) })
-	moment("hour", func(t time.Time) string { return Hour(t.In(Zone)) })
+	// Days and hours.
 	moment("utchour", func(t time.Time) string { return Hour(t.UTC()) })
 	text("ampm", func(s string) string { // 18:10:00 as 6:10 PM
 		for _, l := range []string{time.TimeOnly, "15:04"} {
@@ -267,26 +272,6 @@ var functions = func() (out []expr.Option) {
 		}
 		return "", nil
 	})
-	add("money", 1, 1, func(in []any) (any, error) { // 82000 as $ 82.000
-		n, ok := number(in[0])
-		if !ok {
-			return nil, nil
-		}
-		s := strconv.FormatFloat(math.Round(math.Abs(n)), 'f', 0, 64)
-		for i := len(s) - 3; i > 0; i -= 3 {
-			s = s[:i] + "." + s[i:]
-		}
-		if n < 0 {
-			s = "-" + s
-		}
-		return "$ " + s, nil
-	})
-	add("amount", 1, 1, func(in []any) (any, error) { // the number in $ 7.000
-		if n, ok := number(strings.NewReplacer("$", "", ".", "", " ", "", "\u00a0", "").Replace(Text(in[0]))); ok {
-			return n, nil
-		}
-		return nil, nil
-	})
 
 	// Lists.
 	add("uniq", 1, 1, func(in []any) (any, error) {
@@ -343,8 +328,36 @@ var functions = func() (out []expr.Option) {
 	})
 	add("together", 3, 3, together)
 	add("drawing", 3, 3, drawing)
-	return out
+	return k.options
 }()
+
+// placed are the ones that depend on where the people of an engine live: see spec.Settings.
+func placed(zone *time.Location, n numbers) []expr.Option {
+	var k kit
+	k.moment("day", func(t time.Time) string { return t.In(zone).Format(time.DateOnly) })
+	k.moment("hour", func(t time.Time) string { return Hour(t.In(zone)) })
+	k.add("money", 1, 2, func(in []any) (any, error) { // 82000 as $ 82.000 in Colombia; money(82000, 'EUR') there is EUR 82.000
+		v, ok := number(in[0])
+		if !ok {
+			return nil, nil
+		}
+		code := ""
+		if len(in) == 2 {
+			code = Text(in[1])
+		}
+		return n.money(v, code), nil
+	})
+	k.add("amount", 1, 1, func(in []any) (any, error) { // the number in $ 7.000, as the country writes it
+		if v, ok := n.read(Text(in[0])); ok {
+			return v, nil
+		}
+		return nil, nil
+	})
+	return k.options
+}
+
+// registered are the ones of the program, for every engine it makes afterwards.
+var registered []expr.Option
 
 // patterns keeps the ones already compiled: definitions write a few, always the same.
 var patterns sync.Map
@@ -359,9 +372,6 @@ func patternOf(s string) (*regexp.Regexp, error) {
 	}
 	return p, err
 }
-
-// Zone is the one people live in.
-var Zone = time.FixedZone("COT", -5*3600)
 
 func Hour(t time.Time) string { return t.Format("3:04 PM") }
 
@@ -443,10 +453,7 @@ func compare(a, b any) int {
 // to most values. Call it before the engine is made: expressions are compiled once. A function must be pure: it gets
 // values and returns one, and never reaches the network or the disk.
 func Register(name string, least, most int, f func(in []any) (any, error)) {
-	functions = append(functions, expr.Function(name, func(in ...any) (any, error) {
-		if len(in) < least || len(in) > most {
-			return nil, errors.New(name + " takes another number of values")
-		}
-		return f(in)
-	}))
+	k := kit{registered}
+	k.add(name, least, most, f)
+	registered = k.options
 }

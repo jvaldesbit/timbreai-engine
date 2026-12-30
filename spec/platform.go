@@ -19,24 +19,20 @@ type Platform struct {
 
 const platformHost = "https://HOST"
 
-// What a platform file can name besides the host. Set them before the engine is made.
-var (
-	// AgentProfile is the address of the UCP profile of whoever runs the engine. Shops that speak UCP, such as the
-	// ones on Shopify, ask for it: publish your own and put its address here. Without it those shops refuse.
-	AgentProfile = ""
-	// Country and Language are what shops are told about who asks, when they want to know.
-	Country  = "US"
-	Language = "en"
-)
+// ReadsAt are the reads for the site at a host, with the default settings.
+func (p Platform) ReadsAt(host string) (map[string][]Read, error) {
+	return p.ReadsWith(host, Settings{}.Filled())
+}
 
-// ReadsAt are the reads for the site at a host.
-func (p Platform) ReadsAt(host string) (out map[string][]Read, err error) {
+// ReadsWith are the reads for the site at a host, asked by an engine with those settings, which are already Filled. A platform file can name three
+// of them: AGENT_PROFILE, COUNTRY and LANGUAGE.
+func (p Platform) ReadsWith(host string, s Settings) (out map[string][]Read, err error) {
 	raw, err := json.Marshal(p.Reads)
 	if err != nil {
 		return nil, err
 	}
 	raw = bytes.ReplaceAll(raw, []byte(platformHost), []byte("https://"+host))
-	for mark, value := range map[string]string{`"AGENT_PROFILE"`: AgentProfile, `"COUNTRY"`: Country, `"LANGUAGE"`: Language} {
+	for mark, value := range map[string]string{`"AGENT_PROFILE"`: s.AgentProfile, `"COUNTRY"`: s.Country, `"LANGUAGE"`: s.Language} {
 		quoted, _ := json.Marshal(value)
 		raw = bytes.ReplaceAll(raw, []byte(mark), quoted)
 	}

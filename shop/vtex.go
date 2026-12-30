@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 
+	"golang.org/x/text/language"
+
 	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -17,7 +19,10 @@ import (
 // vtex answers at the addresses its own shops call from the browser, without a key.
 type vtex struct{ caller }
 
-func (vtex) tools() []string {
+func (v vtex) tools() []string {
+	if len(v.settings.Cities) == 0 {
+		return []string{spec.ToolCart} // the others ask for one
+	}
 	return []string{spec.ToolStores, spec.ToolDelivery, spec.ToolCart}
 }
 
@@ -41,7 +46,7 @@ func (v vtex) use(ctx context.Context, tool string, in map[string]string) (spec.
 var days = []string{"sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"}
 
 func (v vtex) stores(ctx context.Context, key string) (spec.ToolResult, error) {
-	city, ok := spec.CityByKey(key)
+	city, ok := v.settings.City(key)
 	if !ok {
 		return spec.ToolResult{}, spec.ErrBadRequest
 	}
@@ -150,7 +155,7 @@ func (v vtex) priced(ctx context.Context, found []Line) string {
 
 func (v vtex) delivery(ctx context.Context, product, key string) (spec.ToolResult, error) {
 	none := spec.ToolResult{}
-	city, ok := spec.CityByKey(key)
+	city, ok := v.settings.City(key)
 	if !ok {
 		return none, spec.ErrBadRequest
 	}
@@ -162,7 +167,11 @@ func (v vtex) delivery(ctx context.Context, product, key string) (spec.ToolResul
 	if err != nil {
 		return none, err
 	}
-	body, err := json.Marshal(map[string]any{"items": []any{map[string]any{"id": x.ID, "quantity": 1, "seller": x.Seller}}, "country": "COL", "postalCode": city.Code})
+	country, err := language.ParseRegion(v.settings.Country)
+	if err != nil {
+		return none, spec.ErrActionFailed
+	}
+	body, err := json.Marshal(map[string]any{"items": []any{map[string]any{"id": x.ID, "quantity": 1, "seller": x.Seller}}, "country": country.ISO3(), "postalCode": city.Code})
 	if err != nil {
 		return none, err
 	}

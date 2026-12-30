@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"golang.org/x/net/html"
+	"golang.org/x/text/language"
 
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -23,8 +24,7 @@ type node = map[string]any
 var (
 	titleKeys = []string{"displayname", "productname", "product_name", "fulltitle", "title", "name", "nombre", "titulo", "mediadescription", "description", "descripcion"}
 	linkKeys  = []string{"url", "link", "producturl", "product_url", "permalink", "href", "pdpurl", "canonicalurl", "slug", "linktext", "handle", "urlkey"}
-	priceKeys = []string{"offerprice", "saleprice", "sale_price", "specialprice", "bestprice", "discountprice", "price", "pricevalue", "precio", "fullprice", "listprice", "lowprice", "lowestprice", "baseprice", "pricewithouttax",
-		"price_sale_col", "price_list_col"} // Salesforce names its price lists; the one for club members is not for everyone
+	priceKeys = []string{"offerprice", "saleprice", "sale_price", "specialprice", "bestprice", "discountprice", "price", "pricevalue", "precio", "fullprice", "listprice", "lowprice", "lowestprice", "baseprice", "pricewithouttax"}
 	imageKeys = []string{"image", "imageurl", "mediaurls", "image_url", "featured_image", "featuredimage", "mainimage", "primaryimage", "defaultimage", "thumbnail", "thumbnailurl", "thumb", "img", "picture", "photo", "imagen", "images", "media", "gallery"}
 	coinKeys  = []string{"currency", "pricecurrency", "currencycode", "currency_code", "moneda"}
 	// Lists that look like results and are not: menus, filters and the searches other people made.
@@ -131,13 +131,16 @@ func productPage(base *url.URL, o node) string {
 }
 
 // price looks one or two levels down, where shops keep it.
-func price(o node, depth int) string {
+func price(o node, country string, depth int) string {
 	low := map[string]any{}
 	for k, v := range o {
 		low[key(k)] = v
 	}
-	for _, k := range priceKeys { // a zero means there is no such price, not that it is free
-		for _, v := range []any{low[k], low[k+"_co"]} { // shops of several countries write one price for each
+	region, _ := language.ParseRegion(country)
+	three := strings.ToLower(region.ISO3())
+	// Salesforce names its price lists, one for each country; the one for club members is not for everyone.
+	for _, k := range append(slices.Clone(priceKeys), "price_sale_"+three, "price_list_"+three) { // a zero means there is no such price, not that it is free
+		for _, v := range []any{low[k], low[k+"_"+strings.ToLower(country)]} { // shops of several countries write one price for each
 			if s := text(v); strings.ContainsAny(s, "123456789") && len(s) < 30 {
 				return amount(units(v, low["fractiondigits"], s))
 			}
@@ -158,7 +161,7 @@ func price(o node, depth int) string {
 			v = l[0]
 		}
 		if m, ok := v.(node); ok {
-			if s := price(m, depth-1); s != "" {
+			if s := price(m, country, depth-1); s != "" {
 				return s
 			}
 		}
@@ -253,7 +256,7 @@ func keysOf(o node) func(func(string) bool) {
 	}
 }
 
-func toItem(base *url.URL, v any) (spec.ResultItem, bool) {
+func toItem(base *url.URL, v any, country string) (spec.ResultItem, bool) {
 	o, ok := v.(node)
 	if !ok {
 		return spec.ResultItem{}, false
@@ -267,7 +270,7 @@ func toItem(base *url.URL, v any) (spec.ResultItem, bool) {
 	if len(t) < 3 || !strings.ContainsFunc(t, func(r rune) bool { return r >= 'A' }) {
 		return spec.ResultItem{}, false
 	}
-	it := spec.ResultItem{Title: t, Price: price(o, 4), Currency: text(pick(o, coinKeys)), Image: picture(base, o, 1)}
+	it := spec.ResultItem{Title: t, Price: price(o, country, 4), Currency: text(pick(o, coinKeys)), Image: picture(base, o, 1)}
 	if len(it.Currency) > 5 {
 		it.Currency = ""
 	}
@@ -284,7 +287,7 @@ func toItem(base *url.URL, v any) (spec.ResultItem, bool) {
 
 // fromJSON finds the list of results inside any answer: the longest one whose things have a name, preferring
 // those with a price or a link.
-func fromJSON(base *url.URL, doc any) (best []spec.ResultItem) {
+func fromJSON(base *url.URL, doc any, country string) (best []spec.ResultItem) {
 	score := 0
 	var walk func(v any, name string, depth int)
 	walk = func(v any, name string, depth int) {
@@ -300,7 +303,7 @@ func fromJSON(base *url.URL, doc any) (best []spec.ResultItem) {
 			items, points := []spec.ResultItem{}, 0
 			if !notResults.MatchString(name) {
 				for _, x := range v {
-					if it, ok := toItem(base, x); ok {
+					if it, ok := toItem(base, x, country); ok {
 						points++
 						if it.Price != "" {
 							points += 3
@@ -330,7 +333,7 @@ func fromJSON(base *url.URL, doc any) (best []spec.ResultItem) {
 }
 
 // fromHTML reads the data a page carries for its own scripts, then its markup.
-func fromHTML(base *url.URL, body []byte) []spec.ResultItem {
+func fromHTML(base *url.URL, body []byte, country string) []spec.ResultItem {
 	root, err := html.Parse(bytes.NewReader(body))
 	if err != nil {
 		return nil
@@ -347,7 +350,7 @@ func fromHTML(base *url.URL, body []byte) []spec.ResultItem {
 				if n.FirstChild != nil && (strings.Contains(kind, "json") || attr(n, "id") == "__NEXT_DATA__") {
 					var doc any
 					if json.Unmarshal([]byte(n.FirstChild.Data), &doc) == nil {
-						if l := fromJSON(base, doc); len(l) > len(best) || len(l) == len(best) && priced(l) > priced(best) {
+						if l := fromJSON(base, doc, country); len(l) > len(best) || len(l) == len(best) && priced(l) > priced(best) {
 							best = l
 						}
 					}
@@ -470,15 +473,16 @@ func first(s ...string) string {
 	return ""
 }
 
-func items(base *url.URL, body []byte) []spec.ResultItem {
+// items are what an answer lists, with the prices of a country when the site gives one for each.
+func items(base *url.URL, body []byte, country string) []spec.ResultItem {
 	b := bytes.TrimSpace(body)
 	if len(b) > 0 && (b[0] == '{' || b[0] == '[') {
 		var doc any
 		if json.Unmarshal(b, &doc) == nil {
-			return fromJSON(base, doc)
+			return fromJSON(base, doc, country)
 		}
 	}
-	return fromHTML(base, body)
+	return fromHTML(base, body, country)
 }
 
 func stem(w string) string {

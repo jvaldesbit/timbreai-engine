@@ -155,6 +155,7 @@ timbre check ./definitions/*.json          # ¿están bien escritas?
 timbre try   ./definitions/mi-sitio.json   # lee el sitio real y dice qué respondió
 timbre serve -dir ./definitions            # MCP en http://127.0.0.1:8080/mcp
 timbre serve -dir ./definitions -domain acme.com   # también el documento Poppy
+timbre serve -country MX -language es -timezone America/Mexico_City   # quién pregunta y desde dónde
 timbre detect www.alguna-tienda.com        # ¿con qué está hecha? ¿se puede leer tal cual?
 ```
 
@@ -219,7 +220,7 @@ Lee [SECURITY.es.md](SECURITY.es.md) antes de usar el motor con direcciones que 
 
 ## Sé un buen visitante
 
-El motor se identifica con `fetch.UserAgent`: pon ahí el nombre de tu programa y cómo contactarte. Lee solo lo que el
+El motor se identifica con el `UserAgent` de sus [ajustes](docs/extending.es.md#ajustes): pon ahí el nombre de tu programa y cómo contactarte. Lee solo lo que el
 sitio le muestra a cualquiera, respeta sus condiciones y su `robots.txt`, haz pocas consultas y detente cuando un
 sitio diga que no. El motor no evade bloqueos ni CAPTCHAs, y no se va a modificar para hacerlo.
 

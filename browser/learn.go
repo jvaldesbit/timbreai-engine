@@ -35,7 +35,34 @@ type Learner struct {
 	Fetch   *fetch.Client
 	Proxy   *Proxy
 	Trace   func(format string, args ...any) // optional
+	// Settings say how it names itself, the language its browser asks for and the country whose prices it reads. What is
+	// empty takes its default. See Engine.With.
+	Settings spec.Settings
 }
+
+// With is the same learner with the settings of an engine.
+func (l Learner) With(s spec.Settings) Learner {
+	l.Settings = s.Filled()
+	if l.Fetch != nil && s.UserAgent != "" {
+		c := *l.Fetch
+		c.UserAgent = s.UserAgent
+		l.Fetch = &c
+	}
+	return l
+}
+
+// agent is the name that goes with the one of the browser.
+func (l Learner) agent() string {
+	if l.Settings.UserAgent != "" {
+		return l.Settings.UserAgent
+	}
+	if l.Fetch != nil && l.Fetch.UserAgent != "" {
+		return l.Fetch.UserAgent
+	}
+	return fetch.UserAgent
+}
+
+func (l Learner) country() string { return l.Settings.Filled().Country }
 
 type seen struct {
 	step    Step
@@ -73,7 +100,7 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 	defer shut()
 	defer context.AfterFunc(ctx, stop)()
 
-	w := &watcher{tab: tab, site: host, open: map[network.RequestID]*seen{}, found: make(chan struct{}, 1)}
+	w := &watcher{tab: tab, site: host, country: l.country(), open: map[network.RequestID]*seen{}, found: make(chan struct{}, 1)}
 	if err := chromedp.Listen(tab, w.on); err != nil {
 		return out, err
 	}
@@ -81,7 +108,7 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 	if _, err := chromedp.Call(tab, network.Enable, network.EnableParams{MaxPostDataSize: &post}); err != nil {
 		return out, err
 	}
-	if err := identify(tab); err != nil {
+	if err := identify(tab, l.agent()); err != nil {
 		return out, err // we say who we are, or we do not go in
 	}
 	// Navigate only starts the visit: many pages never finish loading, and there is no need to wait for that.
@@ -169,15 +196,15 @@ func opened(text string) bool {
 }
 
 // identify adds our name to the browser's, on a page of a browser that was started without it.
-func identify(tab context.Context) error {
+func identify(tab context.Context, name string) error {
 	agent, err := chromedp.Run(tab, chromedp.Evaluate[string]("navigator.userAgent"))
 	if err != nil {
 		return err
 	}
-	if strings.Contains(agent, fetch.UserAgent) {
+	if strings.Contains(agent, name) {
 		return nil
 	}
-	_, err = chromedp.Call(tab, emulation.SetUserAgentOverride, emulation.SetUserAgentOverrideParams{UserAgent: agent + " " + fetch.UserAgent})
+	_, err = chromedp.Call(tab, emulation.SetUserAgentOverride, emulation.SetUserAgentOverrideParams{UserAgent: agent + " " + name})
 	return err
 }
 
@@ -228,16 +255,17 @@ var hint = regexp.MustCompile(`(?i)(suggest|autocomplete|typeahead)`)
 var tracker = regexp.MustCompile(`(?i)(google|doubleclick|facebook|tiktok|clarity|hotjar|insider|segment\.|newrelic|nr-data|datadog|sentry|analytics|collect|/events?\b|pixel|telemetry|kevel)`)
 
 type watcher struct {
-	tab   context.Context
-	mu    sync.Mutex
-	open  map[network.RequestID]*seen
-	done  []*seen
-	all   []*seen
-	probe string
-	site  string // its host
-	order int
-	first int64 // how the site answered the visit
-	found chan struct{}
+	tab     context.Context
+	mu      sync.Mutex
+	open    map[network.RequestID]*seen
+	done    []*seen
+	all     []*seen
+	probe   string
+	site    string // its host
+	country string
+	order   int
+	first   int64 // how the site answered the visit
+	found   chan struct{}
 }
 
 func (w *watcher) word(s string) { w.mu.Lock(); w.probe = s; w.mu.Unlock() }
@@ -311,7 +339,7 @@ func (w *watcher) on(ev any) {
 			if err != nil {
 				return
 			}
-			got := items(base, body)
+			got := items(base, body, w.country)
 			w.mu.Lock()
 			s.items = got
 			w.mu.Unlock()

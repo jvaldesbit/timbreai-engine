@@ -21,7 +21,8 @@ import (
 	"time"
 )
 
-// UserAgent is how the engine names itself to the sites. Put the name of your own program and a way to reach you.
+// UserAgent is how a Client without a name of its own names itself to the sites. New copies it. An engine can have another:
+// see spec.Settings. Put the name of your own program and a way to reach you.
 var UserAgent = "timbreai-engine/0.1 (+https://github.com/jvaldesbit/timbreai-engine)"
 
 const MaxBody = 2 << 20
@@ -74,6 +75,8 @@ type Response struct {
 type Client struct {
 	HTTP *http.Client
 	Max  int // bytes to read from an answer; MaxBody when zero
+	// UserAgent is how it names itself to the sites. Without it, the variable UserAgent.
+	UserAgent string
 }
 
 // Dialer only connects to public addresses, on the web's own ports.
@@ -90,7 +93,7 @@ type Request struct {
 func (c *Client) Send(ctx context.Context, r Request, jar http.CookieJar) (*Response, error) {
 	hc := *c.HTTP
 	hc.Jar = jar
-	return (&Client{HTTP: &hc, Max: c.Max}).do(ctx, r.Method, r.URL, r.Body, r.Headers, r.Method == http.MethodGet)
+	return (&Client{HTTP: &hc, Max: c.Max, UserAgent: c.UserAgent}).do(ctx, r.Method, r.URL, r.Body, r.Headers, r.Method == http.MethodGet)
 }
 
 // Some public sites forget to send the intermediate certificate that browsers find on their own. Every
@@ -110,7 +113,7 @@ func authorities() *x509.CertPool {
 
 func New() *Client {
 	d := Dialer()
-	return &Client{HTTP: &http.Client{
+	return &Client{UserAgent: UserAgent, HTTP: &http.Client{
 		Timeout: 12 * time.Second,
 		Transport: &http.Transport{ // no Proxy: a proxy would bypass control
 			TLSClientConfig: &tls.Config{RootCAs: authorities(), MinVersion: tls.VersionTLS12},
@@ -138,7 +141,7 @@ func (c *Client) do(ctx context.Context, method, raw string, body []byte, header
 	if req.URL.Scheme != "https" && req.URL.Scheme != "http" {
 		return nil, fmt.Errorf("esquema no permitido: %q", req.URL.Scheme)
 	}
-	req.Header.Set("User-Agent", UserAgent)
+	req.Header.Set("User-Agent", cmp.Or(c.UserAgent, UserAgent))
 	req.Header.Set("Accept", "*/*")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")

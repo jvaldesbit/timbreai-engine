@@ -26,7 +26,16 @@ type Engine struct {
 }
 
 func New(browser, token string) *Engine {
-	return &Engine{learner: Learner{Fetch: Fetcher()}, browser: strings.TrimRight(browser, "/"), token: token, http: &http.Client{Timeout: LearnTimeout + 20*time.Second}}
+	return &Engine{learner: Learner{Fetch: Fetcher(), Settings: spec.Settings{}.Filled()}, browser: strings.TrimRight(browser, "/"), token: token, http: &http.Client{Timeout: LearnTimeout + 20*time.Second}}
+}
+
+// With is the same one with the settings of an engine: how it names itself and the country whose prices it reads. Give an
+// engine.Engine and its learner the same ones. They do not reach the browser service, which is another program: give them
+// to the Learner that works there.
+func (e *Engine) With(s spec.Settings) *Engine {
+	out := *e
+	out.learner = e.learner.With(s)
+	return &out
 }
 
 // Fetcher reads bigger answers than a scan does: some shops send their whole page of results in one.
@@ -145,7 +154,7 @@ func (l Learner) Search(ctx context.Context, host string, r spec.Recipe, word st
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	list, res, err := ask(ctx, l.Fetch, r, word)
+	list, res, err := l.ask(ctx, r, word)
 	switch {
 	case err == nil:
 		out := spec.ActionResult{Message: fmt.Sprintf("%d results", len(list)), Items: list}
@@ -154,7 +163,7 @@ func (l Learner) Search(ctx context.Context, host string, r spec.Recipe, word st
 		}
 		return out, nil
 	case errors.Is(err, errEmpty):
-		if list, _, err := ask(ctx, l.Fetch, r, r.Probe); err == nil && len(list) > 0 {
+		if list, _, err := l.ask(ctx, r, r.Probe); err == nil && len(list) > 0 {
 			return spec.ActionResult{Message: "The site found no results.", Items: []spec.ResultItem{}}, nil
 		}
 		return spec.ActionResult{}, spec.ErrSiteChanged

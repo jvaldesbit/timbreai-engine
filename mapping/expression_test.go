@@ -9,7 +9,7 @@ import (
 
 // What a site answers never changes where a request or a link goes.
 func TestAddressesStayInTheirPlace(t *testing.T) {
-	link, err := template("https://a.co/p/{x.id}/{x.n}", []string{"x"})
+	link, err := dialectOf(spec.Settings{}).template("https://a.co/p/{x.id}/{x.n}", []string{"x"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,13 +23,14 @@ func TestAddressesStayInTheirPlace(t *testing.T) {
 func TestExpressions(t *testing.T) {
 	x := map[string]any{"day": "2026-12-25T02:30:00.000Z", "ms": "/Date(1798050600000)/", "big": 1026.0, "zero": 0.0, "name": "Río Azul", "min": "150 min", "fake": "3000000",
 		"kinds": []any{map[string]any{"name": "Drama"}, map[string]any{"name": ""}, map[string]any{"name": "Terror"}}}
+	lang := dialectOf(spec.Settings{Zone: time.FixedZone("west", -5*3600)})
 	for s, want := range map[string]string{
 		"day(x.day)": "2026-12-24", "hour(x.day)": "9:30 PM", "utchour(x.day)": "2:30 AM", "cut(x.day, 4)": "2026", "msday(x.ms, -6)": "2026-12-23", "positive(x.big)": "1026",
 		"positive(x.zero)": "", "uuid(x.day)": "", "join(map(x.kinds, .name), ', ')": "Drama, Terror", "slug(x.name)": "rio-azul", "x.lost.deep": "", "upper(x.lost)": "", "join(x.lost, ', ')": "",
 		"before(x.min, 'min')": "150", "phone(x.fake)": "", "lower(upper(x.name))": "río azul", "day(x.name)": "",
 		"nearday('2026-12-23', 1, 4)": "2027-01-04", "nearday('2027-01-02', 12, 30)": "2026-12-30", "nextdays('2026-12-31', 2)[1].date": "2027-01-01",
 	} {
-		f, _, err := expression(s, []string{"x"})
+		f, _, err := lang.expression(s, []string{"x"})
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -20,18 +20,20 @@ import (
 // rules are what serves many sites at once: what the tools do and how each platform is read. They change as a whole.
 type rules struct {
 	spec.Rules
-	written spec.Rules // before Ready, to change one and compile it again
-	asWas   string     // written, as it was then
-	tools   *mapping.Tools
-	sites   sync.Map // platform and host → *mapping.Site, prepared the first time somebody asks
+	settings spec.Settings // of the Core they belong to
+	written  spec.Rules    // before Ready, to change one and compile it again
+	asWas    string        // written, as it was then
+	tools    *mapping.Tools
+	list     []spec.SiteTool // what every tool is, in the order people see them
+	sites    sync.Map        // platform and host → *mapping.Site, prepared the first time somebody asks
 }
 
-func compileRules(from spec.Rules) (*rules, error) {
-	t, err := mapping.CompileTools(from.Toolsets)
+func compileRules(from spec.Rules, s spec.Settings) (*rules, error) {
+	t, err := mapping.CompileToolsFor(s, from.Toolsets)
 	if err != nil {
 		return nil, err
 	}
-	r := &rules{Rules: from, tools: t}
+	r := &rules{Rules: from, settings: s, tools: t, list: spec.ToolsOf(from.Toolsets, s.Cities)}
 	for i, p := range from.Platforms {
 		if p.Name == "" || p.Title == "" || len(p.Matches) == 0 || slices.ContainsFunc(p.Matches, func(s string) bool { return len(s) < 8 }) {
 			return nil, fmt.Errorf("%s: name, title and matches are needed, and each match has at least 8 letters", p.Name)
@@ -51,12 +53,12 @@ func compileRules(from spec.Rules) (*rules, error) {
 }
 
 // readyRules compiles rules as they are written in their files.
-func readyRules(written spec.Rules) (*rules, error) {
+func readyRules(written spec.Rules, s spec.Settings) (*rules, error) {
 	x, err := written.Ready()
 	if err != nil {
 		return nil, err
 	}
-	r, err := compileRules(x)
+	r, err := compileRules(x, s)
 	if err != nil {
 		return nil, err
 	}
@@ -70,7 +72,7 @@ func (r *rules) at(p spec.Platform, host string) (*mapping.Site, error) {
 	if x, ok := r.sites.Load(key); ok {
 		return x.(*mapping.Site), nil
 	}
-	reads, err := p.ReadsAt(host)
+	reads, err := p.ReadsWith(host, r.settings)
 	if err != nil {
 		return nil, err
 	}
@@ -110,8 +112,8 @@ func (r *rules) offers(s *mapping.Site) []string {
 }
 
 // inOrder puts the tools as people see them, each one once.
-func inOrder(names []string) (out []string) {
-	for _, t := range spec.SiteTools() {
+func (r *rules) inOrder(names []string) (out []string) {
+	for _, t := range r.list {
 		if slices.Contains(names, t.Name) {
 			out = append(out, t.Name)
 		}
@@ -241,7 +243,7 @@ func (g *Core) change(f *spec.RuleFile) (*rules, error) {
 	if err != nil {
 		return nil, wrong(err)
 	}
-	next, err := readyRules(written)
+	next, err := readyRules(written, g.settings)
 	if err != nil {
 		return nil, wrong(err)
 	}

@@ -1039,14 +1039,14 @@
         {
           "each": "data.options",
           "title": "x.seat",
-          "detail": "join([money(x.unit_price), (x.fee ?? '') == '' ? '' : words.fee + ' ' + money(x.fee)], ' · ')",
-          "side": "money(x.total) + ' ' + words.all"
+          "detail": "join([money(x.unit_price, data.currency), (x.fee ?? '') == '' ? '' : words.fee + ' ' + money(x.fee, data.currency)], ' · ')",
+          "side": "money(x.total, data.currency) + ' ' + words.all"
         },
         {
           "each": "data.rates",
           "title": "x.name",
           "detail": "x.format",
-          "side": "money(x.price)"
+          "side": "money(x.price, data.currency)"
         },
         {
           "title": "words.page",

@@ -155,6 +155,7 @@ timbre check ./definitions/*.json          # are they well written?
 timbre try   ./definitions/my-site.json    # read the real site and say what answered
 timbre serve -dir ./definitions            # MCP at http://127.0.0.1:8080/mcp
 timbre serve -dir ./definitions -domain acme.com   # also the Poppy document
+timbre serve -country MX -language es -timezone America/Mexico_City   # who asks, and from where
 timbre detect www.some-shop.com            # what is it built with? can it be read as it is?
 ```
 
@@ -217,7 +218,7 @@ Please read [SECURITY.md](SECURITY.md) before running the engine on addresses th
 
 ## Be a good visitor
 
-The engine identifies itself with `fetch.UserAgent`: set it to the name of your program and a way to reach you. Read
+The engine identifies itself with the `UserAgent` of its [settings](docs/extending.md#settings): set it to the name of your program and a way to reach you. Read
 only what a site shows to everybody, respect its terms and its `robots.txt`, keep your request rate low, and stop when
 a site says no. The engine does not get around blocks or CAPTCHAs, and it will not be made to.
 

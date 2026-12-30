@@ -312,7 +312,7 @@
           "each": "data.trips",
           "title": "texts(x.departs, x.arrives == nil ? '' : '→ ' + x.arrives, x.arrives_day == nil ? '' : '(' + words.day + ' ' + x.arrives_day + ')')",
           "detail": "join(filter([texts(x.from_place, '→', x.to_place), x.class, x.free_seats == nil ? '' : string(x.free_seats) + ' ' + words.seats], # != ''), ' · ')",
-          "side": "money(x.total)"
+          "side": "money(x.total, data.currency)"
         },
         {
           "title": "data.buy_url == nil ? '' : words.page",

@@ -2,7 +2,7 @@
 //
 //	go run ./examples/shop your-shop.com "coffee"
 //
-// Only ask shops you run or that allow it, and name yourself in fetch.UserAgent.
+// Only ask shops you run or that allow it, and name yourself in the settings.
 package main
 
 import (
@@ -15,15 +15,16 @@ import (
 
 	engine "github.com/jvaldesbit/timbreai-engine"
 	"github.com/jvaldesbit/timbreai-engine/browser"
-	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
 func main() {
 	if len(os.Args) != 3 {
 		log.Fatal("usage: shop DOMAIN WORDS")
 	}
-	fetch.UserAgent = "my-agent/0.1 (+https://example.com/contact)"
-	e, err := engine.New(engine.WithLearner(browser.New("", ""))) // no browser service: only the quick ways
+	who := spec.Settings{Country: "MX", Language: "es", UserAgent: "my-agent/0.1 (+https://example.com/contact)"}
+	// No browser service: only the quick ways.
+	e, err := engine.New(engine.WithSettings(who), engine.WithLearner(browser.New("", "").With(who)))
 	if err != nil {
 		log.Fatal(err)
 	}

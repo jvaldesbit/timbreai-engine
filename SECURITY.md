@@ -27,4 +27,4 @@ The engine reads pages that strangers control, with definitions that may also co
 - Treat everything a tool returns as untrusted text.
 - If strangers choose which sites are read, add your own rate limits.
 - If you replace the HTTP client with `engine.WithSender`, keep the guarantees above.
-- Set `fetch.UserAgent` so a site can tell who is asking.
+- Set `UserAgent` in the settings of the engine so a site can tell who is asking.

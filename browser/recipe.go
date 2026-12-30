@@ -55,7 +55,7 @@ func with(s Step, word string) (fetch.Request, error) {
 }
 
 // ask puts the question to the site directly.
-func ask(ctx context.Context, c *fetch.Client, r spec.Recipe, word string) ([]spec.ResultItem, *fetch.Response, error) {
+func (l Learner) ask(ctx context.Context, r spec.Recipe, word string) ([]spec.ResultItem, *fetch.Response, error) {
 	jar, err := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
 	if err != nil {
 		return nil, nil, err
@@ -65,7 +65,7 @@ func ask(ctx context.Context, c *fetch.Client, r spec.Recipe, word string) ([]sp
 		if err != nil {
 			return nil, nil, err
 		}
-		if _, err := c.Send(ctx, q, jar); err != nil {
+		if _, err := l.Fetch.Send(ctx, q, jar); err != nil {
 			return nil, nil, err
 		}
 	}
@@ -73,14 +73,14 @@ func ask(ctx context.Context, c *fetch.Client, r spec.Recipe, word string) ([]sp
 	if err != nil {
 		return nil, nil, err
 	}
-	res, err := c.Send(ctx, q, jar)
+	res, err := l.Fetch.Send(ctx, q, jar)
 	if err != nil {
 		return nil, nil, err
 	}
 	if res.Status != 200 {
 		return nil, res, fmt.Errorf("%w: HTTP %d", errStatus, res.Status)
 	}
-	list := items(linksOf(r, res.URL), res.Body)
+	list := items(linksOf(r, res.URL), res.Body, l.country())
 	if len(list) == 0 {
 		return nil, res, errEmpty
 	}
@@ -101,9 +101,9 @@ func linksOf(r spec.Recipe, answered *url.URL) *url.URL {
 	return answered
 }
 
-func timed(ctx context.Context, c *fetch.Client, r spec.Recipe, word string) ([]spec.ResultItem, time.Duration, error) {
+func (l Learner) timed(ctx context.Context, r spec.Recipe, word string) ([]spec.ResultItem, time.Duration, error) {
 	start := time.Now()
-	list, _, err := ask(ctx, c, r, word)
+	list, _, err := l.ask(ctx, r, word)
 	return list, time.Since(start), err
 }
 

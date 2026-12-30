@@ -19,6 +19,7 @@ import (
 
 // Tools are the tools of every kind of site, ready to run.
 type Tools struct {
+	lang   *dialect
 	shapes map[string]spec.ReadShape
 	acts   map[string]spec.ActShape
 	list   []Tool
@@ -70,8 +71,15 @@ type own struct{ reads, does map[string][]reader }
 // Rows gives the rows of a kind some other way, from the program that uses the engine.
 type Rows func(ctx context.Context, w World, given Scope) ([]any, error)
 
+// CompileTools checks the toolsets and leaves their tools ready, with the default settings.
 func CompileTools(sets []spec.Toolset) (*Tools, error) {
-	t := &Tools{shapes: map[string]spec.ReadShape{}, acts: map[string]spec.ActShape{}}
+	return CompileToolsFor(spec.Settings{}, sets)
+}
+
+// CompileToolsFor is CompileTools for an engine with those settings: its days are the ones of their zone, and its amounts
+// are read and written as in their country.
+func CompileToolsFor(s spec.Settings, sets []spec.Toolset) (*Tools, error) {
+	t := &Tools{lang: dialectOf(s), shapes: map[string]spec.ReadShape{}, acts: map[string]spec.ActShape{}}
 	for _, s := range sets {
 		for kind, shape := range s.Reads {
 			if _, taken := t.shapes[kind]; taken || !name.MatchString(kind) {
@@ -137,7 +145,7 @@ func (t *Tools) compile(s spec.Toolset, p spec.ToolProgram) (out Tool, err error
 		}
 		out.rules[k] = x
 	}
-	if out.show, err = compileShow(p); err != nil {
+	if out.show, err = t.lang.compileShow(p); err != nil {
 		return out, err
 	}
 	if len(p.Ways) == 0 {
@@ -156,7 +164,7 @@ func (t *Tools) compile(s spec.Toolset, p spec.ToolProgram) (out Tool, err error
 		out.ways = append(out.ways, x)
 	}
 	if p.Tries != "" {
-		out.tries, _, err = expression(p.Tries, []string{"answers", "today"})
+		out.tries, _, err = t.lang.expression(p.Tries, []string{"answers", "today"})
 	}
 	return out, err
 }
@@ -169,7 +177,7 @@ func (t *Tools) way(s spec.Toolset, w spec.ToolWay, inputs map[string]bool, writ
 		}
 		return f(e, names)
 	}
-	plain := func(e string, names []string) (value, error) { v, _, err := expression(e, names); return v, err }
+	plain := func(e string, names []string) (value, error) { v, _, err := t.lang.expression(e, names); return v, err }
 	asks := false // the person has said yes by then
 	undoes := map[string]bool{}
 	for _, x := range s.Does {
@@ -215,7 +223,7 @@ func (t *Tools) way(s spec.Toolset, w spec.ToolWay, inputs map[string]bool, writ
 				if !inputs["confirm"] || x.When != "" {
 					return errors.New("confirm: it needs an input called confirm, and no when")
 				}
-				if d.confirm, err = sentenceOf(x.Confirm, names); err != nil {
+				if d.confirm, err = t.lang.sentenceOf(x.Confirm, names); err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
 				asks = true
@@ -233,7 +241,7 @@ func (t *Tools) way(s spec.Toolset, w spec.ToolWay, inputs map[string]bool, writ
 					return fmt.Errorf("do: covers: there is no %q", x.Covers)
 				}
 				if x.Ask != "" {
-					if d.say, err = sentenceOf(x.Say, names); err != nil || !inputs[x.Ask] {
+					if d.say, err = t.lang.sentenceOf(x.Say, names); err != nil || !inputs[x.Ask] {
 						return fmt.Errorf("do: ask: %q is not an input, or say is wrong: %w", x.Ask, err)
 					}
 				}
@@ -247,7 +255,7 @@ func (t *Tools) way(s spec.Toolset, w spec.ToolWay, inputs map[string]bool, writ
 				if !inputs[x.Ask] || x.When == "" {
 					return fmt.Errorf("ask: %q is not an input, or it does not say when", x.Ask)
 				}
-				if d.say, err = optional(x.Say, sentenceOf); err != nil {
+				if d.say, err = optional(x.Say, t.lang.sentenceOf); err != nil {
 					return fmt.Errorf("say: %w", err)
 				}
 				out.steps = append(out.steps, d)
@@ -288,7 +296,7 @@ func (t *Tools) way(s spec.Toolset, w spec.ToolWay, inputs map[string]bool, writ
 		if x.when, err = optional(m.When, plain); err != nil {
 			return out, fmt.Errorf("message: %w", err)
 		}
-		if x.say, err = sentenceOf(m.Say, names); err != nil {
+		if x.say, err = t.lang.sentenceOf(m.Say, names); err != nil {
 			return out, fmt.Errorf("message: %w", err)
 		}
 		out.message = append(out.message, x)
@@ -303,8 +311,8 @@ func (t *Tools) way(s spec.Toolset, w spec.ToolWay, inputs map[string]bool, writ
 }
 
 // sentenceOf is always a text, with expressions inside braces.
-func sentenceOf(s string, names []string) (value, error) {
-	return template(strings.TrimPrefix(s, "="), names)
+func (lang *dialect) sentenceOf(s string, names []string) (value, error) {
+	return lang.template(strings.TrimPrefix(s, "="), names)
 }
 
 // Site checks how a site is read and leaves it ready. facts are what the tools can say of it, such as its note.
@@ -324,7 +332,7 @@ func (t *Tools) readers(site string, reads map[string][]spec.Read, as who) (map[
 			return nil, fmt.Errorf("reads: there is no %q, or it does not have from 1 to 4 requests", kind)
 		}
 		for i, r := range reads[kind] {
-			x, err := compileRead(site, r, shape, as)
+			x, err := t.lang.compileRead(site, r, shape, as)
 			if err != nil {
 				return nil, fmt.Errorf("reads.%s[%d].%w", kind, i, err)
 			}
@@ -357,7 +365,7 @@ func (t *Tools) Own(s *Site, reads map[string][]spec.Read, does map[string]spec.
 		if len(r.Each) == 0 {
 			r.Each = []string{"[true] as done_once"} // what was done is one row
 		}
-		x, err := compileRead(s.name, r, shape.ReadShape, change)
+		x, err := t.lang.compileRead(s.name, r, shape.ReadShape, change)
 		if err != nil {
 			return nil, fmt.Errorf("does.%s.%w", kind, err)
 		}
@@ -601,7 +609,7 @@ func (t *Tools) follow(r *running, x Tool, y *way, in map[string]string, now tim
 	for k := range t.acts {
 		has[k] = s.has(k) || s.own != nil && s.own.does[k] != nil // a tool for everybody can tell that there is more inside
 	}
-	sc := Scope{"asked": taken, "site": s.facts, "has": has, "today": now.In(Zone).Format(time.DateOnly)}
+	sc := Scope{"asked": taken, "site": s.facts, "has": has, "today": t.lang.today(now)}
 	failed := func(where string, err error) error {
 		slog.WarnContext(ctx, "a tool could not follow a step", "tool", x.Name, "site", s.facts["site"], "step", where, "error", err.Error())
 		return spec.ErrActionFailed
@@ -696,9 +704,10 @@ func (t *Tools) follow(r *running, x Tool, y *way, in map[string]string, now tim
 
 // CheckTries tells if the inputs a site gives for its trials can be written.
 func CheckTries(own []map[string]string) error {
+	lang := dialectOf(spec.Settings{}) // what can be written is the same everywhere
 	for _, one := range own {
 		for k, s := range one {
-			if _, err := template(s, []string{"today"}); err != nil {
+			if _, err := lang.template(s, []string{"today"}); err != nil {
 				return fmt.Errorf("%s: %w", k, err)
 			}
 		}
@@ -708,11 +717,11 @@ func CheckTries(own []map[string]string) error {
 
 // Tries are inputs worth trying on a real site, given what the tools before this one answered.
 func (t *Tools) Tries(tool string, own []map[string]string, answers map[string]map[string]any, now time.Time) (out []map[string]string) {
-	today := Scope{"today": now.In(Zone).Format(time.DateOnly)}
+	today := Scope{"today": t.lang.today(now)}
 	for _, one := range own {
 		in := map[string]string{}
 		for k, s := range one {
-			if f, err := template(s, []string{"today"}); err == nil {
+			if f, err := t.lang.template(s, []string{"today"}); err == nil {
 				v, _ := f(today)
 				in[k] = Text(v)
 			}
@@ -730,7 +739,7 @@ func (t *Tools) Tries(tool string, own []map[string]string, answers map[string]m
 	for k, v := range answers {
 		all[k] = v
 	}
-	v, err := x.tries(Scope{"answers": all, "today": now.In(Zone).Format(time.DateOnly)})
+	v, err := x.tries(Scope{"answers": all, "today": t.lang.today(now)})
 	if err != nil {
 		return nil
 	}

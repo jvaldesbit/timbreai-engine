@@ -10,8 +10,6 @@ import (
 	cdpbrowser "github.com/chromedp/cdproto/browser"
 	"github.com/chromedp/cdproto/cdp"
 	"github.com/chromedp/chromedp"
-	"github.com/jvaldesbit/timbreai-engine/fetch"
-	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
 // Visit opens a browser of its own for one site and learns how it searches.
@@ -48,10 +46,11 @@ func (l Learner) open(ctx context.Context, path string, more []chromedp.ExecAllo
 	go func() { _ = way.Serve(ln) }()
 	defer way.Close()
 
+	who := l.Settings.Filled()
 	opts := append(chromedp.DefaultExecAllocatorOptions[:], chromedp.ProxyServer("http://"+ln.Addr().String()),
 		chromedp.Flag("proxy-bypass-list", "<-loopback>"), chromedp.Flag("disable-quic", true),
 		chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"),
-		chromedp.WindowSize(1280, 900), chromedp.Flag("lang", spec.Language+"-"+spec.Country))
+		chromedp.WindowSize(1280, 900), chromedp.Flag("lang", who.Locale()), chromedp.Flag("accept-lang", who.Locale()+","+who.Language))
 	if path != "" {
 		opts = append(opts, chromedp.ExecPath(path))
 	}
@@ -63,11 +62,11 @@ func (l Learner) open(ctx context.Context, path string, more []chromedp.ExecAllo
 		if err != nil {
 			return err
 		}
-		name, _ = names.LoadOrStore(path, agent+" "+fetch.UserAgent)
+		name, _ = names.LoadOrStore(path, agent)
 	}
 	// The name goes in at the start, for the whole browser: what is set on a page does not reach what a browser
 	// asks for on its own, like the icon of a site.
-	alloc, stop := chromedp.NewExecAllocator(ctx, append(opts, chromedp.UserAgent(name.(string)))...)
+	alloc, stop := chromedp.NewExecAllocator(ctx, append(opts, chromedp.UserAgent(name.(string)+" "+l.agent()))...)
 	defer stop()
 	root, shut := chromedp.NewContext(alloc)
 	defer shut()
@@ -78,7 +77,7 @@ func (l Learner) open(ctx context.Context, path string, more []chromedp.ExecAllo
 	return do(l)
 }
 
-// names keeps, for each browser by its path, how it names itself with our name added.
+// names keeps, for each browser by its path, how it names itself. Ours is added each time: it depends on the settings.
 var names sync.Map
 
 // ownName starts the browser only to learn how it names itself.

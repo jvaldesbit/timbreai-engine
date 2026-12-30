@@ -21,7 +21,7 @@ Un sitio solo ofrece las herramientas cuyas lecturas sabe responder: si define `
 
 | Campo | Qué es |
 |---|---|
-| `site`, `name`, `category` | Dominio sin `www`, nombre y una de las categorías de `spec.CatalogCategories`. Obligatorios |
+| `site`, `name`, `category` | Dominio sin `www`, nombre y una de las categorías del motor, que son las de `spec.CatalogCategories` salvo que sus [ajustes](extending.es.md#ajustes) digan otras. Obligatorios |
 | `address`, `also` | Host que abre, si no es el dominio solo; otros dominios que la gente escribe para este sitio |
 | `hidden` | `true` lo saca de las listas sin borrarlo |
 | `example` | Una búsqueda que sí da resultados. Obligatoria en una tienda; no va si el sitio tiene lecturas o trámites |
@@ -64,6 +64,8 @@ lo fija su archivo de herramientas.
 - Las funciones del motor están en [`mapping/functions.go`](../mapping/functions.go): textos (`texts`, `slug`,
   `before`, `after`, `mentions`, `singular`, `escape`), fechas y horas (`day`, `hour`, `msday`, `nearday`), filtros de
   seguridad (`key`, `uuid`, `positive`, `phone`), páginas (`cells`, `foundAll`) y números (`num`, `money`, `amount`).
+  `day`, `hour`, `money` y `amount` siguen la zona y el país del motor. `money(x.price, x.currency)` escribe el código de una
+  moneda que no es la de ese país.
   Agrega las tuyas con `mapping.Register`.
 
 ## Un archivo de herramientas
@@ -98,7 +100,7 @@ el mismo sistema. Una tienda no necesita lecturas propias: se reconoce por la di
 búsqueda (`matches`), y las lecturas escriben `https://HOST/…` donde va el sitio.
 
 Las tiendas Shopify se leen por su entrada oficial para agentes (UCP, `/api/ucp/mcp`), que pregunta quién llama:
-publica tu propio perfil UCP y pon su dirección en `spec.AgentProfile`.
+publica tu propio perfil UCP y pon su dirección en `AgentProfile`, en los [ajustes](extending.es.md#ajustes).
 
 Las tiendas Tiendanube y Nuvemshop cierran su buscador en `robots.txt`, así que se leen de su `sitemap.xml`. Su receta
 lleva las palabras en el fragmento de la dirección (`/sitemap.xml#{query}`), que nunca se envía, y el archivo de la

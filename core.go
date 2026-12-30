@@ -3,6 +3,8 @@ package engine
 import (
 	"context"
 	"fmt"
+	"maps"
+	"net/http"
 	"net/url"
 	"slices"
 	"sync"
@@ -46,6 +48,8 @@ type Core struct {
 	pages map[string]page
 	base  *rules // the ones it was made with
 
+	settings spec.Settings
+
 	state atomic.Pointer[state]
 }
 
@@ -57,13 +61,24 @@ type state struct {
 
 // NewCore makes one with the shops of s and these rules, and no sites. When other rules do not pass, it goes back to these.
 //
-// The list of tools, spec.SiteTools, belongs to the whole process: the last Core or Engine that was made or changed sets it.
+// The settings of the Core are the ones of s. It fills what is empty in them now and works with that copy: a Core shares
+// nothing with another one, and changing Settings afterwards has no effect on how its sites are read.
 func NewCore(s shop.Shop, from spec.Rules) (*Core, error) {
-	base, err := readyRules(from)
+	s.Settings = s.Settings.Filled()
+	if err := s.Settings.Check(); err != nil {
+		return nil, fmt.Errorf("settings: %w", err)
+	}
+	if x, ok := s.Fetch.(named); ok { // the shops of another Core, which has its own name
+		s.Fetch = x.Sender
+	}
+	if s.Settings.UserAgent != "" && s.Fetch != nil {
+		s.Fetch = named{s.Fetch, s.Settings.UserAgent}
+	}
+	base, err := readyRules(from, s.Settings)
 	if err != nil {
 		return nil, fmt.Errorf("rules: %w", err)
 	}
-	g := &Core{Shop: s, pages: map[string]page{}, Now: time.Now, base: base}
+	g := &Core{Shop: s, pages: map[string]page{}, Now: time.Now, base: base, settings: s.Settings}
 	g.Product = g.product
 	return g, g.Load(from, nil)
 }
@@ -91,7 +106,7 @@ func (g *Core) Offers(r spec.Recipe) []string {
 		return slices.Clone(x.names)
 	}
 	now := g.state.Load().rules
-	return inOrder(append(now.offers(now.platform(r)), g.Shop.Offers(r)...))
+	return now.inOrder(append(now.offers(now.platform(r)), g.Shop.Offers(r)...))
 }
 
 func (g *Core) Use(ctx context.Context, r spec.Recipe, name string, in map[string]string) (spec.ToolResult, error) {
@@ -107,6 +122,25 @@ func (g *Core) Use(ctx context.Context, r spec.Recipe, name string, in map[strin
 		return spec.ToolResult{}, spec.ErrNotFound
 	}
 	return x.tools[name](ctx, g, in)
+}
+
+// Toolsets are the ones in use, with the steps of every tool written out.
+func (g *Core) Toolsets() []spec.Toolset { return slices.Clone(g.state.Load().rules.Toolsets) }
+
+// SiteTools are all the tools a site can have in this Core, in the order people see them.
+func (g *Core) SiteTools() []spec.SiteTool { return slices.Clone(g.state.Load().rules.list) }
+
+// named says who asks in every request, whichever client sends them: two engines can share one.
+type named struct {
+	shop.Sender
+	agent string
+}
+
+func (n named) Send(ctx context.Context, r fetch.Request, jar http.CookieJar) (*fetch.Response, error) {
+	headers := map[string]string{}
+	maps.Copy(headers, r.Headers)
+	headers["User-Agent"], r.Headers = n.agent, headers
+	return n.Sender.Send(ctx, r, jar)
 }
 
 // askFor keeps each answer a while, so many people asking do not become many visits.

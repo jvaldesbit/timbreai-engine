@@ -178,8 +178,14 @@ type rulesInUse struct {
 
 var inUse atomic.Pointer[rulesInUse]
 
-// UseToolsets changes what every tool is, for the whole program. They must be ready and compiled before.
-func UseToolsets(sets []Toolset) { inUse.Store(&rulesInUse{sets, siteTools(sets)}) }
+// UseToolsets changes what Toolsets and SiteTools give, for a program that has one list of tools for all of it. They must be
+// ready and compiled before. No engine reads this list or changes it: each one has its own, which Core.Toolsets and
+// Core.SiteTools give.
+func UseToolsets(sets []Toolset) { inUse.Store(newRulesInUse(sets)) }
+
+func newRulesInUse(sets []Toolset) *rulesInUse {
+	return &rulesInUse{sets, ToolsOf(sets, Settings{}.Filled().Cities)}
+}
 
 func rulesNow() *rulesInUse {
 	if x := inUse.Load(); x != nil {
@@ -189,14 +195,14 @@ func rulesNow() *rulesInUse {
 	if err != nil {
 		panic(err) // embedded: a test reads them
 	}
-	inUse.CompareAndSwap(nil, &rulesInUse{r.Toolsets, siteTools(r.Toolsets)})
+	inUse.CompareAndSwap(nil, newRulesInUse(r.Toolsets))
 	return inUse.Load()
 }
 
-// Toolsets are the ones in use.
+// Toolsets are the ones of the last UseToolsets, or the ones that come with the engine.
 func Toolsets() []Toolset { return rulesNow().sets }
 
-// SiteTools are all the tools a site can have, in the order people see them.
+// SiteTools are all the tools a site can have with Toolsets, in the order people see them.
 func SiteTools() []SiteTool { return rulesNow().tools }
 
 // ToolTrial is a tool that answered, and how many rows its longest list had.

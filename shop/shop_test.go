@@ -58,7 +58,7 @@ var (
 
 // open sells a table, a chair that is sold out, and nothing else.
 func open(s shops) shop.Shop {
-	return shop.Shop{Fetch: s, Product: func(_ context.Context, _ spec.Recipe, at string) (spec.Product, error) {
+	return shop.Shop{Fetch: s, Settings: spec.Settings{Country: "CO"}, Product: func(_ context.Context, _ spec.Recipe, at string) (spec.Product, error) {
 		name := at[strings.LastIndex(at, "/")+1:]
 		if name != "table" && name != "chair" {
 			return spec.Product{}, spec.ErrNotFound
@@ -83,6 +83,11 @@ func TestPlatforms(t *testing.T) {
 		if got := strings.Join(open(shops{}).Offers(x.r), " "); got != x.tools {
 			t.Errorf("%s offers %s", want, got)
 		}
+	}
+	nowhere := open(shops{})
+	nowhere.Settings.Cities = []spec.City{}
+	if got := nowhere.Offers(onVTEX); len(got) != 1 || got[0] != spec.ToolCart {
+		t.Error("without cities it asks for one:", got)
 	}
 	away := onShopify
 	away.Site = "https://another.example"

@@ -47,7 +47,7 @@ func (u used) Visit(n *ast.Node) {
 const longest = 2000 // letters of one expression
 
 // expression compiles s once. It can only name what is in names and call the closed list of functions.
-func expression(s string, names []string) (value, map[string]bool, error) {
+func (lang *dialect) expression(s string, names []string) (value, map[string]bool, error) {
 	if s = strings.TrimSpace(s); s == "" || len(s) > longest {
 		return nil, nil, fmt.Errorf("an expression has from 1 to %d letters", longest)
 	}
@@ -56,7 +56,7 @@ func expression(s string, names []string) (value, map[string]bool, error) {
 		env[n] = types.Any
 	}
 	u := used{env, map[string]bool{}}
-	options := append([]expr.Option{expr.Env(env), expr.Patch(u), expr.Patch(lenient{}), expr.DisableBuiltin("now"), expr.DisableBuiltin("upper"), expr.DisableBuiltin("lower"), expr.DisableBuiltin("join")}, functions...)
+	options := append([]expr.Option{expr.Env(env), expr.Patch(u), expr.Patch(lenient{}), expr.DisableBuiltin("now"), expr.DisableBuiltin("upper"), expr.DisableBuiltin("lower"), expr.DisableBuiltin("join")}, lang.functions...)
 	p, err := expr.Compile(s, options...)
 	if err != nil {
 		first, _, _ := strings.Cut(err.Error(), "\n")
@@ -99,12 +99,12 @@ func fits(s string) bool {
 }
 
 // template fills the holes of a text. An address needs all of them; elsewhere the empty ones leave no gap.
-func template(s string, names []string) (value, error) {
+func (lang *dialect) template(s string, names []string) (value, error) {
 	var fixed []string
 	var holes []value
 	last := 0
 	for _, m := range hole.FindAllStringSubmatchIndex(s, -1) {
-		v, _, err := expression(s[m[2]:m[3]], names)
+		v, _, err := lang.expression(s[m[2]:m[3]], names)
 		if err != nil {
 			return nil, err
 		}
@@ -137,11 +137,11 @@ func template(s string, names []string) (value, error) {
 }
 
 // field is an expression or, after "=", a text with expressions inside braces.
-func field(s string, names []string) (value, error) {
+func (lang *dialect) field(s string, names []string) (value, error) {
 	if t, ok := strings.CutPrefix(s, "="); ok {
-		return template(t, names)
+		return lang.template(t, names)
 	}
-	v, _, err := expression(s, names)
+	v, _, err := lang.expression(s, names)
 	return v, err
 }
 
