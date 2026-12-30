@@ -181,7 +181,7 @@ read. A shop needs no reads of its own: it is recognised by the address that ans
 reads write `https://HOST/…` where the site goes.
 
 Shopify shops are read through their official entrance for agents (UCP, `/api/ucp/mcp`), which asks who is calling:
-publish your own UCP profile and put its address in the `AgentProfile` of the [settings](extending.md#settings).
+publish your own UCP profile and put its address in the `AgentProfile` of the [settings](extending.md#settings). The package `ucp` [serves one](ucp.md#which-shops).
 
 When the address of the search is too common to tell, as `/search/` is, `matches` stays empty and the recipe names the
 platform (`"platform": "tiendanube"`). The learner writes it when the page of the shop says what it is built with.

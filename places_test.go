@@ -21,8 +21,8 @@ import (
 )
 
 // Where a country, a city or a currency can be named: the data of each country and of each language, and what shows how a
-// definition is written.
-var ofSomewhere = []string{"spec/places/", "spec/words/", "internal/money/marks.json", "mapping/clock.json", "examples/"}
+// definition is written. The schemas of UCP are of others, and only its tests read them.
+var ofSomewhere = []string{"ucp/testdata/", "spec/places/", "spec/words/", "internal/money/marks.json", "mapping/clock.json", "examples/"}
 
 // What the rest can still name, and why. An exception that nothing needs fails too, so this list only gets shorter.
 var allowed = map[string][]string{

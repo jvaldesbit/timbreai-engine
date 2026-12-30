@@ -31,6 +31,7 @@ The engine has three kinds of data and one interpreter.
 | `scan` | Tells which data a page publishes and writes a draft of its definition, for a person to review |
 | `openapi` | The same actions over plain HTTP, with an OpenAPI document |
 | `poppy` | The discovery document personal agents look for at `/.well-known/poppy.json` |
+| `ucp` | The shops as one catalog for shopping agents, over the [Universal Commerce Protocol](ucp.md): search and look up. A program adds its own cart or checkout |
 | `mcp` | `http.Handler` that serves an engine over the Model Context Protocol |
 | `cmd/timbre` | A small program: `check`, `try`, `serve`, `detect`, `scan` |
 

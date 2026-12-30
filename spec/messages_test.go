@@ -71,7 +71,7 @@ func TestTheCodeAndTheFilesHaveTheSameKeys(t *testing.T) {
 	asked := regexp.MustCompile(`"([a-z_]+(?:\.[a-z_]+)*\.?)"`)
 	said := regexp.MustCompile(`(?:Key: |say\(ctx, |wrong\(\w+, |mistaken\("\w+", )"([a-z_]+\.[a-z_.]*[a-z_])"[,})]`)
 	seen := map[string]bool{}
-	for _, dir := range []string{".", "..", "../mapping", "../shop", "../browser", "../scan", "../mcp", "../openapi", "../poppy"} {
+	for _, dir := range []string{".", "..", "../mapping", "../shop", "../browser", "../scan", "../mcp", "../openapi", "../poppy", "../ucp"} {
 		files, err := os.ReadDir(dir)
 		if err != nil {
 			t.Fatal(err)

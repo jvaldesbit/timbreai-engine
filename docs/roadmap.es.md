@@ -99,7 +99,8 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 - [x] MCP (0.1)
 - [x] Documento de descubrimiento Poppy (0.2)
 - [x] OpenAPI, HTTP simple (0.3)
-- [ ] Servidor UCP para agentes de compras: buscar y consultar el catálogo
+- [x] [Servidor UCP](ucp.es.md) para agentes de compras: buscar y consultar el catálogo, por REST y MCP
+- [ ] En UCP, las opciones de un producto una por una, recorrer una categoría sin palabras y versiones anteriores del protocolo
 - [ ] `llms.txt` y tarjetas de agente, donde ayuden a que un agente encuentre el motor
 
 ## Límites conocidos hoy

@@ -131,6 +131,9 @@ func (e *Engine) Try(ctx context.Context, d spec.Definition) (spec.DefinitionTri
 	return e.core.Try(ctx, Plain{d})
 }
 
+// Learns tells if the engine can use a shop that has no definition: if it has a learner.
+func (e *Engine) Learns() bool { return e.learner != nil }
+
 // Sites lists the sites that have a definition.
 func (e *Engine) Sites() []spec.CatalogSite { return e.core.Sites() }
 

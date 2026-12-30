@@ -16,7 +16,7 @@
   <a href="https://pkg.go.dev/github.com/jvaldesbit/timbreai-engine"><img src="https://img.shields.io/badge/go-referencia-14224a?logo=go&logoColor=cfe3ff" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Apache--2.0-14224a" alt="License"></a>
   <img src="https://img.shields.io/badge/estado-alfa-dd3b28" alt="Estado: alfa">
-  <img src="https://img.shields.io/badge/protocols-Poppy%20%C2%B7%20MCP%20%C2%B7%20OpenAPI-cfe3ff?labelColor=14224a" alt="Poppy, MCP y OpenAPI">
+  <img src="https://img.shields.io/badge/protocols-Poppy%20%C2%B7%20MCP%20%C2%B7%20OpenAPI%20%C2%B7%20UCP-cfe3ff?labelColor=14224a" alt="Poppy, MCP, OpenAPI y UCP">
 </p>
 
 <p align="center">
@@ -118,17 +118,19 @@ func main() {
 
 Como el sitio puede responder `tracking`, recibe `track_shipment`. Nadie escribió esa herramienta para este sitio.
 
-## Servirlo a los agentes (Poppy, MCP y OpenAPI)
+## Servirlo a los agentes (Poppy, MCP, OpenAPI y UCP)
 
 **Poppy** es como un agente personal te encuentra: busca `/.well-known/poppy.json` en tu dominio y ahí lee dónde
 están tus herramientas. **MCP** es como después las usa. **OpenAPI** da las mismas acciones por HTTP
-simple, para agentes que no hablan MCP. El motor sirve los tres.
+simple, para agentes que no hablan MCP. **UCP** es como los agentes de compras preguntan qué venden las tiendas: buscar productos y
+consultarlos. El motor sirve los cuatro.
 
 ```go
 import (
 	"github.com/jvaldesbit/timbreai-engine/mcp"
 	"github.com/jvaldesbit/timbreai-engine/openapi"
 	"github.com/jvaldesbit/timbreai-engine/poppy"
+	"github.com/jvaldesbit/timbreai-engine/ucp"
 )
 
 http.Handle("/mcp", mcp.Handler(e, mcp.Options{Version: "1.0.0"}))
@@ -141,10 +143,14 @@ doc, _ := poppy.New(poppy.Options{
 http.Handle(poppy.Path, poppy.Handler(doc))
 
 http.Handle("/v1/", http.StripPrefix("/v1", openapi.Handler(e, openapi.Options{Server: "https://acme.com/v1"})))
+
+shops, _ := ucp.New(e, ucp.Options{Endpoint: "https://acme.com/ucp"})
+shops.Mount(http.DefaultServeMux) // también /.well-known/ucp
 ```
 
 Un agente al que le preguntan por `acme.com` lee el documento Poppy, se conecta a `/mcp` y recibe tres herramientas:
-`list_sites`, `explore_site` y `use_site_action`. Nunca tiene que abrir una página en un navegador.
+`list_sites`, `explore_site` y `use_site_action`. Nunca tiene que abrir una página en un navegador. UCP solo busca y consulta: no vende nada, y tu programa puede
+[agregar su propia compra](docs/ucp.es.md#agrega-tu-carrito-o-tu-compra).
 
 O sin escribir Go:
 
@@ -153,8 +159,9 @@ go install github.com/jvaldesbit/timbreai-engine/cmd/timbre@latest
 
 timbre check ./definitions/*.json          # ¿están bien escritas?
 timbre try   ./definitions/mi-sitio.json   # lee el sitio real y dice qué respondió
-timbre serve -dir ./definitions            # MCP en http://127.0.0.1:8080/mcp
+timbre serve -dir ./definitions            # MCP en http://127.0.0.1:8080/mcp, y UCP
 timbre serve -dir ./definitions -domain acme.com   # también el documento Poppy
+timbre serve -shops tu-tienda.com          # tiendas sin definición, por UCP
 timbre serve -country MX -language es -timezone America/Mexico_City   # quién pregunta y desde dónde
 timbre serve -cities nz.json -rules ./mias   # con tus ciudades, herramientas y plataformas
 timbre detect www.alguna-tienda.com        # ¿con qué está hecha? ¿se puede leer tal cual?
@@ -242,6 +249,7 @@ detiene y lo dice. No evade bloqueos ni CAPTCHAs, y no se va a modificar para ha
 - [Extender el motor](docs/extending.es.md)
 - [Palabras de cada idioma](docs/words.es.md)
 - [Lo que dice el motor, y cómo agregar un idioma](docs/messages.es.md)
+- [Tiendas para agentes de compras (UCP)](docs/ucp.es.md)
 - [Arquitectura](docs/architecture.es.md)
 - [Hoja de ruta](docs/roadmap.es.md)
 - [Contribuir](CONTRIBUTING.es.md)

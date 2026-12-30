@@ -69,7 +69,7 @@ func (d Definition) Listing() CatalogSite {
 	if address == "" {
 		address = d.Site
 	}
-	return CatalogSite{Domain: d.Site, Address: address, Name: d.Name, Category: d.Category, Serves: append([]string{}, d.Serves...), Example: d.Example, Sells: d.Sells,
+	return CatalogSite{Domain: d.Site, Address: address, Name: d.Name, Category: d.Category, Serves: append([]string{}, d.Serves...), Example: d.Example, Sells: d.Sells, Country: d.Country, Currency: d.Currency,
 		General: d.General, Login: d.Login, Color: d.Color, Logo: d.Logo, AccountPage: d.AccountPage}
 }
 

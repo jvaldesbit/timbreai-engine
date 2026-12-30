@@ -1,4 +1,4 @@
-// Command timbre serves the definitions of a folder to AI agents over MCP, and checks them.
+// Command timbre serves the definitions of a folder to AI agents over MCP, OpenAPI and UCP, and checks them.
 //
 //	timbre serve -dir ./definitions -addr :8080
 //	timbre check ./definitions/*.json
@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"log"
 	"maps"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -27,12 +28,14 @@ import (
 	_ "time/tzdata" // the time zones, for systems that do not have them
 
 	engine "github.com/jvaldesbit/timbreai-engine"
+	"github.com/jvaldesbit/timbreai-engine/browser"
 	"github.com/jvaldesbit/timbreai-engine/detect"
 	"github.com/jvaldesbit/timbreai-engine/mcp"
 	"github.com/jvaldesbit/timbreai-engine/openapi"
 	"github.com/jvaldesbit/timbreai-engine/poppy"
 	"github.com/jvaldesbit/timbreai-engine/scan"
 	"github.com/jvaldesbit/timbreai-engine/spec"
+	"github.com/jvaldesbit/timbreai-engine/ucp"
 )
 
 var version = "dev"
@@ -46,9 +49,15 @@ func main() {
 		f := flag.NewFlagSet("serve", flag.ExitOnError)
 		dir := f.String("dir", "definitions", "folder with one JSON definition for each site")
 		addr := f.String("addr", "127.0.0.1:8080", "where to listen")
-		domain := f.String("domain", "", "public domain that reaches this server over https: also serves its Poppy document")
+		domain := f.String("domain", "", "public domain that reaches this server over https: also serves its Poppy document, and puts it in the UCP profile")
 		name := f.String("name", "timbreai-engine", "name of who publishes, in the Poppy document")
-		e := start(f)
+		shops := f.String("shops", "", "domains of shops without a definition to serve over UCP too, with commas between them: the engine learns how each one searches")
+		e := start(f, func() (out []engine.Option) {
+			if *shops != "" {
+				out = append(out, engine.WithLearner(browser.New("", "")))
+			}
+			return out
+		})
 		files, _ := filepath.Glob(filepath.Join(*dir, "*.json"))
 		for _, d := range read(files) {
 			if err := e.Add(d); err != nil {
@@ -72,6 +81,12 @@ func main() {
 			mux.Handle(poppy.Path, poppy.Handler(doc))
 			log.Printf("Poppy document at https://%s%s", *domain, poppy.Path)
 		}
+		agents, err := ucp.New(e, ucp.Options{Endpoint: public(*domain, *addr) + "/ucp", Name: *name, Version: version, Shops: list(*shops)})
+		if err != nil {
+			log.Fatal(err)
+		}
+		agents.Mount(mux)
+		log.Printf("UCP profile at %s%s", public(*domain, *addr), ucp.Path)
 		srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 		log.Fatal(srv.ListenAndServe())
 	case "detect":
@@ -149,13 +164,27 @@ func main() {
 	}
 }
 
-// start reads the flags of a command and makes its engine with the ones that say who asks and from where.
-func start(f *flag.FlagSet) *engine.Engine {
+// public is the address that others use for this server: its domain, or this machine when it has none.
+func public(domain, addr string) string {
+	if domain != "" {
+		return "https://" + domain
+	}
+	_, port, _ := net.SplitHostPort(addr)
+	return "http://127.0.0.1:" + cmp.Or(port, "80")
+}
+
+// start reads the flags of a command and makes its engine with the ones that say who asks and from where. The options of more
+// are asked for once the flags are read.
+func start(f *flag.FlagSet, more ...func() []engine.Option) *engine.Engine {
 	who, rules, err := configure(f, os.Args[2:])
 	if err != nil {
 		log.Fatal(err)
 	}
-	e, err := engine.New(engine.WithSettings(who), engine.WithRules(rules))
+	with := []engine.Option{engine.WithSettings(who), engine.WithRules(rules)}
+	for _, x := range more {
+		with = append(with, x()...)
+	}
+	e, err := engine.New(with...)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -290,7 +319,7 @@ func reason(err error) string {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | detect [-agent NAME] SITE... | scan [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
+	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] [-shops shop.example,...] | detect [-agent NAME] SITE... | scan [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
 	fmt.Fprintln(os.Stderr, "all but version take -country, -language, -timezone, -agent, -ucp-profile, -categories, -cities, -default-city, -units, -search-hosts and -rules")
 	os.Exit(2)
 }

@@ -31,6 +31,7 @@ El motor tiene tres clases de datos y un intérprete.
 | `scan` | Dice qué datos publica una página y escribe un borrador de su definición, para que una persona lo revise |
 | `openapi` | Las mismas acciones por HTTP simple, con su documento OpenAPI |
 | `poppy` | El documento de descubrimiento que los agentes personales buscan en `/.well-known/poppy.json` |
+| `ucp` | Las tiendas como un solo catálogo para agentes de compras, por el [Universal Commerce Protocol](ucp.es.md): buscar y consultar. Un programa agrega su carrito o su compra |
 | `mcp` | `http.Handler` que sirve un motor por el Model Context Protocol |
 | `cmd/timbre` | Un programa pequeño: `check`, `try`, `serve`, `detect`, `scan` |
 

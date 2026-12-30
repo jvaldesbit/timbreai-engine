@@ -183,7 +183,7 @@ el mismo sistema. Una tienda no necesita lecturas propias: se reconoce por la di
 búsqueda (`matches`), y las lecturas escriben `https://HOST/…` donde va el sitio.
 
 Las tiendas Shopify se leen por su entrada oficial para agentes (UCP, `/api/ucp/mcp`), que pregunta quién llama:
-publica tu propio perfil UCP y pon su dirección en `AgentProfile`, en los [ajustes](extending.es.md#ajustes).
+publica tu propio perfil UCP y pon su dirección en `AgentProfile`, en los [ajustes](extending.es.md#ajustes). El paquete `ucp` [sirve uno](ucp.es.md#qué-tiendas).
 
 Cuando la dirección de la búsqueda es demasiado común para reconocerla, como `/search/`, `matches` queda vacío y la receta
 nombra la plataforma (`"platform": "tiendanube"`). La escribe quien aprende la tienda, cuando su página dice con qué está
