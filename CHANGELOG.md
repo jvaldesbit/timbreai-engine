@@ -55,6 +55,8 @@ How to move from 0.7:
   Go, `Definition.Bogota` and `CatalogSite.Bogota` are gone: use `Serves`. The JSON of a `CatalogSite` has `serves`, a list, and no
   `bogota`. Programs that share stored definitions have to move all to this version before any of them writes `serves`: 0.7
   refuses it.
+  Only `spec.ParseDefinition` and `spec.Decode` read the old field: `json.Unmarshal` leaves it out without a word, so change the
+  rows of a database that you read that way.
 - **`rubbings`** of `find_offices` and `prepare_appointment` is `services`, a list. In a definition, rename the field `rubbings` of
   `places`; one text is taken as a list of one.
 - **`family_funds`** is a category of Colombia only. With another country, add it to `Settings.Categories`. `Country: "CO"` has it as before.
