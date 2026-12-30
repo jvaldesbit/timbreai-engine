@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-30
+
 Each engine has its own settings, so two of them can serve different countries in one program (#3, #4, #12):
 
 - `engine.WithSettings` takes a `spec.Settings`: country, language, time zone, user agent, UCP profile, categories and
