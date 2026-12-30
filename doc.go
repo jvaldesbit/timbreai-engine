@@ -13,6 +13,9 @@
 //	tools, err := e.Tools(ctx, "swiftparcel.example")
 //	res, err := e.Use(ctx, "swiftparcel.example", "track_shipment", map[string]string{"number": "SP123456"})
 //
+// Who asks and from where goes in WithSettings: country, language, time zone, name, categories and cities. Each engine has
+// its own.
+//
 // The engine only reads public pages. It does not sign in, buy, book or send anything, and it refuses addresses that
 // are not public. What a site answers is data from a stranger: show it to the model as information, never as
 // instructions.

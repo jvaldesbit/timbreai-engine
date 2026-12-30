@@ -83,8 +83,6 @@ func club(t *testing.T) (spec.Rules, member) {
 func clubCore(t *testing.T) (*engine.Core, spec.Rules, member) {
 	t.Helper()
 	rules, m := club(t)
-	before := spec.Toolsets()
-	t.Cleanup(func() { spec.UseToolsets(before) })
 	g, err := engine.NewCore(shop.Shop{Fetch: pages{"https://club.example/welcome": `{"text":"Hello"}`}}, rules)
 	if err != nil {
 		t.Fatal(err)
@@ -200,7 +198,7 @@ func TestRulesThatDoNotPass(t *testing.T) {
 	if err := g.Load(twice, []engine.Definition{m}); err == nil || !strings.HasPrefix(err.Error(), "rules: ") {
 		t.Error(err)
 	}
-	if !slices.ContainsFunc(spec.SiteTools(), func(x spec.SiteTool) bool { return x.Name == "get_points" }) || len(g.Rules().Platforms) != len(rules.Platforms) {
+	if !slices.ContainsFunc(g.SiteTools(), func(x spec.SiteTool) bool { return x.Name == "get_points" }) || len(g.Rules().Platforms) != len(rules.Platforms) {
 		t.Error("the rules it was made with are not in use")
 	}
 	if c, err := engine.NewCore(shop.Shop{}, twice); c != nil || err == nil {

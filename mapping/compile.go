@@ -8,22 +8,37 @@ import "github.com/jvaldesbit/timbreai-engine/spec"
 // Value works out an expression from what the scope has.
 type Value func(Scope) (any, error)
 
-// Compile checks an expression once. It can only name what is in names and call the functions of the engine.
+// Compile checks an expression once. It can only name what is in names and call the functions of the engine, with the
+// default settings: Tools.Compile takes the ones of its engine.
 func Compile(expr string, names ...string) (Value, error) {
-	v, _, err := expression(expr, names)
+	return compileValue(dialectOf(spec.Settings{}), expr, names)
+}
+
+// Compile is the function Compile with the time zone and the numbers of the engine of these tools.
+func (t *Tools) Compile(expr string, names ...string) (Value, error) {
+	return compileValue(t.lang, expr, names)
+}
+
+func compileValue(lang *dialect, expr string, names []string) (Value, error) {
+	v, _, err := lang.expression(expr, names)
 	return Value(v), err
 }
 
 // CompileBody checks the body of a request and gives what fills it. A value that is a whole hole, such as "{user}",
 // keeps its type; the others stay as they are.
 func CompileBody(body map[string]any, names ...string) (func(Scope) ([]byte, error), error) {
-	return bodyOf(body, names)
+	return dialectOf(spec.Settings{}).bodyOf(body, names)
+}
+
+// CompileBody is the function CompileBody with the time zone and the numbers of the engine of these tools.
+func (t *Tools) CompileBody(body map[string]any, names ...string) (func(Scope) ([]byte, error), error) {
+	return t.lang.bodyOf(body, names)
 }
 
 // CheckOwnRequest tells if a request for one person is well written: it stays on the site, holds no keys, names only
 // what is in names, and has no method, watch, format or keep.
 func CheckOwnRequest(site string, r spec.DefinitionRequest, names ...string) error {
-	_, err := compileRequest(site, r, names, person)
+	_, err := dialectOf(spec.Settings{}).compileRequest(site, r, names, person)
 	return err
 }
 

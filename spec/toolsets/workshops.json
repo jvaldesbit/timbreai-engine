@@ -397,7 +397,7 @@
           "each": "data.services",
           "title": "x.name",
           "detail": "x.parts",
-          "side": "money(x.price)"
+          "side": "money(x.price, data.currency)"
         },
         {
           "title": "words.page",

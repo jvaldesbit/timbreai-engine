@@ -3,6 +3,9 @@
 //	timbre serve -dir ./definitions -addr :8080
 //	timbre check ./definitions/*.json
 //	timbre try   ./definitions/example.com.json
+//
+// The three take flags that say who asks and from where, before the files: -country, -language, -timezone, -agent,
+// -ucp-profile and -categories.
 package main
 
 import (
@@ -14,7 +17,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
+	_ "time/tzdata" // the time zones, for systems that do not have them
 
 	engine "github.com/jvaldesbit/timbreai-engine"
 	"github.com/jvaldesbit/timbreai-engine/detect"
@@ -31,10 +36,6 @@ func main() {
 	if len(os.Args) < 2 {
 		usage()
 	}
-	e, err := engine.New()
-	if err != nil {
-		log.Fatal(err)
-	}
 	switch os.Args[1] {
 	case "serve":
 		f := flag.NewFlagSet("serve", flag.ExitOnError)
@@ -42,7 +43,7 @@ func main() {
 		addr := f.String("addr", "127.0.0.1:8080", "where to listen")
 		domain := f.String("domain", "", "public domain that reaches this server over https: also serves its Poppy document")
 		name := f.String("name", "timbreai-engine", "name of who publishes, in the Poppy document")
-		_ = f.Parse(os.Args[2:])
+		e := start(f)
 		files, _ := filepath.Glob(filepath.Join(*dir, "*.json"))
 		for _, d := range read(files) {
 			if err := e.Add(d); err != nil {
@@ -89,8 +90,10 @@ func main() {
 			}
 		}
 	case "check":
+		f := flag.NewFlagSet("check", flag.ExitOnError)
+		e := start(f)
 		bad := false
-		for _, d := range read(os.Args[2:]) {
+		for _, d := range read(f.Args()) {
 			if err := e.Check(d); err != nil {
 				fmt.Printf("%s: %v\n", d.Site, err)
 				bad = true
@@ -102,9 +105,11 @@ func main() {
 			os.Exit(1)
 		}
 	case "try":
+		f := flag.NewFlagSet("try", flag.ExitOnError)
+		e := start(f)
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
-		for _, d := range read(os.Args[2:]) {
+		for _, d := range read(f.Args()) {
 			res, err := e.Try(ctx, d)
 			if err != nil {
 				fmt.Printf("%s: %v\n", d.Site, err)
@@ -118,6 +123,32 @@ func main() {
 	default:
 		usage()
 	}
+}
+
+// start reads the flags of a command and makes its engine with the ones that say who asks and from where.
+func start(f *flag.FlagSet) *engine.Engine {
+	var s spec.Settings
+	f.StringVar(&s.Country, "country", "", "two letters of the country of the people it serves (default US)")
+	f.StringVar(&s.Language, "language", "", "their language, without the country (default en)")
+	f.StringVar(&s.UserAgent, "agent", "", "how it names itself to the sites: your program and a way to reach you")
+	f.StringVar(&s.AgentProfile, "ucp-profile", "", "address of your UCP profile, which some shops ask for")
+	zone := f.String("timezone", "UTC", "where their days begin and end, such as America/Mexico_City")
+	categories := f.String("categories", "", "the ones a definition can have, with commas between them, instead of the usual ones")
+	_ = f.Parse(os.Args[2:])
+	var err error
+	if s.Zone, err = time.LoadLocation(*zone); err != nil {
+		log.Fatal(err)
+	}
+	if *categories != "" {
+		for _, c := range strings.Split(*categories, ",") {
+			s.Categories = append(s.Categories, strings.TrimSpace(c))
+		}
+	}
+	e, err := engine.New(engine.WithSettings(s))
+	if err != nil {
+		log.Fatal(err)
+	}
+	return e
 }
 
 func read(files []string) (out []spec.Definition) {
@@ -137,5 +168,6 @@ func read(files []string) (out []spec.Definition) {
 
 func usage() {
 	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] | detect SITE... | check FILE... | try FILE... | version")
+	fmt.Fprintln(os.Stderr, "serve, check and try also take -country, -language, -timezone, -agent, -ucp-profile and -categories")
 	os.Exit(2)
 }

@@ -256,7 +256,7 @@
           "each": "data.prices",
           "title": "x.food",
           "detail": "join([x.market, x.change_percent == '' ? '' : (num(x.change_percent) > 0 ? '+' : '') + x.change_percent + ' %'], ' · ')",
-          "side": "money(x.average) + ' / ' + x.unit",
+          "side": "money(x.average, data.currency) + ' / ' + x.unit",
           "href": "x.url"
         },
         {

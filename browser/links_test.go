@@ -17,7 +17,7 @@ func TestLinksOpenInTheShop(t *testing.T) {
 		{"https://www.shop-d.example", "https://api.shop-d.example/product-service/products/search", `{"hits":[{"productName":"Dolofen 500Mg Caja X 20","productId":"COCV_5","link":"https://beta1.shop-d.example/s/Site/dw/shop/v20_10/products/COCV_5","image":{"alt":"x","link":"https://beta1.shop-d.example/a.jpg"},"prices":{"price-list-col":20400,"price-club-col":14280}},{"productName":"Noxpirin","productId":"COCV_9","prices":{"price-list-col":19450,"price-sale-col":15500}}]}`, "https://www.shop-d.example/dolofen-500mg-caja-x-20/COCV_5.html"},
 	} {
 		at, _ := url.Parse(x.answered)
-		got := items(linksOf(spec.Recipe{Site: x.site}, at), []byte(x.body))
+		got := items(linksOf(spec.Recipe{Site: x.site}, at), []byte(x.body), "CO")
 		if len(got) != 2 || got[0].URL != x.want {
 			t.Errorf("%s: %+v", x.site, got)
 		}

@@ -24,7 +24,7 @@ func (w world) Ask(ctx context.Context, r mapping.Request) ([]byte, error) {
 	}
 	q := getJSON(r.URL)
 	if r.Page {
-		q.Headers = map[string]string{"Accept": "text/html", "Accept-Language": spec.Language + "-" + spec.Country + "," + spec.Language}
+		q.Headers = map[string]string{"Accept": "text/html", "Accept-Language": w.g.settings.Locale() + "," + w.g.settings.Language}
 	}
 	if r.Body != nil {
 		q.Method, q.Body, q.Headers["Content-Type"] = http.MethodPost, r.Body, "application/json"

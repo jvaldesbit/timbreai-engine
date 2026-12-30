@@ -681,7 +681,7 @@
           "each": "data.options",
           "title": "x.name",
           "detail": "x.days == nil ? '' : string(x.days) + ' ' + (x.days == 1 ? words.day : words.days)",
-          "side": "money(x.price)"
+          "side": "money(x.price, x.currency)"
         },
         {
           "title": "words.page",

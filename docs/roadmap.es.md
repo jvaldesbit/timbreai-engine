@@ -73,8 +73,8 @@ distintos, como las existencias por sede.
 
 El motor se separó de un producto que atiende a Colombia. Para servir en todo el mundo necesita:
 
-- [ ] Ajustes por motor y no variables de paquete: país, idioma, zona horaria, identidad del agente
-- [ ] Categorías y ciudades como configuración, no como listas fijas
+- [x] Ajustes por motor y no variables de paquete: país, idioma, zona horaria, identidad del agente
+- [x] Categorías y ciudades como configuración, no como listas fijas
 - [ ] Precios con su moneda, y números escritos como los escribe cada país
 - [ ] Direcciones y teléfonos por país
 - [ ] Las palabras que prueba el aprendiz de tiendas, en más idiomas que el español
@@ -98,9 +98,12 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 
 ## Límites conocidos hoy
 
-- **Categorías fijas.** La `category` de una definición debe ser una de `spec.CatalogCategories`.
-- **Ajustes globales.** `fetch.UserAgent`, `spec.AgentProfile`, `spec.Country`, `spec.Language` y `mapping.Zone` son
-  variables de paquete, y las herramientas en uso se comparten entre todos los motores de un proceso.
+- **Algunas herramientas hablan de Colombia.** `cinema`, `shipments`, `trips`, `wholesale` y `workshops` responden precios en
+  COP y nombran sus ciudades en los textos o en las opciones. Para otro país, pasa las tuyas con `engine.WithRules`.
+- **Ciudades solo de Colombia.** En otro país, `find_stores` y `estimate_delivery` necesitan las de `Settings.Cities`. El
+  campo `bogota` de una definición también viene de ahí.
+- **Todavía de todo el programa:** `spec.Words`, los mensajes de los errores, `browser.ProductPages` y las funciones de
+  `mapping.Register`.
 - **El paquete `browser`** espera un servicio de navegador aparte para todo lo que vaya más allá de las formas
   rápidas de aprender una tienda. Ese servicio aún no está publicado.
 - **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee cuatro.

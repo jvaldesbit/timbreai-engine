@@ -111,7 +111,7 @@ const (
 	change
 )
 
-func compileRequest(site string, r spec.DefinitionRequest, names []string, as who) (out request, err error) {
+func (lang *dialect) compileRequest(site string, r spec.DefinitionRequest, names []string, as who) (out request, err error) {
 	if out.own, out.method = as != anybody, r.Method; r.Method != "" && (as != change || !slices.Contains([]string{"POST", "DELETE"}, r.Method)) {
 		return out, errors.New("method: only POST or DELETE, and only for what changes something in an account")
 	}
@@ -131,7 +131,7 @@ func compileRequest(site string, r spec.DefinitionRequest, names []string, as wh
 	if secret.MatchString(r.URL) || secret.Match(raw) {
 		return out, errors.New("a definition holds no keys")
 	}
-	if out.address, err = template(r.URL, names); err != nil {
+	if out.address, err = lang.template(r.URL, names); err != nil {
 		return out, err
 	}
 	if out.keep = keep; r.Keep != 0 {
@@ -149,20 +149,20 @@ func compileRequest(site string, r spec.DefinitionRequest, names []string, as wh
 		}
 		out.answers, out.until = r.Watch.Answers, r.Watch.Until
 		if r.Watch.Press != "" {
-			out.press, _, err = expression(r.Watch.Press, names)
+			out.press, _, err = lang.expression(r.Watch.Press, names)
 		}
 		return out, err
 	}
 	if out.read, out.page, err = format(r); err != nil || r.Body == nil {
 		return out, err
 	}
-	out.body, err = bodyOf(r.Body, names)
+	out.body, err = lang.bodyOf(r.Body, names)
 	return out, err
 }
 
 // bodyOf fills the values of a body. The ones that are a whole hole keep their type.
-func bodyOf(fixed map[string]any, names []string) (func(Scope) ([]byte, error), error) {
-	fill, err := filler(fixed, names)
+func (lang *dialect) bodyOf(fixed map[string]any, names []string) (func(Scope) ([]byte, error), error) {
+	fill, err := lang.filler(fixed, names)
 	return func(sc Scope) ([]byte, error) {
 		body, err := fill(sc)
 		if err != nil {
@@ -172,18 +172,18 @@ func bodyOf(fixed map[string]any, names []string) (func(Scope) ([]byte, error), 
 	}, err
 }
 
-func filler(fixed map[string]any, names []string) (func(Scope) (map[string]any, error), error) {
+func (lang *dialect) filler(fixed map[string]any, names []string) (func(Scope) (map[string]any, error), error) {
 	var err error
 	filled := map[string]value{}
 	inside := map[string]func(Scope) (map[string]any, error){}
 	for k, v := range fixed {
 		s, _ := v.(string)
 		if deep, ok := v.(map[string]any); ok {
-			if inside[k], err = filler(deep, names); err != nil {
+			if inside[k], err = lang.filler(deep, names); err != nil {
 				return nil, err
 			}
 		} else if strings.HasPrefix(s, "{") && strings.HasSuffix(s, "}") {
-			if filled[k], _, err = expression(s[1:len(s)-1], names); err != nil {
+			if filled[k], _, err = lang.expression(s[1:len(s)-1], names); err != nil {
 				return nil, err
 			}
 		} else if strings.ContainsAny(Text(v), "{}") {
@@ -451,7 +451,7 @@ func written(n *html.Node) string {
 }
 
 // compileRead checks a read and leaves it ready.
-func compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out reader, err error) {
+func (lang *dialect) compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out reader, err error) {
 	out.shape, out.absent = shape, r.Absent
 	names := append([]string{"root", "today"}, shape.Given...)
 	fresh := func(as string) error {
@@ -462,20 +462,20 @@ func compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out re
 		return nil
 	}
 	if r.When != "" {
-		if out.when, _, err = expression(r.When, names[1:]); err != nil {
+		if out.when, _, err = lang.expression(r.When, names[1:]); err != nil {
 			return out, fmt.Errorf("when: %w", err)
 		}
 	}
-	if out.request, err = compileRequest(site, r.Request, names[1:], as); err != nil {
+	if out.request, err = lang.compileRequest(site, r.Request, names[1:], as); err != nil {
 		return out, fmt.Errorf("request: %w", err)
 	}
 	more := func(d spec.DefinitionDetail) (x extra, err error) {
 		if d.When != "" {
-			if x.when, _, err = expression(d.When, names); err != nil {
+			if x.when, _, err = lang.expression(d.When, names); err != nil {
 				return x, fmt.Errorf("when: %w", err)
 			}
 		}
-		if x.request, err = compileRequest(site, d.Request, names, as); err == nil {
+		if x.request, err = lang.compileRequest(site, d.Request, names, as); err == nil {
 			err = fresh(d.As)
 		}
 		x.as, x.optional, x.except = d.As, d.Optional, d.Except
@@ -492,7 +492,7 @@ func compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out re
 		out.also = append(out.also, x)
 	}
 	for _, l := range r.Let {
-		v, _, err := expression(l.Value, names)
+		v, _, err := lang.expression(l.Value, names)
 		if err == nil {
 			err = fresh(l.As)
 		}
@@ -509,7 +509,7 @@ func compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out re
 		if i < 0 {
 			return out, fmt.Errorf("each: %q needs a name, as in \"root.data as m\"", s)
 		}
-		v, _, err := expression(s[:i], names)
+		v, _, err := lang.expression(s[:i], names)
 		as := strings.TrimSpace(s[i+4:])
 		if err == nil {
 			err = errors.Join(fresh(as), fresh(as+"_at"))
@@ -520,7 +520,7 @@ func compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out re
 		out.each = append(out.each, level{named: named{as, v}})
 	}
 	for _, s := range r.Where {
-		v, uses, err := expression(s, names)
+		v, uses, err := lang.expression(s, names)
 		if err != nil {
 			return out, fmt.Errorf("where: %w", err)
 		}
@@ -545,7 +545,7 @@ func compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out re
 			return out, fmt.Errorf("fields: there is no %q in this read", k)
 		}
 		if inner, ok := strings.CutPrefix(s, "own("); ok && strings.HasSuffix(inner, ")") { // an address that the site gives
-			v, _, err := expression(strings.TrimSuffix(inner, ")"), names)
+			v, _, err := lang.expression(strings.TrimSuffix(inner, ")"), names)
 			if err != nil {
 				return out, fmt.Errorf("fields: %s: %w", k, err)
 			}
@@ -563,7 +563,7 @@ func compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out re
 		if (k == "url" || strings.HasSuffix(k, "_url")) && (!whole || OwnAddress(site, t) != nil && !elsewhere) {
 			return out, fmt.Errorf("fields: %s must be an address of the site", k)
 		}
-		if out.fields[k], err = field(s, names); err != nil {
+		if out.fields[k], err = lang.field(s, names); err != nil {
 			return out, fmt.Errorf("fields: %s: %w", k, err)
 		}
 	}

@@ -24,7 +24,8 @@ type CatalogSite struct {
 // Searches is false for a site read with tools of its own, such as a public office.
 func (s CatalogSite) Searches() bool { return s.Example != "" }
 
-// CatalogCategories are the only ones a site can have. People see them translated.
+// CatalogCategories are the ones a site can have in an engine whose Settings have no Categories: it copies them when it is
+// made. People see them translated.
 var CatalogCategories = []string{"banking", "beauty", "books", "entertainment", "family_funds", "fashion", "food", "gifts", "government", "groceries", "hardware", "health", "home", "insurance", "laundry", "music", "pensions", "pets", "pharmacy", "restaurants", "services", "shipping", "sports", "stationery", "technology", "toys", "travel", "utilities", "vehicles", "workshops"}
 
 // CategoryWords lets people look for a category in Spanish too. They are search words, not labels.

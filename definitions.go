@@ -29,14 +29,14 @@ type defined struct {
 var brandColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)
 
 // checkListing looks at how the site is shown and at its official pages.
-func checkListing(d spec.Definition) error {
+func checkListing(d spec.Definition, categories []string) error {
 	if d.Site == "" || d.Site != spec.BareDomain(d.Site) || !strings.Contains(d.Site, ".") {
 		return errors.New("site: write the bare domain, such as " + spec.Words.Site)
 	}
 	if d.Name == "" || d.Name != spec.CleanLine(d.Name) || utf8.RuneCountInString(d.Name) > 80 {
 		return errors.New("name: from 1 to 80 letters")
 	}
-	if !slices.Contains(spec.CatalogCategories, d.Category) {
+	if !slices.Contains(categories, d.Category) {
 		return fmt.Errorf("category: there is no %q", d.Category)
 	}
 	if d.Address != "" && (!spec.OwnHost(d.Site, d.Address) || spec.OfficialPage("https://"+d.Address) != nil || strings.Contains(d.Address, "/")) {
@@ -83,7 +83,7 @@ func checkListing(d spec.Definition) error {
 // prepare checks a whole definition and leaves its site ready to use. Its error says where the mistake is.
 func (r *rules) prepare(from Definition) (out defined, err error) {
 	d := from.Reading()
-	if err = checkListing(d); err == nil {
+	if err = checkListing(d, r.settings.Categories); err == nil {
 		err = from.Check()
 	}
 	if err != nil {
@@ -171,7 +171,6 @@ func (g *Core) Load(from spec.Rules, list []Definition) error {
 			}
 		}
 	}
-	spec.UseToolsets(now.Toolsets)
 	g.state.Store(&state{now, next})
 	return failed
 }
@@ -198,7 +197,7 @@ func (g *Core) rulesFor(from spec.Rules) (*rules, error) {
 			return r, nil
 		}
 	}
-	r, err := readyRules(from)
+	r, err := readyRules(from, g.settings)
 	if err != nil {
 		return g.base, fmt.Errorf("rules: %w", err)
 	}

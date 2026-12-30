@@ -41,13 +41,14 @@ const (
 	ToolSeats     = "get_free_seats"
 )
 
-// City is a place shops know by its municipality code and its coordinates.
+// City is a place shops know by a code and its coordinates. Code is what they take there as the postal code, which in some
+// countries is the one of the municipality.
 type City struct {
 	Key, Name, Code string
 	Lat, Lng        float64
 }
 
-// Cities are the ones people can ask about in Colombia.
+// Cities are the ones that come with the engine for Colombia. See CitiesOf.
 var Cities = []City{
 	{"bogota", "Bogotá", "11001", 4.7110, -74.0721}, {"medellin", "Medellín", "05001", 6.2442, -75.5812},
 	{"cali", "Cali", "76001", 3.4516, -76.5320}, {"barranquilla", "Barranquilla", "08001", 10.9685, -74.7813},
@@ -61,6 +62,7 @@ var Cities = []City{
 	{"chia", "Chía", "25175", 4.8588, -74.0594}, {"soacha", "Soacha", "25754", 4.5794, -74.2168},
 }
 
+// CityByKey finds one of Cities. An engine looks in its own: see Settings.City.
 func CityByKey(key string) (City, bool) {
 	for _, c := range Cities {
 		if c.Key == key {
@@ -83,11 +85,13 @@ func list(name string, fields ...ToolOutput) []ToolOutput {
 	return []ToolOutput{{Name: name, Type: "list", Fields: fields}}
 }
 
-// siteTools are the ones that still need code, with those of the files in place of theirs and after them.
-func siteTools(sets []Toolset) []SiteTool {
+// ToolsOf are all the tools a site can have with some toolsets that are Ready, in the order people see them. The ones that
+// ask for a city offer these, and are left out when there are none.
+func ToolsOf(sets []Toolset, cities []City) []SiteTool {
+	// The ones that still need code, with those of the files in place of theirs and after them.
 	product := ActionField{Name: "product", Label: "Address of the product", Type: FieldText, Required: true, Description: "The url of a product, as the other tools return it"}
 	city := ActionField{Name: "city", Label: "City", Type: FieldSelect, Required: true}
-	for _, c := range Cities {
+	for _, c := range cities {
 		city.Options = append(city.Options, Option{c.Key, c.Name})
 	}
 	out := []SiteTool{
@@ -111,6 +115,9 @@ func siteTools(sets []Toolset) []SiteTool {
 			[]ToolOutput{{Name: "order", Type: "object", Fields: append(texts("id", "date", "status", "total", "currency", "delivery_date"),
 				ToolOutput{Name: "products", Type: "list", Fields: append(texts("name", "price"), ToolOutput{Name: "quantity", Type: "number"})},
 				ToolOutput{Name: "tracking", Type: "list", Fields: texts("carrier", "number", "url")})}}},
+	}
+	if len(cities) == 0 {
+		out = slices.DeleteFunc(out, func(t SiteTool) bool { return t.Name == ToolStores || t.Name == ToolDelivery })
 	}
 	for _, set := range sets { // the ones that are data
 		for _, p := range set.Tools {

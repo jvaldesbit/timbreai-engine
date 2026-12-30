@@ -4,6 +4,39 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+Each engine has its own settings, so two of them can serve different countries in one program (#3, #4, #12):
+
+- `engine.WithSettings` takes a `spec.Settings`: country, language, time zone, user agent, UCP profile, categories and
+  cities. `Engine.Settings` gives them back with their defaults. `shop.Shop.Settings` is where a `Core` takes them.
+- `engine.Core`: `SiteTools` and `Toolsets` are the ones of that Core. Making or changing an engine no longer touches those of
+  another one, nor `spec.SiteTools`.
+- `browser`: `Learner.Settings`, `Learner.With` and `Engine.With`. The browser now asks sites for the language of the
+  settings, which it did not do before, and a price for each country (`price_mx`) is the one of the engine's.
+- `fetch`: `Client.UserAgent`, so two clients can name themselves apart.
+- `mapping`: `CompileToolsFor`, `Tools.Compile` and `Tools.CompileBody` work with the settings of an engine. `money` and
+  `amount` write and read numbers as its country does, with its currency sign, and cents when there are some. `money` takes
+  the currency as a second value: `money(12.5, 'USD')` is `USD 12,50` in Colombia.
+- `spec`: `CitiesOf`, `ToolsOf`, `Settings.City` and `Platform.ReadsWith`.
+- `timbre serve`, `check` and `try` take `-country`, `-language`, `-timezone`, `-agent`, `-ucp-profile` and `-categories`.
+
+How to move from 0.5:
+
+- **The time zone is UTC unless you say it. It was UTC−5, and nothing warns you.** For the days and hours of Colombia, give
+  `Zone: time.FixedZone("COT", -5*3600)`. The variable `mapping.Zone` is gone: use `Settings.Zone`.
+- **`spec.SiteTools` and `spec.Toolsets` no longer follow the last engine.** Read `core.SiteTools()` and `core.Toolsets()`, or
+  call `spec.UseToolsets(core.Toolsets())` after `NewCore` and after each `Load`.
+- `spec.Country`, `spec.Language`, `spec.AgentProfile`, `spec.CatalogCategories` and `fetch.UserAgent` still work, but only as
+  what an engine or a client copies when it is made. Set them before, or better, use `Settings`.
+- `find_stores` and `estimate_delivery` need cities. Only `Country: "CO"` brings some: give the ones of another country in
+  `Settings.Cities`. Before, every engine offered the ones of Colombia.
+- Without a country, `money(82000)` is `$ 82,000` and not `$ 82.000`, and `amount` reads `7,000` and not `7.000` as seven
+  thousand. With `Country: "CO"` they stay as they were.
+- A country or a language that does not exist, or a user agent with more than one line, gives an error in `engine.New`.
+- `mapping.Compile` and `mapping.CompileBody` use the default settings: in the `Extend` of a `Definition`, use the ones of
+  `Tools`.
+
+Also:
+
 - Tiendanube / Nuvemshop shops are read without a definition: `search_site` and `get_product` (#8). Their `robots.txt`
   closes the search of the shop, so the engine looks for the words in the sitemap and opens at most 8 products.
 - `browser`: `Learner.Shortcut` no longer uses the search form of those shops. Without a sitemap the answer is `ErrRefused`.

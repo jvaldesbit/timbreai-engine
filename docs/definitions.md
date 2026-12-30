@@ -21,7 +21,7 @@ A site is offered only the tools whose reads it can answer: if it defines `seats
 
 | Field | What it is |
 |---|---|
-| `site`, `name`, `category` | Bare domain (no `www`), name, and one of `spec.CatalogCategories`. Required |
+| `site`, `name`, `category` | Bare domain (no `www`), name, and one of the categories of the engine, which are `spec.CatalogCategories` unless its [settings](extending.md#settings) say others. Required |
 | `address`, `also` | Host that opens, when it is not the bare domain; other domains people type for this site |
 | `hidden` | `true` keeps it out of lists without removing it |
 | `example` | A search that gives results. Required for a shop; absent when the site has reads or procedures |
@@ -64,6 +64,8 @@ is set by its toolset.
 - The engine's own functions are in [`mapping/functions.go`](../mapping/functions.go): texts (`texts`, `slug`,
   `before`, `after`, `mentions`, `singular`, `escape`), dates and hours (`day`, `hour`, `msday`, `nearday`), safety
   filters (`key`, `uuid`, `positive`, `phone`), pages (`cells`, `foundAll`) and numbers (`num`, `money`, `amount`).
+  `day`, `hour`, `money` and `amount` follow the zone and the country of the engine. `money(x.price, x.currency)` writes the
+  code of a currency that is not the one of that country.
   Add yours with `mapping.Register`.
 
 ## A toolset
@@ -97,7 +99,7 @@ read. A shop needs no reads of its own: it is recognised by the address that ans
 reads write `https://HOST/…` where the site goes.
 
 Shopify shops are read through their official entrance for agents (UCP, `/api/ucp/mcp`), which asks who is calling:
-publish your own UCP profile and put its address in `spec.AgentProfile`.
+publish your own UCP profile and put its address in the `AgentProfile` of the [settings](extending.md#settings).
 
 Tiendanube and Nuvemshop shops close their search in `robots.txt`, so they are read from their `sitemap.xml`. Their
 recipe carries the words in the fragment of the address (`/sitemap.xml#{query}`), which is never sent, and the file of

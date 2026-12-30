@@ -86,7 +86,7 @@ func (l Learner) enter(ctx context.Context, at string) (*Page, func(), error) {
 		_, err = chromedp.Call(tab, page.Enable, page.EnableParams{})
 	}
 	if err == nil {
-		err = identify(tab)
+		err = identify(tab, l.agent())
 	}
 	if err == nil {
 		res, failed := chromedp.Call(tab, page.Navigate, page.NavigateParams{URL: at})

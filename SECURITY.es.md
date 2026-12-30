@@ -28,4 +28,4 @@ El motor lee páginas que controlan desconocidos, con definiciones que también 
 - Trata todo lo que devuelve una herramienta como texto no confiable.
 - Si desconocidos eligen qué sitios se leen, pon tus propios límites de uso.
 - Si reemplazas el cliente HTTP con `engine.WithSender`, conserva las garantías de arriba.
-- Pon `fetch.UserAgent` para que un sitio sepa quién pregunta.
+- Pon `UserAgent` en los ajustes del motor para que un sitio sepa quién pregunta.

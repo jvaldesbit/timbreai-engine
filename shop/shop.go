@@ -29,6 +29,8 @@ type Shop struct {
 	Fetch Sender
 	// Product reads one product of the site of a recipe, as the file of its platform says.
 	Product func(ctx context.Context, r spec.Recipe, at string) (spec.Product, error)
+	// Settings say the country of a delivery and the cities people can ask about. What is empty takes its default.
+	Settings spec.Settings
 }
 
 // Platform is the system a shop is built on. Its value is the name of its file in spec.
@@ -74,7 +76,7 @@ func At(r spec.Recipe) (host, path string, ok bool) {
 
 func (s Shop) of(r spec.Recipe) platform {
 	host, _, _ := At(r)
-	c := caller{Host{s.Fetch, host}, func(ctx context.Context, at string) (spec.Product, error) { return s.Product(ctx, r, at) }}
+	c := caller{Host{s.Fetch, host}, func(ctx context.Context, at string) (spec.Product, error) { return s.Product(ctx, r, at) }, s.Settings.Filled()}
 	switch PlatformOf(r) {
 	case VTEX:
 		return vtex{c}
@@ -124,7 +126,8 @@ type Host struct {
 
 type caller struct {
 	Host
-	product func(ctx context.Context, at string) (spec.Product, error)
+	product  func(ctx context.Context, at string) (spec.Product, error)
+	settings spec.Settings
 }
 
 // At is the address of a path of the host.

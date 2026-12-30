@@ -13,7 +13,7 @@ type lines struct{ each, title, detail, side, href value }
 var languages = []string{"es", "en"}
 
 // compileShow checks that a tool can be read by people in every language: its name, its inputs and its answer.
-func compileShow(p spec.ToolProgram) (out []lines, err error) {
+func (lang *dialect) compileShow(p spec.ToolProgram) (out []lines, err error) {
 	if len(p.Texts) == 0 && len(p.Show) == 0 {
 		return nil, nil
 	}
@@ -42,7 +42,7 @@ func compileShow(p spec.ToolProgram) (out []lines, err error) {
 		var x lines
 		names := []string{"data", "words"}
 		if s.Each != "" {
-			if x.each, _, err = expression(s.Each, names); err != nil {
+			if x.each, _, err = lang.expression(s.Each, names); err != nil {
 				return nil, fmt.Errorf("show[%d].each: %w", i, err)
 			}
 			names = append(names, "x")
@@ -54,7 +54,7 @@ func compileShow(p spec.ToolProgram) (out []lines, err error) {
 			if f.from == "" {
 				continue
 			}
-			if *f.to, _, err = expression(f.from, names); err != nil {
+			if *f.to, _, err = lang.expression(f.from, names); err != nil {
 				return nil, fmt.Errorf("show[%d]: %w", i, err)
 			}
 		}

@@ -73,8 +73,8 @@ different, such as stock by branch.
 
 The engine was extracted from a product that serves Colombia. To work everywhere it needs:
 
-- [ ] Settings per engine, not package variables: country, language, time zone, agent identity
-- [ ] Categories and cities as configuration, not fixed lists
+- [x] Settings per engine, not package variables: country, language, time zone, agent identity
+- [x] Categories and cities as configuration, not fixed lists
 - [ ] Prices with their currency, and numbers written as each country writes them
 - [ ] Addresses and phone numbers by country
 - [ ] The words the shop learner tries, in more languages than Spanish
@@ -98,9 +98,12 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 
 ## Known limits today
 
-- **Fixed categories.** A definition's `category` must be one of `spec.CatalogCategories`.
-- **Global settings.** `fetch.UserAgent`, `spec.AgentProfile`, `spec.Country`, `spec.Language` and `mapping.Zone` are
-  package variables, and the toolsets in use are shared by every engine in a process.
+- **Some toolsets speak of Colombia.** `cinema`, `shipments`, `trips`, `wholesale` and `workshops` answer prices in COP and
+  name its cities in their texts or in their options. For another country, pass your own with `engine.WithRules`.
+- **Cities only for Colombia.** Elsewhere, `find_stores` and `estimate_delivery` need the ones of `Settings.Cities`. The
+  field `bogota` of a definition also stays from there.
+- **Still of the whole program:** `spec.Words`, the messages of the errors, `browser.ProductPages` and the functions of
+  `mapping.Register`.
 - **The `browser` package** expects a separate browser service for anything beyond the fast ways to learn a shop.
   That service is not published yet.
 - **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads four of them.

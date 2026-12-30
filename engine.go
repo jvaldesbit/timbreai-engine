@@ -33,11 +33,16 @@ type Engine struct {
 type Option func(*options)
 
 type options struct {
-	rules   *spec.Rules
-	sender  shop.Sender
-	learner Learner
-	watcher Watcher
+	rules    *spec.Rules
+	sender   shop.Sender
+	learner  Learner
+	watcher  Watcher
+	settings spec.Settings
 }
+
+// WithSettings says who asks and from where: country, language, time zone, name, categories and cities. What it leaves
+// empty takes its default. Each engine has its own, so two of them can serve different countries in one program.
+func WithSettings(s spec.Settings) Option { return func(o *options) { o.settings = s } }
 
 // WithRules replaces the toolsets and platforms that come with the engine. Start from spec.RuleFiles() to add to them.
 func WithRules(r spec.Rules) Option { return func(o *options) { o.rules = &r } }
@@ -46,14 +51,15 @@ func WithRules(r spec.Rules) Option { return func(o *options) { o.rules = &r } }
 func WithSender(s shop.Sender) Option { return func(o *options) { o.sender = s } }
 
 // WithLearner lets the engine work out how a shop searches when no definition tells. Without one, only the sites
-// that have a definition can be used. See the browser package.
+// that have a definition can be used. See the browser package. A learner visits sites on its own: give it the settings of
+// the engine too, as in browser.New("", "").With(settings).
 func WithLearner(l Learner) Option { return func(o *options) { o.learner = l } }
 
 // WithWatcher gives the engine a browser for the definitions that use request.watch.
 func WithWatcher(w Watcher) Option { return func(o *options) { o.watcher = w } }
 
 // New makes an engine with the toolsets and platforms that come with it, or the ones of WithRules, and no sites. It gives
-// none when those rules do not pass.
+// none when those rules or its settings do not pass.
 func New(opts ...Option) (*Engine, error) {
 	o := options{sender: fetch.New()}
 	for _, f := range opts {
@@ -63,12 +69,19 @@ func New(opts ...Option) (*Engine, error) {
 	if o.rules != nil {
 		rules = *o.rules
 	}
-	core, err := NewCore(shop.Shop{Fetch: o.sender}, rules)
+	core, err := NewCore(shop.Shop{Fetch: o.sender, Settings: o.settings}, rules)
 	if err != nil {
 		return nil, err
 	}
 	core.Browser = o.watcher
 	return &Engine{core: core, learner: o.learner, rules: rules, learned: map[string]spec.Recipe{}}, nil
+}
+
+// Settings are the ones of this engine, with the defaults in what was left empty.
+func (e *Engine) Settings() spec.Settings {
+	s := e.core.settings
+	s.Categories, s.Cities = slices.Clone(s.Categories), slices.Clone(s.Cities)
+	return s
 }
 
 // Add checks definitions and starts using them, together with the ones added before. One that does not pass is left
@@ -159,7 +172,7 @@ func (e *Engine) Tools(ctx context.Context, site string) ([]spec.SiteTool, error
 		names = append([]string{spec.ToolSearch}, names...)
 	}
 	var out []spec.SiteTool
-	for _, t := range spec.SiteTools() {
+	for _, t := range e.core.SiteTools() {
 		if slices.Contains(names, t.Name) {
 			out = append(out, t)
 		}

@@ -21,7 +21,7 @@ func TestPicture(t *testing.T) {
 		"card":         {`<main><div><img src="data:x" data-src="/a.jpg?w=1&amp;h=2"><a href="/mesa-redonda">Mesa redonda de roble</a> $ 10.000</div></main>`, "https://shop.co/a.jpg?w=1&h=2"},
 		"card without": {`<main><div><a href="/mesa-redonda">Mesa redonda de roble</a> $ 10.000</div></main>`, ""},
 	} {
-		if got := items(base, []byte(x.body)); len(got) != 1 || got[0].Image != x.want {
+		if got := items(base, []byte(x.body), "US"); len(got) != 1 || got[0].Image != x.want {
 			t.Errorf("%s: %+v", name, got)
 		}
 	}

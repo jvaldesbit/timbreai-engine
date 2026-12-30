@@ -160,7 +160,7 @@ func (l *Learner) prove(ctx context.Context, r spec.Recipe, words []string) (Out
 	pool, asked := slices.Clone(words), 0
 	for i := 0; i < len(pool) && asked < 7; i++ {
 		asked++
-		list, took, err := timed(ctx, l.Fetch, r, pool[i])
+		list, took, err := l.timed(ctx, r, pool[i])
 		if l.Trace != nil {
 			first := ""
 			if len(list) > 0 {
@@ -179,7 +179,7 @@ func (l *Learner) prove(ctx context.Context, r spec.Recipe, words []string) (Out
 				if last = proves(g.list, list, g.word, pool[i]); last == nil {
 					// Common words may come from a cache that asks nobody who they are; a new one does not.
 					fresh := fmt.Sprintf("%s %d", g.word, time.Now().UnixNano()%1e6)
-					if _, _, err := timed(ctx, l.Fetch, r, fresh); err != nil && !errors.Is(err, errEmpty) {
+					if _, _, err := l.timed(ctx, r, fresh); err != nil && !errors.Is(err, errEmpty) {
 						return Outcome{}, err
 					}
 					r.Probe = g.word
