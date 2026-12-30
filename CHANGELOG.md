@@ -4,6 +4,11 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- Tiendanube / Nuvemshop shops are read without a definition: `search_site` and `get_product` (#8). Their `robots.txt`
+  closes the search of the shop, so the engine looks for the words in the sitemap and opens at most 8 products.
+- `browser`: `Learner.Shortcut` no longer uses the search form of those shops. Without a sitemap the answer is `ErrRefused`.
+- `spec`: `Recipe.Listed` tells a recipe whose site is never told what is searched, because the words go in the fragment.
+
 ## 0.5.1 — 2026-12-30
 
 - `browser`: the engine's name is now on every request of the browser, not only on those of the page. With the full

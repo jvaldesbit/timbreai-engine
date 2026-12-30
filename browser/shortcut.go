@@ -23,6 +23,7 @@ var platforms = []struct{ sign, path string }{
 	{"vtex", "/api/catalog_system/pub/products/search?ft=" + mark + "&_from=0&_to=9"},
 	{"cdn.shopify.com", "/search/suggest.json?q=" + mark + "&resources[type]=product&resources[limit]=10"},
 	{"woocommerce", "/wp-json/wc/store/v1/products?search=" + mark + "&per_page=20"},
+	{"ls.store = {", "/sitemap.xml#" + mark}, // the robots.txt of these shops closes their search, and gives this list
 }
 
 func hostOf(site string) string {
@@ -52,9 +53,14 @@ func (l *Learner) Shortcut(ctx context.Context, site string, words []string) (Ou
 	steps := []Step{}
 	page := bytes.ToLower(res.Body)
 	for _, p := range platforms {
-		if bytes.Contains(page, []byte(p.sign)) {
-			steps = append(steps, Step{Method: "GET", URL: "https://" + res.URL.Host + p.path})
+		if !bytes.Contains(page, []byte(p.sign)) {
+			continue
 		}
+		s := Step{Method: "GET", URL: "https://" + res.URL.Host + p.path}
+		if r := (spec.Recipe{Site: site, Search: s, Probe: "-"}); r.Listed() {
+			return l.listed(ctx, r)
+		}
+		steps = append(steps, s)
 	}
 	for _, f := range forms[:min(len(forms), 2)] {
 		steps = append(steps, Step{Method: "GET", URL: f})
@@ -75,6 +81,23 @@ func (l *Learner) Shortcut(ctx context.Context, site string, words []string) (Ou
 		}
 	}
 	return Outcome{}, ErrNoCall
+}
+
+// listed takes the list of a shop that wants no robots in its search. Without the list the answer is a refusal, so nobody
+// goes on to its search form, here or with a browser.
+func (l *Learner) listed(ctx context.Context, r spec.Recipe) (Outcome, error) {
+	if err := r.Check(spec.BareDomain(hostOf(r.Site))); err != nil {
+		return Outcome{}, err
+	}
+	start := time.Now()
+	res, err := l.Fetch.Get(ctx, r.Search.URL)
+	if err != nil {
+		return Outcome{}, fmt.Errorf("%w: its list did not open: %w", ErrRefused, err)
+	}
+	if res.Status != 200 || !bytes.Contains(res.Body, []byte("<urlset")) {
+		return Outcome{}, fmt.Errorf("%w: it closes its search and gives no list: HTTP %d", ErrRefused, res.Status)
+	}
+	return Outcome{Recipe: r, Run: time.Since(start)}, nil
 }
 
 func readHome(base *url.URL, body []byte) (labels, forms []string) {

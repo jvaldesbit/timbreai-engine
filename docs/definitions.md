@@ -92,12 +92,16 @@ the person asked for is called `asked`. `"like": "other"` copies the steps of an
 
 ## A platform
 
-[`spec/platforms/{shopify,vtex,woocommerce}.json`](../spec/platforms) says how every shop built on the same system is
+[`spec/platforms/{shopify,tiendanube,vtex,woocommerce}.json`](../spec/platforms) says how every shop built on the same system is
 read. A shop needs no reads of its own: it is recognised by the address that answers its search (`matches`), and the
 reads write `https://HOST/…` where the site goes.
 
 Shopify shops are read through their official entrance for agents (UCP, `/api/ucp/mcp`), which asks who is calling:
 publish your own UCP profile and put its address in `spec.AgentProfile`.
+
+Tiendanube and Nuvemshop shops close their search in `robots.txt`, so they are read from their `sitemap.xml`. Their
+recipe carries the words in the fragment of the address (`/sitemap.xml#{query}`), which is never sent, and the file of
+the platform looks for them in the list. Any platform that gives its whole list can be read this way.
 
 ## What is refused
 

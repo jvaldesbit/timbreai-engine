@@ -55,7 +55,7 @@ extractor por sitio tampoco escala. El motor queda en el medio:
 - **Un sitio es un dato.** Un archivo JSON por sitio, que se interpreta y nunca se ejecuta.
 - **Las herramientas son datos.** Un archivo dice qué pide `track_shipment`, qué pasos sigue y qué devuelve. Un sitio
   recibe una herramienta cuando puede responder lo que esa herramienta necesita.
-- **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX o WooCommerce.
+- **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX, WooCommerce o Tiendanube.
 - **Solo lectura.** El motor no inicia sesión, no compra y no envía nada.
 
 ## Instalar
@@ -168,7 +168,7 @@ $ timbre detect www.alguna-tienda.com
 www.alguna-tienda.com: Shopify [commerce]  (readable without a definition)
 ```
 
-Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) y lee tres. Las
+Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) y lee cuatro. Las
 plataformas, las industrias y los países crecen como datos, así que cada uno es un archivo JSON que alguien puede
 aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue y dónde se necesita ayuda.
 
@@ -185,8 +185,8 @@ aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 
-Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX** y **WooCommerce**. En esas tiendas el paquete
-`shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la plataforma lo permite.
+Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce** y
+**Tiendanube / Nuvemshop** (por su mapa del sitio). El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la plataforma lo permite.
 
 Formatos de página que una definición puede leer: JSON, datos incrustados en la página (`script`, `next`), HTML con
 selectores CSS (`html`) y texto línea por línea (`lines`).
