@@ -81,7 +81,8 @@ func TestSettingsWithBrowser(t *testing.T) {
 			t.Fatal(err)
 		}
 		mu.Lock()
-		if !strings.HasSuffix(agent, s.UserAgent) || s.UserAgent == "second/2" && strings.Contains(agent, "first/1") {
+		// Contains, not HasSuffix: a full Chrome also makes requests of its own, and adds a word of its own after our name.
+		if !strings.Contains(agent, " "+s.UserAgent) || s.UserAgent == "second/2" && strings.Contains(agent, "first/1") {
 			t.Error(agent)
 		}
 		if !strings.HasPrefix(asked, s.Locale()+","+s.Language) {
