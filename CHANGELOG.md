@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.9.0 — 2026-12-30
+
 - **`ucp`**, new: it serves the shops of an engine to shopping agents over the
   [Universal Commerce Protocol](https://ucp.dev/2026-08-25/specification/overview/), version `2026-08-25`, with REST and MCP. It
   searches products and looks them up, and sells nothing. `ucp.New` takes the shops of the engine, `ucp.NewFor` a catalog of yours, and
