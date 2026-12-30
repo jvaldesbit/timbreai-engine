@@ -1,6 +1,7 @@
 package ucp
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -39,6 +40,7 @@ type platform struct {
 	can     map[string][]string // the versions of each capability
 	until   time.Time
 	failed  *Error
+	refused error // the one of Options.Profiles, in its own words. It is not kept
 }
 
 type platforms struct {
@@ -90,7 +92,7 @@ func (p *platforms) leave() {
 // negotiate reads who asks, and gives the capabilities that both sides have, with the version of each.
 func (s *Server) negotiate(ctx context.Context, at string) (map[string]string, error) {
 	fail := func(status int, code string) *Error {
-		return &Error{Status: status, Code: code, Content: s.say(ctx, problems[code], spec.Args{"version": Version, "example": s.o.Endpoint + AgentPath}), ContinueURL: s.o.Home}
+		return &Error{greeting: true, Status: status, Code: code, Content: s.say(ctx, problems[code], spec.Args{"version": Version, "example": s.o.Endpoint + AgentPath}), ContinueURL: s.o.Home}
 	}
 	u, err := url.Parse(at)
 	if err != nil || u.Host == "" || u.User != nil || len(at) > maxAddress || s.o.Profiles == nil && u.Scheme != "https" && at != s.o.Endpoint+AgentPath {
@@ -103,6 +105,9 @@ func (s *Server) negotiate(ctx context.Context, at string) (map[string]string, e
 		}
 		p = s.read(ctx, at)
 		s.platforms.leave()
+		if p.refused != nil {
+			return nil, p.refused
+		}
 		if ctx.Err() == nil { // who asked did not hang up: it says something about the profile
 			s.platforms.put(at, p)
 		}
@@ -129,6 +134,11 @@ func (s *Server) read(ctx context.Context, at string) platform {
 		ctx, cancel := context.WithTimeout(ctx, profileTime)
 		defer cancel()
 		raw, err = read(ctx, at)
+	}
+	if mine := (*Error)(nil); errors.As(err, &mine) {
+		x := *mine
+		x.greeting, x.ContinueURL = true, cmp.Or(x.ContinueURL, s.o.Home)
+		return platform{refused: &x}
 	}
 	if err != nil {
 		return bad(http.StatusFailedDependency, "profile_unreachable")

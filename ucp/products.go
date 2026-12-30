@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	page        = 10
+	usualPage   = 10
 	largestPage = 50
 	mostIDs     = 20
 	idsAtOnce   = 4 // products read at the same time in one call
@@ -68,12 +68,13 @@ type (
 )
 
 func (s *Server) catalogOperations() []Operation {
+	yes := true // it asks the shops, live
 	return []Operation{
-		{Capability: Search, Tool: "search_catalog", Method: http.MethodPost, Path: "/catalog/search", Payload: "catalog", ReadOnly: true,
+		{Capability: Search, Tool: "search_catalog", Method: http.MethodPost, Path: "/catalog/search", Payload: "catalog", ReadOnly: true, OpenWorld: &yes,
 			Describe: s.aboutSearch, Do: s.search},
-		{Capability: Lookup, Tool: "lookup_catalog", Method: http.MethodPost, Path: "/catalog/lookup", Payload: "catalog", ReadOnly: true,
+		{Capability: Lookup, Tool: "lookup_catalog", Method: http.MethodPost, Path: "/catalog/lookup", Payload: "catalog", ReadOnly: true, OpenWorld: &yes,
 			Describe: s.aboutLookup, Do: s.lookup},
-		{Capability: Lookup, Tool: "get_product", Method: http.MethodPost, Path: "/catalog/product", Payload: "catalog", ReadOnly: true,
+		{Capability: Lookup, Tool: "get_product", Method: http.MethodPost, Path: "/catalog/product", Payload: "catalog", ReadOnly: true, OpenWorld: &yes,
 			Describe: s.aboutProduct, Do: s.product},
 	}
 }
@@ -124,7 +125,7 @@ func (s *Server) filters(ctx context.Context, in map[string]any, who buyer) (f f
 			*to = int64(n)
 		}
 		if f.low >= 0 || f.high >= 0 {
-			if f.currency = who.Currency; !money.Known(f.currency) {
+			if f.currency = cmp.Or(who.Currency, s.o.Currency); !money.Known(f.currency) {
 				f.low, f.high, f.currency = -1, -1, ""
 				f.notes = append(f.notes, info("filter_ignored", "", s.say(ctx, "ucp.price_without_currency", nil)))
 			}
@@ -148,7 +149,10 @@ func (s *Server) otherMoney(ctx context.Context, f filters) object {
 }
 
 func info(code, path, content string) object {
-	out := object{"type": "info", "code": code, "content": content}
+	out := object{"type": "info", "content": content}
+	if code != "" {
+		out["code"] = code
+	}
 	if path != "" {
 		out["path"] = path
 	}
@@ -164,11 +168,11 @@ func (s *Server) search(ctx context.Context, c *Call) (map[string]any, error) {
 	if in.Query == "" || utf8.RuneCountInString(in.Query) > mostQuery {
 		return nil, invalid("query")
 	}
-	limit, from := page, 0
+	limit, from := s.o.PageSize, 0
 	mark := in.mark(spec.LanguageOf(ctx))
 	if in.Pagination != nil {
 		if in.Pagination.Limit != nil {
-			if limit = min(*in.Pagination.Limit, largestPage); limit < 1 {
+			if limit = min(*in.Pagination.Limit, s.o.MaxPageSize); limit < 1 {
 				return nil, invalid("pagination.limit")
 			}
 		}
@@ -204,6 +208,9 @@ func (s *Server) search(ctx context.Context, c *Call) (map[string]any, error) {
 		all = append(all, p)
 	}
 	notes := f.notes
+	for _, x := range found.Notes {
+		notes = append(notes, info(x.Code, "", x.Content))
+	}
 	if foreign {
 		notes = append(notes, s.otherMoney(ctx, f))
 	}
@@ -405,7 +412,7 @@ func detailed(id string, p Product, list []offer) object {
 		least, most = min(least, o.units), max(most, o.units)
 		title := cmp.Or(o.Name, name)
 		v := object{"id": spec.VariantID(id, o.ID), "title": title, "description": described(o.Name, p.Description, name), "price": amount(o.units, p.Currency),
-			"availability": stock(o.Available), "url": out["url"], "seller": seller(cmp.Or(o.Seller, p.Shop.Name, p.Shop.Domain))}
+			"availability": stock(o.Available), "url": out["url"], "seller": seller(cmp.Or(o.SellerName, p.Shop.Name, p.Shop.Domain))}
 		if before, ok := money.Units(o.ListPrice, p.Currency); ok && before > o.units {
 			v["list_price"] = amount(before, p.Currency)
 		}

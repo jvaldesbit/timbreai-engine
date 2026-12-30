@@ -72,17 +72,34 @@ Lo que una tienda responde a una búsqueda se guarda cinco minutos, para no volv
 
 Para tener tus límites, tus claves o tus registros, pon un handler tuyo antes de este.
 
+## Ajústalo a tus tiendas
+
+Todo esto es opcional, en `ucp.Options`:
+
+| Opción | Qué hace |
+|---|---|
+| `Currency` | La de un filtro de precio que llega sin `context.currency`: `"EUR"`. Sin la opción ese filtro no se usa, y un mensaje lo dice. El motor no toma por su cuenta la de su país: un monto en la moneda equivocada esconde los productos correctos |
+| `PageSize`, `MaxPageSize` | Cuántos productos da una búsqueda cuando el agente no lo dice, 10, y como mucho, 50 |
+| `CategoryHelp` | Lo que los agentes leen por MCP sobre el filtro `categories`: cuáles hay |
+| `ShopFilter` | El nombre del filtro que escoge tiendas: `shops` |
+| `Instructions` | Lo que los agentes leen al conectarse por MCP |
+
 ## Quién pregunta
 
 En cada llamada, un agente dice dónde está su perfil. El servidor lo lee, una vez cada diez minutos, y usa solo lo que tienen los dos. Va solo a
 direcciones `https` públicas, sin seguir redirecciones, con poco tiempo y poco tamaño. **Un perfil no prueba quién pregunta:** cualquiera
 puede escribir la dirección de otro. `Options.Profiles` cambia cómo se leen, por ejemplo para aceptar solo a los agentes que conoces.
+Un `*ucp.Error` tuyo le llega al agente con su propio código, sus palabras y su `Status`, y no se guarda: a tu lector se le pregunta otra vez en
+la siguiente llamada.
 
 ## Tu propio catálogo
 
 `ucp.New` les pregunta a las tiendas del motor. Para escogerlas de otra manera, limitar a cada quien o guardar las respuestas, dale a
 `ucp.NewFor` un `ucp.Catalog` tuyo: dos métodos, `Search` y `Product`. `ucp.FromEngine` da el de siempre, para envolverlo. El
 contexto es el de la petición, así que llega lo que ponga en él un handler tuyo.
+
+`Found.Silent` es para las tiendas que no respondieron. Cualquier otra cosa que el agente deba saber va en `Found.Notes`, como una categoría que
+no existe.
 
 ## Agrega tu carrito o tu compra
 
@@ -124,6 +141,16 @@ transporte. En `Do`:
 - Uno sin él es una respuesta: lo que se pidió no existe o no se puede hacer.
 - Cualquier otro error se registra y se oculta.
 - Lo que pongas en `ucp` se suma a lo que dice el servidor, como los `payment_handlers` de una compra.
+
+Por MCP, un agente puede preguntarle a la persona antes de usar una herramienta. Lo decide por lo que la operación dice de sí misma: `ReadOnly`,
+`Idempotent`, `Destructive` y `OpenWorld`. Las dos últimas son punteros, porque sin ellas piensa lo peor. Una herramienta que solo agrega lo dice:
+
+```go
+no := false
+ucp.Operation{Tool: "create_cart", Destructive: &no /* … */}
+```
+
+Las del catálogo dicen que solo leen, y que llegan a otros.
 
 El perfil solo anuncia una capacidad si su nombre es del dominio de su esquema, y el servidor no arranca con una clave privada en `Keys`. Con
 solo MCP en `Options.Transports`, las operaciones no necesitan `Method` ni `Path`. Revisar los datos de una persona, las firmas, la

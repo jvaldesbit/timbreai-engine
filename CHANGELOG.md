@@ -4,6 +4,17 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- `ucp`, for the program that serves it, all optional:
+  - `Options.Currency` is the one of a price filter that comes without `context.currency`. Without it, that filter is still left out with a message.
+  - `Options.PageSize`, `Options.MaxPageSize`, and `Options.CategoryHelp` to describe the filter `categories`.
+  - `Operation` has `Idempotent`, `Destructive` and `OpenWorld`, the hints of MCP, besides `ReadOnly`. The ones of the catalog now say that they
+    reach others. The title of a tool also goes in its `title`.
+  - `Found.Notes`: what a `Catalog` wants to tell the agent about an answer.
+  - An `*Error` of `Options.Profiles` reaches the agent as it is, and is not kept. Before, any error said `profile_unreachable`.
+- **Fixed:** in `ucp`, a `Catalog` that gave the products of a VTEX shop showed the id of the seller, `1`, as its name. `spec.Variant` has
+  `SellerName`, new, and `get_product` answers it as `seller_name`: only when somebody else sells inside the shop and the shop says a name.
+  `Seller` is still the id. A `Catalog` of yours that put a name in `Seller` has to put it in `SellerName`.
+
 ## 0.9.0 — 2026-12-30
 
 - **`ucp`**, new: it serves the shops of an engine to shopping agents over the
