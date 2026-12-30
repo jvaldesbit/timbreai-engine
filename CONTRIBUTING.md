@@ -45,8 +45,8 @@ A maintainer answers within a week. If nobody does, mention it in the pull reque
 
 ### What happens to your pull request
 
-- **The first time, you sign the [CLA](CLA.md).** A bot asks for it in the pull request and you answer with one
-  comment. It is once, for all your contributions.
+- **The first time, you sign the [CLA](CLA.md).** The `cla` check of the pull request says how: one comment with a
+  sentence. It is once, for all your contributions.
 - **The checks wait for a maintainer the first time.** GitHub does not run them on a newcomer's pull request until a
   maintainer allows it. You do not have to do anything.
 - **Your pull request is the one that gets merged**, as one commit with your name on it. We do not close it to open

@@ -1,0 +1,57 @@
+name: CLA signature
+
+# Records a signature when the author of a pull request comments the sentence
+# of CLA.md, then runs the CLA check again. It runs the copy of this file in
+# main and checks out only the cla-signatures branch, never a pull request.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency: cla-signatures
+
+jobs:
+  sign:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.id == github.event.issue.user.id &&
+      contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # to run the check again
+      contents: write # to record the signature
+      pull-requests: write # to answer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: cla-signatures
+      - name: Record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.comment.user.login }}
+          AUTHOR_ID: ${{ github.event.comment.user.id }}
+          NUMBER: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          AT: ${{ github.event.comment.created_at }}
+        run: |
+          file=signatures/v1/cla.json
+          mkdir -p "$(dirname "$file")"
+          [ -f "$file" ] || echo '{"signedContributors":[]}' > "$file"
+          if ! jq -e --argjson id "$AUTHOR_ID" '.signedContributors | any(.id == $id)' "$file" > /dev/null; then
+            jq --arg name "$AUTHOR" --argjson id "$AUTHOR_ID" --argjson pr "$NUMBER" --argjson comment "$COMMENT_ID" --arg at "$AT" \
+              '.signedContributors += [{name: $name, id: $id, pullRequestNo: $pr, comment_id: $comment, created_at: $at, document: "CLA.md version 1"}]' \
+              "$file" > next.json
+            mv next.json "$file"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$file"
+            git commit -q -m "$AUTHOR signed the CLA in #$NUMBER"
+            git push -q origin HEAD:cla-signatures
+          fi
+          head=$(gh pr view "$NUMBER" -R "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
+          for run in $(gh run list -R "$GITHUB_REPOSITORY" --workflow cla.yml --commit "$head" --status failure --json databaseId --jq '.[].databaseId'); do
+            gh run rerun "$run" -R "$GITHUB_REPOSITORY" || true
+          done
+          gh pr comment "$NUMBER" -R "$GITHUB_REPOSITORY" --body "Thank you. The CLA is signed, and it covers your next contributions too."
