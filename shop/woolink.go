@@ -63,7 +63,7 @@ func (w woocommerce) cartLink(ctx context.Context, list []spec.CartItem) (spec.T
 	if err != nil {
 		return none, err
 	}
-	return cartAnswer(at, found, missing, ""), nil
+	return w.cartAnswer(at, found, missing, ""), nil
 }
 
 func (w woocommerce) tryLink(ctx context.Context, list []Line) (string, error) {

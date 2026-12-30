@@ -41,7 +41,7 @@ func compileRules(from spec.Rules, s spec.Settings) (*rules, error) {
 		if slices.ContainsFunc(from.Platforms[:i], func(o spec.Platform) bool { return o.Name == p.Name }) {
 			return nil, fmt.Errorf("%s: there are two", p.Name)
 		}
-		x, err := r.at(p, "www.example.com")
+		x, err := r.at(p, "www.example.com", spec.Recipe{})
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", p.Name, err)
 		}
@@ -66,22 +66,22 @@ func readyRules(written spec.Rules, s spec.Settings) (*rules, error) {
 	return r, nil
 }
 
-// at is how the site of a platform at a host is read.
-func (r *rules) at(p spec.Platform, host string) (*mapping.Site, error) {
-	key := p.Name + " " + host
-	if x, ok := r.sites.Load(key); ok {
-		return x.(*mapping.Site), nil
+// at is how the site of a platform at a host is read. The recipe says its country and its currency, when they are known.
+func (r *rules) at(p spec.Platform, host string, x spec.Recipe) (*mapping.Site, error) {
+	key := strings.Join([]string{p.Name, host, x.Country, x.Currency}, " ")
+	if ready, ok := r.sites.Load(key); ok {
+		return ready.(*mapping.Site), nil
 	}
 	reads, err := p.ReadsWith(host, r.settings)
 	if err != nil {
 		return nil, err
 	}
 	site := spec.BareDomain(host)
-	x, err := r.tools.Site(site, mapping.Scope{"site": site, "name": site, "home": "https://" + host + "/", "note": "", "near": false, "prices": nil}, reads)
+	out, err := r.tools.Site(site, mapping.Scope{"site": site, "name": site, "home": "https://" + host + "/", "note": "", "near": false, "prices": nil, "country": x.Country, "currency": x.Currency}, reads)
 	if err == nil {
-		r.sites.Store(key, x)
+		r.sites.Store(key, out)
 	}
-	return x, err
+	return out, err
 }
 
 // named is the platform that a site answers like, or nil.
@@ -104,7 +104,7 @@ func (r *rules) platform(x spec.Recipe) *mapping.Site {
 		return nil
 	}
 	host, _, _ := shop.At(x)
-	site, _ := r.at(*p, host) // it was already prepared once, for another host
+	site, _ := r.at(*p, host, x) // it was already prepared once, for another host
 	return site
 }
 
@@ -221,6 +221,7 @@ type Searcher struct {
 
 func (s Searcher) Search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
 	now := s.Core.state.Load().rules
+	r = s.Core.placed(r)
 	if site := now.platform(r); site != nil && r.Check(host) == nil && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
 		res, err := s.Core.usePlatform(ctx, now, site, spec.ToolSearch, map[string]string{"query": word})
 		if items, ok := res.Data["items"].([]spec.ResultItem); err == nil && ok && len(items) > 0 {
@@ -286,6 +287,7 @@ func (g *Core) uses(r *rules, kind spec.RuleKind, name string, recipes map[strin
 		if !ok {
 			continue
 		}
+		x = defs[s.Domain].placed(x)
 		p := r.named(x)
 		if p != nil && (kind == spec.RulePlatform && p.Name == name || mine(r.platform(x))) {
 			out = append(out, s.Domain)
@@ -371,8 +373,9 @@ func (g *Core) TryRule(ctx context.Context, f spec.RuleFile, s spec.CatalogSite,
 }
 
 func (g *Core) offered(r *rules, s spec.CatalogSite, x spec.Recipe) ([]string, *mapping.Site, error) {
-	site := r.platform(x)
-	if d := g.state.Load().defined[s.Domain]; d.site != nil {
+	d := g.state.Load().defined[s.Domain]
+	site := r.platform(d.placed(x))
+	if d.site != nil {
 		p, err := r.prepare(d.from)
 		if err != nil {
 			return nil, nil, spec.Invalid(map[string]string{"rule": err.Error()})

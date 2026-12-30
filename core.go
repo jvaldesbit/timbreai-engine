@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"maps"
@@ -101,11 +102,41 @@ func (g *Core) of(r spec.Recipe) (guide, bool) {
 	return g.guide(spec.BareDomain(u.Hostname()))
 }
 
+// placed gives the recipe of a shop what its definition says of where it is.
+func (d defined) placed(r spec.Recipe) spec.Recipe {
+	r.Country, r.Currency, r.Channel = cmp.Or(d.def.Country, r.Country), cmp.Or(d.def.Currency, r.Currency), cmp.Or(d.def.Channel, r.Channel)
+	return r
+}
+
+func (g *Core) placed(r spec.Recipe) spec.Recipe {
+	u, err := url.Parse(r.Site)
+	if err != nil {
+		return r
+	}
+	return g.state.Load().defined[spec.BareDomain(u.Hostname())].placed(r)
+}
+
+// Find is the one of Shop, in the country and the sales channel that the definition of the shop says.
+func (g *Core) Find(ctx context.Context, r spec.Recipe, list []spec.CartItem) ([]shop.Line, []spec.MissingLine, error) {
+	return g.Shop.Find(ctx, g.placed(r), list)
+}
+
+// CartLink is the one of Shop, in the country and the sales channel that the definition of the shop says.
+func (g *Core) CartLink(ctx context.Context, r spec.Recipe, list []spec.CartItem) (spec.ToolResult, error) {
+	return g.Shop.CartLink(ctx, g.placed(r), list)
+}
+
+// Cart is the one of Shop, in the country and the sales channel that the definition of the shop says.
+func (g *Core) Cart(ctx context.Context, r spec.Recipe, list []spec.CartItem) (spec.ShopCart, error) {
+	return g.Shop.Cart(ctx, g.placed(r), list)
+}
+
 func (g *Core) Offers(r spec.Recipe) []string {
 	if x, ok := g.of(r); ok {
 		return slices.Clone(x.names)
 	}
 	now := g.state.Load().rules
+	r = g.placed(r)
 	return now.inOrder(append(now.offers(now.platform(r)), g.Shop.Offers(r)...))
 }
 
@@ -113,6 +144,7 @@ func (g *Core) Use(ctx context.Context, r spec.Recipe, name string, in map[strin
 	x, ok := g.of(r)
 	if !ok {
 		now := g.state.Load().rules
+		r = g.placed(r)
 		if site := now.platform(r); slices.Contains(now.offers(site), name) {
 			return g.usePlatform(ctx, now, site, name, in)
 		}

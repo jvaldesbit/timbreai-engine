@@ -17,7 +17,7 @@ func TestAmount(t *testing.T) {
 		"$10.000 - $20.000": "$10.000 - $20.000",
 		"Consultar":         "Consultar",
 	} {
-		if got := amount(in); got != want {
+		if got, _ := amount(in, "", "CO"); got != want {
 			t.Errorf("amount(%q) = %q, want %q", in, got, want)
 		}
 	}

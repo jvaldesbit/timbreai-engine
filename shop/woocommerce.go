@@ -116,7 +116,7 @@ func (w woocommerce) open(ctx context.Context, at string) (spec.Product, wooProd
 	x := found[i]
 	id := strconv.FormatInt(x.ID, 10)
 	p := spec.Product{Name: Plain(x.Name, 200), URL: Link(w.At("/"), x.Permalink), Description: Plain(cmp.Or(x.Short, x.Description), 1500),
-		Variants: []spec.Variant{}, Attributes: []spec.Attribute{}}
+		Currency: x.Prices.Currency, Variants: []spec.Variant{}, Attributes: []spec.Attribute{}}
 	if len(x.Images) > 0 {
 		p.Image = Link(w.At("/"), x.Images[0].URL)
 	}
@@ -150,6 +150,7 @@ func (w woocommerce) open(ctx context.Context, at string) (spec.Product, wooProd
 		return none, wooProduct{}, nil, err
 	}
 	for _, v := range all {
+		p.Currency = cmp.Or(p.Currency, v.Prices.Currency)
 		add(v)
 	}
 	return p, x, pages, nil

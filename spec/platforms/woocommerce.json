@@ -66,6 +66,7 @@
           "description": "cut(either(untag(p.short_description), untag(p.description)), 1500)",
           "category": "cut(untag(first(p.categories).name), 100)",
           "image": "first(p.images).src",
+          "currency": "either(p.prices.currency_code, first(kids).prices.currency_code)",
           "variants": "filter(map(p.type == 'variable' ? kids : [p], let v = #; let now = priced(num(v.prices.price) / 10 ** (v.prices.currency_minor_unit ?? 0)); let before_now = priced(num(v.prices.regular_price) / 10 ** (v.prices.currency_minor_unit ?? 0)); {id: decimal(v.id), name: cut(untag(v.variation), 160), price: now, list_price: before_now == now ? '' : before_now, available: v.is_in_stock}), .price != '')",
           "attributes": "map(take(p.attributes ?? [], 20), ({name: cut(untag(.name), 80), value: cut(join(map(.terms ?? [], untag(.name)), ' | '), 1500)}))"
         }

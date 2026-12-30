@@ -71,7 +71,7 @@
           "label": "Leaving after",
           "type": "text",
           "required": false,
-          "description": "Such as 6:00 PM. Without it, the whole day",
+          "description": "Such as 6:00 PM or 18:00. Without it, the whole day",
           "options": []
         },
         {
@@ -250,10 +250,10 @@
             "from": "asked.from",
             "to": "asked.to",
             "date": "date",
-            "currency": "'COP'",
+            "currency": "site.currency",
             "passengers": "asked.passengers",
             "buy_url": "first(all).url",
-            "trips": "map(shown, {{departs: .departs, arrives: .arrives, arrives_day: .arrives_day == date ? nil : .arrives_day, minutes: num(.minutes), from_place: .from_place, to_place: .to_place, company: .company, class: .class, price: plain(.price), total: plain(.price * asked.passengers), free_seats: .free, stops: .stops, amenities: .amenities}})"
+            "trips": "map(shown, {{departs: .departs, arrives: .arrives, arrives_day: .arrives_day == date ? nil : .arrives_day, minutes: num(.minutes), from_place: .from_place, to_place: .to_place, company: .company, class: .class, price: plain(.price, site.currency), total: plain(.price * asked.passengers, site.currency), free_seats: .free, stops: .stops, amenities: .amenities}})"
           }
         }
       ],
@@ -273,7 +273,7 @@
             "from": "Ciudad de salida, como Bogotá",
             "to": "Ciudad de llegada, como Medellín",
             "date": "Como 2026-12-31. Es opcional: sin ella, hoy",
-            "after": "Como 6:00 PM. Es opcional",
+            "after": "Como 6:00 PM o 18:00. Es opcional",
             "passengers": "De 1 a 6. Es opcional: sin este dato, 1"
           },
           "words": {
@@ -297,7 +297,7 @@
             "from": "City it leaves from, such as Bogota",
             "to": "City it goes to, such as Medellin",
             "date": "As 2026-12-31. Optional: today without it",
-            "after": "Such as 6:00 PM. Optional",
+            "after": "Such as 6:00 PM or 18:00. Optional",
             "passengers": "From 1 to 6. Optional: 1 without it"
           },
           "words": {

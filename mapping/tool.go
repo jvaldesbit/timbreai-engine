@@ -31,6 +31,7 @@ type Tool struct {
 	ways  []way
 	tries value
 	show  []lines
+	hour  string // one written as in the country of the engine
 }
 
 type (
@@ -63,6 +64,7 @@ type Site struct {
 	does  map[string][]reader // what changes something: only Inside
 	name  string
 	own   *own
+	lang  *dialect // with the numbers and the currency of the site
 }
 
 // own is what a program reads and changes on a site for one person, besides what everybody reads.
@@ -130,7 +132,7 @@ func (t *Tools) Tool(name string) (Tool, bool) {
 }
 
 func (t *Tools) compile(s spec.Toolset, p spec.ToolProgram) (out Tool, err error) {
-	out = Tool{ToolProgram: p, rules: map[string]rule{}}
+	out = Tool{ToolProgram: p, rules: map[string]rule{}, hour: t.lang.anHour()}
 	inputs := map[string]bool{"-": true}
 	for _, f := range p.Input {
 		inputs[f.Name] = true
@@ -315,16 +317,25 @@ func (lang *dialect) sentenceOf(s string, names []string) (value, error) {
 	return lang.template(strings.TrimPrefix(s, "="), names)
 }
 
-// Site checks how a site is read and leaves it ready. facts are what the tools can say of it, such as its note.
+// Site checks how a site is read and leaves it ready. facts are what the tools can say of it, such as its note. Two of them
+// also say how its prices are written: country, in two letters, and currency, in three. Without them they are written as in
+// the country of the engine. The tools always find a currency in site.currency.
 func (t *Tools) Site(domainName string, facts Scope, reads map[string][]spec.Read) (*Site, error) {
-	ready, err := t.readers(domainName, reads, anybody)
+	lang, err := t.lang.at(Text(facts["country"]), Text(facts["currency"]))
 	if err != nil {
 		return nil, err
 	}
-	return &Site{name: domainName, facts: facts, reads: ready, rows: map[string]Rows{}}, nil
+	ready, err := t.readers(lang, domainName, reads, anybody)
+	if err != nil {
+		return nil, err
+	}
+	said := Scope{}
+	maps.Copy(said, facts)
+	said["currency"] = lang.site.Code()
+	return &Site{name: domainName, facts: said, reads: ready, rows: map[string]Rows{}, lang: lang}, nil
 }
 
-func (t *Tools) readers(site string, reads map[string][]spec.Read, as who) (map[string][]reader, error) {
+func (t *Tools) readers(lang *dialect, site string, reads map[string][]spec.Read, as who) (map[string][]reader, error) {
 	out := map[string][]reader{}
 	for _, kind := range slices.Sorted(maps.Keys(reads)) {
 		shape, ok := t.shapes[kind]
@@ -332,7 +343,7 @@ func (t *Tools) readers(site string, reads map[string][]spec.Read, as who) (map[
 			return nil, fmt.Errorf("reads: there is no %q, or it does not have from 1 to 4 requests", kind)
 		}
 		for i, r := range reads[kind] {
-			x, err := t.lang.compileRead(site, r, shape, as)
+			x, err := lang.compileRead(site, r, shape, as)
 			if err != nil {
 				return nil, fmt.Errorf("reads.%s[%d].%w", kind, i, err)
 			}
@@ -348,7 +359,7 @@ func (t *Tools) readers(site string, reads map[string][]spec.Read, as who) (map[
 // Nothing changes until Inside. There, the requests of these reads and changes reach the World marked as Own. Each kind
 // of does is something the toolsets declare; one that has an undo needs it here too.
 func (t *Tools) Own(s *Site, reads map[string][]spec.Read, does map[string]spec.Read) (*Site, error) {
-	ready, err := t.readers(s.name, reads, person)
+	ready, err := t.readers(s.lang, s.name, reads, person)
 	if err != nil {
 		return nil, err
 	}
@@ -365,7 +376,7 @@ func (t *Tools) Own(s *Site, reads map[string][]spec.Read, does map[string]spec.
 		if len(r.Each) == 0 {
 			r.Each = []string{"[true] as done_once"} // what was done is one row
 		}
-		x, err := t.lang.compileRead(s.name, r, shape.ReadShape, change)
+		x, err := s.lang.compileRead(s.name, r, shape.ReadShape, change)
 		if err != nil {
 			return nil, fmt.Errorf("does.%s.%w", kind, err)
 		}
@@ -462,7 +473,7 @@ func (x Tool) take(in map[string]string) (Scope, error) {
 			}
 			n, ok := Minutes(s)
 			if !ok {
-				return nil, ask(f.Name, "Write it as 7:30 PM.")
+				return nil, ask(f.Name, "Write it as "+x.hour+".")
 			}
 			out[f.Name] = n
 		case "number":

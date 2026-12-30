@@ -25,6 +25,21 @@
     "also": { "type": "array", "maxItems": 5, "items": { "type": "string" } },
     "hidden": { "type": "boolean" },
     "bogota": { "type": "boolean" },
+    "country": {
+      "type": "string",
+      "pattern": "^([A-Z]{2})?$",
+      "description": "The country whose way of writing numbers the site follows, such as US. Without it, the one of the engine."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^([A-Z]{3})?$",
+      "description": "The currency of its prices, such as USD. Without it, the one of its country."
+    },
+    "channel": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{0,40}$",
+      "description": "The sales channel to buy in, for a shop that has several."
+    },
     "general": { "type": "boolean" },
     "example": {
       "type": "string",

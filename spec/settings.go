@@ -15,8 +15,8 @@ import (
 // Settings are who asks and from where. Each engine has its own, fixed when it is made, so two of them in one program can
 // serve different countries. What is left empty takes its default then.
 type Settings struct {
-	// Country is the one of the people the engine serves, in two letters: CO, MX, DE. It decides how the numbers of
-	// money are read and written, and shops are told it. Without it, the variable Country.
+	// Country is the one of the people the engine serves, in two letters: CO, MX, DE. It decides how money
+	// and hours are written, and how the prices of a site that does not say its own are read, and shops are told it. Without it, the variable Country.
 	Country string
 	// Language is the one of those people, without the country: es, pt, zh-Hant. Without it, the variable Language.
 	Language string
@@ -92,6 +92,9 @@ func (s Settings) Check() error {
 
 // Locale is the language and the country together: es-CO.
 func (s Settings) Locale() string { return s.Language + "-" + s.Country }
+
+// AcceptLanguage is the header that asks for that language: es-CO,es.
+func (s Settings) AcceptLanguage() string { return s.Locale() + "," + s.Language }
 
 // City finds one of the cities by its key.
 func (s Settings) City(key string) (City, bool) {

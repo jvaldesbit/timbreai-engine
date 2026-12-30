@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"html"
+	"math"
 	"net/url"
 	"regexp"
 	"slices"
@@ -11,9 +12,11 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/expr-lang/expr"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	"github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -48,7 +51,7 @@ func (k *kit) moment(name string, f func(time.Time) string) {
 // The ones of placed go with them. None can reach the network, the disk or a key, and every one serves any site.
 var functions = func() []expr.Option {
 	var k kit
-	add, text, moment := k.add, k.text, k.moment
+	add, text := k.add, k.text
 	pattern := func(name string, p *regexp.Regexp) {
 		text(name, func(s string) string {
 			if p.MatchString(s) {
@@ -195,15 +198,6 @@ var functions = func() []expr.Option {
 	})
 
 	// Days and hours.
-	moment("utchour", func(t time.Time) string { return Hour(t.UTC()) })
-	text("ampm", func(s string) string { // 18:10:00 as 6:10 PM
-		for _, l := range []string{time.TimeOnly, "15:04"} {
-			if t, err := time.Parse(l, s); err == nil {
-				return Hour(t)
-			}
-		}
-		return ""
-	})
 	add("clock", 1, 1, func(in []any) (any, error) {
 		if n, ok := Minutes(Text(in[0])); ok {
 			return n, nil
@@ -252,12 +246,6 @@ var functions = func() []expr.Option {
 	add("num", 1, 1, func(in []any) (any, error) {
 		if n, ok := number(in[0]); ok {
 			return n, nil
-		}
-		return nil, nil
-	})
-	add("plain", 1, 1, func(in []any) (any, error) { // 46000, without marks or cents
-		if n, ok := number(in[0]); ok {
-			return strconv.FormatFloat(n, 'f', 0, 64), nil
 		}
 		return nil, nil
 	})
@@ -332,28 +320,60 @@ var functions = func() []expr.Option {
 	return k.options
 }()
 
-// placed are the ones that depend on where the people of an engine live: see spec.Settings.
-func placed(zone *time.Location, n numbers) []expr.Option {
+// placed are the ones that depend on where the people of an engine live and on where the site is. here is how those people
+// write money, and there how the site does.
+func placed(zone *time.Location, clock string, here, there money.Place) []expr.Option {
 	var k kit
+	hour := func(t time.Time) string { return t.Format(clock) }
+	code := func(in []any, at int) string { // the currency that comes as a value, or the one of the site
+		if len(in) > at {
+			return cmp.Or(strings.ToUpper(strings.TrimSpace(Text(in[at]))), there.Code())
+		}
+		return there.Code()
+	}
 	k.moment("day", func(t time.Time) string { return t.In(zone).Format(time.DateOnly) })
-	k.moment("hour", func(t time.Time) string { return Hour(t.In(zone)) })
+	k.moment("hour", func(t time.Time) string { return hour(t.In(zone)) })
+	k.moment("utchour", func(t time.Time) string { return hour(t.UTC()) })
+	k.text("ampm", func(s string) string { // 18:10:00 as 6:10 PM, or as 18:10 where people write it so
+		n, ok := Minutes(s)
+		if !ok || !strings.ContainsFunc(s, func(r rune) bool { return !unicode.IsDigit(r) }) { // 18 alone is any number
+			return ""
+		}
+		return hour(time.Date(1, 1, 1, 0, n, 0, 0, time.UTC))
+	})
 	k.add("money", 1, 2, func(in []any) (any, error) { // 82000 as $ 82.000 in Colombia; money(82000, 'EUR') there is EUR 82.000
 		v, ok := number(in[0])
 		if !ok {
 			return nil, nil
 		}
-		code := ""
 		if len(in) == 2 {
-			code = Text(in[1])
+			return here.Write(v, Text(in[1])), nil
 		}
-		return n.money(v, code), nil
+		return here.Write(v, ""), nil
 	})
-	k.add("amount", 1, 1, func(in []any) (any, error) { // the number in $ 7.000, as the country writes it
-		if v, ok := n.read(Text(in[0])); ok {
+	k.add("amount", 1, 1, func(in []any) (any, error) { // the number in $ 7.000, as the country of the site writes it
+		if v, ok := in[0].(float64); ok {
+			return v, nil
+		}
+		if v, ok := there.Read(Text(in[0])); ok {
 			return v, nil
 		}
 		return nil, nil
 	})
+	k.add("plain", 1, 2, func(in []any) (any, error) { // a price without marks, with the decimals of its currency: 46000, 12.99
+		if n, ok := number(in[0]); ok {
+			n, _ = number(strconv.FormatFloat(n, 'f', there.Digits(code(in, 1)), 64))
+			return Text(n), nil
+		}
+		return nil, nil
+	})
+	k.add("minor", 1, 2, func(in []any) (any, error) { // 1299 cents of a euro as 12.99, and 1980 yens as 1980
+		if n, ok := number(in[0]); ok {
+			return n / math.Pow10(there.Minor(code(in, 1))), nil
+		}
+		return nil, nil
+	})
+	k.add("currency", 0, 0, func([]any) (any, error) { return there.Code(), nil }) // the one of the site, when no field has it
 	return k.options
 }
 
@@ -372,30 +392,6 @@ func patternOf(s string) (*regexp.Regexp, error) {
 		patterns.Store(s, p)
 	}
 	return p, err
-}
-
-func Hour(t time.Time) string { return t.Format("3:04 PM") }
-
-var clockText = regexp.MustCompile(`^(\d{1,2})(?::(\d\d))?\s*(?:([ap])\.?\s?m\.?)?$`)
-
-// Minutes reads 7:30 PM, 7 p. m. or 19:30 as the minutes since midnight.
-func Minutes(s string) (int, bool) {
-	m := clockText.FindStringSubmatch(strings.ToLower(strings.TrimSpace(s)))
-	if m == nil {
-		return 0, false
-	}
-	h, _ := strconv.Atoi(m[1])
-	past, _ := strconv.Atoi(m[2])
-	if h > 23 || past > 59 || m[3] != "" && (h < 1 || h > 12) {
-		return 0, false
-	}
-	if m[3] != "" {
-		h %= 12
-	}
-	if m[3] == "p" {
-		h += 12
-	}
-	return h*60 + past, true
 }
 
 var (

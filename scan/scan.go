@@ -73,7 +73,7 @@ func Client(s spec.Settings) detect.Getter {
 	s = s.Filled()
 	c := fetch.New()
 	c.UserAgent = s.UserAgent
-	return client{c, map[string]string{"Accept": "text/html", "Accept-Language": s.Locale() + "," + s.Language}}
+	return client{c, map[string]string{"Accept": "text/html", "Accept-Language": s.AcceptLanguage()}}
 }
 
 type client struct {

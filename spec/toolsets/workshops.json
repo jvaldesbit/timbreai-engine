@@ -336,9 +336,9 @@
           "return": {
             "car": "texts(make.name, car.name, year.name) + ', ' + engine.name + ' cc'",
             "city": "place.name",
-            "currency": "'COP'",
+            "currency": "site.currency",
             "booking_url": "first(jobs).booking_url",
-            "services": "len(ready) == 0 ? nil : map(ready, {{name: .name, price: plain(.price), labor: plain(.labor ?? 0), parts: .parts ?? '', warranty: .warranty ?? ''}})"
+            "services": "len(ready) == 0 ? nil : map(ready, {{name: .name, price: plain(.price, site.currency), labor: plain(.labor ?? 0, site.currency), parts: .parts ?? '', warranty: .warranty ?? ''}})"
           }
         }
       ],

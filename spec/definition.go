@@ -16,19 +16,26 @@ import (
 // person can do on its official pages and how it is read. It carries no code, no headers and no keys. Which tools it gets
 // comes from the rows it can give: see Toolset.
 type Definition struct {
-	Site     string        `json:"site"`
-	Name     string        `json:"name"`
-	Category string        `json:"category"`
-	Address  string        `json:"address,omitempty"` // host that opens, when it is not the bare domain
-	Also     []string      `json:"also,omitempty"`    // other domains people type for it
-	Hidden   bool          `json:"hidden,omitempty"`  // it is kept, but not listed
-	Bogota   bool          `json:"bogota,omitempty"`
-	General  bool          `json:"general,omitempty"`
-	Example  string        `json:"example,omitempty"` // a search that works. Empty for a site with tools of its own
-	Sells    string        `json:"sells,omitempty"`
-	Login    []LoginMethod `json:"login,omitempty"`
-	Color    string        `json:"color,omitempty"`
-	Logo     string        `json:"logo,omitempty"`
+	Site     string   `json:"site"`
+	Name     string   `json:"name"`
+	Category string   `json:"category"`
+	Address  string   `json:"address,omitempty"` // host that opens, when it is not the bare domain
+	Also     []string `json:"also,omitempty"`    // other domains people type for it
+	Hidden   bool     `json:"hidden,omitempty"`  // it is kept, but not listed
+	Bogota   bool     `json:"bogota,omitempty"`
+	// Country is the one whose way of writing numbers the site follows, in two letters, and Currency the one of its prices,
+	// in three. Without them, the ones of the engine.
+	Country  string `json:"country,omitempty"`
+	Currency string `json:"currency,omitempty"`
+	// Channel is the sales channel to buy in, for a shop that has several.
+	Channel string `json:"channel,omitempty"`
+
+	General bool          `json:"general,omitempty"`
+	Example string        `json:"example,omitempty"` // a search that works. Empty for a site with tools of its own
+	Sells   string        `json:"sells,omitempty"`
+	Login   []LoginMethod `json:"login,omitempty"`
+	Color   string        `json:"color,omitempty"`
+	Logo    string        `json:"logo,omitempty"`
 	// AccountPage is where a person signs in, when their agent reads the account page by page.
 	AccountPage string `json:"account_page,omitempty"`
 
@@ -65,6 +72,7 @@ func (d Definition) Listing() CatalogSite {
 // SameReading is true when only its listing or its looks change, so the site has nothing new to prove.
 func (d Definition) SameReading(o Definition) bool {
 	return d.Home == o.Home && d.Prices == o.Prices && d.Near == o.Near &&
+		d.Country == o.Country && d.Currency == o.Currency && d.Channel == o.Channel &&
 		slices.Equal(d.Procedures, o.Procedures) && reflect.DeepEqual(d.Reads, o.Reads) && reflect.DeepEqual(d.Tries, o.Tries)
 }
 

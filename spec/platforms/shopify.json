@@ -42,7 +42,7 @@
         "fields": {
           "title": "cut(clean(p.title), 200)",
           "url": "=https://HOST/products/{escape(p.handle)}",
-          "price": "priced(v.price.amount / 100)",
+          "price": "priced(minor(v.price.amount, v.price.currency))",
           "currency": "v.price.currency",
           "description": "cut(untag(p.description.html), 300)",
           "image": "first(p.media).url ?? first(v.media).url",
@@ -94,7 +94,8 @@
           "url": "=https://HOST/products/{escape(p.handle)}",
           "description": "cut(untag(p.description.html), 1500)",
           "image": "first(p.media).url ?? first(first(p.variants).media).url",
-          "variants": "map(p.variants, ({id: last(split(.id, '/')), name: .title == 'Default Title' ? '' : cut(clean(.title), 120), price: priced(.price.amount / 100), list_price: (num(.list_price.amount) ?? 0) > .price.amount ? priced(.list_price.amount / 100) : '', available: .availability.available == true}))",
+          "currency": "first(p.variants).price.currency",
+          "variants": "map(p.variants, ({id: last(split(.id, '/')), name: .title == 'Default Title' ? '' : cut(clean(.title), 120), price: priced(minor(.price.amount, .price.currency)), list_price: (num(.list_price.amount) ?? 0) > .price.amount ? priced(minor(.list_price.amount, .list_price.currency ?? .price.currency)) : '', available: .availability.available == true}))",
           "attributes": "map(filter(p.options ?? [], .name != 'Title'), ({name: cut(clean(.name), 80), value: cut(join(map(.values, .label), ' | '), 1500)}))"
         }
       }
@@ -119,6 +120,15 @@
         "request": {
           "url": "https://HOST/collections/{escape(category)}/products.json?limit=20"
         },
+        "also": [
+          {
+            "as": "shop",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/meta.json"
+            }
+          }
+        ],
         "each": [
           "root.products as p",
           "[first(filter(p.variants, .available)) ?? first(p.variants)] as v"
@@ -127,6 +137,7 @@
           "title": "cut(clean(p.title), 200)",
           "url": "=https://HOST/products/{escape(p.handle)}",
           "price": "v.available ? priced(v.price) : ''",
+          "currency": "shop.currency",
           "description": "cut(clean(p.vendor), 80)",
           "image": "first(p.images).src",
           "available": "v.available == true"

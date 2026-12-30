@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"maps"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -17,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -76,7 +78,9 @@ func At(r spec.Recipe) (host, path string, ok bool) {
 
 func (s Shop) of(r spec.Recipe) platform {
 	host, _, _ := At(r)
-	c := caller{Host{s.Fetch, host}, func(ctx context.Context, at string) (spec.Product, error) { return s.Product(ctx, r, at) }, s.Settings.Filled()}
+	settings := s.Settings.Filled()
+	c := caller{Host{s.Fetch, host}, func(ctx context.Context, at string) (spec.Product, error) { return s.Product(ctx, r, at) }, settings,
+		money.Of(cmp.Or(r.Country, settings.Country), r.Currency), cmp.Or(r.Channel, "1")}
 	switch PlatformOf(r) {
 	case VTEX:
 		return vtex{c}
@@ -128,6 +132,16 @@ type caller struct {
 	Host
 	product  func(ctx context.Context, at string) (spec.Product, error)
 	settings spec.Settings
+	here     money.Place // where the shop is, for a price without a currency
+	channel  string      // the sales channel, on the platforms where a shop has several
+}
+
+// Send is the one of Host, in the language of the person.
+func (c caller) Send(ctx context.Context, r fetch.Request, jar http.CookieJar) (*fetch.Response, error) {
+	headers := map[string]string{"Accept-Language": c.settings.AcceptLanguage()}
+	maps.Copy(headers, r.Headers)
+	r.Headers = headers
+	return c.Host.Send(ctx, r, jar)
 }
 
 // At is the address of a path of the host.

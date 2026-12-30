@@ -1,0 +1,13 @@
+{
+  "twelve": [
+    "AE", "AG", "AL", "AR", "AS", "AU", "BB", "BD", "BH", "BM", "BN", "BO", "BS", "BT", "CA", "CL", "CO", "CR", "CU", "CY", "DJ", "DM",
+    "DO", "DZ", "EC", "EG", "EH", "ER", "ET", "FJ", "FM", "GD", "GH", "GM", "GR", "GT", "GU", "GY", "HK", "HN", "IN", "IQ", "JM", "JO",
+    "KH", "KI", "KN", "KP", "KR", "KW", "KY", "LB", "LC", "LR", "LS", "LY", "MH", "MO", "MP", "MR", "MW", "MX", "MY", "NA", "NI",
+    "NZ", "OM", "PA", "PE", "PG", "PH", "PK", "PR", "PS", "PW", "PY", "QA", "SA", "SB", "SD", "SG", "SL", "SO", "SS", "SV", "SY", "SZ",
+    "TC", "TD", "TN", "TO", "TT", "TW", "UM", "US", "UY", "VC", "VE", "VG", "VI", "VU", "WS", "YE", "ZM"
+  ],
+  "am": ["am", "a.m", "a. m", "a m", "午前", "上午", "오전", "ص"],
+  "pm": ["pm", "p.m", "p. m", "p m", "午後", "下午", "오후", "م"],
+  "minutes": [":", ".", "h", "時", "点", "點", "时", "시"],
+  "around": ["uhr", "uur", "h", "hs", "hrs", "hr", "kl", "klo", "um", "à", "godz", "時", "点", "點", "时", "시", "分", "분"]
+}

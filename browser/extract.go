@@ -15,6 +15,7 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/text/language"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	"github.com/jvaldesbit/timbreai-engine/internal/words"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -76,43 +77,37 @@ func text(v any) string {
 
 var tag = regexp.MustCompile(`<[^>]*>`)
 
-var figure = regexp.MustCompile(`\d+(?:[.,' ]?\d+)*`)
+// amount writes a price the same way for every shop: 349.900, $ 349,900 and 349900.00 are all 349900. code is its currency,
+// when something besides the price tells it, and country the one of the engine. What is not a single figure, like a range,
+// stays as the site wrote it. It also gives the currency that the price says.
+func amount(s, code, country string) (out, coin string) {
+	here := money.Of(country, "")
+	x, ok := here.Only(s)
+	if !ok {
+		return s, ""
+	}
+	v, ok := here.Amount(x, code)
+	if !ok || v <= 0 {
+		return s, x.Code
+	}
+	return strconv.FormatFloat(v, 'f', -1, 64), x.Code
+}
 
-// amount writes a price the same way for every shop: 349.900, $ 349,900 and 349900.00 are all 349900.
-// A separator before exactly three digits splits thousands; otherwise the last one marks the decimals.
-// What is not a single figure, like a range, stays as the site wrote it.
-func amount(s string) string {
-	found := figure.FindAllString(s, 2)
-	if len(found) != 1 {
-		return s
-	}
-	n := strings.NewReplacer(" ", "", "'", "").Replace(found[0])
-	last := strings.LastIndexAny(n, ".,")
-	if last >= 0 {
-		digits := strings.NewReplacer(".", "", ",", "")
-		whole, rest := n[:last], n[last+1:]
-		repeated := strings.Contains(whole, n[last:last+1])
-		if repeated || (len(rest) == 3 && digits.Replace(whole) != "0") {
-			n = digits.Replace(n)
-		} else {
-			n = digits.Replace(whole) + "." + rest
-		}
-	}
-	v, err := strconv.ParseFloat(n, 64)
-	if err != nil || v <= 0 {
-		return s
-	}
-	return strconv.FormatFloat(v, 'f', -1, 64)
+// numeric tells the figures that a site gives as numbers and need no reading: their dot is the one of the decimals. Where
+// money has none, 12.9 is still a price of 12.900 that somebody wrote as a number.
+func numeric(v any, code, country string) bool {
+	_, is := v.(float64)
+	return is && money.Of(country, "").Digits(code) > 0
 }
 
 // units turns cents into the amount, for shops that say how many digits of the figure are decimals.
-func units(v, digits any, s string) string {
+func units(v, digits any) (string, bool) {
 	n, whole := v.(float64)
 	d, told := digits.(float64)
 	if !whole || !told || d < 1 || d > 4 || n != math.Trunc(n) {
-		return s
+		return "", false
 	}
-	return strconv.FormatFloat(n/math.Pow10(int(d)), 'f', -1, 64)
+	return strconv.FormatFloat(n/math.Pow10(int(d)), 'f', -1, 64), true
 }
 
 // ProductPages is where a product opens, by bare domain, for shops whose search only gives its short name and id:
@@ -136,11 +131,15 @@ func productPage(base *url.URL, o node) string {
 	return "https://" + base.Host + strings.NewReplacer("{slug}", url.PathEscape(slug), "{pid}", pid).Replace(path)
 }
 
-// price looks one or two levels down, where shops keep it.
-func price(o node, country string, depth int) string {
+// price looks one or two levels down, where shops keep it. code is the currency that the levels above say; it gives the one
+// of the price.
+func price(o node, code, country string, depth int) (out, coin string) {
 	low := map[string]any{}
 	for k, v := range o {
 		low[key(k)] = v
+	}
+	if c := strings.ToUpper(text(pick(o, coinKeys))); money.Known(c) {
+		code = c
 	}
 	region, _ := language.ParseRegion(country)
 	three := strings.ToLower(region.ISO3())
@@ -148,12 +147,19 @@ func price(o node, country string, depth int) string {
 	for _, k := range append(slices.Clone(priceKeys), "price_sale_"+three, "price_list_"+three) { // a zero means there is no such price, not that it is free
 		for _, v := range []any{low[k], low[k+"_"+strings.ToLower(country)]} { // shops of several countries write one price for each
 			if s := text(v); strings.ContainsAny(s, "123456789") && len(s) < 30 {
-				return amount(units(v, low["fractiondigits"], s))
+				if u, ok := units(v, low["fractiondigits"]); ok {
+					return u, code
+				}
+				if numeric(v, code, country) {
+					return s, code
+				}
+				s, coin = amount(s, code, country)
+				return s, first(coin, code)
 			}
 		}
 	}
 	if depth == 0 {
-		return ""
+		return "", ""
 	}
 	keys := slices.Sorted(keysOf(o))
 	slices.SortStableFunc(keys, func(a, b string) int { return listed(a) - listed(b) })
@@ -167,12 +173,12 @@ func price(o node, country string, depth int) string {
 			v = l[0]
 		}
 		if m, ok := v.(node); ok {
-			if s := price(m, country, depth-1); s != "" {
-				return s
+			if s, coin := price(m, code, country, depth-1); s != "" {
+				return s, coin
 			}
 		}
 	}
-	return ""
+	return "", ""
 }
 
 // listed puts the price before the discount last.
@@ -276,9 +282,10 @@ func toItem(base *url.URL, v any, country string) (spec.ResultItem, bool) {
 	if len(t) < 3 || !strings.ContainsFunc(t, func(r rune) bool { return r >= 'A' }) {
 		return spec.ResultItem{}, false
 	}
-	it := spec.ResultItem{Title: t, Price: price(o, country, 4), Currency: text(pick(o, coinKeys)), Image: picture(base, o, 1)}
-	if utf8.RuneCountInString(it.Currency) > 5 {
-		it.Currency = ""
+	it := spec.ResultItem{Title: t, Currency: text(pick(o, coinKeys)), Image: picture(base, o, 1)}
+	coin := ""
+	if it.Price, coin = price(o, "", country, 4); it.Currency == "" || utf8.RuneCountInString(it.Currency) > 5 {
+		it.Currency = coin
 	}
 	if raw := text(pick(o, linkKeys[:9])); raw != "" { // a bare slug does not say where the page is
 		if u, err := base.Parse(raw); err == nil && (u.Scheme == "https" || u.Scheme == "http") && strings.ContainsAny(raw, "/") && !strings.Contains(raw, "/dw/shop/") { // that is the API of Salesforce, not a page
@@ -372,7 +379,7 @@ func fromHTML(base *url.URL, body []byte, country string) []spec.ResultItem {
 				chrome = chrome || !content
 			case "a":
 				if !chrome {
-					if it, ok := card(base, n); ok && !seen[it.URL] {
+					if it, ok := card(base, n, country); ok && !seen[it.URL] {
 						seen[it.URL] = true
 						cards = append(cards, it)
 					}
@@ -408,8 +415,6 @@ func attr(n *html.Node, name string) string {
 	return ""
 }
 
-var money = regexp.MustCompile(`\$\s?\d[\d.,]*`)
-
 func inner(n *html.Node) string {
 	var b strings.Builder
 	var walk func(*html.Node)
@@ -444,7 +449,7 @@ func titled(s string) bool {
 }
 
 // card is a link to a thing: its title and, close by, its price.
-func card(base *url.URL, a *html.Node) (spec.ResultItem, bool) {
+func card(base *url.URL, a *html.Node, country string) (spec.ResultItem, bool) {
 	u, err := base.Parse(strings.TrimSpace(attr(a, "href")))
 	if err != nil || u.Scheme != "https" || u.Path == base.Path || len(u.Path) < 8 {
 		return spec.ResultItem{}, false
@@ -457,13 +462,34 @@ func card(base *url.URL, a *html.Node) (spec.ResultItem, bool) {
 	it := spec.ResultItem{Title: spec.Truncate(spec.CleanLine(t), 200), URL: u.String()}
 	for n, up := a, 0; n != nil && up < 4 && it.Price == ""; n, up = n.Parent, up+1 {
 		if s := inner(n); utf8.RuneCountInString(s) < 600 {
-			it.Price = amount(money.FindString(s))
+			it.Price, it.Currency = marked(s, country, false)
 			if it.Image == "" {
 				it.Image = shown(base, n)
 			}
 		}
 	}
+	for n, up := a, 0; n != nil && up < 4 && it.Price == ""; n, up = n.Parent, up+1 { // no sign: a code, such as 12.99 EUR
+		if s := inner(n); utf8.RuneCountInString(s) < 600 {
+			if it.Price, it.Currency = marked(strings.Replace(s, t, " ", 1), country, true); it.Price == "" {
+				it.Price, it.Currency = marked(s, country, true)
+			}
+		}
+	}
 	return it, true
+}
+
+// marked is the first price in what a card says, with its currency when that is clear.
+func marked(s, country string, words bool) (price, code string) {
+	here := money.Of(country, "")
+	x, ok := here.InText(s, words)
+	if !ok {
+		return "", ""
+	}
+	v, ok := here.Amount(x, "")
+	if !ok || v <= 0 {
+		return "", ""
+	}
+	return strconv.FormatFloat(v, 'f', -1, 64), x.Code
 }
 
 // shown finds the photo of a card. Pages that load it later keep the address in another attribute.

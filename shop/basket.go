@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -24,9 +25,10 @@ type Line struct {
 	Variant  string `json:"variant"`
 	Quantity int    `json:"quantity"`
 	Price    string `json:"price"`
-	URL      string `json:"-"` // as it was asked for
-	ID       string `json:"-"` // of the variant
-	Seller   string `json:"-"` // on the platforms where a shop has several
+	Currency string `json:"currency"` // empty when the shop does not tell
+	URL      string `json:"-"`        // as it was asked for
+	ID       string `json:"-"`        // of the variant
+	Seller   string `json:"-"`        // on the platforms where a shop has several
 }
 
 // shoppingList reads the addresses, each one followed by its quantity or by nothing.
@@ -75,7 +77,7 @@ func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, 
 				return
 			}
 			v, err := choose(p, w.Variant)
-			lines[i], errs[i] = Line{URL: w.URL, Name: p.Name, Variant: v.Name, Quantity: w.Quantity, Price: v.Price, ID: v.ID, Seller: v.Seller}, err
+			lines[i], errs[i] = Line{URL: w.URL, Name: p.Name, Variant: v.Name, Quantity: w.Quantity, Price: v.Price, Currency: p.Currency, ID: v.ID, Seller: v.Seller}, err
 		})
 	}
 	all.Wait()
@@ -106,7 +108,7 @@ func fill(ctx context.Context, list []spec.CartItem, read func(context.Context, 
 }
 
 // cartAnswer describes the cart behind an address. Without a total from the shop it adds up the prices.
-func cartAnswer(at string, found []Line, missing []spec.MissingLine, priced string) spec.ToolResult {
+func (c caller) cartAnswer(at string, found []Line, missing []spec.MissingLine, priced string) spec.ToolResult {
 	total := 0.0
 	for _, x := range found {
 		price, err := strconv.ParseFloat(x.Price, 64)
@@ -124,11 +126,16 @@ func cartAnswer(at string, found []Line, missing []spec.MissingLine, priced stri
 	if len(missing) > 0 {
 		message += " " + count(len(missing), "product was", "products were") + " left out: see missing."
 	}
-	data := map[string]any{"cart_url": at, "product": name, "variant": found[0].Variant, "products": found, "estimated_total": cmp.Or(priced, Money(total))}
+	data := map[string]any{"cart_url": at, "product": name, "variant": found[0].Variant, "products": found, "estimated_total": cmp.Or(priced, c.total(total, found[0].Currency)), "currency": found[0].Currency}
 	if len(missing) > 0 { // an empty list would read as an answer without content
 		data["missing"] = missing
 	}
 	return spec.ToolResult{Message: message, Data: data}
+}
+
+// total writes a sum without the decimals that its currency does not have, which adding up leaves: 3.3000000000000003.
+func (c caller) total(v float64, code string) string {
+	return Money(money.Round(v, c.here.Minor(code)))
 }
 
 // Find looks for the products of a list in the shop of a recipe. What is sold out, gone or needs a choice of the person is
@@ -160,7 +167,7 @@ func (s Shop) Cart(ctx context.Context, r spec.Recipe, list []spec.CartItem) (sp
 	if err != nil {
 		return spec.ShopCart{}, err
 	}
-	out := spec.ShopCart{URL: res.Data["cart_url"].(string), Total: res.Data["estimated_total"].(string)}
+	out := spec.ShopCart{URL: res.Data["cart_url"].(string), Total: res.Data["estimated_total"].(string), Currency: res.Data["currency"].(string)}
 	for _, x := range res.Data["products"].([]Line) {
 		out.Lines = append(out.Lines, spec.CartLine{URL: x.URL, VariantID: x.ID, Name: x.Name, Variant: x.Variant, Price: x.Price, Quantity: x.Quantity})
 	}
@@ -183,8 +190,8 @@ func (w woocommerce) oneProduct(ctx context.Context, x spec.CartItem) (spec.Shop
 	}
 	total := ""
 	if price, err := strconv.ParseFloat(v.Price, 64); err == nil {
-		total = Money(price * float64(x.Quantity))
+		total = w.total(price*float64(x.Quantity), p.Currency)
 	}
-	return spec.ShopCart{URL: res.Data["cart_url"].(string), Total: total,
+	return spec.ShopCart{URL: res.Data["cart_url"].(string), Total: total, Currency: p.Currency,
 		Lines: []spec.CartLine{{URL: x.URL, VariantID: v.ID, Name: p.Name, Variant: v.Name, Price: v.Price, Quantity: x.Quantity}}}, nil
 }

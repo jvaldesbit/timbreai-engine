@@ -105,7 +105,7 @@ func ToolsOf(sets []Toolset, cities []City) []SiteTool {
 				Description: "The url of a product, as the other tools return it. For a shopping list, up to 40 urls, one per line, each followed by a space and its quantity"},
 				{Name: "variant", Label: "Variant", Type: FieldText, Description: "The id of a variant from get_product; without it, the first one in stock. Only with one product"},
 				{Name: "quantity", Label: "Quantity", Type: FieldNumber, Description: "Between 1 and 20, for the products without their own; 1 without it"}},
-			append(texts("cart_url", "product", "variant", "estimated_total"),
+			append(texts("cart_url", "product", "variant", "estimated_total", "currency"),
 				ToolOutput{Name: "products", Type: "list", Fields: append(texts("name", "variant", "price"), ToolOutput{Name: "quantity", Type: "number"})},
 				ToolOutput{Name: "missing", Type: "list", Fields: texts("url", "reason")})},
 		{ToolOrders, "List my orders", "The latest orders of the person, with status and total.", KindRead, true, []ActionField{},
@@ -186,6 +186,7 @@ type (
 		Description string      `json:"description"`
 		Category    string      `json:"category"`
 		Image       string      `json:"image"`
+		Currency    string      `json:"currency"` // of the prices of all its variants
 		Variants    []Variant   `json:"variants"`
 		Attributes  []Attribute `json:"attributes"`
 	}

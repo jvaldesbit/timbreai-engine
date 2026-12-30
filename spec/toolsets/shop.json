@@ -57,6 +57,7 @@
         "description",
         "category",
         "image",
+        "currency",
         "variants",
         "attributes"
       ],
@@ -183,6 +184,10 @@
             },
             {
               "name": "image",
+              "type": "text"
+            },
+            {
+              "name": "currency",
               "type": "text"
             },
             {
