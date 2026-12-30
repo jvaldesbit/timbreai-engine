@@ -4,6 +4,10 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- A JSON Schema for definitions, `schemas/definition.schema.json`, for completion and structural checks in an editor.
+  A test fails when it and the engine stop naming the same fields. Thanks to @youssef061204 (#13).
+- CI: static analysis, tests on macOS and Windows, CodeQL, OpenSSF Scorecard, and build provenance for the downloads.
+
 ## 0.4.0 — 2026-12-29
 
 For programs that keep more than the engine reads:
