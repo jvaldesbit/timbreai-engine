@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-29
+
 For programs that keep more than the engine reads:
 
 - `mapping`: `Tools.Own`, `Site.Inside` and `Tools.OwnOffers` add what a site reads and changes for one person, with the
