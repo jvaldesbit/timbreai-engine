@@ -44,6 +44,17 @@ Las pruebas nunca tocan la red, así que corren en cualquier parte.
 
 Un mantenedor responde en máximo una semana. Si nadie lo hace, dilo en el pull request: está bien preguntar.
 
+### Qué pasa con tu pull request
+
+- **La primera vez firmas el [CLA](CLA.es.md).** Un bot lo pide en el pull request y respondes con un comentario. Es
+  una sola vez, para todos tus aportes.
+- **La primera vez las revisiones esperan a un mantenedor.** GitHub no las corre en el pull request de alguien nuevo
+  hasta que un mantenedor lo permite. No tienes que hacer nada.
+- **Se fusiona tu pull request**, como un solo commit a tu nombre. No lo cerramos para abrir una copia nuestra. Si
+  necesita cambios pequeños, un mantenedor los sugiere o los sube a tu rama, cosa que permites dejando marcado
+  «Allow edits by maintainers».
+- **Se fusiona cuando** pasan todas las revisiones, un mantenedor lo aprobó y el CLA está firmado.
+
 ### Mensajes de commit
 
 Una línea en inglés que diga qué hace el cambio, en imperativo: `Read prices written with a comma`. Agrega un cuerpo
@@ -80,5 +91,6 @@ Al participar aceptas el [Código de conducta](CODE_OF_CONDUCT.md).
 
 ## Licencia
 
-Al contribuir aceptas que tu trabajo queda bajo la [Licencia Apache 2.0](LICENSE), la misma del proyecto. Conservas
-los derechos de autor de lo que escribes.
+Lo que aportas se publica bajo la [Licencia Apache 2.0](LICENSE), la misma del proyecto, y conservas los derechos de
+autor de lo que escribes. El [CLA](CLA.es.md) que firmas en tu primer pull request le permite además al mantenedor
+ofrecer el proyecto bajo otros términos; no le quita nada a lo que ya está abierto.

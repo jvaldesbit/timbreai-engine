@@ -43,6 +43,17 @@ Tests never touch the network, so they run anywhere.
 
 A maintainer answers within a week. If nobody does, mention it in the pull request: it is fine to ask.
 
+### What happens to your pull request
+
+- **The first time, you sign the [CLA](CLA.md).** A bot asks for it in the pull request and you answer with one
+  comment. It is once, for all your contributions.
+- **The checks wait for a maintainer the first time.** GitHub does not run them on a newcomer's pull request until a
+  maintainer allows it. You do not have to do anything.
+- **Your pull request is the one that gets merged**, as one commit with your name on it. We do not close it to open
+  a copy of our own. If it needs small changes, a maintainer suggests them or pushes them to your branch, which you
+  allow by leaving "Allow edits by maintainers" checked.
+- **It is merged when** every check passes, a maintainer approved it and the CLA is signed.
+
 ### Commit messages
 
 One line that says what the change does, in the imperative: `Read prices written with a comma`. Add a body when the
@@ -79,5 +90,6 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-By contributing you agree that your work is licensed under the [Apache License 2.0](LICENSE), the same as the
-project. You keep the copyright of what you write.
+What you contribute is published under the [Apache License 2.0](LICENSE), the same as the project, and you keep the
+copyright of what you write. The [CLA](CLA.md) you sign on your first pull request also lets the maintainer offer the
+project under other terms; it takes nothing away from what is already open.
