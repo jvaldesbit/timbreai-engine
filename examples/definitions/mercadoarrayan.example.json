@@ -1,0 +1,82 @@
+{
+  "site": "mercadoarrayan.example",
+  "name": "Mercado Arrayán",
+  "category": "groceries",
+  "serves": ["santiago", "valparaiso"],
+  "country": "CL",
+  "currency": "CLP",
+  "example": "leche",
+  "sells": "leche pan frutas verduras arroz",
+  "home": "https://mercadoarrayan.example/",
+  "note": "A made-up supermarket of Chile: its shop is read by its platform, and only its stores, their prices and stock and its windows are written here.",
+  "inputs": {
+    "check_store_price": { "store": { "example": "Ñuñoa" }, "area": { "example": "Providencia" } },
+    "get_delivery_windows": { "area": { "example": "Providencia" } }
+  },
+  "reads": {
+    "places": [
+      {
+        "request": { "url": "https://mercadoarrayan.example/api/locales" },
+        "each": ["root.locales as l"],
+        "fields": { "id": "l.id", "name": "l.nombre", "area": "l.comuna", "address": "l.direccion", "hours": "l.horario" }
+      }
+    ],
+    "branch_stock": [
+      {
+        "request": { "url": "https://mercadoarrayan.example/api/precios?sku={key(variant)}" },
+        "each": ["root.precios as p"],
+        "fields": { "id": "p.local", "branch": "p.nombre", "city": "p.ciudad", "area": "p.comuna", "units": "p.stock" }
+      }
+    ],
+    "store_prices": [
+      {
+        "request": { "url": "https://mercadoarrayan.example/api/precios?sku={key(variant)}" },
+        "each": ["root.precios as p"],
+        "fields": {
+          "store_id": "p.local",
+          "store": "p.nombre",
+          "area": "join([p.comuna, p.ciudad], ', ')",
+          "price": "amount(p.precio)",
+          "list_price": "amount(p.antes)",
+          "per": "p.por",
+          "units": "p.stock"
+        }
+      }
+    ],
+    "delivery_windows": [
+      {
+        "when": "way != 'pickup' && area != ''",
+        "request": { "url": "https://mercadoarrayan.example/api/despacho?comuna={escape(area)}&desde={day}" },
+        "each": ["root.ventanas as v"],
+        "fields": {
+          "way": "=delivery",
+          "day": "v.fecha",
+          "from": "v.desde",
+          "until": "v.hasta",
+          "cost": "v.gratis == true ? 0 : amount(v.valor)",
+          "minimum": "amount(v.minimo)",
+          "available": "v.cupos == nil ? nil : v.cupos > 0",
+          "source_url": "=https://mercadoarrayan.example/despacho"
+        }
+      },
+      {
+        "when": "way != 'delivery' && store != ''",
+        "request": { "url": "https://mercadoarrayan.example/api/retiro?local={key(store)}" },
+        "each": ["root.horarios as h"],
+        "fields": {
+          "way": "=pickup",
+          "days": "h.dias",
+          "from": "h.desde",
+          "until": "h.hasta",
+          "cost": "amount(h.valor)",
+          "source_url": "=https://mercadoarrayan.example/retiro"
+        }
+      }
+    ]
+  },
+  "tries": {
+    "check_branch_stock": [{ "product": "https://mercadoarrayan.example/product/leche/", "city": "Santiago", "variant": "7" }],
+    "check_store_price": [{ "product": "https://mercadoarrayan.example/product/leche/", "store": "Ñuñoa", "variant": "7" }],
+    "get_delivery_windows": [{ "area": "Providencia" }]
+  }
+}

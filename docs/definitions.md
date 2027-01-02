@@ -86,6 +86,7 @@ is set by its toolset.
 | `request.format` | `json` by default; `script`, `state` and `next` take data embedded in the page, and `key` says which; `jsonld` and `microdata` take what the page describes with schema.org; `tables` takes its tables; `html` with `marks` takes what each CSS selector picks; `lines` takes the text of the page, line by line |
 | `request.watch` | For pages that only show their data in a browser: the page is opened as any visitor and its requests are listened to. Needs `engine.WithWatcher` |
 | `absent` | `true` when a missing page means "there is none", such as a route a carrier does not cover |
+| `fallback` | `true` for another way to the rows of the read before it: it is only asked when that one fails or its rows lack what they need. No rows is an answer. A site that answers 429 is not asked again |
 | `also` | Up to 3 more requests, each with a name (`as`); `optional` if it may fail |
 | `let` | Named values worked out once |
 | `each` | The lists to open, from the outside in: `root.data as t`, `t.items as x`. `x_at` is the position |
@@ -123,6 +124,42 @@ Two reads of the toolset `pharmacy`. [An example](../examples/definitions/botica
   of any other, so a list of the whole month works. When the site answers for one day only, write `"day": "day"`.
 - **`opens` and `closes`** are hours as people write them. A `closes` before `opens` is of the next day, the same hour in both is 24 hours, and
   `24:00` is midnight. Without one of them, the pharmacy is shown as on duty that day, without saying that it is open.
+
+### Prices by store and delivery windows
+
+Two reads of the toolset `grocery`, for supermarkets and for any other shop whose prices or deliveries change by store or area.
+[An example](../examples/definitions/mercadoarrayan.example.json) has both, on a shop of a platform. For which stores of a city have a
+product, write [`branch_stock`](#stock-by-branch-and-pharmacies-on-duty).
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `store_prices` | `product` (its address), `variant` (an id of `get_product`, or empty), `store` and `area` | nothing by name, but a price, `available` or `units` in some row | `check_store_price` |
+| `delivery_windows` | `area`, `store`, `way` (`delivery`, `pickup` or empty for both) and `day` | `way`, and one of `day`, `days` and `from` | `get_delivery_windows` |
+
+- **`store`** is the `id` that the read `places` gives to the store the person named, or its name there when it has no `id`. Without `places`, it is
+  what the person wrote. It is empty when they gave only an area.
+- **`area`** is a postal code, a neighborhood or a city, as the person wrote it: a text, without `.value` or `.label`. Without it and without a
+  store, it is the usual city of the site. It is empty when they gave only a store. Nobody is asked for a full address.
+- **A row without `store`, `store_id` or `area`** is taken as of the one asked for. When the site answers with several, write them: the tool leaves
+  out the others. When its request already takes the area, leave `area` out of the row, or a postal code would not match a name.
+- **`price`**, `list_price`, `cost` and `minimum` (the smallest order) are numbers, such as `amount(x.price)`, in `currency` or in the currency of the
+  site. `per` is what the price is for, when it is not one unit: `kg`.
+- **`cost`** is `0` only when the site says that it is free. Without it, the tool says that the site does not give it.
+- **`day`** is the date of a window, as `2026-12-31`. The read gets the day asked for, or today; rows of any other day, or already past, are left out. For a
+  schedule that is the same every week, write `days` instead, as the site says it: `Monday to Friday`.
+- **`available`** is `false` for a window that is full, or for a product that cannot be bought in that store.
+### Events and tickets
+Three reads of the toolset `events`. [An example](../examples/definitions/entradasdelsur.example.json) has all of them.
+| `event_dates` | `city`, `from`, `until` and `query` | `name` and `day` | `search_events` |
+| `event` | `event` (its address) | `name` | `get_event` |
+| `event_tickets` | `event`, the `id` and `date_id` of the `event` row, `day` and `clock` | `name` | the sections and prices of `get_event`. Without it, the tool says that the site does not publish them |
+- **`cinema` or `events`?** A movie with showtimes is `cinema`, even on a site that sells tickets for everything. What has its own dates at
+  a venue is `events`: a concert, a play, a match, a talk. A site with both writes the reads of both, and leaves the movies out of
+  `event_dates` with `where`.
+- **A row is one date.** In `event_dates` and in `event`, an event given three times is three rows with the same `name`, `url`, `venue` and
+  `hour()` would give the ones of the engine. In `event`, a row without `day` has no date yet.
+- **Prices.** `price_from` and `price_to` are for one ticket. In `event_tickets`, `price` goes without fees, `fee` is what is added to it and `total`
+- **`sold_out`** is `true` or `false`, and nothing when the site does not say. In `event_tickets`, `left` is how many are left.
 
 ## Inputs
 

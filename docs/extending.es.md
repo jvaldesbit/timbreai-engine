@@ -49,6 +49,10 @@ la carpeta de `-rules`. Para enviarnos una plataforma, agrega su archivo a `spec
 - **Qué herramientas da.** Un archivo de plataforma responde lecturas, y un sitio recibe cada herramienta cuyas lecturas
   responde. Los que trae el motor solo responden lecturas de `shop`. El tuyo puede responder las de otro archivo de herramientas:
   el motor acepta cualquiera que alcance para una herramienta.
+- **La entrada para agentes va primero.** Algunos sistemas le dan a cada tienda una pública que habla MCP por HTTP y no pide clave:
+  escribe su `tools/call` como el `body` de una lectura, como hacen `shopify.json` y `jumpseller.json`. Una consulta con `body` recibe
+  JSON o un flujo de eventos, y `root` es la última respuesta JSON-RPC del flujo. Las páginas pueden ir después como
+  [`fallback`](definitions.es.md), para las tiendas donde está cerrada o no existe.
 - **Cómo llega un sitio a ella.** Por la [receta](#tiendas-sin-definición) de un sitio sin definición, o de uno cuya definición tiene
   `example`: la dirección de su búsqueda tiene un trozo de `matches`, o la receta nombra la plataforma. El aprendiz de `browser` escribe esa receta para las
   plataformas del motor que lo usa, según lo que dice `learn` en cada archivo: las señas (`signs`) en una página de inicio y las

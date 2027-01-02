@@ -69,9 +69,9 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | Tiendanube / Nuvemshop | ✅ | ✅ |
 | Adobe Commerce (Magento) | ✅ | ✅ por su GraphQL |
 | PrestaShop | ✅ | ✅ desde la versión 1.7; una combinación a la vez |
-| Jumpseller | ✅ | ✅ búsqueda y productos, en los temas que los marcan como los oficiales |
+| Jumpseller | ✅ | ✅ por su entrada MCP pública; sin ella, búsqueda y productos por sus páginas, en los temas que los marcan como los oficiales |
+| BigCommerce | ✅ | ✅ productos con sus opciones, en sus temas Stencil; también la búsqueda, donde la tienda deja entrar visitas automáticas |
 | OpenCart | ✅ | ✅ búsqueda y productos, en el tema por defecto de las versiones 2.3 a 4.1 y en los que los marcan como él |
-| BigCommerce | ✅ | planeado |
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | planeado |
 | Mercado Shops, Ecwid, Shopware, Odoo | ✅ | planeado |
@@ -98,7 +98,7 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Planes móviles y chips (SIM) | planes, cobertura, precios | planeado |
 | Restaurantes | `restaurants`, con `places` para las sedes y los horarios | ✅ |
 | Citas de salud | especialidades, turnos libres | planeado |
-| Eventos y boletas | fechas, lugares, precios | planeado |
+| Eventos y boletas | `events` | ✅ |
 | Bancos y seguros | tasas y productos públicos | planeado |
 | Otros buscadores | empleo, vivienda, carros | planeado |
 
@@ -108,7 +108,7 @@ Lo planeado es solo lo que los hace distintos:
 | Sector | Funciona hoy con | Planeado además |
 |---|---|---|
 | Farmacias | ✅ `shop`, y `pharmacy` para existencias por sede y farmacias de turno | nada más por ahora |
-| Supermercados | ✅ `shop` | precio por tienda, horarios de entrega |
+| Supermercados | ✅ `shop`, `grocery` para el precio en una tienda o una zona y los horarios de entrega y de recogida, y `check_branch_stock` de `pharmacy` para existencias por tienda | nada más por ahora |
 
 ## Países
 

@@ -55,6 +55,7 @@ extractor por sitio tampoco escala. El motor queda en el medio:
 - **Un sitio es un dato.** Un archivo JSON por sitio, que se interpreta y nunca se ejecuta.
 - **Las herramientas son datos.** Un archivo dice qué pide `track_shipment`, qué pasos sigue y qué devuelve. Un sitio
   recibe una herramienta cuando puede responder lo que esa herramienta necesita.
+- **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller o BigCommerce.
 - **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller u OpenCart.
 - **Solo lectura.** El motor no inicia sesión, no compra y no envía nada.
 
@@ -181,6 +182,7 @@ $ timbre detect www.alguna-tienda.com
 www.alguna-tienda.com: Shopify [commerce]  (readable without a definition)
 ```
 
+Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller…) y lee ocho. Las
 Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, OpenCart…) y lee ocho. Las
 plataformas, las industrias y los países crecen como datos, así que cada uno es un archivo JSON que alguien puede
 aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue y dónde se necesita ayuda.
@@ -199,14 +201,17 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `procedures` (trámites) | `list_procedures`, `get_procedure`, `prepare_appointment` |
 | `trips` (viajes) | `search_trips` |
 | `hotels` (hoteles) | `search_stays`, `get_stay` |
+| `events` (eventos) | `search_events`, `get_event`: conciertos, teatro, deportes y charlas. Las películas están en `cinema` |
 | `places` (sedes) | `find_offices` |
 | `pharmacy` (farmacias) | `check_branch_stock`, para cualquier tienda con sedes, y `find_pharmacies_on_duty` |
+| `grocery` (supermercados) | `check_store_price` y `get_delivery_windows`, para cualquier tienda cuyos precios o entregas cambian por tienda o zona |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 | `restaurants` (restaurantes) | `get_menu`, `check_table_booking`; sus sedes y horarios son `find_offices` |
 | `records` (registros) | `find_records`, para cualquier lista o tabla |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce**,
+**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (desde la 1.7), **Jumpseller** y **BigCommerce**. El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
 **Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (desde la 1.7), **Jumpseller** y **OpenCart**. El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
 plataforma lo permite.
 

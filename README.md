@@ -55,6 +55,7 @@ scale either. The engine sits in between:
 - **A site is data.** One JSON file per site, interpreted — never executed.
 - **Tools are data.** A toolset says what `track_shipment` asks, which steps it follows and what it returns. A site
   gets a tool when it can answer the reads that tool needs.
+- **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller or BigCommerce shop.
 - **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller or OpenCart shop.
 - **Read only.** The engine signs in nowhere, buys nothing and sends nothing.
 
@@ -181,6 +182,7 @@ $ timbre detect www.some-shop.com
 www.some-shop.com: Shopify [commerce]  (readable without a definition)
 ```
 
+It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller…) and reads
 It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, OpenCart…) and reads
 eight. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
 [roadmap](docs/roadmap.md) says what is done, what is next and where help is wanted.
@@ -199,14 +201,17 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `procedures` | `list_procedures`, `get_procedure`, `prepare_appointment` |
 | `trips` | `search_trips` |
 | `hotels` | `search_stays`, `get_stay` |
+| `events` | `search_events`, `get_event`: concerts, theater, sports and talks. Movies are in `cinema` |
 | `places` | `find_offices` |
 | `pharmacy` | `check_branch_stock`, for any shop with branches, and `find_pharmacies_on_duty` |
+| `grocery` | `check_store_price` and `get_delivery_windows`, for any shop whose prices or deliveries change by store or area |
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
 | `records` | `find_records`, for any list or table |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,
+**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (1.7 and later), **Jumpseller** and **BigCommerce**. The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
 **Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (1.7 and later), **Jumpseller** and **OpenCart**. The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
 the platform allows it.
 

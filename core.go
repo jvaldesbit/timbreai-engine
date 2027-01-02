@@ -272,15 +272,25 @@ func (g *Core) askFor(ctx context.Context, r fetch.Request, keep time.Duration) 
 		return nil, spec.ErrActionFailed
 	case res.Status == 404:
 		return nil, spec.ErrNotFound
-	case res.Status == 401 || res.Status == 403 || res.Status == 429:
+	case res.Status == 429:
+		busy := *spec.ErrSiteRefused
+		busy.Wait = true
+		return nil, &busy
+	case res.Status == 401 || res.Status == 403:
 		return nil, spec.ErrSiteRefused
 	case res.Status != 200 && res.Status != 206 || res.Truncated:
 		return nil, spec.ErrActionFailed
 	}
-	if len(res.Received()) <= fetch.MaxBody {
-		g.put(key, res.Body, keep)
+	body, failed := res.Body, false
+	if r.Body != nil {
+		if body, failed, err = rpcAnswer(res.Header.Get("Content-Type"), body); err != nil {
+			return nil, spec.ErrActionFailed
+		}
 	}
-	return res.Body, nil
+	if len(res.Received()) <= fetch.MaxBody && !failed {
+		g.put(key, body, keep)
+	}
+	return body, nil
 }
 
 func (g *Core) kept(key string) ([]byte, bool) {
