@@ -56,7 +56,7 @@ const (
 			<option value="/en/p/S-BLUE-S">&nbsp;Size&nbsp;S, &nbsp;£11.00&nbsp;&nbsp;0</option>
 			<option value="/en/p/S-BLUE-M" selected="selected">&nbsp;Size&nbsp;M, &nbsp;£12.00&nbsp;&nbsp;5</option>
 			<option value="/en/p/S-BLUE-L">&nbsp;Size&nbsp;L, &nbsp;£1,012.00&nbsp;&nbsp;</option></select></div></div>
-		<input type="hidden" name="productCodePost" value="S-BLUE-M"><button type="button" class="js-add-to-cart outOfStock" disabled="disabled">Out of stock</button>`
+		<input type="hidden" name="productCodePost" value="S-BLUE-M"><button id="addToCartButton" type="submit" class="btn js-add-to-cart">Add to bag</button>`
 
 	// Another theme, which only says what it sells to search engines.
 	sapVase = `<h1>Vase</h1><script type="application/ld+json">{"@context":"http://schema.org","@type":"Product","sku":"V-1","name":"Vase","image":["/medias/vase.jpg"],"brand":{"@type":"Brand","name":"Invented"},
@@ -151,11 +151,10 @@ func TestSAPSearch(t *testing.T) {
 	own := fmt.Sprintf(sapShell, "https://shop.test", "")
 	away := fmt.Sprintf(sapShell, "https://api.shop.test", "")
 	shirts := []spec.ResultItem{
-		{Title: "Blue shirt , 100% cotton", URL: "https://shop.test/product/S%20BLUE%2FM/blue-shirt-100-cotton", Price: "12.5", Currency: "GBP", Description: "Cotton", Image: "https://media.test/medias/s.jpg", Available: new(bool)},
+		{Title: "Blue shirt , 100% cotton", URL: "https://shop.test/product/S%20BLUE%2FM/blue-shirt-100-cotton", Price: "12.5", Currency: "GBP", Description: "Cotton", Image: "https://media.test/medias/s.jpg", Available: new(false)},
 		{Title: "Camisa azul", URL: "https://shop.test/product/77/camisa-azul", Price: "3", Currency: "GBP"},
 	}
 	kept := strings.Replace(sapOccHits, `[{"format":"product","imageType":"PRIMARY","url":"/medias/s.jpg"}]`, `{"PRIMARY":{"product":{"url":"https://media.test/medias/s.jpg"}}}`, 1)
-	yes := true
 	for name, c := range map[string]struct {
 		pages map[string]string
 		query string
@@ -165,7 +164,7 @@ func TestSAPSearch(t *testing.T) {
 		"data of the accelerator": {map[string]string{"/": sapHome, "/en/search/results blue  mug": `{"results":[
 				{"code":"M-1","name":"Blue &amp; mug","url":"/Kitchen/Blue-mug/p/M-1","summary":"For coffee","price":{"currencyIso":"USD","value":1202.5,"formattedValue":"$1,202.50"},"stock":{"stockLevelStatus":{"code":"inStock","type":"StockLevelStatus"}},"images":[{"format":"product","imageType":"PRIMARY","url":"/medias/mug.jpg"}]},
 				{"code":"M-2","name":"Set","url":"/p/M-2","price":null,"images":null}],"pagination":{"totalNumberOfResults":2}}`}, "blue: mug",
-			[]spec.ResultItem{{Title: "Blue & mug", URL: "https://shop.test/Kitchen/Blue-mug/p/M-1", Price: "1202.5", Currency: "USD", Description: "For coffee", Image: "https://shop.test/medias/mug.jpg", Available: &yes}, {Title: "Set", URL: "https://shop.test/p/M-2"}},
+			[]spec.ResultItem{{Title: "Blue & mug", URL: "https://shop.test/Kitchen/Blue-mug/p/M-1", Price: "1202.5", Currency: "USD", Description: "For coffee", Image: "https://shop.test/medias/mug.jpg", Available: new(true)}, {Title: "Set", URL: "https://shop.test/p/M-2"}},
 			[]string{"/", "/", "/robots.txt", "/en/search/results blue  mug"}},
 		"nothing": {map[string]string{"/": sapHome, "/en/search/results x": `{"results":[],"pagination":{"totalNumberOfResults":0}}`}, "x", []spec.ResultItem{}, nil},
 		// Some shops close that data to programs, and not the page of the search.
@@ -204,7 +203,7 @@ func TestSAPSearch(t *testing.T) {
 }
 
 func TestSAPProduct(t *testing.T) {
-	sizes := []spec.Variant{{ID: "S-BLUE-S", Name: "S / blue", Price: "11"}, {ID: "S-BLUE-M", Name: "M / blue", Price: "12.5", Available: true}}
+	sizes := []spec.Variant{{ID: "S-BLUE-S", Name: "S / blue", Price: "11", Available: new(false)}, {ID: "S-BLUE-M", Name: "M / blue", Price: "12.5", Available: new(true)}}
 	shell := fmt.Sprintf(sapShell, "https://shop.test/", "")
 	for name, c := range map[string]struct {
 		at    string
@@ -213,13 +212,18 @@ func TestSAPProduct(t *testing.T) {
 		asked int
 	}{
 		"one": {"/en/Kitchen/Blue-mug/p/M-1?q=x", map[string]string{"/": sapHome, "/en/Kitchen/Blue-mug/p/M-1": sapMug}, spec.Product{Name: "Blue & mug", URL: "https://shop.test/en/Kitchen/Blue-mug/p/M-1",
-			Description: "For coffee", Category: "Kitchen", Image: "https://shop.test/medias/mug-big.jpg", Currency: "USD", Variants: []spec.Variant{{ID: "M-1", Price: "1202.5", Available: true}},
+			Description: "For coffee", Category: "Kitchen", Image: "https://shop.test/medias/mug-big.jpg", Currency: "USD", Variants: []spec.Variant{{ID: "M-1", Price: "1202.5", Available: new(true)}},
 			Attributes: []spec.Attribute{{Name: "Material", Value: "Clay Glaze"}}}, 2},
 		"sizes": {"/en/p/S-BLUE-M", map[string]string{"/": sapHome, "/en/p/S-BLUE-M": sapShirt}, spec.Product{Name: "Shirt", URL: "https://shop.test/en/p/S-BLUE-M",
-			Variants:   []spec.Variant{{ID: "S-BLUE-S", Name: "Size S", Price: "11"}, {ID: "S-BLUE-M", Name: "Size M", Price: "12", Available: true}, {ID: "S-BLUE-L", Name: "Size L", Price: "1012"}},
+			Variants:   []spec.Variant{{ID: "S-BLUE-S", Name: "Size S", Price: "11", Available: new(false)}, {ID: "S-BLUE-M", Name: "Size M", Price: "12", Available: new(true)}, {ID: "S-BLUE-L", Name: "Size L", Price: "1012"}},
 			Attributes: []spec.Attribute{{Name: "Color", Value: "blue | red"}}}, 2},
 		"another theme": {"/p/V-1", map[string]string{"/": sapHome, "/p/V-1": sapVase}, spec.Product{Name: "Vase", URL: "https://shop.test/p/V-1", Brand: "Invented", Image: "https://shop.test/medias/vase.jpg", Currency: "JPY",
-			Variants: []spec.Variant{{ID: "V-1", Price: "1980", Available: true}}, Attributes: []spec.Attribute{}}, 2},
+			Variants: []spec.Variant{{ID: "V-1", Price: "1980", Available: new(true)}}, Attributes: []spec.Attribute{}}, 2},
+		"sold out": {"/p/V-2", map[string]string{"/": sapHome, "/p/V-2": `<div class="product-details"><div class="name">Pot<span class="sku">ID</span><span class="code">V-2</span></div><p class="price">5,00 €</p></div>
+			<button type="button" class="btn js-add-to-cart outOfStock" disabled="disabled">Out of stock</button>`}, spec.Product{Name: "Pot", URL: "https://shop.test/p/V-2", Currency: "EUR",
+			Variants: []spec.Variant{{ID: "V-2", Price: "5", Available: new(false)}}, Attributes: []spec.Attribute{}}, 2},
+		"a page that does not say whether there is any": {"/p/V-3", map[string]string{"/": sapHome, "/p/V-3": `<script type="application/ld+json">{"@type":"Product","name":"Jar","offers":{"price":"7","priceCurrency":"EUR"}}</script>`},
+			spec.Product{Name: "Jar", URL: "https://shop.test/p/V-3", Currency: "EUR", Variants: []spec.Variant{{ID: "V-3", Price: "7"}}, Attributes: []spec.Attribute{}}, 2},
 		"the API of the shop": {"/product/S-BLUE-M/shirt", map[string]string{"/": shell, "/product/S-BLUE-M/shirt": shell, "/occ/v2/basesites": sapSites, "/occ/v2/shop-spa/products/S-BLUE-M": sapOccShirt},
 			spec.Product{Name: "Shirt", URL: "https://shop.test/product/S-BLUE-M/shirt", Brand: "Invented", Description: "Made of cotton", Category: "Shirts", Image: "https://media.test/medias/z.jpg", Currency: "GBP",
 				Variants: sizes, Attributes: []spec.Attribute{{Name: "Weight", Value: "120 g"}}}, 4},

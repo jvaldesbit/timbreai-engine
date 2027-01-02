@@ -159,9 +159,9 @@ func TestTiendanubeProduct(t *testing.T) {
 	}
 	p := res.Data["product"].(spec.Product)
 	if p.Name != "Lámpara de pie" || p.URL != nubeAt+"/productos/lampara-de-pie/" || p.Image != "https://cdn.example/tiendanube.webp" ||
-		!slices.Equal(p.Variants, []spec.Variant{
-			{ID: "21", Name: "Roja / Alta", Price: "12000", ListPrice: "15000"},
-			{ID: "22", Name: "Azul / Alta", Price: "13000", Available: true},
+		!reflect.DeepEqual(p.Variants, []spec.Variant{
+			{ID: "21", Name: "Roja / Alta", Price: "12000", ListPrice: "15000", Available: new(false)},
+			{ID: "22", Name: "Azul / Alta", Price: "13000", Available: new(true)},
 		}) {
 		t.Errorf("%+v", p)
 	}

@@ -47,7 +47,7 @@ type wooProduct struct {
 	Permalink   string    `json:"permalink"`
 	Short       string    `json:"short_description"`
 	Description string    `json:"description"`
-	InStock     bool      `json:"is_in_stock"`
+	InStock     *bool     `json:"is_in_stock"`
 	Prices      wooPrices `json:"prices"`
 	Images      []struct {
 		URL string `json:"src"`

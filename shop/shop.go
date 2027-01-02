@@ -189,15 +189,18 @@ func quantity(in map[string]string) (int, error) {
 }
 
 func choose(p spec.Product, id string) (spec.Variant, error) {
+	if id == "" {
+		if i := spec.FirstToOffer(p.Variants); i >= 0 {
+			return p.Variants[i], nil
+		}
+		return spec.Variant{}, spec.ErrSoldOut
+	}
 	for _, v := range p.Variants {
-		if id == "" && v.Available || id != "" && v.ID == id {
+		if v.ID == id {
 			return v, nil
 		}
 	}
-	if id != "" {
-		return spec.Variant{}, mistaken("variant", "shop.no_variant", nil)
-	}
-	return spec.Variant{}, spec.ErrSoldOut
+	return spec.Variant{}, mistaken("variant", "shop.no_variant", nil)
 }
 
 func answer(message, key string, v any) (spec.ToolResult, error) {

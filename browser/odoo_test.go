@@ -222,17 +222,18 @@ func TestOdooSearch(t *testing.T) {
 }
 
 func TestOdooProduct(t *testing.T) {
+	// Up to version 18 a page says nothing of its stock, so its variants leave Available empty.
 	desk := spec.Product{Name: "Desk & lamp", URL: "https://shop.test/shop/desk-lamp-9", Description: "Made by hand", Image: "https://shop.test/web/image/product.template/9/image_1920?unique=1a", Currency: "EUR",
-		Variants:   []spec.Variant{{ID: "31", Name: "Steel / Black", Price: "1202.5", ListPrice: "1500", Available: true}},
+		Variants:   []spec.Variant{{ID: "31", Name: "Steel / Black", Price: "1202.5", ListPrice: "1500"}},
 		Attributes: []spec.Attribute{{Name: "Legs", Value: "Steel | Oak (solid) (+ 50,40 €)"}, {Name: "Color", Value: "White | Black (+ 5,00 €)"}, {Name: "Brand", Value: "Invented"}, {Name: "Made in", Value: "Here, There"}}}
 	german := desk
 	german.URL = "https://shop.test/de/shop/desk-lamp-9"
 	shirt := spec.Product{Name: "Shirt", URL: "https://shop.test/shop/shirt-5", Description: "Cool & light", Category: "Shirts", Image: "https://shop.test/web/image/product.template/5/image_1920/Shirt?unique=5", Currency: "EUR",
-		Variants:   []spec.Variant{{ID: "7,9", Name: "S, White", Price: "1234.5", ListPrice: "2000", Available: true}, {ID: "8,9", Name: "M, White", Price: "1300"}},
+		Variants:   []spec.Variant{{ID: "7,9", Name: "S, White", Price: "1234.5", ListPrice: "2000", Available: new(true)}, {ID: "8,9", Name: "M, White", Price: "1300", Available: new(false)}},
 		Attributes: []spec.Attribute{{Name: "Size", Value: "S | M (+ 65,50 €)"}, {Name: "Color", Value: "White"}}}
 	brazilian := shirt
 	brazilian.URL = "https://shop.test/pt_BR/shop/shirt-5"
-	statue := spec.Product{Name: "Statue", URL: "https://shop.test/shop/statue-7", Description: "Of stone", Currency: "EUR", Variants: []spec.Variant{{ID: "77"}}, Attributes: []spec.Attribute{}}
+	statue := spec.Product{Name: "Statue", URL: "https://shop.test/shop/statue-7", Description: "Of stone", Currency: "EUR", Variants: []spec.Variant{{ID: "77", Available: new(false)}}, Attributes: []spec.Attribute{}}
 	accents := statue
 	accents.URL = "https://shop.test/shop/caf%C3%A9-t%C3%A9-3"
 	for at, want := range map[string]spec.Product{
@@ -243,10 +244,10 @@ func TestOdooProduct(t *testing.T) {
 		"/shop/statue-7":                                   statue,
 		"/shop/café-té-3":                                  accents,
 		"/shop/shirt-4": {Name: "Shirt", URL: "https://shop.test/shop/shirt-4", Description: "Our story", Currency: "USD", Attributes: []spec.Attribute{},
-			Variants: []spec.Variant{{ID: "51", Name: "S", Price: "1012", ListPrice: "1200", Available: true}, {ID: "52", Name: "M, Blue", Price: "1015.5", Available: true}}},
+			Variants: []spec.Variant{{ID: "51", Name: "S", Price: "1012", ListPrice: "1200"}, {ID: "52", Name: "M, Blue", Price: "1015.5"}}},
 		"/shop/cup-6": {Name: "Cup", URL: "https://shop.test/shop/cup-6", Description: "For tea", Image: "https://shop.test/web/image/product.product/61/image_1920/Cup", Currency: "JPY",
-			Variants: []spec.Variant{{ID: "61", Price: "1200", ListPrice: "1500"}}, Attributes: []spec.Attribute{}},
-		"/shop/old-cup-8": {Name: "Old cup", URL: "https://shop.test/shop/old-cup-8", Variants: []spec.Variant{{}}, Attributes: []spec.Attribute{}},
+			Variants: []spec.Variant{{ID: "61", Price: "1200", ListPrice: "1500", Available: new(false)}}, Attributes: []spec.Attribute{}},
+		"/shop/old-cup-8": {Name: "Old cup", URL: "https://shop.test/shop/old-cup-8", Variants: []spec.Variant{{Available: new(false)}}, Attributes: []spec.Attribute{}},
 	} {
 		for _, country := range []string{"US", "DE"} {
 			e, asked := odooEngine(t, country)

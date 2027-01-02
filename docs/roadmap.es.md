@@ -74,7 +74,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | OpenCart | ✅ | ✅ búsqueda y productos, en el tema por defecto de las versiones 2.3 a 4.1 y en los que los marcan como él |
 | Shopware | ✅ | ✅ versión 6, en las tiendas que conservan su propia vitrina; una variante a la vez |
 | Wix Stores | ✅ | ✅ productos con sus opciones, en un dominio propio; búsqueda solo donde el sitio tiene la app Wix Site Search en `/search`, y a menudo solo sus tres primeros productos. Sus páginas se leen hasta los 8 MiB, porque su servidor escribe en ellas los datos de toda la página |
-| Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen cuándo está agotada |
+| Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen si hay: su `available` viene vacío |
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | ✅ en parte. Accelerator: productos con sus variantes, y búsqueda, en los temas que conservan las marcas o los datos del original; en otros, lo que la página del producto dice con schema.org. Composable Storefront: ambos por la API OCC cuando responde en el dominio de la tienda, o de las páginas que escribe su servidor. No cuando la API está en otro dominio y las páginas se escriben en el navegador |
 | Mercado Shops, Ecwid | ✅ | planeado |
