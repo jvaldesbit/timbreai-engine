@@ -1,0 +1,104 @@
+{
+  "site": "ondaclara.example",
+  "name": "Onda Clara",
+  "category": "technology",
+  "country": "PE",
+  "currency": "PEN",
+  "home": "https://ondaclara.example/",
+  "note": "A made-up mobile carrier of Peru.",
+  "inputs": {
+    "list_mobile_plans": {
+      "max_price": { "example": "40" },
+      "destination": { "example": "Chile" }
+    }
+  },
+  "reads": {
+    "plans": [
+      {
+        "when": "kind != 'travel' && destination == ''",
+        "request": { "url": "https://ondaclara.example/api/planes" },
+        "each": ["root.planes as p"],
+        "fields": {
+          "id": "p.slug",
+          "name": "p.nombre",
+          "kind": "p.tipo == 'Pospago' ? 'postpaid' : p.tipo == 'Prepago' ? 'prepaid' : nil",
+          "esim": "p.esim",
+          "price": "amount(p.precio)",
+          "regular_price": "amount(p.precio_regular)",
+          "price_note": "p.promocion",
+          "charged": "p.tipo == 'Pospago' ? 'monthly' : 'once'",
+          "data": "p.datos",
+          "data_gb": "p.datos endsWith 'MB' ? amount(before(p.datos, 'MB')) / 1000 : amount(before(p.datos, 'GB'))",
+          "unlimited_data": "p.datos == 'Ilimitados' ? true : nil",
+          "after_data": "p.al_agotar",
+          "minutes": "p.minutos",
+          "unlimited_minutes": "p.minutos == 'Ilimitados' ? true : nil",
+          "messages": "p.sms",
+          "valid_days": "p.vigencia_dias",
+          "free_apps": "p.apps_sin_consumo",
+          "roaming": "p.roaming",
+          "network": "p.red",
+          "contract_months": "p.permanencia_meses",
+          "url": "=https://ondaclara.example/planes/{key(p.slug)}",
+          "port_url": "=https://ondaclara.example/portabilidad"
+        }
+      },
+      {
+        "when": "kind in ['', 'travel', 'esim']",
+        "request": { "url": "https://ondaclara.example/api/esim-viajes" },
+        "each": ["root.paquetes as v"],
+        "fields": {
+          "id": "v.slug",
+          "name": "v.nombre",
+          "kind": "'travel'",
+          "esim": "true",
+          "price": "amount(v.precio)",
+          "currency": "currency(v.precio)",
+          "charged": "'once'",
+          "data": "v.datos",
+          "data_gb": "amount(before(v.datos, 'GB'))",
+          "valid_days": "v.dias",
+          "destinations": "v.paises",
+          "url": "=https://ondaclara.example/planes/{key(v.slug)}"
+        }
+      }
+    ],
+    "plan": [
+      {
+        "request": { "url": "https://ondaclara.example/api/plan/{key(either(after(pathof(plan), '/planes/'), plan))}" },
+        "absent": true,
+        "each": ["[root] as p"],
+        "fields": {
+          "id": "p.slug",
+          "name": "p.nombre",
+          "kind": "p.tipo == 'Pospago' ? 'postpaid' : p.tipo == 'Prepago' ? 'prepaid' : p.tipo == 'Viajes' ? 'travel' : nil",
+          "esim": "p.esim",
+          "price": "amount(p.precio)",
+          "currency": "currency(p.precio)",
+          "regular_price": "amount(p.precio_regular)",
+          "price_note": "p.promocion",
+          "charged": "p.tipo == 'Pospago' ? 'monthly' : 'once'",
+          "data": "p.datos",
+          "data_gb": "p.datos endsWith 'MB' ? amount(before(p.datos, 'MB')) / 1000 : amount(before(p.datos, 'GB'))",
+          "unlimited_data": "p.datos == 'Ilimitados' ? true : nil",
+          "after_data": "p.al_agotar",
+          "minutes": "p.minutos",
+          "unlimited_minutes": "p.minutos == 'Ilimitados' ? true : nil",
+          "messages": "p.sms",
+          "valid_days": "p.vigencia_dias",
+          "free_apps": "p.apps_sin_consumo",
+          "roaming": "p.roaming",
+          "network": "p.red",
+          "contract_months": "p.permanencia_meses",
+          "destinations": "p.paises",
+          "extra_data": "p.gb_adicional",
+          "conditions": "p.condiciones",
+          "fine_print": "p.letra_pequena",
+          "terms_url": "=https://ondaclara.example/planes/{key(p.slug)}/terminos",
+          "url": "=https://ondaclara.example/planes/{key(p.slug)}",
+          "port_url": "=https://ondaclara.example/portabilidad"
+        }
+      }
+    ]
+  }
+}
