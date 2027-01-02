@@ -18,7 +18,8 @@
         "request": {
           "url": "https://HOST/search?q={escape(query)}&type=products",
           "format": "script",
-          "key": "wix-warmup-data"
+          "key": "wix-warmup-data",
+          "max_mib": 8
         },
         "let": [
           {
@@ -58,7 +59,8 @@
         "request": {
           "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}",
           "format": "script",
-          "key": "wix-warmup-data"
+          "key": "wix-warmup-data",
+          "max_mib": 8
         },
         "also": [
           {
@@ -67,7 +69,8 @@
             "when": "!any(keys(root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}), # startsWith 'productPage_')",
             "request": {
               "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}",
-              "format": "jsonld"
+              "format": "jsonld",
+              "max_mib": 8
             }
           }
         ],
@@ -128,7 +131,8 @@
         "request": {
           "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
           "format": "script",
-          "key": "wix-warmup-data"
+          "key": "wix-warmup-data",
+          "max_mib": 8
         },
         "also": [
           {
@@ -137,7 +141,8 @@
             "when": "!any(keys(root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}), # startsWith 'productPage_')",
             "request": {
               "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
-              "format": "jsonld"
+              "format": "jsonld",
+              "max_mib": 8
             }
           }
         ],
@@ -198,7 +203,8 @@
         "request": {
           "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
           "format": "script",
-          "key": "wix-warmup-data"
+          "key": "wix-warmup-data",
+          "max_mib": 8
         },
         "also": [
           {
@@ -207,7 +213,8 @@
             "when": "!any(keys(root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}), # startsWith 'productPage_')",
             "request": {
               "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
-              "format": "jsonld"
+              "format": "jsonld",
+              "max_mib": 8
             }
           }
         ],

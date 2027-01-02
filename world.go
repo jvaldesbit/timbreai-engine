@@ -23,6 +23,7 @@ func (w world) Ask(ctx context.Context, r mapping.Request) ([]byte, error) {
 		return nil, spec.ErrActionFailed // the engine only reads what is public: it has no permission of anybody
 	}
 	q := getJSON(r.URL)
+	q.Max = r.Max
 	q.Headers["Accept-Language"] = w.g.settings.AcceptLanguage()
 	if r.Page {
 		q.Headers["Accept"] = "text/html"

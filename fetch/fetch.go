@@ -27,7 +27,11 @@ import (
 // see spec.Settings. Put the name of your own program and a way to reach you.
 var UserAgent = "timbreai-engine/0.1 (+https://github.com/jvaldesbit/timbreai-engine)"
 
-const MaxBody = 2 << 20
+// MaxBody is what a Client reads of an answer on its own, and MaxPage the most that a request can ask for with its Max.
+const (
+	MaxBody = 2 << 20
+	MaxPage = 8 << 20
+)
 
 var ErrBlocked = errors.New("address is not public")
 
@@ -96,7 +100,9 @@ func Text(contentType string, raw []byte) (text []byte, declared string) {
 
 type Client struct {
 	HTTP *http.Client
-	Max  int // bytes to read from an answer; MaxBody when zero
+	// Max is how many bytes to read of any answer, whatever its Request asks for. When it is zero, the request tells, and
+	// MaxBody is for the ones that do not.
+	Max int
 	// UserAgent is how it names itself to the sites. Without it, the variable UserAgent.
 	UserAgent string
 }
@@ -109,13 +115,16 @@ type Request struct {
 	Method, URL string
 	Headers     map[string]string
 	Body        []byte
+	// Max is how many bytes the answer may need, when they are more than MaxBody: a Client without a Max of its own reads up
+	// to that, and never over MaxPage. A Sender that is not a Client can leave it aside.
+	Max int
 }
 
 // Send performs a recipe's call. Cookies live in the jar the caller passes, for this call only.
 func (c *Client) Send(ctx context.Context, r Request, jar http.CookieJar) (*Response, error) {
 	hc := *c.HTTP
 	hc.Jar = jar
-	return (&Client{HTTP: &hc, Max: c.Max, UserAgent: c.UserAgent}).do(ctx, r.Method, r.URL, r.Body, r.Headers, r.Method == http.MethodGet)
+	return (&Client{HTTP: &hc, Max: cmp.Or(c.Max, min(max(r.Max, MaxBody), MaxPage)), UserAgent: c.UserAgent}).do(ctx, r.Method, r.URL, r.Body, r.Headers, r.Method == http.MethodGet)
 }
 
 // Some public sites forget to send the intermediate certificate that browsers find on their own. Every
