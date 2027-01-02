@@ -51,142 +51,19 @@
     ],
     "product": [
       {
-        "when": "!(pathof(product) endsWith '/')",
-        "request": {},
-        "also": [
-          {
-            "as": "one",
-            "when": "len(filter(split(pathof(product), '/'), # != '')) == 1",
-            "request": {
-              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}",
-              "format": "html",
-              "marks": [
-                "group = .product-detail-configurator-group",
-                "title = .product-detail-configurator-group-title, .properties-label",
-                "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value"
-              ]
-            }
-          },
-          {
-            "as": "two",
-            "when": "len(filter(split(pathof(product), '/'), # != '')) == 2",
-            "request": {
-              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
-              "format": "html",
-              "marks": [
-                "group = .product-detail-configurator-group",
-                "title = .product-detail-configurator-group-title, .properties-label",
-                "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value"
-              ]
-            }
-          },
-          {
-            "as": "three",
-            "when": "len(filter(split(pathof(product), '/'), # != '')) == 3",
-            "request": {
-              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
-              "format": "html",
-              "marks": [
-                "group = .product-detail-configurator-group",
-                "title = .product-detail-configurator-group-title, .properties-label",
-                "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value"
-              ]
-            }
-          }
-        ],
+        "request": {
+          "url": "https://HOST{product}",
+          "format": "html",
+          "marks": [
+            "group = .product-detail-configurator-group",
+            "title = .product-detail-configurator-group-title, .properties-label",
+            "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value"
+          ]
+        },
         "let": [
           {
             "as": "page",
-            "value": "(one ?? two ?? three).rows ?? []"
-          },
-          {
-            "as": "code",
-            "value": "first(filter(page, .tag.attr.property == 'product:price:currency')).tag.attr.content"
-          },
-          {
-            "as": "now",
-            "value": "plain(priced(either(first(filter(page, .tag.attr.itemprop == 'price')).tag.attr.content, (let n = foundAll(first(filter(page, .tag.attr.class == 'product-block-prices-cell')).tag.lines[0] ?? '', '[0-9](?:[0-9., \\'’]*[0-9])?'); let s = len(n) == 1 ? n[0][0] : ''; amount(s matches '^[0-9]{1,3}[.,][0-9]{3}$' ? replace(replace(s, '.', ''), ',', '') : s)), first(filter(page, .tag.attr.property == 'product:price:amount')).tag.attr.content)), code)"
-          },
-          {
-            "as": "was",
-            "value": "any(page, .tag.attr.class == 'product-block-prices-cell') ? nil : plain(priced((let n = foundAll(first(filter(page, .tag.attr.class == 'list-price-price' || (.tag.attr != nil && len(.tag.attr) == 0 && .tag.text matches '[0-9]'))).tag.text ?? '', '[0-9](?:[0-9., \\'’]*[0-9])?'); let s = len(n) == 1 ? n[0][0] : ''; amount(s matches '^[0-9]{1,3}[.,][0-9]{3}$' ? replace(replace(s, '.', ''), ',', '') : s))), code)"
-          },
-          {
-            "as": "picked",
-            "value": "map(filter(page, .tag.attr.checked != nil), .tag.attr.id)"
-          },
-          {
-            "as": "options",
-            "value": "map(filter(page, .group != nil && (.tag.attr.class ?? '') contains 'product-detail-configurator-option-label' || .group != nil && .tag.attr.value != nil && .tag.attr.type == nil), ({group: clean(trimSuffix(replace(.title.text, first(.title.lines) ?? '\\n', ''), ':')), value: clean(.tag.attr.for != nil ? .tag.attr.title : .tag.attr.title != nil ? without(.tag.text, ' [(][^()]*[)]$') : .tag.text), chosen: .tag.attr.for != nil ? .tag.attr.for in picked : .tag.attr.selected != nil}))"
-          }
-        ],
-        "each": [
-          "[either(first(filter(page, (.tag.attr.class ?? '') contains 'product-detail-name')).tag.text, first(filter(page, .tag.attr.property == 'og:title')).tag.attr.content)] as title"
-        ],
-        "where": [
-          "any(page, .tag.attr.property == 'og:type' && .tag.attr.content == 'product')",
-          "title != ''"
-        ],
-        "fields": {
-          "name": "cut(clean(title), 200)",
-          "url": "own(either(first(filter(page, .tag.attr.property == 'og:url')).tag.attr.content, 'https://HOST' + pathof(product)))",
-          "brand": "cut(clean(first(filter(page, .tag.attr.property == 'product:brand')).tag.attr.content), 100)",
-          "description": "cut(either(first(filter(page, (.tag.attr.class ?? '') contains 'product-detail-description-text')).tag.text, clean(first(filter(page, .tag.attr.property == 'og:description')).tag.attr.content)), 1500)",
-          "category": "cut(last(filter(page, (.tag.attr.class ?? '') contains 'breadcrumb-title')).tag.text, 100)",
-          "image": "first(filter(page, .tag.attr.property == 'og:image')).tag.attr.content",
-          "currency": "code",
-          "variants": "[{id: either(first(filter(page, (.tag.attr.name ?? '') endsWith '[referencedId]')).tag.attr.value, first(filter(page, .tag.attr.itemprop == 'productID')).tag.attr.content, first(filter(page, (.tag.attr.class ?? '') contains 'product-detail-ordernumber')).tag.text), name: cut(join(map(filter(options, .chosen), .value), ' / '), 160), price: now ?? '', list_price: (num(was) ?? 0) > (num(now) ?? 0) && now != nil ? was : '', available: any(page, (.tag.attr.class ?? '') contains 'btn-buy')}]",
-          "attributes": "take(concat(map(groups(options, 'group'), ({name: cut(.group, 80), value: cut(join(uniq(map(.items, .value)), ' | '), 1500)})), map(groups(filter(page, (.tag.attr.class ?? '') contains 'properties-value'), 'title.text'), ({name: cut(trimSuffix(.items[0].title.text, ':'), 80), value: cut(.items[0].tag.text, 1500)}))), 30)"
-        }
-      },
-      {
-        "when": "pathof(product) endsWith '/'",
-        "request": {},
-        "also": [
-          {
-            "as": "one",
-            "when": "len(filter(split(pathof(product), '/'), # != '')) == 1",
-            "request": {
-              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/",
-              "format": "html",
-              "marks": [
-                "group = .product-detail-configurator-group",
-                "title = .product-detail-configurator-group-title, .properties-label",
-                "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value"
-              ]
-            }
-          },
-          {
-            "as": "two",
-            "when": "len(filter(split(pathof(product), '/'), # != '')) == 2",
-            "request": {
-              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/",
-              "format": "html",
-              "marks": [
-                "group = .product-detail-configurator-group",
-                "title = .product-detail-configurator-group-title, .properties-label",
-                "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value"
-              ]
-            }
-          },
-          {
-            "as": "three",
-            "when": "len(filter(split(pathof(product), '/'), # != '')) == 3",
-            "request": {
-              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}/",
-              "format": "html",
-              "marks": [
-                "group = .product-detail-configurator-group",
-                "title = .product-detail-configurator-group-title, .properties-label",
-                "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value"
-              ]
-            }
-          }
-        ],
-        "let": [
-          {
-            "as": "page",
-            "value": "(one ?? two ?? three).rows ?? []"
+            "value": "root.rows"
           },
           {
             "as": "code",

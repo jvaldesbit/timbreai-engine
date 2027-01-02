@@ -5,6 +5,7 @@ package mapping
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/expr-lang/expr/vm"
 
 	"github.com/jvaldesbit/timbreai-engine/internal/charset"
+	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
 // Scope has the values an expression can name.
@@ -119,7 +121,45 @@ func fits(s string) bool {
 	return s != "" && s != "." && s != ".." && !strings.ContainsFunc(s, func(r rune) bool { return r <= ' ' || r == 127 || strings.ContainsRune(`/\?#&`, r) })
 }
 
-// template fills the holes of a text. An address needs all of them; elsewhere the empty ones leave no gap.
+// whole matches an address whose first hole comes right after the host, and gives the host: that hole is a whole path.
+var whole = regexp.MustCompile(`^https://([A-Za-z0-9.-]+)\{`)
+
+// pathAt is the path of an address of the host, or of one that starts by "/", as it was written and without its query. It
+// is empty for one of another host, its subdomains too, for the one of the home page, and for a path that a server could
+// take to another place.
+func pathAt(host, s string) string {
+	u, err := url.Parse(strings.TrimSpace(s))
+	if err != nil || u.User != nil || u.Port() != "" || u.Opaque != "" {
+		return ""
+	}
+	if u.Host == "" && u.Scheme != "" || u.Host != "" && (u.Scheme != "https" && u.Scheme != "http" || spec.BareDomain(u.Hostname()) != spec.BareDomain(host)) {
+		return ""
+	}
+	path := u.EscapedPath()
+	rest, ok := strings.CutPrefix(path, "/")
+	if !ok || rest == "" {
+		return ""
+	}
+	pieces := strings.Split(rest, "/")
+	for i, x := range pieces {
+		if x == "" && i < len(pieces)-1 {
+			return ""
+		}
+		plain, err := url.PathUnescape(x)
+		if err != nil || strings.ContainsFunc(plain, func(r rune) bool { return r < ' ' || r == 127 }) {
+			return ""
+		}
+		for _, y := range strings.FieldsFunc(plain, func(r rune) bool { return r == '/' || r == '\\' }) {
+			if y == "." || y == ".." {
+				return ""
+			}
+		}
+	}
+	return path
+}
+
+// template fills the holes of a text. An address needs all of them; elsewhere the empty ones leave no gap. In an address,
+// a hole is one piece of it, and the one right after the host is the whole path of an address of that host.
 func (lang *dialect) template(s string, names []string) (value, error) {
 	var fixed []string
 	var holes []value
@@ -135,7 +175,10 @@ func (lang *dialect) template(s string, names []string) (value, error) {
 	if strings.ContainsAny(strings.Join(fixed, ""), "{}") {
 		return nil, errors.New("a brace is not closed")
 	}
-	address := strings.HasPrefix(s, "https://")
+	address, host := strings.HasPrefix(s, "https://"), ""
+	if m := whole.FindStringSubmatch(s); m != nil {
+		host = m[1]
+	}
 	return func(sc Scope) (any, error) {
 		var b strings.Builder
 		for i, h := range holes {
@@ -144,7 +187,11 @@ func (lang *dialect) template(s string, names []string) (value, error) {
 				return nil, err
 			}
 			x := Text(v)
-			if address && !fits(x) {
+			if i == 0 && host != "" {
+				if x = pathAt(host, x); x == "" {
+					return "", nil
+				}
+			} else if address && !fits(x) {
 				return "", nil
 			}
 			b.WriteString(fixed[i] + x)
