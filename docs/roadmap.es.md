@@ -127,6 +127,7 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
 - [x] Aprender el buscador de una tienda de una plataforma conocida
 - [x] Encontrar solo los datos públicos de una página: JSON incrustado, datos estructurados, tablas ([`scan`](scanning.es.md))
 - [x] Proponer la definición de un sitio, para que una persona la revise
+- [ ] Leer lo que una página pide después de cargar, en un navegador, y proponer una definición a partir de esas llamadas ([#68](https://github.com/jvaldesbit/timbreai-engine/issues/68))
 - [ ] Notar cuándo un sitio cambió y decir qué se rompió
 
 ## Protocolos
