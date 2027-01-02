@@ -73,6 +73,11 @@ El escaneo dice qué supuso. Mira por lo menos:
 - Una página sin filas: una sola cosa se lee únicamente cuando los datos estructurados dicen qué es.
 - Páginas de más de 2 MB, que piden iniciar sesión o que rechazan visitas automáticas.
 
+`timbre scan` todavía no abre un navegador. Para un programa, `Learner.Record`, del paquete `browser`, abre una página en uno
+y entrega las llamadas con las que pide datos: dirección, método, lo que envía y cómo empieza la respuesta. No repite ninguna ni
+inicia sesión. De las cookies y de los encabezados que podrían llevar un secreto no guarda ningún valor, pero una dirección o
+una respuesta pueden traer un token de esa visita: no publiques una grabación.
+
 ## Desde Go
 
 ```go

@@ -65,7 +65,7 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | VTEX | ✅ | ✅ |
 | WooCommerce | ✅ | ✅ |
 | Tiendanube / Nuvemshop | ✅ | ✅ |
-| Adobe Commerce (Magento) | ✅ | next |
+| Adobe Commerce (Magento) | ✅ | ✅ through its GraphQL |
 | PrestaShop | ✅ | ✅ version 1.7 and later; one combination at a time |
 | Jumpseller | ✅ | planned |
 | BigCommerce | ✅ | planned |
@@ -88,13 +88,13 @@ What an agent can do on a site, whatever it is built with.
 | Cinemas | `cinema` | ✅ |
 | Public offices and procedures | `procedures` | ✅ |
 | Trips | `trips` | ✅ |
+| Hotels and stays | `hotels` | ✅ |
 | Branches and offices | `places` | ✅ |
 | Car workshops | `workshops` | ✅ |
 | Wholesale prices | `wholesale` | ✅ |
 | Any list or table, whatever it is about | `records` | ✅ |
 | Mobile plans and SIM cards | plans, coverage, prices | planned |
-| Hotels and stays | availability and price by date | planned |
-| Restaurants | menu, opening hours, booking | planned |
+| Restaurants | `restaurants`, with `places` for branches and opening hours | ✅ |
 | Health appointments | specialties, free slots | planned |
 | Events and tickets | dates, places, prices | planned |
 | Banks and insurance | public rates and products | planned |
