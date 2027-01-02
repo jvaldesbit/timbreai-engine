@@ -181,6 +181,26 @@
     "scan.guess.others_at": "{read}: supõe-se que outras páginas como esta estão em {url}",
     "scan.guess.only_this": "{read}: só tem a página analisada; adicione as outras à mão",
     "scan.guess.same_length": "{read}: supõe-se que toda página como esta tem um endereço do mesmo tamanho",
+    "scan.guess.asked_input": "{read}.{input}: vai em “{place}”, onde dois valores trouxeram outras linhas",
+    "scan.guess.asked_unused": "{read}: “{place}” também muda as linhas, e a ferramenta não tem uma entrada para isso: fica em “{value}”",
+    "scan.guess.asked_doubt": "{read}: “{place}” pode ser do tipo {kind}, e nada o confirmou: fica em “{value}”",
+    "scan.guess.asked_varies": "{read}: “{place}” mudou e nada explica por quê: ficou de fora. Veja se o site responde sem isso",
+    "scan.guess.asked_kept": "{read}: “{place}” pode ser dessa visita e não pode ser tirado: fica como estava, e pode deixar de funcionar",
+    "scan.guess.asked_cursor": "{read}: “{place}” diz onde começa a página seguinte, e só a resposta anterior o conta: ficou de fora, então só há a primeira página",
+    "scan.guess.asked_secret": "{read}: “{place}” pode ser uma chave ou um token dessa visita: ficou de fora. Veja se o site responde sem isso; se não, esta leitura não é para uma definição",
+    "scan.guess.asked_headers": "{read}: a página também envia os cabeçalhos {names}, cujos valores não foram guardados. Uma definição não envia nenhum: veja se o site responde sem eles",
+    "scan.guess.asked_about": "{read}: sobre a chamada de onde foi tirada: {place}",
+    "scan.guess.asked_begin": "{read}: só o começo da resposta foi lido: há mais linhas do que as contadas aqui",
+    "scan.guess.asked_apart": "{read}: a página nunca pediu só isto: também tinha mudado algo para o qual a ferramenta não tem uma entrada",
+    "scan.guess.asked_differs": {
+      "one": "{read}: {n} das {all} chamadas da página não fica escrita igual",
+      "other": "{read}: {n} das {all} chamadas da página não ficam escritas iguais"
+    },
+    "scan.guess.asked_codes": "{read}.{input}: a página envia códigos que a lista dela não tem: aqui só estão os que foram vistos. Escreva o que é cada um e adicione os outros",
+    "scan.guess.asked_many": "{read}.{input}: a lista da página pode ter mais do que os que estão aqui",
+    "scan.guess.asked_today": "{read}.{input}: sem uma data pede a de hoje, e a página tinha uma própria",
+    "scan.guess.asked_trial": "{tool}: o teste dela pede um dia que vai passar: escreva um como {example} em tries.{input}",
+    "scan.guess.one_visit": "lê o que a página pediu em uma visita, na qual poucas coisas foram testadas: o que precisa de algo mais não está",
     "input.at_least": "No mínimo {least}.",
     "shop.postal_code": "Escreva só o código postal.",
     "shop.where": "Informe o código postal do endereço, ou uma das cidades."
@@ -388,7 +408,9 @@
     "records": {
       "say": {
         "no_rows": "Nenhuma das {len(all)} linhas tem essas palavras: pergunte com menos, ou sem query.",
-        "more_rows": "Estas são 50 de {len(found)}: use query para ver as outras."
+        "more_rows": "Estas são 50 de {len(found)}: use query para ver as outras.",
+        "no_listed": "Não veio nada para isso. Este site pode não aceitar tudo o que foi escrito: tire o que não tem exemplo nem opções, ou peça uma página anterior.",
+        "more_listed": "Estas são 100 das {len(all)} linhas desta página."
       },
       "tools": {
         "find_records": {
@@ -404,6 +426,25 @@
           "description": "As linhas de uma lista ou tabela que este site publica, cada uma com seu título e seus dados por nome.",
           "inputs": {
             "query": "Só as linhas que têm todas estas palavras. Sem elas, todas"
+          }
+        },
+        "browse_records": {
+          "title": "Pedir uma lista ao site",
+          "text": "As linhas que a própria lista do site dá para umas palavras, uma página, uma opção ou um dia.",
+          "job": "Pedir uma lista",
+          "fields": {"query": "Palavras", "page": "Página", "choice": "Opção", "date": "Dia"},
+          "help": {
+            "query": "O que o site procura. Opcional",
+            "page": "1 é a primeira",
+            "choice": "Uma das que a lista do site oferece. Opcional",
+            "date": "Como 2026-12-31. Opcional"
+          },
+          "description": "As linhas que a própria lista deste site responde, uma página por vez, cada uma com seu título e seus dados por nome. O site faz a busca e o filtro. Cada site aceita só algumas das entradas: as que têm um exemplo ou opções.",
+          "inputs": {
+            "query": "Palavras que o site procura. Deixe vazio se não houver um exemplo",
+            "page": "Qual página da lista, desde 1. Só 1 se não houver um exemplo",
+            "choice": "Uma das opções da lista do site. Deixe vazio se não houver opções",
+            "date": "O dia que o site recebe, como 2026-12-31. Deixe vazio se não houver um exemplo"
           }
         }
       }

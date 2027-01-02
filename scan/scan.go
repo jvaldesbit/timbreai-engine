@@ -2,8 +2,9 @@
 // writes a draft of the definition that reads them.
 //
 // It reads what the server sends, as it comes: JSON inside the page, structured data (JSON-LD and microdata) and tables. It
-// uses no browser and no language model, so what a page only shows once its scripts run is not seen. The same page always
-// gives the same answer.
+// opens no browser and uses no language model. The same page always gives the same answer.
+//
+// What a page asks for once its scripts run is read by Explored, from what the browser package saw.
 //
 // What the fields mean is a guess, made with hints.json and the words of the engine. A draft is for a person to review: nothing here adds
 // it to an engine.
@@ -44,6 +45,7 @@ type Page struct {
 	body        []byte
 	charset     string // the encoding its address and its forms are in, when it is not UTF-8
 	description string
+	calls       []*asked // the ones that brought its data, when a browser explored it
 }
 
 // Records are rows that have the same fields.
@@ -51,10 +53,14 @@ type Records struct {
 	Source spec.DefinitionRequest `json:"source"`          // how the page is read; its url is left out
 	Type   string                 `json:"type,omitempty"`  // what the page says each one is, such as a type of schema.org
 	Title  string                 `json:"title,omitempty"` // of the table
+	Call   string                 `json:"call,omitempty"`  // what the page asked for to get them, when a browser explored it: GET shop.test/api/list
 	Each   []string               `json:"each"`            // as in a definition: the lists to open
 	Where  []string               `json:"where,omitempty"`
 	Count  int                    `json:"count"`
 	Fields []Field                `json:"fields"`
+
+	path []string // where they are in an answer of JSON, as in browser.Verdict
+	call *asked
 }
 
 // Field is one piece of data of a row.
@@ -141,6 +147,13 @@ func (h *Hints) Read(at *url.URL, header http.Header, body []byte) (*Page, error
 	p := &Page{Address: at.String(), Built: h.Detector.Page(header, body), Found: []Records{}, Notes: []string{}, hints: h, at: at, body: body}
 	p.about(doc)
 
+	p.read(body)
+	p.sort()
+	return p, nil
+}
+
+// read looks for rows in an answer, whatever it is.
+func (p *Page) read(body []byte) {
 	sources := mapping.Sources(body)
 	if text := bytes.TrimSpace(body); len(text) > 0 && (text[0] == '{' || text[0] == '[') {
 		sources = []spec.DefinitionRequest{{}} // it is an answer of data, not a page
@@ -162,16 +175,20 @@ func (h *Hints) Read(at *url.URL, header http.Header, body []byte) (*Page, error
 			p.things(from, root)
 		default:
 			w := walker{page: p, from: from}
-			w.visit([]any{root}, "root", nil, 0)
+			w.visit([]any{root}, "root", nil, nil, 0)
 		}
 	}
+}
+
+// sort leaves the most promising rows first.
+func (p *Page) sort() {
+	ignore := p.hints.Ignore
 	p.Found = slices.DeleteFunc(p.Found, func(r Records) bool { return len(r.Fields) == 0 })
-	slices.SortStableFunc(p.Found, func(a, b Records) int { return b.worth(h.Ignore) - a.worth(h.Ignore) })
+	slices.SortStableFunc(p.Found, func(a, b Records) int { return b.worth(ignore) - a.worth(ignore) })
 	p.Found = distinctOnes(p.Found)
 	if len(p.Found) > mostFound {
 		p.Found = p.Found[:mostFound]
 	}
-	return p, nil
 }
 
 const mostFound = 40

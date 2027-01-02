@@ -97,9 +97,9 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Talleres de carros | `workshops` | ✅ |
 | Precios mayoristas | `wholesale` | ✅ |
 | Cualquier lista o tabla, sin importar el tema | `records` | ✅ |
-| Planes móviles y chips (SIM) | planes, cobertura, precios | planeado |
+| Planes móviles y chips (SIM) | `mobile`; los teléfonos son `shop` | ✅ planes y precios; cobertura de un lugar, planeado |
 | Restaurantes | `restaurants`, con `places` para las sedes y los horarios | ✅ |
-| Citas de salud | especialidades, turnos libres | planeado |
+| Citas de salud | `health`: solo lo que es público, y nada de un paciente | ✅ |
 | Eventos y boletas | `events` | ✅ |
 | Bancos y seguros | tasas y productos públicos | planeado |
 | Otros buscadores | empleo, vivienda, carros | planeado |

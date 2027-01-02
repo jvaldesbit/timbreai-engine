@@ -5,6 +5,11 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 ## Unreleased
 
 - New platform: **Wix Stores**, read by the data its pages carry, without a key: products with their options, price and currency, and search where the site has the Wix Site Search app. Pages over 2 MiB need a client with a larger `Max` ([#53](https://github.com/jvaldesbit/timbreai-engine/issues/53)).
+- New: `timbre scan -browser`, step 4 of [#68](https://github.com/jvaldesbit/timbreai-engine/issues/68): a draft from what a page asks for once it is open,
+  with `scan.Explored` from Go. The toolset `records` has a tool more, `browse_records`, for a list that the site itself searches, filters and
+  pages. See [Scanning](docs/scanning.md#a-draft-from-a-browser).
+- New toolset `mobile`: `list_mobile_plans` compares postpaid, prepaid, eSIM and travel plans by data, price, destination and days, and `get_mobile_plan` reads one with its conditions and fine print. It orders and ports nothing ([#58](https://github.com/jvaldesbit/timbreai-engine/issues/58)).
+- New toolset `health`: `search_health_services` finds professionals, services and exams by specialty, city and words, `get_health_service` reads what one needs, and `get_appointment_slots` its free times. It books nothing and takes nothing of a patient ([#60](https://github.com/jvaldesbit/timbreai-engine/issues/60)).
 
 ## 0.12.0 — 2027-01-02
 
@@ -19,6 +24,10 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
   bring the data that a visitor sees, and why the others do not. `Learner.Explore` uses the page a few times to find what changes those
   calls: the words of a search, a page, a choice, a date. See [Scanning](docs/scanning.md#what-a-page-asks-for).
 - New platform: **Shopware** 6, read by the pages of its storefront, without a key: search, and products with the variant that their address opens, its options, price and currency ([#51](https://github.com/jvaldesbit/timbreai-engine/issues/51)).
+- `Learner.Explore` finds the next page by the words of every language of `spec/words`, such as *Siguiente*, *Próxima*, *Suivant* or *Weiter*:
+  they are in the new `paging` of each file ([#92](https://github.com/jvaldesbit/timbreai-engine/issues/92)).
+- PrestaShop, BigCommerce and Shopware read a product whose address has any depth, with one request and without a redirect for its final
+  slash. In a definition, `https://site.example{product}` takes the whole path of an address of the site ([#89](https://github.com/jvaldesbit/timbreai-engine/issues/89)).
 
 ## 0.11.0 — 2027-01-02
 

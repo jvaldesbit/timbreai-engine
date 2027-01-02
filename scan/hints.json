@@ -32,6 +32,7 @@
       "kind": "shop",
       "address": "search",
       "given": "query",
+      "gives": {"words": "query"},
       "tool": "search_site",
       "types": ["Product", "ProductGroup"],
       "fields": [
@@ -50,6 +51,7 @@
       "like": "found",
       "address": "part",
       "given": "category",
+      "gives": {"choice": "category"},
       "tool": "browse_category",
       "beside": {"categories": {"each": ["[{id: $value, name: $title}] as c"], "fields": {"id": "c.id", "name": "c.name"}}}
     },
@@ -68,6 +70,14 @@
         {"name": "lng", "as": "number", "from": ["geo.longitude", "longitude", "lng", "lon", "location.lng", "coordinates.lng", "coordinates.longitude", "position.lng"]},
         {"name": "url", "as": "link", "from": ["url", "link", "href"], "called": "link"}
       ]
+    },
+    {
+      "read": "listed",
+      "kind": "asked",
+      "like": "records",
+      "address": "asked",
+      "gives": {"words": "query", "page": "page", "choice": "choice", "date": "date"},
+      "tool": "browse_records"
     },
     {
       "read": "records",

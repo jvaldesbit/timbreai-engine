@@ -178,7 +178,7 @@ func TestEveryLanguageIsWhole(t *testing.T) {
 			continue
 		}
 		for name, list := range map[string][]string{"sensitive": f.Form.Sensitive, "consent": f.Form.Consent, "payment": f.Form.Payment, "trap": f.Form.Trap, "mail": f.Form.Mail, "thanks": f.Form.Thanks, "problem": f.Form.Problem,
-			"says": f.Search.Says, "names": f.Search.Names, "not": f.Search.Not, "try": f.Shop.Try, "skip": f.Shop.Skip, "title": f.Data.Fields["title"], "price": f.Data.Fields["price"], "not_results": f.Data.NotResults, "has_price": f.Data.HasPrice, "menu": f.Menu} {
+			"says": f.Search.Says, "names": f.Search.Names, "not": f.Search.Not, "next": f.Paging.Next, "previous": f.Paging.Previous, "more": f.Paging.More, "try": f.Shop.Try, "skip": f.Shop.Skip, "title": f.Data.Fields["title"], "price": f.Data.Fields["price"], "not_results": f.Data.NotResults, "has_price": f.Data.HasPrice, "menu": f.Menu} {
 			if len(list) == 0 {
 				t.Errorf("%s: no words for %s", f.Language, name)
 			}
@@ -202,7 +202,7 @@ func TestTheCodeHasNoWordsOfALanguage(t *testing.T) {
 	english, words := map[string]bool{"article": true, "client": true, "detail": true, "mentions": true, "points": true, "mexico": true}, map[string]string{}
 	files := WordFiles()
 	each := func(f WordFile, do func(string)) {
-		for _, list := range [][]string{f.Form.Sensitive, f.Form.Consent, f.Form.Payment, f.Form.Trap, f.Form.Mail, f.Form.Thanks, f.Form.Problem, f.Search.Says, f.Search.Names, f.Shop.Try, f.Shop.Skip, f.Data.Fields["title"], f.Data.Fields["price"], f.Menu} {
+		for _, list := range [][]string{f.Form.Sensitive, f.Form.Consent, f.Form.Payment, f.Form.Trap, f.Form.Mail, f.Form.Thanks, f.Form.Problem, f.Search.Says, f.Search.Names, f.Paging.Next, f.Paging.Previous, f.Paging.More, f.Shop.Try, f.Shop.Skip, f.Data.Fields["title"], f.Data.Fields["price"], f.Menu} {
 			for _, w := range list {
 				do(spaced(w))
 			}
