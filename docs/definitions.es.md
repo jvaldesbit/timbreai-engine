@@ -210,12 +210,13 @@ Tres lecturas del archivo de herramientas `health`, para clínicas, laboratorios
 
 ### Planes móviles y chips (SIM)
 
-Dos lecturas del archivo de herramientas `mobile`. [Un ejemplo](../examples/definitions/ondaclara.example.json) tiene ambas.
+Tres lecturas del archivo de herramientas `mobile`. [Un ejemplo](../examples/definitions/ondaclara.example.json) las tiene todas.
 
 | Lectura | Recibe | Necesita | Su herramienta |
 |---|---|---|---|
 | `plans` | `kind`, `destination`, `data_gb`, `max_price` y `days` | `name` | `list_mobile_plans` |
 | `plan` | `plan`: el `id` que dio la lista, o la `url` cuando no dio `id` | `name` | `get_mobile_plan` |
+| `mobile_coverage` | `place`: una ciudad, un distrito o un código postal | nada por su nombre | `check_mobile_coverage` |
 
 - **¿`mobile` o `shop`?** Lo que se paga por una línea o por datos es `mobile`: un plan, un paquete, una eSIM, un chip con sus datos. Los teléfonos, relojes y
   otros productos siguen en `shop`, también cuando se venden con un plan. Un operador que vende ambos tiene los dos: mira
@@ -235,6 +236,14 @@ Dos lecturas del archivo de herramientas `mobile`. [Un ejemplo](../examples/defi
 - **Deja fuera lo que el sitio no dice.** Las herramientas lo cuentan como desconocido, y un plan al que le falta lo que se pidió sale aparte, por su nombre.
 - **`conditions`**, una lista, y `fine_print` y `terms_url` son de `plan`. `buy_url` y `port_url`, para traer un número, son direcciones del sitio o una fija; sin
   `buy_url` es la `url`.
+- **La cobertura es de un lugar público, y nunca de una persona.** `mobile_coverage` recibe solo `place`. Lo que parece una dirección con número, un correo, un teléfono, coordenadas o un documento se
+  rechaza antes de visitar el sitio, y también los códigos de seis cifras seguidas o más: ahí se escribe el nombre. Los valores de `options` en [`inputs`](#datos-de-entrada) pasan por el mismo filtro,
+  así que escribe nombres en ellos y conviértelos en los códigos del sitio en la lectura. Cuando un sitio pida una dirección, no escribas esta lectura.
+- **Una fila de `mobile_coverage` es un lugar**, con su `place`, `region` y `postal_code`. La herramienta busca el pedido, así que también sirve una lista de todo. Una fila sin `place` y
+  sin `postal_code` se toma como del lugar pedido.
+- **`covered` y `partial`** son `true` o `false`, y nada cuando el sitio no lo dice. `generations` es una lista con los mismos dos para cada una, como
+  `map(c.nets, {{name: .name, covered: .ok, note: .text}})`; un texto solo, como `4G`, es una que cubre el lugar. Lo que no está se responde como `not_told`, nunca como un no.
+- **`note`** es lo que el sitio dice de ella, como que es solo en exteriores, `updated` su fecha, y `map_url` el mapa donde la persona mira su dirección por su cuenta.
 
 ### Bancos y seguros
 

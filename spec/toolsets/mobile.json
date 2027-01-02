@@ -1,7 +1,7 @@
 {
   "kind": "mobile",
   "rank": 1,
-  "guide": "These tools are for the plans of mobile phone carriers and resellers: postpaid, prepaid packs, eSIM and travel eSIM. They order, activate and port nothing: give the person buy_url or port_url, and do not ask for a phone number, an identity document or a card. Phones and other devices are products: where the site sells them, use search_site.",
+  "guide": "These tools are for the plans of mobile phone carriers and resellers: postpaid, prepaid packs, eSIM and travel eSIM. They order, activate and port nothing: give the person buy_url or port_url, and do not ask for a phone number, an identity document or a card. Coverage is asked for a public place, by its name or its postal code: never ask for, and never send, the address, the location or the phone number of a person. Phones and other devices are products: where the site sells them, use search_site.",
   "reads": {
     "plans": {
       "fields": [
@@ -93,6 +93,24 @@
       "given": [
         "plan"
       ]
+    },
+    "mobile_coverage": {
+      "fields": [
+        "place",
+        "region",
+        "postal_code",
+        "covered",
+        "partial",
+        "generations",
+        "note",
+        "updated",
+        "url",
+        "map_url"
+      ],
+      "need": [],
+      "given": [
+        "place"
+      ]
     }
   },
   "texts": {
@@ -119,11 +137,18 @@
         "no_plan": "The site has no plan with that id: use list_mobile_plans.",
         "not_said": "The site does not say here: {join(unsaid, ', ')}.",
         "no_terms": "It gives no conditions or fine print here: the person should read them on the page of the site before buying.",
-        "read_terms": "Tell the person the conditions and the fine print that matter to them before they buy."
+        "read_terms": "Tell the person the conditions and the fine print that matter to them before they buy.",
+        "no_personal_data": "Write only the name of a city or a district, or only its postal code: an address, a phone, an email, a location or the number of a document does not go here. A code of six digits or more may not be taken: then write the name.",
+        "no_place": "The site publishes nothing for that place: tell it as not told, never as no coverage. Try the name of the city or the district as the site writes it, or its postal code.{len(named) == 0 ? '' : ' Some places that it names: ' + join(take(named, 20), ', ') + '.'}",
+        "coverage_now": "Coverage as the operator publishes it now for the place. It is not a promise for one address or for inside a building: say so, and give note and updated where they come.",
+        "not_told": "not_told means that the site does not say it: tell it so, never as no coverage and never as coverage.",
+        "several_places": "That name fits several places: say which one each answer is for, or ask the person for the region.",
+        "more_places": "These are {len(shown)} of {len(found)}: ask with a more exact name.",
+        "see_map": "To look at one address, the person does it on map_url: do not ask them for it."
       }
     },
     "es": {
-      "guide": "Estas herramientas son para los planes de operadores móviles y revendedores: pospago, paquetes prepago, eSIM y eSIM de viaje. No piden, activan ni portan nada: da a la persona buy_url o port_url, y no pidas un número de teléfono, un documento de identidad ni una tarjeta. Los teléfonos y otros equipos son productos: donde el sitio los venda, usa search_site.",
+      "guide": "Estas herramientas son para los planes de operadores móviles y revendedores: pospago, paquetes prepago, eSIM y eSIM de viaje. No piden, activan ni portan nada: da a la persona buy_url o port_url, y no pidas un número de teléfono, un documento de identidad ni una tarjeta. La cobertura se pregunta por un lugar público, con su nombre o su código postal: nunca pidas ni envíes la dirección, la ubicación ni el número de teléfono de una persona. Los teléfonos y otros equipos son productos: donde el sitio los venda, usa search_site.",
       "say": {
         "which_kind": "Elige postpaid (pospago), prepaid (prepago), esim o travel (viajes).",
         "no_plans": "El sitio no dio planes: prueba sin filtros o en otro sitio; no adivines.",
@@ -146,11 +171,18 @@
         "no_plan": "El sitio no tiene un plan con ese id: usa list_mobile_plans.",
         "not_said": "El sitio no dice aquí: {join(unsaid, ', ')}.",
         "no_terms": "No da aquí condiciones ni letra pequeña: la persona debe leerlas en la página del sitio antes de comprar.",
-        "read_terms": "Cuenta a la persona las condiciones y la letra pequeña que le importen antes de que compre."
+        "read_terms": "Cuenta a la persona las condiciones y la letra pequeña que le importen antes de que compre.",
+        "no_personal_data": "Escribe solo el nombre de una ciudad o un distrito, o solo su código postal: aquí no va una dirección, un teléfono, un correo, una ubicación ni el número de un documento. Un código de seis cifras o más puede no aceptarse: escribe entonces el nombre.",
+        "no_place": "El sitio no publica nada de ese lugar: di que no lo dice, nunca que no hay cobertura. Prueba con el nombre de la ciudad o el distrito como lo escribe el sitio, o con su código postal.{len(named) == 0 ? '' : ' Algunos lugares que nombra: ' + join(take(named, 20), ', ') + '.'}",
+        "coverage_now": "Cobertura como la publica el operador ahora para el lugar. No es una promesa para una dirección ni para el interior de un edificio: dilo, y da note y updated donde vengan.",
+        "not_told": "not_told quiere decir que el sitio no lo dice: dilo así, nunca como que no hay cobertura ni como que la hay.",
+        "several_places": "Ese nombre sirve para varios lugares: di de cuál es cada respuesta, o pregunta a la persona la región.",
+        "more_places": "Estos son {len(shown)} de {len(found)}: pregunta con un nombre más exacto.",
+        "see_map": "Para mirar una dirección, la persona lo hace en map_url: no se la pidas."
       }
     },
     "pt": {
-      "guide": "Estas ferramentas são para os planos de operadoras móveis e revendedores: pós-pago, pacotes pré-pagos, eSIM e eSIM de viagem. Não pedem, ativam nem portam nada: dê à pessoa buy_url ou port_url, e não peça número de telefone, documento de identidade nem cartão. Os celulares e outros aparelhos são produtos: onde o site os vender, use search_site.",
+      "guide": "Estas ferramentas são para os planos de operadoras móveis e revendedores: pós-pago, pacotes pré-pagos, eSIM e eSIM de viagem. Não pedem, ativam nem portam nada: dê à pessoa buy_url ou port_url, e não peça número de telefone, documento de identidade nem cartão. A cobertura é consultada para um lugar público, pelo nome ou pelo código postal: nunca peça nem envie o endereço, a localização ou o número de telefone de uma pessoa. Os celulares e outros aparelhos são produtos: onde o site os vender, use search_site.",
       "say": {
         "which_kind": "Escolha postpaid (pós-pago), prepaid (pré-pago), esim ou travel (viagens).",
         "no_plans": "O site não deu planos: tente sem filtros ou em outro site; não adivinhe.",
@@ -173,7 +205,14 @@
         "no_plan": "O site não tem um plano com esse id: use list_mobile_plans.",
         "not_said": "O site não diz aqui: {join(unsaid, ', ')}.",
         "no_terms": "Não dá aqui condições nem letras miúdas: a pessoa deve lê-las na página do site antes de comprar.",
-        "read_terms": "Conte à pessoa as condições e as letras miúdas que importam para ela antes de comprar."
+        "read_terms": "Conte à pessoa as condições e as letras miúdas que importam para ela antes de comprar.",
+        "no_personal_data": "Escreva só o nome de uma cidade ou de um distrito, ou só o código postal: aqui não vai endereço, telefone, e-mail, localização nem número de documento. Um código de seis dígitos ou mais pode não ser aceito: escreva então o nome.",
+        "no_place": "O site não publica nada desse lugar: diga que ele não informa, nunca que não há cobertura. Tente o nome da cidade ou do distrito como o site o escreve, ou o código postal.{len(named) == 0 ? '' : ' Alguns lugares que cita: ' + join(take(named, 20), ', ') + '.'}",
+        "coverage_now": "Cobertura como a operadora a publica agora para o lugar. Não é uma promessa para um endereço nem para o interior de um prédio: diga isso, e informe note e updated onde vierem.",
+        "not_told": "not_told quer dizer que o site não informa: diga assim, nunca como falta de cobertura nem como cobertura.",
+        "several_places": "Esse nome serve para vários lugares: diga de qual é cada resposta, ou pergunte a região à pessoa.",
+        "more_places": "Estes são {len(shown)} de {len(found)}: pergunte com um nome mais exato.",
+        "see_map": "Para ver um endereço, a pessoa o faz em map_url: não o peça."
       }
     }
   },
@@ -1144,6 +1183,263 @@
         {
           "title": "data.port_url == nil ? '' : words.port",
           "href": "data.port_url"
+        }
+      ]
+    },
+    {
+      "name": "check_mobile_coverage",
+      "title": "Check mobile coverage",
+      "description": "Mobile phone coverage that an operator publishes for a city, a district or a postal code: whether it covers the place, and with which generations (5G, 4G, 3G, 2G), each one yes, partial, no or not_told when the site does not say. It takes only a public place: never send the address, the location, the phone number, the name or a document of a person.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "place",
+          "label": "City, district or postal code",
+          "type": "text",
+          "required": true,
+          "description": "Only the name of a city or a district, or only its postal code, as the site writes it. Never an address",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "place",
+          "type": "text"
+        },
+        {
+          "name": "places",
+          "type": "list",
+          "fields": [
+            {
+              "name": "place",
+              "type": "text"
+            },
+            {
+              "name": "region",
+              "type": "text"
+            },
+            {
+              "name": "postal_code",
+              "type": "text"
+            },
+            {
+              "name": "coverage",
+              "type": "text"
+            },
+            {
+              "name": "generations",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "generation",
+                  "type": "text"
+                },
+                {
+                  "name": "coverage",
+                  "type": "text"
+                },
+                {
+                  "name": "note",
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "name": "note",
+              "type": "text"
+            },
+            {
+              "name": "updated",
+              "type": "text"
+            },
+            {
+              "name": "map_url",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "map(take(cities, 6), {{place: .label}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "place",
+              "let": "clean(asked.place)"
+            },
+            {
+              "as": "codes",
+              "let": "[`^\\p{Nd}{3,5}$`, `^\\p{Nd}{3} \\p{Nd}{2}$`, `^\\p{Nd}{2}-\\p{Nd}{3}$`, `^[A-Z]{1,2}-\\p{Nd}{3,5}$`, `^\\p{Nd}{4} ?[A-Z]{2}$`, `^(?i:[A-Z]{1,2}\\p{Nd}[A-Z\\p{Nd}]?(?: ?\\p{Nd}[A-Z]{2})?)$`, `^(?i:[A-Z]\\p{Nd}[A-Z] ?\\p{Nd}[A-Z]\\p{Nd})$`, `^(?i:[A-Z]\\p{Nd}{4})$`, `^\\p{Nd}{5}-\\p{Nd}{3}$`, `^\\p{Nd}{4}-\\p{Nd}{3}$`]"
+            },
+            {
+              "as": "numbered",
+              "let": "[`^(?:[\\p{L}\\p{M}'’ ,-]+ )?(?:zona|zone|sector|secteur|setor|distrito|district|comuna|localidad|ward|arrondissement|bezirk|quan) \\p{Nd}{1,2}$`, `^\\p{Nd}{1,2}(?:st|nd|rd|th|er|eme|e|a|o|\\.)? (?:zona|zone|sector|secteur|setor|distrito|district|comuna|localidad|ward|arrondissement|bezirk|quan)$`, `^(?:(?:colonia|barrio|bairro|ciudad|cidade|villa|vila) )?\\p{Nd}{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|janeiro|fevereiro|marco|maio|junho|julho|setembro|outubro|novembro|dezembro)$`]"
+            },
+            {
+              "ask": "place",
+              "when": "len(place) > 80 || slug(place) == '' || found(place, `[@＠]|[(\\[] ?(?:at|arroba|em) ?[)\\]]|%40|(?i:://|www\\.|mailto:|tel:)`) != nil",
+              "say": "no_personal_data"
+            },
+            {
+              "ask": "place",
+              "when": "found(place, `\\p{N}`) != nil && none(codes, found(place, #) != nil) && none(numbered, found(fold(place), #) != nil)",
+              "say": "no_personal_data"
+            },
+            {
+              "as": "rows",
+              "read": "mobile_coverage",
+              "with": {
+                "place": "place"
+              }
+            },
+            {
+              "as": "wanted",
+              "let": "replace(slug(place), '-', '')"
+            },
+            {
+              "as": "exact",
+              "let": "filter(rows, replace(slug(.place), '-', '') == wanted || replace(slug(.postal_code), '-', '') == wanted)"
+            },
+            {
+              "as": "partly",
+              "let": "mentions('', place) ? [] : filter(rows, mentionsWhole(texts(.place, .region), place))"
+            },
+            {
+              "as": "unnamed",
+              "let": "filter(rows, texts(.place, .postal_code) == '')"
+            },
+            {
+              "as": "found",
+              "let": "len(exact) > 0 ? exact : len(partly) > 0 ? partly : unnamed"
+            },
+            {
+              "as": "named",
+              "let": "len(found) > 0 ? [] : uniq(map(rows, either(.place, .postal_code)))"
+            },
+            {
+              "ask": "place",
+              "when": "len(found) == 0",
+              "say": "no_place"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 30)"
+            },
+            {
+              "as": "stated",
+              "let": "map(shown, let x = #; {row: x, parts: map(type(x.generations) == 'string' ? [x.generations] : x.generations ?? [], let g = type(#) == 'string' ? {name: #, covered: true} : #; let m = found(g.name, `^\\s*(?i:([2-9])(?:[.,]\\p{Nd})?\\s?G)`); let n = m == nil ? texts(g.name) : m[1] + 'G'; {name: n, state: g.partial == true ? 'partial' : g.covered == true ? 'yes' : g.covered == false ? 'no' : 'not_told', note: join([texts(g.name) == n ? '' : texts(g.name), texts(g.note)], ': ')})})"
+            },
+            {
+              "as": "places",
+              "let": "map(shown, let x = #; let parts = stated[#index].parts; let states = map(parts, .state); {place: either(x.place, texts(x.postal_code) == '' ? place : nil, nil), region: x.region, postal_code: texts(x.postal_code) == '' ? nil : texts(x.postal_code), coverage: x.partial == true ? 'partial' : x.covered == true ? 'yes' : x.covered == false ? 'no' : 'yes' in states ? 'yes' : 'partial' in states ? 'partial' : 'not_told', generations: map(uniq(concat(['5G', '4G', '3G', '2G'], map(parts, .name))), let n = #; let here = filter(parts, .name == n); let state = find(['yes', 'partial', 'no', 'not_told'], let s = #; s == 'not_told' || any(here, .state == s)); let note = join(uniq(map(filter(here, .state == state), .note)), '; '); {generation: n, coverage: state, note: note == '' ? nil : note}), note: x.note, updated: x.updated, map_url: x.map_url, url: x.url})"
+            }
+          ],
+          "message": [
+            {
+              "say": "coverage_now"
+            },
+            {
+              "when": "any(places, .coverage == 'not_told' || any(.generations, .coverage == 'not_told'))",
+              "say": "not_told"
+            },
+            {
+              "when": "len(shown) > 1",
+              "say": "several_places"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_places"
+            },
+            {
+              "when": "any(places, .map_url != nil)",
+              "say": "see_map"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "place": "place",
+            "places": "places"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Check mobile coverage",
+          "text": "The coverage that an operator publishes for a city, a district or a postal code, by generation. Never write an address.",
+          "job": "See coverage",
+          "fields": {
+            "place": "City, district or postal code"
+          },
+          "help": {
+            "place": "Only the name of the place or only its code, never an address"
+          },
+          "words": {
+            "yes": "yes",
+            "partial": "partial",
+            "no": "no",
+            "not_told": "not told",
+            "map": "Coverage map of the site"
+          }
+        },
+        "es": {
+          "title": "Ver cobertura móvil",
+          "text": "La cobertura que un operador publica para una ciudad, un distrito o un código postal, por generación. Nunca escribas una dirección.",
+          "job": "Ver cobertura",
+          "fields": {
+            "place": "Ciudad, distrito o código postal"
+          },
+          "help": {
+            "place": "Solo el nombre del lugar o solo su código, nunca una dirección"
+          },
+          "description": "Cobertura de telefonía móvil que un operador publica para una ciudad, un distrito o un código postal: si cubre el lugar, y con qué generaciones (5G, 4G, 3G, 2G), cada una yes (sí), partial (parcial), no, o not_told cuando el sitio no lo dice. Recibe solo un lugar público: nunca envíes la dirección, la ubicación, el número de teléfono, el nombre ni un documento de una persona.",
+          "inputs": {
+            "place": "Solo el nombre de una ciudad o un distrito, o solo su código postal, como lo escribe el sitio. Nunca una dirección"
+          },
+          "words": {
+            "yes": "sí",
+            "partial": "parcial",
+            "no": "no",
+            "not_told": "no lo dice",
+            "map": "Mapa de cobertura del sitio"
+          }
+        },
+        "pt": {
+          "title": "Ver cobertura móvel",
+          "text": "A cobertura que uma operadora publica para uma cidade, um distrito ou um código postal, por geração. Nunca escreva um endereço.",
+          "job": "Ver cobertura",
+          "fields": {
+            "place": "Cidade, distrito ou código postal"
+          },
+          "help": {
+            "place": "Só o nome do lugar ou só o código, nunca um endereço"
+          },
+          "description": "Cobertura de telefonia móvel que uma operadora publica para uma cidade, um distrito ou um código postal: se cobre o lugar, e com quais gerações (5G, 4G, 3G, 2G), cada uma yes (sim), partial (parcial), no (não), ou not_told quando o site não informa. Recebe só um lugar público: nunca envie o endereço, a localização, o número de telefone, o nome nem um documento de uma pessoa.",
+          "inputs": {
+            "place": "Só o nome de uma cidade ou de um distrito, ou só o código postal, como o site o escreve. Nunca um endereço"
+          },
+          "words": {
+            "yes": "sim",
+            "partial": "parcial",
+            "no": "não",
+            "not_told": "não informa",
+            "map": "Mapa de cobertura do site"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.places",
+          "title": "join([x.place, x.postal_code, x.region], ', ')",
+          "detail": "join(concat(map(x.generations, .generation + ': ' + words[.coverage]), [x.note]), ' · ')",
+          "side": "words[x.coverage]",
+          "href": "x.map_url ?? x.url"
         }
       ]
     }
