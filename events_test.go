@@ -51,9 +51,10 @@ type rounds func(*http.Request) (*http.Response, error)
 
 func (f rounds) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
+// answering has a short time limit, so the tests that use it do not run in parallel.
 func answering(t *testing.T, max int, f func(*http.Request) (int, string, io.ReadCloser)) mapping.World {
 	t.Helper()
-	g, err := NewCore(shop.Shop{}, spec.RuleFiles())
+	g, err := NewCoreForTest(shop.Shop{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,6 +19,7 @@ import (
 	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/chromedp"
 
+	engine "github.com/jvaldesbit/timbreai-engine"
 	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
@@ -48,6 +49,24 @@ func shop(t *testing.T, h http.HandlerFunc) (*httptest.Server, *fetch.Client) {
 		return (&net.Dialer{}).DialContext(ctx, n, srv.Listener.Addr().String())
 	}
 	return srv, &fetch.Client{HTTP: &http.Client{Transport: tr}}
+}
+
+// parallel is for the tests that make engines, which take a processor each. When there is a browser they go one by one: the
+// tests that drive it have time limits, and would wait for a processor.
+func parallel(t *testing.T) {
+	t.Helper()
+	if os.Getenv("BROWSER_PATH") == "" {
+		t.Parallel()
+	}
+}
+
+// knows makes an engine learn the shop of the test, which takes its home page and nothing else. From then on what is asked is of
+// each call, and many calls can share the engine, which is slow to make.
+func knows(t *testing.T, e *engine.Engine, asked *[]string) {
+	t.Helper()
+	if _, err := e.Tools(t.Context(), "shop.test"); err != nil || len(*asked) != 1 {
+		t.Fatal("to know a shop is one request:", *asked, err)
+	}
 }
 
 func reply(w http.ResponseWriter, v any) {

@@ -11,7 +11,9 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
+	"unicode"
 
 	"golang.org/x/text/currency"
 	"golang.org/x/text/language"
@@ -44,22 +46,31 @@ var moreWords = []string{"american", "argentine", "brazilian", "british", "chile
 	"mexicana", "mexicano", "peruvian", "spanish", "pesos", "dollar", "dollars", "dolares", "euro", "euros", "yen", "yens", "rupee", "rupees", "soles", "reais", "sterling"}
 
 type fence struct {
-	names    *regexp.Regexp // folded, whole
-	word     *regexp.Regexp // what can be a code: capitals, whole
-	tag      *regexp.Regexp // es-CO
+	begin    map[string][]string // the names, by their first word
+	names    *regexp.Regexp      // folded, whole
+	word     *regexp.Regexp      // what can be a code: capitals, whole
+	tag      *regexp.Regexp      // es-CO
 	currency map[string]bool
 }
 
-func newFence() fence {
+// notInWord is what can be around a name, as the expressions of the fence say it.
+func notInWord(r rune) bool { return !unicode.IsLetter(r) && !unicode.Is(unicode.N, r) }
+
+// newFence is the same for every test, which only read it.
+var newFence = sync.OnceValue(func() fence {
 	names := slices.Concat(moreCities, moreWords)
+	var inWords []display.Namer
+	for _, t := range []language.Tag{language.English, language.Spanish, language.Portuguese, language.French, language.German} {
+		inWords = append(inWords, display.Regions(t))
+	}
 	for a := 'A'; a <= 'Z'; a++ {
 		for b := 'A'; b <= 'Z'; b++ {
 			r, err := language.ParseRegion(string([]rune{a, b}))
 			if err != nil || !r.IsCountry() {
 				continue
 			}
-			for _, t := range []language.Tag{language.English, language.Spanish, language.Portuguese, language.French, language.German} {
-				names = append(names, spec.Fold(display.Regions(t).Name(r)))
+			for _, in := range inWords {
+				names = append(names, spec.Fold(in.Name(r)))
 			}
 		}
 	}
@@ -69,21 +80,29 @@ func newFence() fence {
 		}
 	}
 	names = slices.DeleteFunc(names, func(s string) bool { return len(s) < 3 })
-	for i := range names {
-		names[i] = regexp.QuoteMeta(names[i])
+	begin := map[string][]string{}
+	for i, name := range names {
+		first := strings.FieldsFunc(name, notInWord)[0]
+		begin[first] = append(begin[first], name)
+		names[i] = regexp.QuoteMeta(name)
 	}
 	return fence{
+		begin:    begin,
 		names:    regexp.MustCompile(`(?:^|[^\p{L}\p{N}])(` + strings.Join(names, "|") + `)(?:$|[^\p{L}\p{N}])`),
 		word:     regexp.MustCompile(`(?:^|[^\p{L}\p{N}_])([A-Z]{3})(?:$|[^\p{L}\p{N}_])`),
 		tag:      regexp.MustCompile(`^(?:[a-z]{2,3}[-_])?([A-Z]{2})$`),
 		currency: map[string]bool{},
 	}
-}
+})
 
 // in gives what a text names of a place in the world.
 func (f fence) in(text string) (out []string) {
 	folded := strings.ReplaceAll(spec.Fold(text), "_", " ")
-	for at := 0; at < len(folded); { // one can start where the last one ended
+	// Most texts have no name, and the expression with all of them is slow: it only runs over a text that has the letters of one.
+	some := slices.ContainsFunc(strings.FieldsFunc(folded, notInWord), func(word string) bool {
+		return slices.ContainsFunc(f.begin[word], func(name string) bool { return strings.Contains(folded, name) })
+	})
+	for at := 0; some && at < len(folded); { // one can start where the last one ended
 		m := f.names.FindStringSubmatchIndex(folded[at:])
 		if m == nil {
 			break
@@ -125,6 +144,7 @@ var camel = regexp.MustCompile(`([a-z0-9])([A-Z])`)
 // The engine names no country, no city and no currency. If this fails, what you are adding goes in the file of a country
 // (spec/places), in the one of a language (spec/words), in the settings of a program or in the definition of a site.
 func TestTheEngineIsOfNoCountry(t *testing.T) {
+	t.Parallel()
 	f := newFence()
 	used := map[string]bool{}
 	check := func(file, where, text string) {
@@ -221,6 +241,7 @@ func TestTheEngineIsOfNoCountry(t *testing.T) {
 }
 
 func TestTheFenceSeesWhatItLooksFor(t *testing.T) {
+	t.Parallel()
 	f := newFence()
 	for text, want := range map[string]string{
 		"Shows in Bogotá for the day": "bogota", "America/Mexico_City": "mexico", "en São Paulo.": "sao paulo", "a site of Germany": "germany", "in pesos": "pesos",

@@ -98,7 +98,7 @@ func bankEngine(t *testing.T, head, reads string, s spec.Settings) (*engine.Engi
 	tr.DialContext = func(ctx context.Context, n, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, n, srv.Listener.Addr().String())
 	}
-	e, err := engine.New(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
+	e, err := engine.NewForTest(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,6 +150,7 @@ const bankHomeCard = `"name":"Home loan","kind":"loan","type":"Mortgage","about"
 	"min_amount":"10000","max_amount":"500000","terms":["5 to 30 years"],"requirements":["Steady income"],"documents":["Identity document"],"stated_on":"2026-12-01","apply_url":"https://bank.test/apply/home","url":"https://bank.test/p/home"`
 
 func TestListFinancialProducts(t *testing.T) {
+	t.Parallel()
 	e, asked := bankEngine(t, bankInDollars, bankProduct, spec.Settings{Country: "US"})
 	res, _ := askBank(t, e, "list_financial_products", map[string]any{"kind": "loan", "query": "house"})
 	if got := asked()[0]; got != "GET /api/products?kind=loan" {
@@ -182,6 +183,7 @@ func TestListFinancialProducts(t *testing.T) {
 
 // What the site does not say is unknown: a 0 says nothing unless the site says that it is free or without interest.
 func TestUnknownsOfAFinancialProduct(t *testing.T) {
+	t.Parallel()
 	e, _ := bankEngine(t, bankInDollars, "", spec.Settings{Country: "US"})
 	res, _ := askBank(t, e, "list_financial_products", map[string]any{})
 	by := map[string]map[string]any{}
@@ -208,6 +210,7 @@ func TestUnknownsOfAFinancialProduct(t *testing.T) {
 }
 
 func TestGetAFinancialProduct(t *testing.T) {
+	t.Parallel()
 	e, asked := bankEngine(t, bankInDollars, bankProduct+bankExamples, spec.Settings{Country: "US"})
 	for _, at := range []string{"https://bank.test/p/home", "https://bank.test/p/home/"} {
 		res, _ := askBank(t, e, "get_financial_product", map[string]any{"product": at})
@@ -233,6 +236,7 @@ func TestGetAFinancialProduct(t *testing.T) {
 
 // A payment is only the one that the site shows: without it there is none, whatever the rate.
 func TestTheExampleOfALoan(t *testing.T) {
+	t.Parallel()
 	e, asked := bankEngine(t, bankInDollars, bankProduct+bankExamples, spec.Settings{Country: "US"})
 	in := map[string]any{"product": "https://bank.test/p/home"}
 	res, _ := askBank(t, e, "get_loan_example", in)
@@ -270,6 +274,7 @@ func TestTheExampleOfALoan(t *testing.T) {
 
 // Nothing of a person has where to go: not in what the tools ask, not in what a site is given, not in what it answers.
 func TestNoPersonalDataInFinance(t *testing.T) {
+	t.Parallel()
 	var set spec.Toolset
 	for _, x := range spec.ToolsetFiles() {
 		if x.Kind == "finance" {
@@ -367,6 +372,7 @@ func TestNoPersonalDataInFinance(t *testing.T) {
 
 // The amounts are in the currency of the site, whatever the country of the engine.
 func TestTheCurrencyOfAFinancialProduct(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct{ says, country, currency, fee string }{
 		{`"country":"JP",`, "US", "JPY", "4"},
 		{`"currency":"EUR",`, "MX", "EUR", "4.5"},
@@ -383,6 +389,7 @@ func TestTheCurrencyOfAFinancialProduct(t *testing.T) {
 }
 
 func TestTheExampleOfABank(t *testing.T) {
+	t.Parallel()
 	const site, loan = "bancocaracola.example", "https://bancocaracola.example/productos/libre-inversion"
 	raw := readExample(t, site)
 	g := coreIn(t, spec.Settings{Country: "CO", Language: "es"}, town{trialPages, &[]fetch.Request{}}, raw)

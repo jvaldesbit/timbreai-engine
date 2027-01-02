@@ -122,6 +122,7 @@ func shopwareEngine(t *testing.T, country string, found map[string]string, produ
 
 // Its file is all there is of it: the learner names it by the home page, without a search, and detect says that it is read.
 func TestShopwareIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -141,6 +142,7 @@ func TestShopwareIsOnlyData(t *testing.T) {
 }
 
 func TestShopwareSearch(t *testing.T) {
+	parallel(t)
 	const image = "https://shop.test/media/Shirt.jpg"
 	item := func(at, price, code string) spec.ResultItem {
 		return spec.ResultItem{Title: "Shirt", URL: "https://shop.test" + at, Price: price, Currency: code, Description: "Made by hand", Image: image}
@@ -194,6 +196,7 @@ func TestShopwareSearch(t *testing.T) {
 }
 
 func TestShopwareProduct(t *testing.T) {
+	parallel(t)
 	sold := strings.Replace(shopwareForm, `<button class="btn btn-primary btn-buy">Add</button>`, "", 1)
 	pages := map[string]string{
 		"/Linen-shirt/SW10.1":    shopwareNew(true),

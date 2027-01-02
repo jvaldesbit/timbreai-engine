@@ -85,7 +85,7 @@ func staysServer(t *testing.T) (*fetch.Client, func() []string) {
 func staysEngine(t *testing.T, country, rooms string, s spec.Settings) (*engine.Engine, func() []string) {
 	t.Helper()
 	web, asked := staysServer(t)
-	e, err := engine.New(engine.WithSender(web), engine.WithSettings(s))
+	e, err := engine.NewForTest(engine.WithSender(web), engine.WithSettings(s))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,6 +153,7 @@ func says(t *testing.T, message string, yes, no []string) {
 }
 
 func TestSearchStays(t *testing.T) {
+	t.Parallel()
 	e, asked := staysEngine(t, `"country":"US","currency":"USD",`, staysRooms, spec.Settings{Country: "US"})
 	in := map[string]any{"place": "Green Bay", "check_in": "2099-02-27", "check_out": "2099-03-02", "guests": 2}
 	res, _ := useBoth(t, e, "search_stays", in)
@@ -184,6 +185,7 @@ func TestSearchStays(t *testing.T) {
 }
 
 func TestGetAStay(t *testing.T) {
+	t.Parallel()
 	e, asked := staysEngine(t, `"country":"US","currency":"USD",`, staysRooms, spec.Settings{Country: "US"})
 	in := map[string]any{"stay": "https://stays.test/stay/inn", "check_in": "2099-02-27", "check_out": "2099-03-02", "guests": 2}
 	res, _ := useBoth(t, e, "get_stay", in)
@@ -215,6 +217,7 @@ func TestGetAStay(t *testing.T) {
 
 // A site that does not publish its rooms still tells about the stay and where to book it.
 func TestAStayWithoutRooms(t *testing.T) {
+	t.Parallel()
 	e, _ := staysEngine(t, `"currency":"USD",`, "", spec.Settings{})
 	res, _ := useBoth(t, e, "get_stay", map[string]any{"stay": "https://stays.test/stay/inn", "check_in": "2099-02-27", "check_out": "2099-03-02", "guests": 2})
 	if _, there := res.Data["rooms"]; there || res.Data["book_url"] != "https://stays.test/stay/inn?in=2099-02-27&out=2099-03-02&g=2" {
@@ -224,6 +227,7 @@ func TestAStayWithoutRooms(t *testing.T) {
 }
 
 func TestTheDaysOfAStay(t *testing.T) {
+	t.Parallel()
 	e, asked := staysEngine(t, "", staysRooms, spec.Settings{})
 	for _, x := range []struct{ in, out, field, want string }{
 		{"2099-03-02", "2099-02-27", "check_out", "goes after the day they arrive"},
@@ -263,6 +267,7 @@ func TestTheDaysOfAStay(t *testing.T) {
 
 // The prices are in the currency of the site, whatever the country of the engine.
 func TestTheCurrencyOfAStay(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct{ says, country, currency, night, total string }{
 		{`"country":"JP",`, "US", "JPY", "120", "362"},
 		{`"currency":"EUR",`, "MX", "EUR", "120.5", "361.5"},
@@ -278,6 +283,7 @@ func TestTheCurrencyOfAStay(t *testing.T) {
 }
 
 func TestTheExampleOfAStay(t *testing.T) {
+	t.Parallel()
 	g := coreIn(t, spec.Settings{Country: "ES", Language: "es"}, town{trialPages, &[]fetch.Request{}}, readExample(t, "posadasdelfaro.example"))
 	d, err := spec.ParseDefinition([]byte(readExample(t, "posadasdelfaro.example")))
 	if err != nil {

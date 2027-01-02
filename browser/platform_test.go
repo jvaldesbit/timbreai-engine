@@ -44,6 +44,7 @@ func platform(t *testing.T, raw string) spec.Platform {
 
 // A new platform is two JSON files: with them the learner knows its sites, the engine reads them and detect says so.
 func TestANewPlatformIsOnlyData(t *testing.T) {
+	parallel(t)
 	sigs, err := detect.ParseSignatures([]byte(stallkitSignature))
 	if err != nil {
 		t.Fatal(err)
@@ -99,6 +100,7 @@ func TestANewPlatformIsOnlyData(t *testing.T) {
 
 // A site on a platform that is only data adds what its definition reads, and both work together.
 func TestANewPlatformWithADefinition(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/":
@@ -165,6 +167,7 @@ func TestANewPlatformWithADefinition(t *testing.T) {
 
 // What the learner asks of a shop on each platform that comes with the engine, and what it takes as its sign.
 func TestThePlatformsKnownAtSight(t *testing.T) {
+	parallel(t)
 	type known struct {
 		signs, search []string
 		named         bool
@@ -201,6 +204,7 @@ func TestThePlatformsKnownAtSight(t *testing.T) {
 }
 
 func TestTheLearnerKnowsThePlatformsOfItsEngine(t *testing.T) {
+	parallel(t)
 	written := platform(t, `{"name": "vtex", "title": "Mine", "matches": [], "reads": {}}`) // before there was a learn
 	silent := platform(t, `{"name": "shopify", "title": "Mine", "matches": [], "learn": {}, "reads": {}}`)
 	l := New("", "").ForPlatforms([]spec.Platform{written, silent}).(*Engine)

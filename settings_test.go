@@ -74,6 +74,7 @@ func (taught) Search(context.Context, string, spec.Recipe, string) (spec.ActionR
 
 // Two engines of different countries work at the same time, with the same client, and nothing of one shows in the other.
 func TestEnginesDoNotShareTheirSettings(t *testing.T) {
+	t.Parallel()
 	ears := &ear{}
 	learner := taught{map[string]string{"vtex.example": "/api/catalog_system/pub/products/search?ft={query}", "shopify.example": "/search/suggest.json?q={query}"}}
 	type want struct {
@@ -160,7 +161,7 @@ func TestEnginesDoNotShareTheirSettings(t *testing.T) {
 }
 
 // The variables of the package are what an engine copies when it is made, and nothing after that.
-func TestAnEngineKeepsTheDefaultsItWasMadeWith(t *testing.T) {
+func TestAnEngineKeepsTheDefaultsItWasMadeWith(t *testing.T) { // not in parallel: it changes variables of spec
 	country, categories, profile := spec.Country, spec.CatalogCategories, spec.AgentProfile
 	defer func() { spec.Country, spec.CatalogCategories, spec.AgentProfile = country, categories, profile }()
 	spec.Country = "BR"
@@ -200,6 +201,7 @@ func TestSettingsThatDoNotPass(t *testing.T) {
 
 // A Core made with the shops of another one asks with its own name.
 func TestTheNameIsOfTheLastCore(t *testing.T) {
+	t.Parallel()
 	ears := &ear{}
 	rules, d := diary(t, "read_note")
 	d.Category = "books"

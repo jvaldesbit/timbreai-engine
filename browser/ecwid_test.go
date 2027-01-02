@@ -94,6 +94,7 @@ func ecwidEngine(t *testing.T, home string) (*engine.Engine, *[]string) {
 
 // Its home page names it, without a search, and its file offers none: the robots.txt of these sites closes it.
 func TestEcwidIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -126,6 +127,7 @@ func TestEcwidIsOnlyData(t *testing.T) {
 
 // A store that scripts draw inside another site has nothing that the file could read, so the learner does not take it for one.
 func TestEcwidInsideAnotherSite(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `<div id="my-store-1000"></div><script src="https://app.ecwid.com/script.js?1000&data_platform=code"></script><script>xProductBrowser("id=my-store-1000");</script>`)
 	})
@@ -137,6 +139,9 @@ func TestEcwidInsideAnotherSite(t *testing.T) {
 }
 
 func TestEcwidProduct(t *testing.T) {
+	parallel(t)
+	e, asked := ecwidEngine(t, ecwidHome)
+	knows(t, e, asked)
 	for at, want := range map[string]spec.Product{
 		"/Blue-mug-p1000001?utm=x": {Name: "Blue & mug", URL: "https://shop.test/Blue-mug-p1000001", Description: "Made by hand, and cut short nowhere.", Image: "https://images.test/mug.jpg", Currency: "USD",
 			Variants: []spec.Variant{{ID: "1000001", Name: "Medium", Price: "1202.5", Available: new(true)}}, Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Medium"}}},
@@ -145,7 +150,7 @@ func TestEcwidProduct(t *testing.T) {
 			Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}, {Name: "Size (unavailable)", Value: "XS"}, {Name: "Color", Value: "Red"}}},
 		"/products/plate": {Name: "Plate", URL: "https://shop.test/products/plate", Currency: "JPY", Variants: []spec.Variant{{Price: "3000", Available: new(false)}}, Attributes: []spec.Attribute{}}, // without the page of the store
 	} {
-		e, asked := ecwidEngine(t, ecwidHome)
+		*asked = nil
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
 		if err != nil {
 			t.Error(at, err, *asked)
@@ -154,19 +159,20 @@ func TestEcwidProduct(t *testing.T) {
 		if got := res.Data["product"].(spec.Product); !reflect.DeepEqual(got, want) {
 			t.Errorf("%+v", got)
 		}
-		if len(*asked) != 2 { // its home page, to know it, and the product
+		if len(*asked) != 1 {
 			t.Error("one product is one request:", *asked)
 		}
 	}
 	for at, want := range map[string]*spec.Error{"/about": spec.ErrNotFound, "/products/gone": spec.ErrNotFound, "/products/refused": spec.ErrSiteRefused} {
-		e, asked := ecwidEngine(t, ecwidHome)
-		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) || len(*asked) != 2 {
+		*asked = nil
+		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) || len(*asked) != 1 {
 			t.Error(at, err, *asked)
 		}
 	}
 }
 
 func TestEcwidCategories(t *testing.T) {
+	parallel(t)
 	for _, c := range []struct {
 		home string
 		want []spec.SiteCategory
@@ -192,6 +198,7 @@ func TestEcwidCategories(t *testing.T) {
 }
 
 func TestEcwidCategoryPage(t *testing.T) {
+	parallel(t)
 	for at, c := range map[string]struct {
 		want []spec.ResultItem
 		asks int

@@ -98,7 +98,7 @@ func clinicEngine(t *testing.T, says, reads string, s spec.Settings) (*engine.En
 	tr.DialContext = func(ctx context.Context, n, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, n, srv.Listener.Addr().String())
 	}
-	e, err := engine.New(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
+	e, err := engine.NewForTest(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,6 +142,7 @@ func askClinic(t *testing.T, e *engine.Engine, tool string, in map[string]any) (
 const clinicInDollars = `"country":"US","currency":"USD",`
 
 func TestSearchHealthServices(t *testing.T) {
+	t.Parallel()
 	e, asked := clinicEngine(t, clinicInDollars, clinicService+clinicSlots, spec.Settings{Country: "US"})
 	res, _ := askClinic(t, e, "search_health_services", map[string]any{"city": "green bay"})
 	if got := asked()[0]; got != "/api/search" {
@@ -194,6 +195,7 @@ func TestSearchHealthServices(t *testing.T) {
 }
 
 func TestWhatAHealthServiceNeeds(t *testing.T) {
+	t.Parallel()
 	e, asked := clinicEngine(t, clinicInDollars, clinicService, spec.Settings{Country: "US"})
 	res, _ := askClinic(t, e, "get_health_service", map[string]any{"service": "https://clinic.test/service/blood"})
 	if got := asked()[0]; got != "/api/service/blood" {
@@ -221,6 +223,7 @@ func TestWhatAHealthServiceNeeds(t *testing.T) {
 }
 
 func TestFreeAppointmentTimes(t *testing.T) {
+	t.Parallel()
 	e, asked := clinicEngine(t, clinicInDollars, clinicService+clinicSlots, spec.Settings{Country: "US"})
 	in := map[string]any{"service": "https://clinic.test/service/ana", "venue": "north house", "from_date": "2099-03-02", "to_date": "2099-03-31"}
 	res, _ := askClinic(t, e, "get_appointment_slots", in)
@@ -259,6 +262,7 @@ func TestFreeAppointmentTimes(t *testing.T) {
 
 // A site that only gives its free times has them without the rest.
 func TestFreeTimesWithoutTheService(t *testing.T) {
+	t.Parallel()
 	e, _ := clinicEngine(t, clinicInDollars, clinicSlots, spec.Settings{Country: "US"})
 	in := map[string]any{"service": "https://clinic.test/service/ana", "from_date": "2099-03-02", "to_date": "2099-03-02"}
 	res, _ := askClinic(t, e, "get_appointment_slots", in)
@@ -275,6 +279,7 @@ func TestFreeTimesWithoutTheService(t *testing.T) {
 }
 
 func TestTheDaysOfAnAppointment(t *testing.T) {
+	t.Parallel()
 	e, asked := clinicEngine(t, "", clinicService+clinicSlots, spec.Settings{})
 	for _, x := range []struct{ from, to, field, want string }{
 		{"2099-03-02", "2099-03-01", "to_date", "cannot go before"},
@@ -295,6 +300,7 @@ func TestTheDaysOfAnAppointment(t *testing.T) {
 
 // Nothing of a patient has where to go: not in what the tools ask, not in what a site is given, not in what it answers.
 func TestNoPersonalDataInHealth(t *testing.T) {
+	t.Parallel()
 	var set spec.Toolset
 	for _, x := range spec.ToolsetFiles() {
 		if x.Kind == "health" {
@@ -367,6 +373,7 @@ func TestNoPersonalDataInHealth(t *testing.T) {
 
 // The prices are in the currency of the site, whatever the country of the engine.
 func TestTheCurrencyOfAHealthService(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct{ says, country, currency, price string }{
 		{`"country":"JP",`, "US", "JPY", "80"},
 		{`"currency":"EUR",`, "MX", "EUR", "80.5"},
@@ -383,6 +390,7 @@ func TestTheCurrencyOfAHealthService(t *testing.T) {
 }
 
 func TestTheExampleOfAClinic(t *testing.T) {
+	t.Parallel()
 	raw := readExample(t, "clinicadelceibo.example")
 	g := coreIn(t, spec.Settings{Country: "AR", Language: "es"}, town{trialPages, &[]fetch.Request{}}, raw)
 	d, err := spec.ParseDefinition([]byte(raw))

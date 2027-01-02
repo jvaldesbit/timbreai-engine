@@ -165,8 +165,20 @@ func odooEngine(t *testing.T, country string) (*engine.Engine, *[]string) {
 	return e, asked
 }
 
+// odooEngines are two of different countries that already know the shop, and what each one asks.
+func odooEngines(t *testing.T) (map[string]*engine.Engine, map[string]*[]string) {
+	t.Helper()
+	engines, asks := map[string]*engine.Engine{}, map[string]*[]string{}
+	for _, country := range []string{"US", "DE"} {
+		engines[country], asks[country] = odooEngine(t, country)
+		knows(t, engines[country], asks[country])
+	}
+	return engines, asks
+}
+
 // Its file is all there is of it: the learner names it by the home page, without a search, and detect says that it is read.
 func TestOdooIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -186,6 +198,8 @@ func TestOdooIsOnlyData(t *testing.T) {
 }
 
 func TestOdooSearch(t *testing.T) {
+	parallel(t)
+	engines, asks := odooEngines(t)
 	for q, want := range map[string][]spec.ResultItem{
 		"mug & café": {
 			{Title: "Blue mug", URL: "https://shop.test/shop/blue-mug-12", Price: "1202.5", Currency: "EUR", Description: "Made by hand", Image: "https://shop.test/web/image/product.template/Blue%20mug/image_512?unique=1a"},
@@ -201,7 +215,8 @@ func TestOdooSearch(t *testing.T) {
 		"nothing": {},
 	} {
 		for _, country := range []string{"US", "DE"} {
-			e, asked := odooEngine(t, country)
+			e, asked := engines[country], asks[country]
+			*asked = nil
 			res, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": q})
 			if err != nil {
 				t.Error(q, err)
@@ -210,18 +225,19 @@ func TestOdooSearch(t *testing.T) {
 			if got := res.Data["items"].([]spec.ResultItem); !reflect.DeepEqual(got, want) {
 				t.Errorf("%s in %s: %+v", q, country, got)
 			}
-			if len(*asked) != 2 { // its home page, to know it, and the search
+			if len(*asked) != 1 {
 				t.Error("one search is one request:", *asked)
 			}
 		}
 	}
-	e, _ := odooEngine(t, "US")
+	e := engines["US"]
 	if _, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": "refused"}); !spec.ErrSiteRefused.Is(err) {
 		t.Error(err)
 	}
 }
 
 func TestOdooProduct(t *testing.T) {
+	parallel(t)
 	// Up to version 18 a page says nothing of its stock, so its variants leave Available empty.
 	desk := spec.Product{Name: "Desk & lamp", URL: "https://shop.test/shop/desk-lamp-9", Description: "Made by hand", Image: "https://shop.test/web/image/product.template/9/image_1920?unique=1a", Currency: "EUR",
 		Variants:   []spec.Variant{{ID: "31", Name: "Steel / Black", Price: "1202.5", ListPrice: "1500"}},
@@ -236,6 +252,7 @@ func TestOdooProduct(t *testing.T) {
 	statue := spec.Product{Name: "Statue", URL: "https://shop.test/shop/statue-7", Description: "Of stone", Currency: "EUR", Variants: []spec.Variant{{ID: "77", Available: new(false)}}, Attributes: []spec.Attribute{}}
 	accents := statue
 	accents.URL = "https://shop.test/shop/caf%C3%A9-t%C3%A9-3"
+	engines, asks := odooEngines(t)
 	for at, want := range map[string]spec.Product{
 		"/shop/desk-lamp-9?search=desk#attribute_values=4": desk,
 		"/de/shop/desk-lamp-9":                             german,
@@ -250,7 +267,8 @@ func TestOdooProduct(t *testing.T) {
 		"/shop/old-cup-8": {Name: "Old cup", URL: "https://shop.test/shop/old-cup-8", Variants: []spec.Variant{{Available: new(false)}}, Attributes: []spec.Attribute{}},
 	} {
 		for _, country := range []string{"US", "DE"} {
-			e, asked := odooEngine(t, country)
+			e, asked := engines[country], asks[country]
+			*asked = nil
 			res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
 			if err != nil {
 				t.Error(at, err, *asked)
@@ -259,12 +277,12 @@ func TestOdooProduct(t *testing.T) {
 			if got := res.Data["product"].(spec.Product); !reflect.DeepEqual(got, want) {
 				t.Errorf("%s in %s: %+v", at, country, got)
 			}
-			if len(*asked) != 2 {
+			if len(*asked) != 1 {
 				t.Error("one product is one request:", *asked)
 			}
 		}
 	}
-	e, _ := odooEngine(t, "US")
+	e := engines["US"]
 	for at, want := range map[string]*spec.Error{"/shop/cart": spec.ErrNotFound, "/shop/gone-1": spec.ErrNotFound, "/shop/refused-1": spec.ErrSiteRefused, "/blog/news-1": spec.ErrNotFound} {
 		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) {
 			t.Error(at, err)

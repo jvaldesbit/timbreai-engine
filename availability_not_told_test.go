@@ -19,8 +19,9 @@ const quietShop = `{"site":"quiet.example","name":"Quiet","category":"home","cur
 
 // What a page does not tell is null everywhere, with a sentence that says so, and never a yes or a no.
 func TestAvailabilityThatNobodyTells(t *testing.T) {
+	t.Parallel()
 	for lang, note := range map[string]string{"en": "does not say whether there is any", "es": "la página no dice si hay", "pt": "a página não diz se há"} {
-		e, err := engine.New(engine.WithSettings(spec.Settings{Language: lang}), engine.WithSender(pages{
+		e, err := engine.NewForTest(engine.WithSettings(spec.Settings{Language: lang}), engine.WithSender(pages{
 			"https://quiet.example/d?id=lamp": `{"name":"Lamp","sizes":[{"id":"s","stock":false},{"id":"m"},{"id":"l","stock":true}]}`,
 			"https://quiet.example/d?id=desk": `{"name":"Desk","sizes":[{"id":"s","stock":false},{"id":"l","stock":true}]}`,
 		}))

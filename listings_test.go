@@ -125,7 +125,7 @@ func listingEngine(t *testing.T, says string, s spec.Settings) (*engine.Engine, 
 	tr.DialContext = func(ctx context.Context, n, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, n, srv.Listener.Addr().String())
 	}
-	e, err := engine.New(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
+	e, err := engine.NewForTest(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,6 +214,7 @@ func tryListings(t *testing.T, e *engine.Engine, tool string, cases []listingCas
 const listingMoney = `"country":"US","currency":"USD",`
 
 func TestSearchJobs(t *testing.T) {
+	t.Parallel()
 	e, asked := listingEngine(t, listingMoney, spec.Settings{Country: "US"})
 	res, _ := askListings(t, e, "search_jobs", map[string]any{"query": "nurse", "place": "green bay", "mode": "on_site", "contract": "permanent", "min_salary": 3500, "salary_period": "month", "sort": "highest_salary"})
 	if got := asked()[0]; got != "GET /api/jobs?q=nurse&in=green%20bay&mode=on_site&type=permanent&min=3500&per=month&since=-&sort=highest_salary&page=1" {
@@ -243,6 +244,7 @@ func TestSearchJobs(t *testing.T) {
 }
 
 func TestGetAJob(t *testing.T) {
+	t.Parallel()
 	e, asked := listingEngine(t, listingMoney, spec.Settings{Country: "US"})
 	res, _ := askListings(t, e, "get_job", map[string]any{"job": "https://listings.test/job/nurse"})
 	if got := asked()[0]; got != "GET /api/job/nurse" {
@@ -260,6 +262,7 @@ func TestGetAJob(t *testing.T) {
 }
 
 func TestSearchHomes(t *testing.T) {
+	t.Parallel()
 	e, asked := listingEngine(t, listingMoney, spec.Settings{Country: "MX"})
 	res, _ := askListings(t, e, "search_homes", map[string]any{"deal": "rent", "kind": "apartment", "place": "old port", "min_price": 500, "max_price": 1000, "price_period": "month", "min_area": 70, "min_bedrooms": 2, "seller_kind": "agency", "sort": "lowest_price"})
 	if got := asked()[0]; got != "GET /api/homes?deal=rent&type=apartment&in=old%20port&q=-&price=500-1000&per=month&area=70-0&rooms=0-2-0&by=agency&since=-&sort=lowest_price&page=1" {
@@ -288,6 +291,7 @@ func TestSearchHomes(t *testing.T) {
 
 // An area is compared in one unit and shown in the one of each listing, and the answer says both.
 func TestTheUnitsOfAListing(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct {
 		country, says, site string
 		least               float64
@@ -348,6 +352,7 @@ func TestTheUnitsOfAListing(t *testing.T) {
 }
 
 func TestGetAHome(t *testing.T) {
+	t.Parallel()
 	e, _ := listingEngine(t, listingMoney, spec.Settings{Country: "US"})
 	res, _ := askListings(t, e, "get_home", map[string]any{"home": "https://listings.test/home/flat"})
 	sameJSON(t, "home", res.Data, `{"title":"Sunny flat","deal":"rent","kind":"Apartment","price":"900","currency":"USD","price_period":"month","price_note":"Two months in advance","price_includes":"Water, Heating","fees":"50","fees_period":"month",
@@ -357,6 +362,7 @@ func TestGetAHome(t *testing.T) {
 }
 
 func TestSearchVehicles(t *testing.T) {
+	t.Parallel()
 	e, asked := listingEngine(t, listingMoney, spec.Settings{Country: "MX"})
 	res, _ := askListings(t, e, "search_vehicles", map[string]any{"make": "aurora", "model": "finch", "kind": "car", "place": "Green Bay", "condition": "used", "min_year": 2015, "max_year": 2020, "min_price": 5000, "max_price": 10000, "max_distance": 70000,
 		"fuel": "diesel", "gearbox": "manual", "seller_kind": "dealer"})
@@ -380,6 +386,7 @@ func TestSearchVehicles(t *testing.T) {
 }
 
 func TestGetAVehicle(t *testing.T) {
+	t.Parallel()
 	e, _ := listingEngine(t, listingMoney, spec.Settings{Country: "US"})
 	res, _ := askListings(t, e, "get_vehicle", map[string]any{"vehicle": "https://listings.test/vehicle/finch"})
 	sameJSON(t, "vehicle", res.Data, `{"title":"Finch 1.4 2018","kind":"Car","make":"Aurora","model":"Finch","version":"1.4","year":2018,"distance":60000,"distance_unit":"km","fuel":"Diesel","gearbox":"manual","condition":"used","price":"9500.5","currency":"USD",
@@ -394,6 +401,7 @@ func TestGetAVehicle(t *testing.T) {
 
 // No tool gives or asks for the phone, the email or the name of a private person, wherever the site writes them.
 func TestNoListingSaysHowToReachAPerson(t *testing.T) {
+	t.Parallel()
 	e, asked := listingEngine(t, listingMoney, spec.Settings{Country: "US"})
 	for tool, in := range map[string]map[string]any{
 		"get_job":     {"job": "https://listings.test/job/carer"},
@@ -484,6 +492,7 @@ func TestNoListingSaysHowToReachAPerson(t *testing.T) {
 }
 
 func TestWhatAListingIsAskedWith(t *testing.T) {
+	t.Parallel()
 	e, asked := listingEngine(t, listingMoney, spec.Settings{Country: "US"})
 	for _, x := range []struct {
 		tool string
@@ -514,6 +523,7 @@ func TestWhatAListingIsAskedWith(t *testing.T) {
 
 // The prices are in the currency of the site, whatever the country of the engine.
 func TestTheCurrencyOfAListing(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct{ says, country, currency, price string }{
 		{`"country":"JP",`, "US", "JPY", "9500"},
 		{`"currency":"EUR",`, "MX", "EUR", "9500.5"},
@@ -528,6 +538,7 @@ func TestTheCurrencyOfAListing(t *testing.T) {
 }
 
 func TestTheExamplesOfListings(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct {
 		site, country, language, search, get, input, url string
 		in                                               map[string]string

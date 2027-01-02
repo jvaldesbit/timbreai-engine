@@ -108,7 +108,7 @@ func ticketEngine(t *testing.T, site string, s spec.Settings) (*engine.Engine, f
 	tr.DialContext = func(ctx context.Context, n, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, n, srv.Listener.Addr().String())
 	}
-	e, err := engine.New(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
+	e, err := engine.NewForTest(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,6 +160,7 @@ func namesIn(list any) (out []string) {
 const inDollars = `"country":"US","currency":"USD",`
 
 func TestSearchEvents(t *testing.T) {
+	t.Parallel()
 	e, asked := ticketEngine(t, fmt.Sprintf(ticketSite, inDollars, ticketSections, ticketDates), spec.Settings{Country: "US"})
 	res, _ := askTickets(t, e, "search_events", map[string]any{"city": "green bay", "from_date": "2099-03-01", "to_date": "2099-03-31"})
 	if got := asked()[0]; got != "/api/search?city=green%20bay&from=2099-03-01&until=2099-03-31" {
@@ -201,6 +202,7 @@ func TestSearchEvents(t *testing.T) {
 }
 
 func TestTheDaysOfAnEvent(t *testing.T) {
+	t.Parallel()
 	e, asked := ticketEngine(t, fmt.Sprintf(ticketSite, "", ticketSections, ticketDates), spec.Settings{})
 	for _, x := range []struct {
 		tool        string
@@ -225,6 +227,7 @@ func TestTheDaysOfAnEvent(t *testing.T) {
 }
 
 func TestGetAnEvent(t *testing.T) {
+	t.Parallel()
 	e, asked := ticketEngine(t, fmt.Sprintf(ticketSite, inDollars, ticketSections, ticketDates), spec.Settings{Country: "US"})
 	in := map[string]any{"event": "https://tickets.test/event/river-songs"}
 	// The next date is sold out, so it tells the tickets of the one after it, at the venue of that one.
@@ -276,6 +279,7 @@ func TestGetAnEvent(t *testing.T) {
 
 // What an event does not say is told as unknown, and never as free, sold out or for sale.
 func TestWhatAnEventDoesNotSay(t *testing.T) {
+	t.Parallel()
 	e, _ := ticketEngine(t, fmt.Sprintf(ticketSite, inDollars, ticketSections, ticketDates), spec.Settings{Country: "US"})
 	for _, x := range []struct {
 		event, date string
@@ -304,6 +308,7 @@ func TestWhatAnEventDoesNotSay(t *testing.T) {
 
 // The prices are in the currency of the site, whatever the country of the engine.
 func TestTheCurrencyOfAnEvent(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct{ says, country, currency, low, total string }{
 		{`"country":"JP",`, "US", "JPY", "40", "112"},
 		{`"currency":"EUR",`, "MX", "EUR", "40.5", "112.5"},
@@ -322,7 +327,7 @@ func TestTheCurrencyOfAnEvent(t *testing.T) {
 }
 
 // A page that describes its events with schema.org is enough, and its hours stay the ones of the venue.
-func TestEventsThatAPageDescribes(t *testing.T) {
+func TestEventsThatAPageDescribes(t *testing.T) { // not in parallel: it adds a page to the ones of every test
 	ticketPages["/agenda"] = `<html><script type="application/ld+json">[{"@type":"MusicEvent","name":"Night of Strings","startDate":"2099-03-01T20:00:00+09:00","url":"https://tickets.test/event/strings",
 		"location":{"name":"Small Hall","address":{"addressLocality":"Green Bay","streetAddress":"3 Mill Ln"}},"offers":{"lowPrice":"15","highPrice":"45","availability":"https://schema.org/SoldOut"}}]</script></html>`
 	e, _ := ticketEngine(t, `{"site":"tickets.test","name":"Tickets","category":"entertainment","currency":"USD","home":"https://tickets.test/","reads":{"event_dates":[{"request":{"url":"https://tickets.test/agenda","format":"jsonld"},
@@ -336,6 +341,7 @@ func TestEventsThatAPageDescribes(t *testing.T) {
 
 // A site with both trades keeps its movies in their own tools.
 func TestEventsNextToMovies(t *testing.T) {
+	t.Parallel()
 	movies := ticketDates + `],"movies":[{"request":{"url":"https://tickets.test/api/movies"},"each":["root as m"],"fields":{"id":"m.id","title":"m.title"}}`
 	e, asked := ticketEngine(t, fmt.Sprintf(ticketSite, inDollars, "", movies), spec.Settings{Country: "US"})
 	res, _ := askTickets(t, e, "search_events", map[string]any{"query": "the last picture", "from_date": "2099-03-01"})
@@ -348,6 +354,7 @@ func TestEventsNextToMovies(t *testing.T) {
 }
 
 func TestTheExampleOfAnEvent(t *testing.T) {
+	t.Parallel()
 	g := coreIn(t, spec.Settings{Country: "CL", Language: "es"}, town{trialPages, &[]fetch.Request{}}, readExample(t, "entradasdelsur.example"))
 	d, err := spec.ParseDefinition([]byte(readExample(t, "entradasdelsur.example")))
 	if err != nil {

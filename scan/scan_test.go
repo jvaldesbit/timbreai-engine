@@ -168,6 +168,7 @@ func is(t *testing.T, row map[string]any, want map[string]any) {
 }
 
 func TestLinkedDataOfASearch(t *testing.T) {
+	t.Parallel()
 	s := serve(t, map[string]string{"/find?s=lamp&page=1&utm_source=x": `<html><head><title>Lamp - Lumen</title><meta property="og:site_name" content="Lumen">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","name":"Home"}]},
 {"@type":"ItemList","itemListElement":[
@@ -195,6 +196,7 @@ func TestLinkedDataOfASearch(t *testing.T) {
 }
 
 func TestLinkedDataOfOneThing(t *testing.T) {
+	t.Parallel()
 	s := serve(t, map[string]string{"/p/desk/": `<script type="application/ld+json">
 <!-- {"@type":["Product"],"name":"Desk lamp","sku":"D1","description":"Warm
 light","brand":{"@type":"Brand","name":"Lumen"},"offers":[{"@type":"Offer","price":19.9,"availability":"InStock"}]} -->
@@ -206,6 +208,7 @@ light","brand":{"@type":"Brand","name":"Lumen"},"offers":[{"@type":"Offer","pric
 }
 
 func TestMicrodata(t *testing.T) {
+	t.Parallel()
 	s := serve(t, map[string]string{"/offices": `<div itemscope itemtype="https://schema.org/ProfessionalService"><h2 itemprop="name">North office</h2>
 <p itemprop="address" itemscope itemtype="https://schema.org/PostalAddress"><span itemprop="streetAddress">1 First St</span>, <span itemprop="addressLocality">Springfield</span></p>
 <meta itemprop="openingHours" content="Mo-Fr 08:00-17:00"><meta itemprop="openingHours" content="Sa 08:00-12:00"><a itemprop="url" href="/offices/north">See</a><a itemprop="telephone" href="tel:1">555 0001</a></div>
@@ -224,6 +227,7 @@ const table = `<h2>Bridges</h2><table><thead><tr><th rowspan="2">Bridge</th><th 
 <tr><td><a href="/bridge/3">It's "long"</a></td><td>450</td><td>12</td><td>1977</td></tr></tbody></table>`
 
 func TestTable(t *testing.T) {
+	t.Parallel()
 	s := serve(t, map[string]string{"/bridges": `<table><tr><td>Menu</td><td><table><tr><td>a</td></tr></table></td></tr></table>` + table})
 	p, _, data := proposed(t, s, "https://roads.example/bridges", "find_records", map[string]string{"query": ""})
 	if f := p.Found[0]; f.Title != "Bridges" || f.Count != 3 || f.Fields[0].Name != "Bridge" || f.Fields[2].Name != "Size Length" {
@@ -236,6 +240,7 @@ func TestTable(t *testing.T) {
 }
 
 func TestEmbeddedJSON(t *testing.T) {
+	t.Parallel()
 	const list = `[{"id":1,"name":"Blue mug","path":"/p/blue","price":{"value":"$ 12.500","old":null}},{"id":2,"name":"Red mug","path":"/p/red","price":{"value":"$ 9.900"}},{"id":3,"name":"Green mug","path":"/p/green","price":{"value":"$ 1.200.000"}}]`
 	quoted, _ := json.Marshal(`{"shop":{"in":` + list + `}}`)
 	pushed, _ := json.Marshal(`4:["$","div",null,{"goods":` + list + `}]`)
@@ -261,12 +266,14 @@ func TestEmbeddedJSON(t *testing.T) {
 }
 
 func TestDataByItself(t *testing.T) {
+	t.Parallel()
 	_, _, data := proposed(t, serve(t, map[string]string{"/api/talks": `{"talks":[{"title":"Bees","room":"A","when":"2026-05-01T10:00:00Z"},{"title":"Ants","room":"B","when":"2026-05-01T11:00:00Z"}]}`}),
 		"https://talks.example/api/talks", "find_records", map[string]string{"query": "ants"})
 	is(t, rowsOf(t, data, "records", 1)[0], map[string]any{"title": "Ants"})
 }
 
 func TestPricesAsPeopleWriteThem(t *testing.T) {
+	t.Parallel()
 	for _, c := range [][3]string{
 		{"$ 1.234,50", "€ 20,00", "1234.5"}, {"1,234.50 USD", "20.00 USD", "1234.5"}, {"COP 12.900", "COP 1.100.000", "12900"},
 		{"R$ 9,90", "R$ 10,00", "9.9"}, {"$1,200", "$950", "1200"}, {"£5", "£6", "5"}, {"1 299,50 kr", "99,00 kr", "1299.5"}, {"CHF 1'200.50", "CHF 80.00", "1200.5"}, {"12\u202f500 €", "900 €", "12500"},
@@ -281,6 +288,7 @@ func TestPricesAsPeopleWriteThem(t *testing.T) {
 
 // The figures of a site are read its own way in any country, and the country decides the ones that say nothing.
 func TestAnAddressInAnotherScript(t *testing.T) {
+	t.Parallel()
 	page := `<title>カップ</title><table><tr><th>Product</th><th>Price</th></tr><tr><td>赤いカップ</td><td>900</td></tr><tr><td>青いカップ</td><td>800</td></tr></table>`
 	at := "/c/%E3%82%AB%E3%83%83%E3%83%97"
 	_, d, data := proposed(t, serve(t, map[string]string{at: page}), "https://mugs.example"+at, "browse_category", map[string]string{"category": "カップ"})
@@ -290,6 +298,7 @@ func TestAnAddressInAnotherScript(t *testing.T) {
 }
 
 func TestASearchInAnotherEncoding(t *testing.T) {
+	t.Parallel()
 	page := charset.Encode("shift_jis", `<html><head><meta charset="Shift_JIS"><title>カップ</title></head><table><tr><th>Product</th><th>Price</th></tr><tr><td>赤いカップ</td><td>900</td></tr><tr><td>青いカップ</td><td>800</td></tr></table>`)
 	at := "/find?s=" + charset.Query("shift_jis", "カップ")
 	s := serve(t, map[string]string{at: page})
@@ -308,6 +317,7 @@ func TestASearchInAnotherEncoding(t *testing.T) {
 }
 
 func TestADraftIsForOneEngine(t *testing.T) {
+	t.Parallel()
 	page := func(a, b string) map[string]string {
 		return map[string]string{"/": `<title>Rare plants</title><table><tr><th>Product</th><th>Price</th></tr><tr><td>One thing</td><td>` + a + `</td></tr><tr><td>Another</td><td>` + b + `</td></tr></table>`}
 	}
@@ -371,6 +381,7 @@ func TestADraftIsForOneEngine(t *testing.T) {
 }
 
 func TestAPageWithNothing(t *testing.T) {
+	t.Parallel()
 	s := serve(t, map[string]string{"/": `<html><title>Hello</title><p>Only words.</p><script>var x = {a: 1}; window.y = {}</script></html>`, "/no": "no",
 		"/packed": `<script type="application/json" id="d">[{"data":1,"state":3},{"list":2},[4,5],{},{"name":6},{"name":7},"a","b"]</script><script type="application/json" id="e">{broken</script>`})
 	e, err := engine.New()
@@ -395,6 +406,7 @@ func TestAPageWithNothing(t *testing.T) {
 }
 
 func TestTheSameAnswerEveryTime(t *testing.T) {
+	t.Parallel()
 	page := table + `<script id="d" type="application/json">{"a":{"z":{"t":"One","n":1},"y":{"t":"Two","n":2},"x":{"t":"Three","n":3}}}</script>`
 	first := ""
 	for range 10 {
@@ -418,6 +430,7 @@ func TestTheSameAnswerEveryTime(t *testing.T) {
 }
 
 func TestAPersonChoosesTheRows(t *testing.T) {
+	t.Parallel()
 	p, err := scan.Site(t.Context(), serve(t, map[string]string{"/": table + `<h2>Tolls</h2><table><tr><th>Toll</th><th>Hours</th></tr><tr><td>East gate</td><td>Day</td></tr><tr><td>West gate</td><td>Night</td></tr></table>`}), "https://roads.example/")
 	if err != nil {
 		t.Fatal(err)
@@ -432,6 +445,7 @@ func TestAPersonChoosesTheRows(t *testing.T) {
 
 // The names of the fields and the words of each category come from the vocabulary, in any writing.
 func TestAPageInAnyLanguage(t *testing.T) {
+	t.Parallel()
 	for what, c := range map[string]struct{ title, columns, a, b, tool, category, field, want string }{
 		"German shop":     {"Spielzeug und Spiele", "Bezeichnung|Preis", "Rote Lampe|20", "Blaue Lampe|30", "browse_category", "toys", "title", "Rote Lampe"},
 		"French shop":     {"Vêtements et chaussures", "Désignation|Prix", "Robe|20", "Jupe|30", "browse_category", "fashion", "title", "Robe"},
@@ -457,6 +471,7 @@ func TestAPageInAnyLanguage(t *testing.T) {
 
 // A program brings its own hints and words, and the next scan does not have them.
 func TestAProgramBringsItsHints(t *testing.T) {
+	t.Parallel()
 	const page = `<title>Mooie planten</title><table><tr><th>Naam</th><th>Kosten</th></tr><tr><td>Roos</td><td>20</td></tr><tr><td>Tulp</td><td>30</td></tr></table>`
 	at, _ := url.Parse("https://words.example/")
 	nl := spec.WordFile{Language: "nl", Categories: map[string][]string{"home": {"planten"}}}
@@ -500,6 +515,7 @@ func TestAProgramBringsItsHints(t *testing.T) {
 
 // What a trade calls its fields goes in hints.json, which is data.
 func TestTheScanNamesNoTrade(t *testing.T) {
+	t.Parallel()
 	names := []string{"cinema", "movie", "ticket", "hotel", "restaurant", "shipment", "product", "price list", "office"}
 	for _, set := range spec.ToolsetFiles() {
 		names = append(names, set.Kind)
@@ -522,6 +538,7 @@ func TestTheScanNamesNoTrade(t *testing.T) {
 
 // The person who reviews a draft reads it in the language of the engine.
 func TestADraftIsExplainedInTheLanguageOfTheEngine(t *testing.T) {
+	t.Parallel()
 	s := serve(t, map[string]string{"/rows": `<table><tr><th>Name</th><th>Town</th></tr><tr><td>Ana</td><td>Rome</td></tr><tr><td>Luis</td><td>Oslo</td></tr><tr><td>Eva</td><td>Lima</td></tr></table>`})
 	p, err := scan.Site(t.Context(), s, "https://www.lumen.example/rows")
 	if err != nil {

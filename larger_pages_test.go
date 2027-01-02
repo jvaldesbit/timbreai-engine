@@ -79,6 +79,7 @@ func padded(asked *atomic.Int32) http.HandlerFunc {
 }
 
 func TestAPageCanSayThatItIsLarger(t *testing.T) {
+	t.Parallel()
 	const mib = 1 << 20
 	for name, c := range map[string]struct {
 		declared, client int

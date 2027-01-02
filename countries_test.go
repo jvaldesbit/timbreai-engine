@@ -41,7 +41,7 @@ func (w town) Send(_ context.Context, r fetch.Request, _ http.CookieJar) (*fetch
 
 func coreIn(t *testing.T, s spec.Settings, w shop.Sender, defs ...string) *engine.Core {
 	t.Helper()
-	g, err := engine.NewCore(shop.Shop{Fetch: w, Settings: s}, spec.RuleFiles())
+	g, err := engine.NewCoreForTest(shop.Shop{Fetch: w, Settings: s})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,11 +106,12 @@ var trialPages = map[string]string{
 
 // Every example passes in an engine of any country, and answers in the one of its own site.
 func TestTheExamplesOfSeveralCountries(t *testing.T) {
+	t.Parallel()
 	files, _ := filepath.Glob("examples/definitions/*.json")
 	countries, engines := map[string]bool{}, map[string]*engine.Engine{}
 	for _, country := range []string{"CO", "MX", "DE", "US", "JP"} {
 		var err error
-		if engines[country], err = engine.New(engine.WithSettings(spec.Settings{Country: country})); err != nil {
+		if engines[country], err = engine.NewForTest(engine.WithSettings(spec.Settings{Country: country})); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -150,6 +151,7 @@ const carrier = `{"site":"carrier.example","name":"Carrier","category":"shipping
 
 // The cities of a carrier are the ones of the engine or of the site, and a parcel is weighed as people there do.
 func TestAParcelInEachCountry(t *testing.T) {
+	t.Parallel()
 	const own = `"inputs":{"quote_shipment":{"from":{"options":[{"value":"X1","label":"Depot One"}]},"weight":{"unit":"lb","most":70},"value":{"least":10,"most":900,"default":"50"},"length":{"default":"4"}}},`
 	for _, x := range []struct {
 		country, says   string
@@ -214,6 +216,7 @@ func toolset(g *engine.Core, kind string) spec.Toolset {
 
 // A delivery goes to the postal code of the person, or to the one of a city of the engine.
 func TestWhereADeliveryGoes(t *testing.T) {
+	t.Parallel()
 	product := `[{"productName":"Table","linkText":"table","items":[{"itemId":"1","name":"One","sellers":[{"sellerId":"1","sellerDefault":true,"commertialOffer":{"Price":100,"AvailableQuantity":3}}]}]}]`
 	vtex := spec.Recipe{Site: "https://shop.example", Search: spec.Step{Method: "GET", URL: "https://shop.example/api/catalog_system/pub/products/search?ft={query}"}, Probe: "x"}
 	for _, x := range []struct{ country, city, code, sent, says string }{
@@ -258,6 +261,7 @@ func TestWhereADeliveryGoes(t *testing.T) {
 
 // The trial of a carrier goes between two cities of the engine, unless its definition says others.
 func TestTheTrialOfACarrier(t *testing.T) {
+	t.Parallel()
 	for country, want := range map[string]string{"CO": "bogota medellin", "MX": "ciudad_de_mexico guadalajara", "DE": "berlin hamburg", "US": "new_york los_angeles", "JP": ""} {
 		g := coreIn(t, spec.Settings{Country: country}, town{nil, &[]fetch.Request{}}, fmt.Sprintf(carrier, ""))
 		got := ""
@@ -276,6 +280,7 @@ func TestTheTrialOfACarrier(t *testing.T) {
 
 // The city of a cinema is the one its definition says, and nothing when it does not say one.
 func TestTheCityOfACinema(t *testing.T) {
+	t.Parallel()
 	whole := readExample(t, "lichtspielhaus.example")
 	for _, x := range []struct{ country, serves, city, says string }{
 		{"DE", `["berlin"]`, "Berlin", "Shows in Berlin for the date given"},
@@ -300,6 +305,7 @@ func TestTheCityOfACinema(t *testing.T) {
 
 // Without a city, a tool takes the one of the site, then the one of the settings, and then it asks.
 func TestTheDefaultCity(t *testing.T) {
+	t.Parallel()
 	whole := readExample(t, "plazacentral.example")
 	for _, x := range []struct{ usual, serves, input, markets string }{
 		{"", `["bogota"]`, "", "Bogotá, Plaza del Sur"},
@@ -328,6 +334,7 @@ func TestTheDefaultCity(t *testing.T) {
 
 // What an office does is a list of services, whatever they are in its country.
 func TestTheServicesOfAnOffice(t *testing.T) {
+	t.Parallel()
 	g := coreIn(t, spec.Settings{Country: "JP"}, town{trialPages, &[]fetch.Request{}}, readExample(t, "machiyakusho.example"))
 	res, err := ask(t, g, "machiyakusho.example", "find_offices", nil)
 	if err != nil {
@@ -344,6 +351,7 @@ func TestTheServicesOfAnOffice(t *testing.T) {
 
 // A site can take only some values for a text, and says so.
 func TestASiteThatOnlyGoesToSomePlaces(t *testing.T) {
+	t.Parallel()
 	asked := []fetch.Request{}
 	g := coreIn(t, spec.Settings{Country: "MX"}, town{trialPages, &asked}, readExample(t, "autobusesdelvalle.example"))
 	if f := field(t, g, "autobusesdelvalle.example", "search_trips", "from"); f.Type != spec.FieldSelect || len(f.Options) != 3 {
@@ -359,7 +367,8 @@ func TestASiteThatOnlyGoesToSomePlaces(t *testing.T) {
 }
 
 func TestInputsThatDoNotPass(t *testing.T) {
-	e, err := engine.New()
+	t.Parallel()
+	e, err := engine.NewForTest()
 	if err != nil {
 		t.Fatal(err)
 	}
