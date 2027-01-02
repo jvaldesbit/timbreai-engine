@@ -731,7 +731,7 @@ func (noted) Search(context.Context, ucp.Query) (ucp.Found, error) {
 
 func (noted) Product(_ context.Context, w ucp.Wanted) (ucp.Product, error) {
 	return ucp.Product{Shop: ucp.Shop{Domain: "teas.example", Name: "The Teas"}, Product: spec.Product{Name: "Sencha", Currency: "JPY", Variants: []spec.Variant{
-		{ID: "a", Price: "1", Seller: "1"}, {ID: "b", Price: "1", Seller: "77", SellerName: "Leaf"}}}}, nil
+		{ID: "a", Price: "1", Seller: "1", Available: new(false)}, {ID: "b", Price: "1", Seller: "77", SellerName: "Leaf", Available: new(false)}}}}, nil
 }
 
 func TestWhatACatalogSays(t *testing.T) {

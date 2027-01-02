@@ -197,18 +197,18 @@ func TestOpenCartProduct(t *testing.T) {
 	for at, want := range map[string]spec.Product{
 		// What several options add is said, and not combined.
 		"/kitchen/blue-mug/?search=mug": {Name: "Blue & mug", URL: "https://shop.test/kitchen/blue-mug/", Brand: "Invented", Description: "Made by hand with care", Category: "Kitchen",
-			Image: "https://shop.test/image/cache/mug-big.jpg", Currency: "USD", Variants: []spec.Variant{{ID: "42", Price: "1000.5", ListPrice: "1202", Available: true}},
+			Image: "https://shop.test/image/cache/mug-big.jpg", Currency: "USD", Variants: []spec.Variant{{ID: "42", Price: "1000.5", ListPrice: "1202", Available: new(true)}},
 			Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Large (+$5.00)"}, {Name: "Extras", Value: "Lid (+$2.00) | Spoon"},
 				{Name: "Product Code", Value: "M-1"}, {Name: "Availability", Value: "In Stock"}, {Name: "Material", Value: "Clay Glaze"}}},
 		"/index.php?route=product/product&product_id=43&search=mug": {Name: "Red mug", URL: "https://shop.test/index.php?route=product/product&product_id=43", Currency: "EUR",
-			Variants:   []spec.Variant{{ID: "51", Name: "Matte", Price: "7.5"}, {ID: "52", Name: "Gloss", Price: "10"}},
+			Variants:   []spec.Variant{{ID: "51", Name: "Matte", Price: "7.5", Available: new(false)}, {ID: "52", Name: "Gloss", Price: "10", Available: new(false)}},
 			Attributes: []spec.Attribute{{Name: "Finish", Value: "Matte (-2,50 €) | Gloss"}, {Name: "Product Code", Value: "M-2"}, {Name: "Availability", Value: "2-3 Days"}}},
 		"/en-gb/product/lamp": {Name: "Lamp", URL: "https://shop.test/en-gb/product/lamp", Brand: "Invented", Description: "It lights", Image: "https://shop.test/image/cache/lamp-big.jpg", Currency: "USD",
-			Variants:   []spec.Variant{{ID: "91", Name: "White", Price: "40", ListPrice: "50", Available: true}, {ID: "92", Name: "Brass", Price: "49.99", ListPrice: "59.99", Available: true}},
+			Variants:   []spec.Variant{{ID: "91", Name: "White", Price: "40", ListPrice: "50", Available: new(true)}, {ID: "92", Name: "Brass", Price: "49.99", ListPrice: "59.99", Available: new(true)}},
 			Attributes: []spec.Attribute{{Name: "Color", Value: "White | Brass (+$9.99)"}, {Name: "Product Code", Value: "L-1"}, {Name: "Availability", Value: "12"}, {Name: "Height", Value: "40 cm"}}},
 		"/vase": {Name: "Vase", URL: "https://shop.test/vase", Brand: "Invented", Description: "For flowers", Image: "https://shop.test/image/cache/vase-big.jpg", Currency: "EUR",
-			Variants: []spec.Variant{{ID: "70", Price: "12.5", Available: true}}, Attributes: []spec.Attribute{}},
-		"/?route=product/product&language=en-gb&product_id=61": {Name: "Shade", URL: "https://shop.test/index.php?route=product/product&product_id=61", Variants: []spec.Variant{{ID: "61"}},
+			Variants: []spec.Variant{{ID: "70", Price: "12.5", Available: new(true)}}, Attributes: []spec.Attribute{}},
+		"/?route=product/product&language=en-gb&product_id=61": {Name: "Shade", URL: "https://shop.test/index.php?route=product/product&product_id=61", Variants: []spec.Variant{{ID: "61", Available: new(false)}},
 			Attributes: []spec.Attribute{{Name: "Product Code", Value: "S-1"}, {Name: "Availability", Value: "Out Of Stock"}}},
 	} {
 		e, asked := opencartEngine(t)

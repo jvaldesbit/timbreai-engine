@@ -105,11 +105,12 @@ type DefinitionRequest struct {
 	URL    string            `json:"url"`
 	Method string            `json:"method,omitempty"` // only for what changes something in an account
 	Body   map[string]any    `json:"body,omitempty"`
-	Format string            `json:"format,omitempty"` // json without it. See the formats of the engine
-	Key    string            `json:"key,omitempty"`    // which piece of the page, in the formats that ask for it
-	Marks  []string          `json:"marks,omitempty"`  // html: "name = css selector", from the outside in; the last one makes the rows
-	Keep   int               `json:"keep,omitempty"`   // seconds an answer is good for; ten minutes without it
-	Watch  *DefinitionBrowse `json:"watch,omitempty"`  // the page only shows its data once it runs: our browser opens it
+	Format string            `json:"format,omitempty"`  // json without it. See the formats of the engine
+	Key    string            `json:"key,omitempty"`     // which piece of the page, in the formats that ask for it
+	Marks  []string          `json:"marks,omitempty"`   // html: "name = css selector", from the outside in; the last one makes the rows
+	Keep   int               `json:"keep,omitempty"`    // seconds an answer is good for; ten minutes without it
+	MaxMiB int               `json:"max_mib,omitempty"` // for a page that can have more than the 2 MiB read of any answer: how many, from 3 to 8
+	Watch  *DefinitionBrowse `json:"watch,omitempty"`   // the page only shows its data once it runs: our browser opens it
 }
 
 // DefinitionBrowse opens a page as any visitor and reads what the page itself receives from Answers. We never call that

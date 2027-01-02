@@ -84,6 +84,7 @@ is set by its toolset.
 | `when` | The request is only made when this holds |
 | `request` | `url` and, for a POST, `body`. The answer is called `root`. Without it, the rows come from what the tool was given, such as the link of a tracking page |
 | `request.format` | `json` by default; `script`, `state` and `next` take data embedded in the page, and `key` says which; `jsonld` and `microdata` take what the page describes with schema.org; `tables` takes its tables; `html` with `marks` takes what each CSS selector picks; `lines` takes the text of the page, line by line |
+| `request.max_mib` | For a page that can have more than 2 MiB, which is what the engine reads of any answer: how many, from 3 to 8. Only with a `format` that reads a page; an answer with data keeps 2 MiB. Reading a page takes about eleven times its size in memory, so declare it only where it is needed |
 | `request.watch` | For pages that only show their data in a browser: the page is opened as any visitor and its requests are listened to. Needs `engine.WithWatcher` |
 | `absent` | `true` when a missing page means "there is none", such as a route a carrier does not cover |
 | `fallback` | `true` for another way to the rows of the read before it: it is only asked when that one fails or its rows lack what they need. No rows is an answer. A site that answers 429 is not asked again |
@@ -106,6 +107,11 @@ is set by its toolset.
 | `tables` | | Each table: `title`, `columns` and `rows`. A row has `of` (its cells by column: `y.of['City']`), `cells` and `links`, by position |
 
 [`timbre scan`](scanning.md) tells which of these a page has.
+
+### When the page does not say whether there is any
+
+`available`, of a product in a list or of each one of the `variants`, is `true`, `false` or `nil`. Leave it `nil` when the page does not say
+it: `x.stock == nil ? nil : x.stock > 0`. The tools then give `null` and say that it is not known, and a cart takes it only when nothing else is in stock.
 
 ### Stock by branch and pharmacies on duty
 
