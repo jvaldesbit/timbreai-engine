@@ -272,13 +272,13 @@ func TestSessionIsFoundInAnyOrder(t *testing.T) {
 	}
 }
 
-// A shop whose search has an address like many others is told by its page, and nothing is searched to know it.
+// A shop whose search has an address like many others is told by its page, and nothing is searched when it has no form to try instead.
 func TestShortcutNamesThePlatform(t *testing.T) {
 	_, c := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
 		}
-		fmt.Fprint(w, `<script>LS.store = { id : 1 };</script><form action="/search/"><input type="search" name="q"></form>`+menu)
+		fmt.Fprint(w, `<script>LS.store = { id : 1 };</script>`+menu)
 	})
 	l := &Learner{Fetch: c}
 	o, err := l.Shortcut(t.Context(), "https://shop.test", nil)

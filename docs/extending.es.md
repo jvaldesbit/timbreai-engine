@@ -177,6 +177,22 @@ El aprendiz reconoce las plataformas del motor por lo que dicen sus archivos en 
 búsqueda sencillo. Lo que aprende es una `spec.Recipe` —un dato, revisado para que no salga del sitio— que el motor
 guarda en memoria.
 
+Cuando el archivo de la plataforma no encuentra nada en una tienda, porque su tema es otro o porque un servicio externo llena los
+resultados, o cuando el archivo no lee ninguna búsqueda, el aprendiz sigue: un formulario de búsqueda y después el servicio de navegador,
+si le diste uno. Lo que aprende es la búsqueda de la tienda, y el archivo conserva las demás lecturas, como productos y categorías. Si no
+aprende nada, una tienda que se reconoce solo por su página tiene lo que lee el archivo, y una que se reconoce por la dirección de su
+búsqueda (`matches`) no se aprende.
+
+Si tu programa guarda recetas:
+
+- Una receta así tiene `platform` y `platform_at`, el host que lee el archivo, y su `search` es la aprendida. Guarda los dos campos:
+  sin `platform_at`, se vuelve a usar la búsqueda del archivo.
+- Las que ya tienes funcionan como antes, también cuando llega un archivo para su sistema: nada las vuelve a aprender. Llama a `Learn`
+  otra vez solo si quieres las demás lecturas del archivo para esa tienda.
+- Una con `platform`, sin `platform_at` y cuyas búsquedas nunca encuentran nada se guardó antes de que se probara el archivo, o cuando no
+  se pudo aprender nada más. Llama a `Learn` otra vez para ella.
+- `Learn` puede tardar más en las tiendas de una plataforma: unas búsquedas, y el navegador cuando no encuentran nada.
+
 ## Campos tuyos en una definición
 
 `spec.ParseDefinition` rechaza los campos que no conoce. Si tu programa guarda más cosas de un sitio, incluye el tipo en

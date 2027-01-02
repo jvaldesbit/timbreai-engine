@@ -14,8 +14,7 @@ import (
 
 // The pages of an invented shop, written like Cornerstone, the open theme that the others start from, writes them.
 const (
-	bigcommerceHome = `<link href="https://cdn11.bigcommerce.com/s-0000000000/stencil/theme.css" rel="stylesheet">
-		<form action="/search.php"><input type="search" name="search_query"></form>` + menu + `
+	bigcommerceHome = `<link href="https://cdn11.bigcommerce.com/s-0000000000/stencil/theme.css" rel="stylesheet">` + menu + `
 		<script>function onThemeBundleMain() { window.stencilBootstrap("default", "{}").load(); }</script>`
 
 	bigcommerceCards = `<ul class="productGrid">` +

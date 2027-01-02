@@ -87,9 +87,19 @@ func (r *rules) at(p spec.Platform, host string, x spec.Recipe) (*mapping.Site, 
 	return out, err
 }
 
+// placeOf is the host that a platform file reads and the path that tells which file. A search that was learned for lack of the one
+// of the file can be at another company: then the recipe says the host.
+func placeOf(x spec.Recipe) (host, path string, ok bool) {
+	host, path, ok = shop.At(x)
+	if x.PlatformAt != "" {
+		return x.PlatformAt, path, true
+	}
+	return host, path, ok
+}
+
 // named is the platform that a site answers like, or nil.
 func (r *rules) named(x spec.Recipe) *spec.Platform {
-	_, path, ok := shop.At(x)
+	_, path, ok := placeOf(x)
 	is := func(p spec.Platform) bool { return p.Match(path) }
 	if x.Platform != "" {
 		is = func(p spec.Platform) bool { return p.Name == x.Platform }
@@ -106,7 +116,7 @@ func (r *rules) platform(x spec.Recipe) *mapping.Site {
 	if p == nil {
 		return nil
 	}
-	host, _, _ := shop.At(x)
+	host, _, _ := placeOf(x)
 	site, _ := r.at(*p, host, x) // it was already prepared once, for another host
 	return site
 }
@@ -237,7 +247,7 @@ func settled(l Learner, s spec.Settings) Learner {
 func (g *Core) silent(r spec.Recipe) bool {
 	now, _, site, r := g.reading(r)
 	p := now.named(r)
-	if p == nil {
+	if p == nil || r.PlatformAt != "" { // its search was learned
 		return false
 	}
 	_, path, _ := shop.At(r)
@@ -261,7 +271,7 @@ func (s Searcher) search(ctx context.Context, host string, r spec.Recipe, word s
 		return spec.ActionResult{}, spec.ErrNotFound
 	}
 	own := d.site != nil && slices.Contains(now.tools.Offers(d.site), spec.ToolSearch) // its definition says how it searches
-	if site != nil && (own || r.CheckWith(host, s.Core.settings.SearchHosts) == nil) && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
+	if site != nil && (own || r.PlatformAt == "" && r.CheckWith(host, s.Core.settings.SearchHosts) == nil) && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
 		res, err := s.Core.usePlatform(ctx, now, site, spec.ToolSearch, map[string]string{"query": word})
 		if items, ok := res.Data["items"].([]spec.ResultItem); err == nil && ok && len(items) > 0 {
 			return spec.ActionResult{Message: cmp.Or(res.Message, s.Core.say(ctx, spec.Phrase{Key: "search.results", Args: spec.Args{"n": len(items)}})), Items: items}, nil
@@ -414,7 +424,11 @@ func (g *Core) offered(r *rules, s spec.CatalogSite, x spec.Recipe) ([]string, *
 	if site == nil {
 		return nil, nil, nil
 	}
-	return r.tools.Offers(site), site, nil
+	names := r.tools.Offers(site)
+	if x.PlatformAt != "" && (d.site == nil || !slices.Contains(r.tools.Offers(d.site), spec.ToolSearch)) { // it is not the file that searches there
+		names = slices.DeleteFunc(names, func(n string) bool { return n == spec.ToolSearch })
+	}
+	return names, site, nil
 }
 
 const nothingFound = "the site gave nothing for it"

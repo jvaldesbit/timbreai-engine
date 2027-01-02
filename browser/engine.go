@@ -93,23 +93,29 @@ func Fetcher() *fetch.Client {
 	return c
 }
 
-// Learn tries the quick ways first and the browser only when they are not enough.
+// Learn tries the quick ways first and the browser only when they are not enough. On a platform whose file does not find anything
+// in this shop, what is learned is the search, and the file keeps the other reads: see spec.Recipe.PlatformAt. When nothing can be
+// learned there, the recipe is the one of the file alone.
 func (e *Engine) Learn(ctx context.Context, host string) (spec.Recipe, error) {
 	site := "https://" + host
 	quick, cancel := context.WithTimeout(ctx, 25*time.Second)
 	defer cancel()
-	o, err := e.learner.Shortcut(quick, site, nil)
+	hosts := e.learner.Settings.Filled().SearchHosts
+	o, k, err := e.learner.quick(quick, site, nil, e.browser != "")
 	if err == nil {
-		return o.Recipe, o.Recipe.CheckWith(host, e.learner.Settings.Filled().SearchHosts)
-	}
-	if errors.Is(err, ErrRefused) || e.browser == "" {
-		return spec.Recipe{}, err
+		return o.Recipe, o.Recipe.CheckWith(host, hosts)
 	}
 	var r spec.Recipe
-	if err := e.Ask(ctx, "/learn", map[string]string{"site": site}, &r); err != nil {
-		return spec.Recipe{}, err
+	if !errors.Is(err, ErrRefused) && e.browser != "" {
+		if err = e.Ask(ctx, "/learn", map[string]string{"site": site}, &r); err == nil {
+			r = k.beside(r)
+			err = r.CheckWith(host, hosts) // the browser met the page: what it says is checked like anything else from outside
+		}
 	}
-	return r, r.CheckWith(host, e.learner.Settings.Filled().SearchHosts) // the browser met the page: what it says is checked like anything else from outside
+	if err != nil && k != nil && k.alone != nil { // its products can still be read
+		return *k.alone, k.alone.CheckWith(host, hosts)
+	}
+	return r, err
 }
 
 // ErrStarted marks a failure after the browser took the job: it may have done it.

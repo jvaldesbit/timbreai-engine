@@ -37,6 +37,9 @@ type Recipe struct {
 	Probe  string `json:"probe"` // a word known to have results: tells "nothing found" from "the site changed"
 	// Platform is the name of the file that reads the site, when the address of its search is too common to tell.
 	Platform string `json:"platform,omitempty"`
+	// PlatformAt is the host of the site that the file of Platform reads, when the search of that file does not work there. Then
+	// Search says how the site is searched, and the file gives everything else.
+	PlatformAt string `json:"platform_at,omitempty"`
 	// Country, Currency and Channel are the ones of a Definition, for a shop that has none or whose definition does not say.
 	Country  string `json:"country,omitempty"`
 	Currency string `json:"currency,omitempty"`
@@ -88,6 +91,9 @@ func (r Recipe) CheckWith(site string, searchHosts []string) error {
 	}
 	if err := CheckPlace(r.Country, r.Currency, r.Channel); err != nil {
 		return err
+	}
+	if at, err := url.Parse("https://" + r.PlatformAt); r.PlatformAt != "" && (r.Platform == "" || err != nil || at.Host != r.PlatformAt || at.Port() != "" || !OwnHost(site, r.PlatformAt)) {
+		return errors.New("platform_at: it is a host of the site, next to its platform")
 	}
 	for _, s := range append(slices.Clone(r.Before), r.Search) {
 		u, err := url.Parse(strings.ReplaceAll(s.URL, QueryMark, "x"))

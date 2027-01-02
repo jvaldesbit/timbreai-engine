@@ -436,8 +436,12 @@ platform (`"platform": "tiendanube"`). The learner writes it when the page of th
   writes.
 - `search` are the addresses that answer a search, the best first, with `{query}` where the words go.
 - An address that has a piece of `matches` is tried with a few words first, and has to give results about them that the learner can
-  read on its own. One that has none is not tried: the sign is enough, the recipe names the platform and the file reads the answers.
-- When that last kind of file has no `found` read, it writes one address too. Nobody asks it, and its sites have no `search_site`.
+  read on its own. One that has none is tried with the `found` of the file, and one row is enough: the recipe names the platform and the file
+  reads the answers. Nothing is tried when the learner has nothing else to go on with: no browser, and no search form in the page.
+- When that last kind of file has no `found` read, it writes one address too. Nobody asks it, and its sites only have `search_site` when
+  the learner learns their search.
+- When the search of the file gives no rows in a shop, or the shop refuses it, the learner goes on as in a site of no known system: see
+  [Shops without a definition](extending.md#shops-without-a-definition).
 
 Without `learn` no site is known at sight. A file with the name of one that comes with the engine takes the `learn` of that one, unless
 it has its own; `"learn": {}` is none. `detect` goes by the same `signs` to say that a site is readable.

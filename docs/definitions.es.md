@@ -439,10 +439,12 @@ hecha.
   ese sistema escribe.
 - `search` son las direcciones que responden una búsqueda, la mejor primero, con `{query}` donde van las palabras.
 - Una dirección que tiene un trozo de `matches` se prueba antes con unas palabras, y tiene que dar resultados sobre ellas que el
-  aprendiz pueda leer por su cuenta. Una que no lo tiene no se prueba: basta la seña, la receta nombra la plataforma y el archivo lee las
-  respuestas.
-- Cuando un archivo de esos últimos no tiene la lectura `found`, también escribe una dirección. Nadie la consulta, y sus sitios no
-  tienen `search_site`.
+  aprendiz pueda leer por su cuenta. Una que no lo tiene se prueba con el `found` del archivo, y basta una fila: la receta nombra la plataforma y
+  el archivo lee las respuestas. No se prueba nada cuando el aprendiz no tiene con qué seguir: ni navegador, ni un formulario de búsqueda en la página.
+- Cuando un archivo de esos últimos no tiene la lectura `found`, también escribe una dirección. Nadie la consulta, y sus sitios solo
+  tienen `search_site` cuando el aprendiz aprende su búsqueda.
+- Cuando la búsqueda del archivo no da filas en una tienda, o la tienda la rechaza, el aprendiz sigue como en un sitio de ningún sistema
+  conocido: mira [Tiendas sin definición](extending.es.md#tiendas-sin-definición).
 
 Sin `learn` ningún sitio se conoce a simple vista. Un archivo con el nombre de uno que trae el motor toma el `learn` de ese, salvo que
 tenga el suyo; `"learn": {}` es ninguno. `detect` mira las mismas `signs` para decir que un sitio se puede leer.
