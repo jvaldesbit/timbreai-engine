@@ -103,7 +103,7 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Restaurantes | `restaurants`, con `places` para las sedes y los horarios | ✅ |
 | Citas de salud | `health`: solo lo que es público, y nada de un paciente | ✅ |
 | Eventos y boletas | `events` | ✅ |
-| Bancos y seguros | tasas y productos públicos | planeado |
+| Bancos y seguros | `finance`: solo lo que está publicado, sin consejos y sin nada de una persona | ✅ |
 | Otros buscadores | empleo, vivienda, carros | planeado |
 
 **Las farmacias y los supermercados no faltan.** Son tiendas, y `shop` ya les sirve como a cualquier otra tienda.

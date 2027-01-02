@@ -208,6 +208,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `wholesale` | `get_wholesale_prices` |
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
 | `health` | `search_health_services`, `get_health_service`, `get_appointment_slots`: professionals, exams and free times. Nothing of a patient |
+| `finance` | `list_financial_products`, `get_financial_product`, `get_loan_example`: rates, fees and conditions that banks and insurers publish. No advice, and nothing of a person |
 | `records` | `find_records`, for any list or table, and `browse_records`, for one the site itself searches, filters and pages |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,
