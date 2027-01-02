@@ -408,6 +408,83 @@
         }
       }
     },
+    "pharmacy": {
+      "guide": "Estas ferramentas dizem onde há um produto e quais farmácias estão de plantão. Não peça receitas, sintomas nem nada da saúde da pessoa, e não recomende um medicamento nem uma dose: isso se pergunta ao farmacêutico. Para “aberta agora”, informe em time a hora que é nessa cidade.",
+      "say": {
+        "not_here": "Deve ser o endereço de um produto deste site.",
+        "no_product": "Este site não tem um produto nesse endereço: busque-o de novo.",
+        "which_city": "Diga em qual cidade.",
+        "choose_variant": "Informe em variant o id de uma destas: {join(map(take(variants, 40), texts(.id, '=', .name)), '; ')}",
+        "stock_now": "Unidades que têm o produto, como o site as mostra agora. Não reserva nada, e ele pode acabar antes de a pessoa chegar: sugira ligar antes.",
+        "none_has_it": "Nenhuma unidade de {place} aparece com ele.",
+        "other_branches": "O site o mostra em unidades de: {join(take(elsewhere, 20), ', ')}",
+        "no_branches": "O site não mostra unidades em {place}.",
+        "unconfirmed": "O site não diz se as de unconfirmed têm o produto: não adivinhe.",
+        "more_branches": "Estas são 30 de {len(having)}.",
+        "day_passed": "Esse dia já passou.",
+        "duty": "Farmácias de plantão como o site as publica, na hora local da cidade. Um plantão pode mudar: sugira ligar antes de ir.",
+        "give_time": "São todas as do dia: para saber quais abrem em uma hora, ou agora, informe-a em time.",
+        "none_on_duty": "O site não cita farmácias de plantão em {place} para esse dia: isso não quer dizer que não haja.",
+        "none_then": "Nesse dia há farmácias de plantão em {place}, mas nenhuma nessa hora: sem time, todas vêm com seu horário.",
+        "duty_elsewhere": "Tem as de plantão em: {join(take(elsewhere, 20), ', ')}",
+        "no_hours": "As que estão sem opens fazem plantão nesse dia, mas o site não diz em que horas: não diga que estão abertas.",
+        "no_eve": "Não foi possível ler os plantões da noite anterior: pode faltar um que começou então e não terminou.",
+        "more_duty": "Estas são 40 de {len(open) + len(unsaid)}: informe time para ver menos."
+      },
+      "tools": {
+        "check_branch_stock": {
+          "title": "Ver em quais unidades há",
+          "text": "Quais unidades de uma cidade têm um produto agora, com endereço e telefone quando o site os publica. Não reserva nada.",
+          "job": "Buscar em uma unidade",
+          "fields": {
+            "product": "Produto",
+            "city": "Cidade",
+            "variant": "Opção"
+          },
+          "help": {
+            "product": "O endereço de sua página na loja",
+            "city": "Onde buscar. Opcional quando o site tem uma habitual",
+            "variant": "Quando vem em várias, como caixas de 10 ou de 30. Opcional"
+          },
+          "words": {
+            "units": "em estoque",
+            "out": "Sem estoque",
+            "unknown": "Sem confirmar"
+          },
+          "description": "Quais unidades de uma cidade têm um produto em estoque agora, com endereço, telefone e quantidade quando o site os dá. Não reserva nada.",
+          "inputs": {
+            "product": "A url de um produto, como as outras ferramentas a devolvem",
+            "city": "Uma cidade, como o site a escreve. Sem ela, a habitual do site, se houver",
+            "variant": "O id de uma das variants de get_product. É preciso quando há várias"
+          }
+        },
+        "find_pharmacies_on_duty": {
+          "title": "Encontrar farmácias de plantão",
+          "text": "Quais farmácias de uma cidade estão de plantão em um dia, ou abertas em uma hora, com endereço e telefone quando o site os publica.",
+          "job": "Farmácias de plantão",
+          "fields": {
+            "city": "Cidade",
+            "date": "Data",
+            "time": "Hora"
+          },
+          "help": {
+            "city": "Onde buscar. Opcional quando o site tem uma habitual",
+            "date": "Como 2026-12-31. Opcional: sem ela, hoje",
+            "time": "Como 23:30 ou 11:30 PM. Opcional: sem ela, o dia todo"
+          },
+          "words": {
+            "no_hours": "De plantão, sem horário publicado",
+            "source": "Ver no site"
+          },
+          "description": "Farmácias de plantão em uma cidade em um dia, com suas horas, endereço e telefone quando o site os dá. Para as abertas agora, informe a hora de lá em time. Também conta os plantões que começaram na noite anterior.",
+          "inputs": {
+            "city": "Uma cidade, como o site a escreve. Sem ela, a habitual do site, se houver",
+            "date": "Como 2026-12-31. Sem ela, hoje",
+            "time": "Como 23:30 ou 11:30 PM, para as abertas nessa hora. Sem ela, todas as do dia"
+          }
+        }
+      }
+    },
     "places": {
       "say": {
         "none_there": "Nenhuma cita essa região no endereço que o site publica, então estas são outras: compare os endereços.",

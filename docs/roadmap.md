@@ -105,7 +105,7 @@ What is planned is only what makes them different:
 
 | Trade | Works today with | Planned on top |
 |---|---|---|
-| Pharmacies | ✅ `shop` | availability by branch, on-duty pharmacies |
+| Pharmacies | ✅ `shop`, and `pharmacy` for stock by branch and pharmacies on duty | nothing else for now |
 | Supermarkets | ✅ `shop` | price by store, delivery windows |
 
 ## Countries
