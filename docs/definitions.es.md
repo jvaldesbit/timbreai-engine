@@ -213,6 +213,10 @@ atiende una, y `site.default_city`.
   `filter(rows, .free)`. Un dato que falta da vacío, no un error.
 - **Un texto con expresiones adentro**, si empieza por `=`: `=https://site.example/p/{key(m.slug)}`. En una dirección,
   si falta un valor no hay enlace, y ningún valor puede cambiar a dónde va la consulta.
+- **La ruta completa de una dirección.** Un hueco llena un solo tramo de la dirección, así que su valor no lleva `/`. El que se
+  escribe justo después del dominio, sin `/` en medio, recibe una dirección del sitio y pone ahí su ruta completa, con cualquier
+  cantidad de tramos y con la barra final si la tiene: `https://site.example{product}`. Deja por fuera los parámetros de esa
+  dirección. Una dirección de otro dominio o de un subdominio, la página de inicio o una ruta con `..` cuentan como un valor que falta.
 - Las funciones del motor están en [`mapping/functions.go`](../mapping/functions.go): textos (`texts`, `slug`,
   `before`, `after`, `mentions`, `singular`, `escape`), fechas y horas (`day`, `hour`, `msday`, `nearday`), filtros de
   seguridad (`key`, `uuid`, `positive`, `phone`), páginas (`cells`, `foundAll`) y números (`num`, `amount`, `plain`, `minor`, `currency`, `money`).

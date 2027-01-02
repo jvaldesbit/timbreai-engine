@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.12.0 — 2027-01-02
+
 - New platform: **OpenCart**, read by its pages, without a key: search, and products with their options, price and currency ([#50](https://github.com/jvaldesbit/timbreai-engine/issues/50)).
 - New platform: **BigCommerce**, read by the pages of its Stencil themes, without a key: products with their options, price and currency, and search where the shop lets automated visits in ([#45](https://github.com/jvaldesbit/timbreai-engine/issues/45)).
 - New toolset `events`: `search_events` finds concerts, theater, sports and talks by city, days and words, and `get_event` reads one with its dates, venue, tickets and fees. It holds and pays nothing ([#61](https://github.com/jvaldesbit/timbreai-engine/issues/61)).
@@ -17,6 +19,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 - New platform: **Shopware** 6, read by the pages of its storefront, without a key: search, and products with the variant that their address opens, its options, price and currency ([#51](https://github.com/jvaldesbit/timbreai-engine/issues/51)).
 - `Learner.Explore` finds the next page by the words of every language of `spec/words`, such as *Siguiente*, *Próxima*, *Suivant* or *Weiter*:
   they are in the new `paging` of each file ([#92](https://github.com/jvaldesbit/timbreai-engine/issues/92)).
+- PrestaShop, BigCommerce and Shopware read a product whose address has any depth, with one request and without a redirect for its final
+  slash. In a definition, `https://site.example{product}` takes the whole path of an address of the site ([#89](https://github.com/jvaldesbit/timbreai-engine/issues/89)).
 
 ## 0.11.0 — 2027-01-02
 
