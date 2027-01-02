@@ -127,10 +127,10 @@ func TestJumpsellerByItsEntrance(t *testing.T) {
 	for at, want := range map[string]spec.Product{
 		"/camisa-blanca?utm_source=x": {Name: "Camisa & blanca", URL: "https://shop.test/camisa-blanca", Brand: "Invented", Description: "Made by hand & with care", Category: "Shirts, New",
 			Image: "https://cdn.example/11.jpg", Currency: "EUR",
-			Variants:   []spec.Variant{{ID: "101", Name: "White / S", Price: "31.5"}, {ID: "102", Name: "White / M", Price: "29.5", ListPrice: "32", Available: true}},
+			Variants:   []spec.Variant{{ID: "101", Name: "White / S", Price: "31.5", Available: new(false)}, {ID: "102", Name: "White / M", Price: "29.5", ListPrice: "32", Available: new(true)}},
 			Attributes: []spec.Attribute{{Name: "Color", Value: "White"}, {Name: "Size", Value: "S | M"}}},
 		"/es/morral-%C3%B1and%C3%BA/": {Name: "Morral", URL: "https://shop.test/morral-%C3%B1and%C3%BA", Currency: "CLP",
-			Variants: []spec.Variant{{ID: "12", Price: "45000", ListPrice: "60000"}}, Attributes: []spec.Attribute{}},
+			Variants: []spec.Variant{{ID: "12", Price: "45000", ListPrice: "60000", Available: new(false)}}, Attributes: []spec.Attribute{}},
 	} {
 		if got := use(spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})["product"]; !reflect.DeepEqual(got, want) {
 			t.Errorf("%+v", got)

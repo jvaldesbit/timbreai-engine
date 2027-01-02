@@ -248,12 +248,12 @@ func TestMagentoProduct(t *testing.T) {
 	e := onMagento(t, 0)
 	for at, want := range map[string]spec.Product{
 		"/ropa/camisa-blanca.html?color=1": {Name: "Camisa blanca & lisa", URL: "https://shop.test/camisa-blanca.html", Image: "https://shop.test/media/big/camisa-blanca.jpg",
-			Variants:   []spec.Variant{{ID: "CB-W-M", Name: "White / M", Price: "19.99", ListPrice: "25", Available: true}, {ID: "CB-I-M", Name: "Ivory / M", Price: "25"}},
+			Variants:   []spec.Variant{{ID: "CB-W-M", Name: "White / M", Price: "19.99", ListPrice: "25", Available: new(true)}, {ID: "CB-I-M", Name: "Ivory / M", Price: "25", Available: new(false)}},
 			Attributes: []spec.Attribute{{Name: "Color", Value: "White | Ivory"}, {Name: "Size", Value: "M"}}},
 		"/camisa-azul": {Name: "Camisa azul", URL: "https://shop.test/camisa-azul", Image: "https://shop.test/media/big/camisa-azul.jpg",
-			Variants: []spec.Variant{{ID: "CA", Price: "30"}}},
+			Variants: []spec.Variant{{ID: "CA", Price: "30", Available: new(false)}}},
 		"/zapatos-negros/": {Name: "Zapatos negros", URL: "https://shop.test/zapatos-negros/", Image: "https://shop.test/media/big/zapatos-negros.jpg",
-			Variants: []spec.Variant{{ID: "ZN", Price: "80", Available: true}}},
+			Variants: []spec.Variant{{ID: "ZN", Price: "80", Available: new(true)}}},
 	} {
 		want.Description, want.Category, want.Currency = "Made of cotton & linen", "Camisas", "EUR"
 		if want.Attributes == nil {

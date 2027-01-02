@@ -113,7 +113,7 @@
           "description": "cut(clean(first(filter(own_rows, .part.attr.name == 'description')).part.attr.content), 1500)",
           "image": "let photo = first(filter(own_rows, .photo != nil)).photo.attr; either(photo.src ?? found(photo.style, 'url\\\\(\\\\s*[\"\\']?([^\"\\')]+)')[1], first(filter(own_rows, .part.attr.property == 'og:image')).part.attr.content)",
           "currency": "page.currencyCode ?? currency(said)",
-          "variants": "[{id: form.data_commerce_sku_id ?? '', name: cut(clean(join(filter(map(options, .now), # != nil), ' / ')), 120), price: plain(priced(now), page.currencyCode ?? currency(said)) ?? '', list_price: old != nil && now != nil && old > now ? plain(priced(old), page.currencyCode ?? currency(said)) : '', available: form != nil && !(form.style matches 'display: ?none') && !any(own_rows, .gone != nil && !(.gone.attr.style matches 'display: ?none'))}]",
+          "variants": "[{id: form.data_commerce_sku_id ?? '', name: cut(clean(join(filter(map(options, .now), # != nil), ' / ')), 120), price: plain(priced(now), page.currencyCode ?? currency(said)) ?? '', list_price: old != nil && now != nil && old > now ? plain(priced(old), page.currencyCode ?? currency(said)) : '', available: form == nil ? nil : !(form.style matches 'display: ?none') && !any(own_rows, .gone != nil && !(.gone.attr.style matches 'display: ?none'))}]",
           "attributes": "filter(concat([{name: 'SKU', value: cut(clean(first(filter(own_rows, .sku != nil)).sku.text), 80)}], map(take(options, 29), ({name: cut(clean(.name), 80), value: cut(join(map(.values, clean(#)), ' | '), 1500)}))), .value != '')"
         }
       }

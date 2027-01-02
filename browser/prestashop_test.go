@@ -169,16 +169,16 @@ func TestPrestaShopProduct(t *testing.T) {
 		"/content/4-about-us":   `<html><head><meta property="og:title" content="About us"><meta property="og:type" content="website"></head></html>`,
 	})
 	attributes := []spec.Attribute{{Name: "Size", Value: "S | M"}, {Name: "Color", Value: "White | Black"}, {Name: "Fabric", Value: "Linen | Cotton"}}
-	chosen := spec.Variant{ID: "21", Name: "S / White", Price: "22.94", ListPrice: "28.68", Available: true}
+	chosen := spec.Variant{ID: "21", Name: "S / White", Price: "22.94", ListPrice: "28.68", Available: new(true)}
 	hidden := chosen
-	hidden.Price, hidden.ListPrice, hidden.Available = "", "", false
+	hidden.Price, hidden.ListPrice, hidden.Available = "", "", new(false)
 	for at, want := range map[string]struct {
 		v          spec.Variant
 		attributes []spec.Attribute
 	}{
 		"/shirts/7-21-linen-shirt.html?a=1#/1-size-s": {chosen, attributes},
 		"/en/shirts/7-21-linen-shirt.html":            {chosen, attributes},
-		"/7-simple.html":                              {spec.Variant{ID: "7", Price: "22.94"}, nil},
+		"/7-simple.html":                              {spec.Variant{ID: "7", Price: "22.94", Available: new(false)}, nil},
 		"/7-no-stock-kept.html":                       {chosen, attributes},
 		"/7-catalog-only.html":                        {hidden, attributes},
 	} {

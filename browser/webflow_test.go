@@ -93,6 +93,7 @@ func webflowEngine(t *testing.T, home string) (*engine.Engine, *[]string) {
 			"/product/blue-mug":  webflowMug,
 			"/es/product/plate":  webflowPlate,
 			"/product/plain":     webflowHead + `<meta content="Plain thing" property="og:title"/></head><body>` + webflowPrice("f_price_", "Free") + webflowForm("plain", "", "") + `</body></html>`, // without how amounts are written
+			"/product/shown":     webflowPage("USD", ".", ",", "", `<h1>Shown</h1>`+webflowPrice("f_price_", "$&nbsp;9.00&nbsp;USD")),
 			"/shop":              webflowStore,
 			"/category/mugs":     webflowStore,
 			"/category/wall-art": webflowPage("USD", ".", ",", "", `<div class="w-dyn-empty"><div>No items found.</div></div>`),
@@ -139,11 +140,12 @@ func TestWebflowIsAShopOnlyWithItsMarks(t *testing.T) {
 func TestWebflowProduct(t *testing.T) {
 	for at, want := range map[string]spec.Product{
 		"/product/blue-mug?utm=x": {Name: "Blue & mug", URL: "https://shop.test/product/blue-mug", Description: "Made by & hand", Image: "https://cdn.prod.website-files.com/s1/mug.jpg", Currency: "USD",
-			Variants:   []spec.Variant{{ID: "sku-mug", Name: "Large / Blue", Price: "1202.5", ListPrice: "1500", Available: true}}, // the others are not in the page
+			Variants:   []spec.Variant{{ID: "sku-mug", Name: "Large / Blue", Price: "1202.5", ListPrice: "1500", Available: new(true)}}, // the others are not in the page
 			Attributes: []spec.Attribute{{Name: "SKU", Value: "M-1"}, {Name: "Size", Value: "Small | Large"}, {Name: "Color", Value: "Blue | Red"}}},
 		"/es/product/plate": {Name: "The white plate", URL: "https://shop.test/es/product/plate", Image: "https://cdn.prod.website-files.com/s1/plate.jpg", Currency: "EUR",
-			Variants: []spec.Variant{{ID: "sku-plate", Price: "1500"}}, Attributes: []spec.Attribute{}},
-		"/product/plain": {Name: "Plain thing", URL: "https://shop.test/product/plain", Variants: []spec.Variant{{ID: "sku-plain", Available: true}}, Attributes: []spec.Attribute{}},
+			Variants: []spec.Variant{{ID: "sku-plate", Price: "1500", Available: new(false)}}, Attributes: []spec.Attribute{}},
+		"/product/plain": {Name: "Plain thing", URL: "https://shop.test/product/plain", Variants: []spec.Variant{{ID: "sku-plain", Available: new(true)}}, Attributes: []spec.Attribute{}},
+		"/product/shown": {Name: "Shown", URL: "https://shop.test/product/shown", Currency: "USD", Variants: []spec.Variant{{Price: "9"}}, Attributes: []spec.Attribute{}}, // without a form nobody tells whether there is any
 	} {
 		e, asked := webflowEngine(t, webflowHome)
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})

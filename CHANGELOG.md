@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 ## Unreleased
 
 - New platform: **Webflow Ecommerce**, read by its pages, without a key: products with their options, currency, and the price and stock of their default variant, the products of any page that lists them, and the categories that the home page links. It has no search by words, and a Webflow site without a shop is not taken for one ([#55](https://github.com/jvaldesbit/timbreai-engine/issues/55)).
+- **Breaking**: `Available` of `spec.Variant` is a `*bool`, as the one of `spec.ResultItem`: nil, `null` in JSON, when the page does not tell. The tools and `ucp` say so
+  instead of a yes, and Odoo 16 to 18 leaves it empty ([#103](https://github.com/jvaldesbit/timbreai-engine/issues/103)).
 - New in platform files and definitions: `max_mib`, for a page that can have more than the 2 MiB that are read of any answer, up to 8. Wix Stores declares it, so its
   products are read with the default client. Answers with data keep 2 MiB, and all that is kept in memory has a limit in bytes
   ([#101](https://github.com/jvaldesbit/timbreai-engine/issues/101)).

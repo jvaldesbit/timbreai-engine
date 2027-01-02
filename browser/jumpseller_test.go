@@ -167,13 +167,13 @@ func TestJumpsellerProduct(t *testing.T) {
 	for at, want := range map[string]spec.Product{
 		"/camisa-blanca?utm_source=x": {Name: "Camisa blanca", URL: "https://shop.test/camisa-blanca", Brand: "Invented", Description: made, Category: "Shirts",
 			Image: "https://cdn.example/11.jpg", Currency: "EUR",
-			Variants: []spec.Variant{{ID: "101", Name: "White / S", Price: "31.5"}, {ID: "102", Name: "White / M", Price: "29.5", ListPrice: "32", Available: true},
-				{ID: "103", Name: "Black / M", Price: "33"}},
+			Variants: []spec.Variant{{ID: "101", Name: "White / S", Price: "31.5", Available: new(false)}, {ID: "102", Name: "White / M", Price: "29.5", ListPrice: "32", Available: new(true)},
+				{ID: "103", Name: "Black / M", Price: "33", Available: new(false)}},
 			Attributes: []spec.Attribute{{Name: "Color", Value: "White | Black"}, {Name: "Size", Value: "S | M"}}},
 		"/es/morral-%C3%B1and%C3%BA/": {Name: "Morral", URL: "https://shop.test/morral-%C3%B1and%C3%BA", Brand: "Invented", Description: made, Category: "Shirts",
-			Image: "https://cdn.example/12.jpg", Currency: "CLP", Variants: []spec.Variant{{ID: "12", Price: "45000", ListPrice: "60000", Available: true}}, Attributes: []spec.Attribute{}},
+			Image: "https://cdn.example/12.jpg", Currency: "CLP", Variants: []spec.Variant{{ID: "12", Price: "45000", ListPrice: "60000", Available: new(true)}}, Attributes: []spec.Attribute{}},
 		"/pack": {Name: "Pack", URL: "https://shop.test/pack", Brand: "Invented", Description: made, Category: "Shirts",
-			Image: "https://cdn.example/21.jpg", Currency: "CLP", Variants: []spec.Variant{{ID: "21", Price: "39015"}}, Attributes: []spec.Attribute{}},
+			Image: "https://cdn.example/21.jpg", Currency: "CLP", Variants: []spec.Variant{{ID: "21", Price: "39015", Available: new(false)}}, Attributes: []spec.Attribute{}},
 	} {
 		e, asked := jumpsellerEngine(t, "CL")
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
