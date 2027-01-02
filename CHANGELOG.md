@@ -4,6 +4,10 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- Platform files can read public MCP entrances: a request with a body takes JSON or an event stream, and a read can be the `fallback` of the one
+  before it. Jumpseller is now read by its entrance, also its categories, and by its pages where there is none
+  ([#80](https://github.com/jvaldesbit/timbreai-engine/issues/80)).
+
 ## 0.11.0 — 2027-01-02
 
 - New platform: **Jumpseller**, read by its pages, without a key: search, and products with their variants, price and currency.

@@ -144,6 +144,7 @@
       "properties": {
         "when": { "type": "string" },
         "absent": { "type": "boolean" },
+        "fallback": { "type": "boolean" },
         "request": { "$ref": "#/$defs/request" },
         "also": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/detail" } },
         "let": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/let" } },

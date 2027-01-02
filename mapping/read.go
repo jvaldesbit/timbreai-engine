@@ -46,6 +46,7 @@ type Request struct {
 type reader struct {
 	shape   spec.ReadShape
 	absent  bool
+	instead bool // only when the one before it could not be read
 	when    value
 	request request
 	also    []extra
@@ -457,7 +458,7 @@ func written(n *html.Node) string {
 
 // compileRead checks a read and leaves it ready.
 func (lang *dialect) compileRead(site string, r spec.Read, shape spec.ReadShape, as who) (out reader, err error) {
-	out.shape, out.absent = shape, r.Absent
+	out.shape, out.absent, out.instead = shape, r.Absent, r.Fallback
 	names := append([]string{"root", "today"}, shape.Given...)
 	fresh := func(as string) error {
 		if !name.MatchString(as) || slices.Contains(names, as) {
@@ -672,19 +673,24 @@ func rows(ctx context.Context, w World, from []reader, given Scope) ([]any, erro
 	out := []any{}
 	seen := 0
 	have := map[string]bool{}
-	for _, r := range from {
-		some, err := r.read(ctx, w, given)
+	for i := 0; i < len(from); {
+		// A read and its fallbacks are one: the first that can be read speaks for all.
+		r := from[i]
+		some, full, err := r.complete(ctx, w, given)
+		for i++; i < len(from) && from[i].instead; i++ {
+			if !unread(ctx, err) && (len(some) == 0 || len(full) > 0) {
+				continue
+			}
+			r = from[i]
+			some, full, err = r.complete(ctx, w, given)
+		}
 		if err != nil {
 			return nil, err
 		}
-		for _, x := range some {
-			seen++
-			row := x.(map[string]any)
-			if slices.ContainsFunc(r.shape.Need, func(k string) bool { return row[k] == nil }) {
-				continue
-			}
+		seen += len(some)
+		for _, x := range full {
 			if r.shape.Unique != "" {
-				id := Text(row[r.shape.Unique])
+				id := Text(x.(map[string]any)[r.shape.Unique])
 				if id != "" && have[id] {
 					continue
 				}
@@ -697,6 +703,23 @@ func rows(ctx context.Context, w World, from []reader, given Scope) ([]any, erro
 		return nil, spec.ErrActionFailed
 	}
 	return out, nil
+}
+
+// complete gives the rows of a read, and the ones of them that have what they need.
+func (r reader) complete(ctx context.Context, w World, given Scope) (some, full []any, err error) {
+	some, err = r.read(ctx, w, given)
+	for _, x := range some {
+		if !slices.ContainsFunc(r.shape.Need, func(k string) bool { return x.(map[string]any)[k] == nil }) {
+			full = append(full, x)
+		}
+	}
+	return some, full, err
+}
+
+// unread tells if a read failed in a way that leaves its fallback to try: not when the site asked to wait or nobody waits for the answer.
+func unread(ctx context.Context, err error) bool {
+	var e *spec.Error
+	return err != nil && ctx.Err() == nil && (!errors.As(err, &e) || !e.Wait)
 }
 
 // Refused is a no of the site that a World can tell apart. Code is the site's own name for the reason.
