@@ -125,6 +125,30 @@ Dos lecturas del archivo de herramientas `pharmacy`. [Un ejemplo](../examples/de
 - **`opens` y `closes`** son horas como las escribe la gente. Un `closes` anterior a `opens` es del día siguiente, la misma hora en los dos son
   24 horas, y `24:00` es medianoche. Sin alguno de ellos, la farmacia sale de turno ese día, sin decir que está abierta.
 
+### Precios por tienda y horarios de entrega
+
+Dos lecturas del archivo de herramientas `grocery`, para supermercados y para cualquier otra tienda cuyos precios o entregas cambian por tienda o
+zona. [Un ejemplo](../examples/definitions/mercadoarrayan.example.json) tiene ambas, en una tienda de una plataforma. Para saber qué tiendas de una
+ciudad tienen un producto, escribe [`branch_stock`](#existencias-por-sede-y-farmacias-de-turno).
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `store_prices` | `product` (su dirección), `variant` (un id de `get_product`, o vacío), `store` y `area` | ningún campo fijo, pero sí un precio, `available` o `units` en alguna fila | `check_store_price` |
+| `delivery_windows` | `area`, `store`, `way` (`delivery`, `pickup` o vacío para las dos) y `day` | `way`, y uno de `day`, `days` y `from` | `get_delivery_windows` |
+
+- **`store`** es el `id` que la lectura `places` da a la tienda que nombró la persona, o su nombre ahí cuando no tiene `id`. Sin `places`, es lo que
+  escribió la persona. Está vacío cuando solo dio una zona.
+- **`area`** es un código postal, un barrio o una ciudad, como lo escribió la persona: un texto, sin `.value` ni `.label`. Sin ella y sin tienda, es la
+  ciudad habitual del sitio. Está vacía cuando solo dio una tienda. A nadie se le pide la dirección completa.
+- **Una fila sin `store`, `store_id` ni `area`** se toma como de la pedida. Cuando el sitio responde con varias, escríbelos: la herramienta deja fuera
+  las demás. Cuando su petición ya recibe la zona, no pongas `area` en la fila, o un código postal no coincidiría con un nombre.
+- **`price`**, `list_price`, `cost` y `minimum` (el pedido mínimo) son números, como `amount(x.price)`, en `currency` o en la moneda del sitio. `per` es
+  a qué corresponde el precio, cuando no es una unidad: `kg`.
+- **`cost`** es `0` solo cuando el sitio dice que es gratis. Sin él, la herramienta avisa que el sitio no lo da.
+- **`day`** es la fecha de un horario, como `2026-12-31`. La lectura recibe el día pedido, o el de hoy; las filas de cualquier otro día, o ya pasadas, quedan
+  fuera. Para un horario que es igual cada semana, escribe `days` en su lugar, como lo dice el sitio: `Lunes a viernes`.
+- **`available`** es `false` en un horario lleno, o en un producto que no se puede comprar en esa tienda.
+
 ## Datos de entrada
 
 Un archivo de herramientas sirve a los sitios de todos los países, así que no sabe a qué ciudades va una transportadora, cuánto
