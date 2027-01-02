@@ -1,0 +1,1476 @@
+{
+  "kind": "vehicles",
+  "rank": 1,
+  "guide": "These tools read the vehicles that a site lists for many sellers. They contact nobody and reserve nothing: give the person contact_url, or the url of the listing. Never ask for, and never send, the name, the phone or the email of the person, and do not look for the ones of a private seller, nor for a plate.",
+  "reads": {
+    "vehicle_listings": {
+      "fields": [
+        "title",
+        "about",
+        "words",
+        "kind",
+        "make",
+        "model",
+        "version",
+        "year",
+        "distance",
+        "distance_unit",
+        "fuel",
+        "gearbox",
+        "condition",
+        "price",
+        "currency",
+        "price_on_request",
+        "price_note",
+        "city",
+        "region",
+        "posted",
+        "seller_kind",
+        "seller",
+        "available",
+        "url"
+      ],
+      "need": [
+        "title",
+        "url"
+      ],
+      "given": [
+        "make",
+        "model",
+        "kind",
+        "place",
+        "query",
+        "condition",
+        "min_year",
+        "max_year",
+        "min_price",
+        "max_price",
+        "max_distance",
+        "fuel",
+        "gearbox",
+        "seller_kind",
+        "posted_since",
+        "sort",
+        "page"
+      ],
+      "unique": "url"
+    },
+    "vehicle_listing": {
+      "fields": [
+        "title",
+        "about",
+        "kind",
+        "make",
+        "model",
+        "version",
+        "year",
+        "distance",
+        "distance_unit",
+        "fuel",
+        "gearbox",
+        "condition",
+        "price",
+        "currency",
+        "price_on_request",
+        "price_note",
+        "city",
+        "region",
+        "posted",
+        "seller_kind",
+        "seller",
+        "available",
+        "url",
+        "description",
+        "features",
+        "color",
+        "doors",
+        "engine",
+        "power",
+        "consumption",
+        "owners",
+        "inspection",
+        "contact_url"
+      ],
+      "need": [
+        "title",
+        "url"
+      ],
+      "given": [
+        "vehicle"
+      ]
+    }
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "no_contacts": "This looks like a phone, an email or a link: write only what the input asks for. For years, prices and sizes there are inputs of their own.",
+        "no_listings": "The site gave no listings: try fewer filters, other words or another site; do not guess.",
+        "last_page": "The site has nothing on page {page}: the ones before are all there is.",
+        "none_fit": "The site gave {rows_read} listings on this page, but none that it shows with all that was asked: ask for less, or try the next page.",
+        "places_there": "The places it names: {join(take(places, 40), ', ')}.",
+        "listings_now": "Listings as the site publishes them now. Nothing is sent to anyone: the person contacts on the url of the one they choose.",
+        "unknowns": "What is null, the site does not say: tell it as unknown, never as zero, free, included or not needed.",
+        "may_fit": "The ones in may_fit could fit too, but the site does not say of them what is in missing: tell them apart from the others.",
+        "currencies": "Some amounts are in another currency: say the currency of each one, and do not compare them as they are.",
+        "order_here": "They are in that order among the listings of this page, as the site gave them.",
+        "more_here": "These are {len(shown)} of the {len(found)} of this page that fit: give more filters to see the others.",
+        "next_page": "The site can have more: ask for page {page + 1}, where page takes it.",
+        "taken_out": "Phones, emails, links or the name of a private advertiser were taken out of the texts: do not look for them. The person contacts from the page of the listing.",
+        "listing_now": "The listing as the site publishes it now. Nothing is sent to anyone: the person contacts on contact_url.",
+        "not_said": "The site does not say here: {join(unsaid, ', ')}.",
+        "gone": "The site says that it is no longer available: say so first.",
+        "which_condition": "Choose new or used.",
+        "which_gearbox": "Choose manual or automatic.",
+        "which_seller": "Choose private or dealer.",
+        "which_sort": "Choose newest, lowest_price, highest_price, least_distance or latest_year.",
+        "range": "The highest cannot be under the lowest.",
+        "makes_there": "The ones on this page: {join(take(makes, 30), ', ')}.",
+        "kinds_there": "The kinds it names: {join(take(kinds, 30), ', ')}.",
+        "no_price": "The ones without a price do not publish it, or give it on request: say that it is unknown.",
+        "units_said": "Say each distance with its distance_unit, as the site publishes it.",
+        "converted": "The distance asked for, in {units.max_distance.asked}, was converted only to compare: the site publishes some distances in another unit, and they are shown as it does.",
+        "see_one": "For its description and features, use get_vehicle with its url.",
+        "not_one": "Use the url of a listing of this site, as search_vehicles returns it.",
+        "no_one": "The site has no listing there: use search_vehicles."
+      }
+    },
+    "es": {
+      "guide": "Estas herramientas leen los vehículos que un sitio anuncia de muchos vendedores. No contactan a nadie ni apartan nada: da a la persona contact_url, o la url del anuncio. Nunca pidas ni envíes el nombre, el teléfono ni el correo de la persona, y no busques los de un vendedor particular, ni una placa.",
+      "say": {
+        "no_contacts": "Esto parece un teléfono, un correo o un enlace: escribe solo lo que pide la entrada. Para años, precios y tamaños hay entradas propias.",
+        "no_listings": "El sitio no dio anuncios: prueba con menos filtros, otras palabras u otro sitio; no adivines.",
+        "last_page": "El sitio no tiene nada en la página {page}: las anteriores son todo lo que hay.",
+        "none_fit": "El sitio dio {rows_read} anuncios en esta página, pero ninguno que muestre con todo lo pedido: pide menos, o prueba la página siguiente.",
+        "places_there": "Los lugares que nombra: {join(take(places, 40), ', ')}.",
+        "listings_now": "Anuncios como los publica el sitio ahora. No se envía nada a nadie: la persona contacta en la url del que elija.",
+        "unknowns": "Lo que está en null no lo dice el sitio: dilo como desconocido, nunca como cero, gratis, incluido o innecesario.",
+        "may_fit": "Los de may_fit también podrían servir, pero el sitio no dice de ellos lo que está en missing: preséntalos aparte de los demás.",
+        "currencies": "Algunos montos están en otra moneda: di la moneda de cada uno, y no los compares tal cual.",
+        "order_here": "Están en ese orden entre los anuncios de esta página, como los dio el sitio.",
+        "more_here": "Estos son {len(shown)} de los {len(found)} de esta página que sirven: da más filtros para ver los demás.",
+        "next_page": "El sitio puede tener más: pide la página {page + 1}, donde page la reciba.",
+        "taken_out": "Se quitaron de los textos teléfonos, correos, enlaces o el nombre de un anunciante particular: no los busques. La persona contacta desde la página del anuncio.",
+        "listing_now": "El anuncio como lo publica el sitio ahora. No se envía nada a nadie: la persona contacta en contact_url.",
+        "not_said": "El sitio no dice aquí: {join(unsaid, ', ')}.",
+        "gone": "El sitio dice que ya no está disponible: dilo primero.",
+        "which_condition": "Elige new (nuevo) o used (usado).",
+        "which_gearbox": "Elige manual (mecánica) o automatic (automática).",
+        "which_seller": "Elige private (particular) o dealer (concesionario).",
+        "which_sort": "Elige newest (más recientes), lowest_price (menor precio), highest_price (mayor precio), least_distance (menor recorrido) o latest_year (modelo más reciente).",
+        "range": "El máximo no puede ser menor que el mínimo.",
+        "makes_there": "Los de esta página: {join(take(makes, 30), ', ')}.",
+        "kinds_there": "Los tipos que nombra: {join(take(kinds, 30), ', ')}.",
+        "no_price": "Los que no tienen precio no lo publican, o lo dan a quien pregunte: di que es desconocido.",
+        "units_said": "Di cada recorrido con su distance_unit, como lo publica el sitio.",
+        "converted": "El recorrido pedido, en {units.max_distance.asked}, se convirtió solo para comparar: el sitio publica algunos en otra unidad, y se muestran como él lo hace.",
+        "see_one": "Para ver su descripción y sus características, usa get_vehicle con su url.",
+        "not_one": "Usa la url de un anuncio de este sitio, como la devuelve search_vehicles.",
+        "no_one": "El sitio no tiene un anuncio ahí: usa search_vehicles."
+      }
+    },
+    "pt": {
+      "guide": "Estas ferramentas leem os veículos que um site anuncia de muitos vendedores. Não contatam ninguém nem reservam nada: dê à pessoa contact_url, ou a url do anúncio. Nunca peça nem envie o nome, o telefone nem o e-mail da pessoa, e não procure os de um vendedor particular, nem uma placa.",
+      "say": {
+        "no_contacts": "Isto parece um telefone, um e-mail ou um link: escreva só o que a entrada pede. Para anos, preços e tamanhos há entradas próprias.",
+        "no_listings": "O site não deu anúncios: tente com menos filtros, outras palavras ou outro site; não adivinhe.",
+        "last_page": "O site não tem nada na página {page}: as anteriores são tudo o que há.",
+        "none_fit": "O site deu {rows_read} anúncios nesta página, mas nenhum que mostre com tudo o que foi pedido: peça menos, ou tente a página seguinte.",
+        "places_there": "Os lugares que cita: {join(take(places, 40), ', ')}.",
+        "listings_now": "Anúncios como o site os publica agora. Nada é enviado a ninguém: a pessoa entra em contato na url do que escolher.",
+        "unknowns": "O que está em null o site não diz: informe como desconhecido, nunca como zero, grátis, incluído ou desnecessário.",
+        "may_fit": "Os de may_fit também podem servir, mas o site não diz deles o que está em missing: apresente-os separados dos outros.",
+        "currencies": "Alguns valores estão em outra moeda: diga a moeda de cada um, e não os compare como estão.",
+        "order_here": "Estão nessa ordem entre os anúncios desta página, como o site os deu.",
+        "more_here": "Estes são {len(shown)} dos {len(found)} desta página que servem: informe mais filtros para ver os outros.",
+        "next_page": "O site pode ter mais: peça a página {page + 1}, onde page a receber.",
+        "taken_out": "Foram tirados dos textos telefones, e-mails, links ou o nome de um anunciante particular: não os procure. A pessoa entra em contato pela página do anúncio.",
+        "listing_now": "O anúncio como o site o publica agora. Nada é enviado a ninguém: a pessoa entra em contato em contact_url.",
+        "not_said": "O site não diz aqui: {join(unsaid, ', ')}.",
+        "gone": "O site diz que já não está disponível: diga isso primeiro.",
+        "which_condition": "Escolha new (novo) ou used (usado).",
+        "which_gearbox": "Escolha manual ou automatic (automático).",
+        "which_seller": "Escolha private (particular) ou dealer (concessionária).",
+        "which_sort": "Escolha newest (mais recentes), lowest_price (menor preço), highest_price (maior preço), least_distance (menos rodado) ou latest_year (modelo mais recente).",
+        "range": "O máximo não pode ser menor que o mínimo.",
+        "makes_there": "Os desta página: {join(take(makes, 30), ', ')}.",
+        "kinds_there": "Os tipos que cita: {join(take(kinds, 30), ', ')}.",
+        "no_price": "Os que não têm preço não o publicam, ou o dão sob consulta: diga que é desconhecido.",
+        "units_said": "Diga cada distância com sua distance_unit, como o site a publica.",
+        "converted": "A distância pedida, em {units.max_distance.asked}, foi convertida só para comparar: o site publica algumas em outra unidade, e elas são mostradas como ele faz.",
+        "see_one": "Para ver a descrição e as características, use get_vehicle com a url dele.",
+        "not_one": "Use a url de um anúncio deste site, como search_vehicles a devolve.",
+        "no_one": "O site não tem um anúncio ali: use search_vehicles."
+      }
+    }
+  },
+  "blocks": {
+    "contacts": [
+      {
+        "as": "figure",
+        "let": "`\\p{Nd}+(?:[.,]\\p{Nd}+)*`"
+      },
+      {
+        "as": "reach",
+        "let": "`[^\\s@]+ ?@ ?[^\\s@]+\\.[^\\s@]+|[^\\s@]*@[^\\s@]+|[^\\s@]+ ?[(\\[] ?(?:at|arroba|em) ?[)\\]] ?[^\\s@]+|(?i:https?://|www\\.|mailto:|tel:)\\S+|[\\p{L}\\p{N}.-]+\\.(?:me|com|link|app|chat)/\\S+|(?:\\p{Sc} ?)?[+(]*\\p{Nd}(?:[\\s()./·–_*-]{0,3}\\p{Nd}){6,}(?: ?\\p{Sc})?`"
+      },
+      {
+        "as": "fine",
+        "let": "`^(?:(?:19|20)\\p{Nd}{2}[-/.][01]?\\p{Nd}[-/.][0-3]?\\p{Nd}|[0-3]?\\p{Nd}[-/.][0-3]?\\p{Nd}[-/.](?:19|20)\\p{Nd}{2}|(?:19|20)\\p{Nd}{2} ?[-–/] ?(?:19|20)\\p{Nd}{2}|\\p{Sc} ?\\p{Nd}{1,3}(?:\\.\\p{Nd}{3})+|\\p{Nd}{1,3}(?:\\.\\p{Nd}{3})+ ?\\p{Sc}|(?:\\p{Nd}{1,4} )?\\p{Nd}\\.\\p{Nd}(?: \\p{Nd}{1,4}){0,2}|(?:19|20)\\p{Nd}{2} \\p{Nd}{1,3}\\.\\p{Nd}{3})$`"
+      },
+      {
+        "as": "figures",
+        "let": "['year', 'distance', 'price', 'make', 'model', 'version']"
+      }
+    ],
+    "clean": [
+      {
+        "as": "said",
+        "let": "map(rows, let r = #; let who = r.seller_kind == 'dealer' ? '' : texts(r.seller); let parts = map(foundAll(who, `[\\p{L}\\p{M}]{3,}`), fold(#[0])); let known = map(foundAll(join(map(filter(map(figures, r[#]), type(#) in ['int', 'float'] || found(#, reach) == nil), #), ' '), figure), replace(replace(#[0], '.', ''), ',', '')); fromPairs(concat([['row', r]], map(concat(plain_texts, lists), let k = #; let out = filter(map(type(r[k]) == 'array' ? r[k] : [r[k]], let t = texts(#); let a = reduce(filter(map(foundAll(t, reach), #[0]), found(#, fine) == nil && (found(#, `[@\\p{L}]`) != nil || !all(foundAll(#, figure), replace(replace(#[0], '.', ''), ',', '') in known))), replace(#acc, #, ' '), t); let b = who == '' ? a : replace(a, who, ' '); len(parts) == 0 ? texts(b) : join(filter(split(b, ' '), none(foundAll(#, `[\\p{L}\\p{M}]+`), fold(#[0]) in parts)), ' ')), # != ''); [k, len(out) == 0 ? nil : k in lists ? out : join(out, ', ')]))))"
+      },
+      {
+        "as": "taken",
+        "let": "any(said, let s = #; any(concat(plain_texts, lists), let k = #; let v = s.row[k]; k != 'seller' && texts(type(v) == 'array' ? join(map(v, texts(#)), ', ') : v) != texts(type(s[k]) == 'array' ? join(s[k], ', ') : s[k])))"
+      }
+    ],
+    "facts": [
+      {
+        "as": "facts",
+        "let": "map(rows, let x = #; {row: x, code: upper(either(x.currency, site.currency)), money: x.price_on_request == true ? nil : num(priced(x.price)), year: num(priced(x.year)), distance: num(x.distance), condition: x.condition in ['new', 'used'] ? x.condition : nil, gearbox: x.gearbox in ['manual', 'automatic'] ? x.gearbox : nil, seller_kind: x.seller_kind in ['private', 'dealer'] ? x.seller_kind : nil, day: found(x.posted, `^\\d{4}-\\d{2}-\\d{2}$`) == nil ? nil : x.posted, places: filter([x.city, x.region], (# ?? '') != '')})"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "search_vehicles",
+      "title": "Search vehicles",
+      "description": "Cars, motorcycles and other vehicles that a site lists for many sellers, by make, model, year, price, distance run, fuel, gearbox, place and kind of seller. Each with its distance and unit, price, place, date and link. It contacts nobody, and never gives a phone, an email or the name of a private seller.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "make",
+          "label": "Make",
+          "type": "text",
+          "required": false,
+          "description": "The brand of the vehicle. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "model",
+          "label": "Model",
+          "type": "text",
+          "required": false,
+          "description": "The model, without the make or the year",
+          "options": []
+        },
+        {
+          "name": "kind",
+          "label": "Kind of vehicle",
+          "type": "text",
+          "required": false,
+          "description": "What it is, as the site calls it, such as car, motorcycle or van. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "place",
+          "label": "Place",
+          "type": "text",
+          "required": false,
+          "description": "A city, a neighborhood or a region, as the site writes it. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "query",
+          "label": "Words",
+          "type": "text",
+          "required": false,
+          "description": "Other words that the listing has to have, in the language of the site. No names, phones or emails",
+          "options": []
+        },
+        {
+          "name": "condition",
+          "label": "New or used",
+          "type": "select",
+          "required": false,
+          "description": "new or used. Without it, both",
+          "options": [
+            {
+              "value": "new",
+              "label": "new"
+            },
+            {
+              "value": "used",
+              "label": "used"
+            }
+          ]
+        },
+        {
+          "name": "min_year",
+          "label": "Oldest year",
+          "type": "number",
+          "required": false,
+          "description": "Of the model, such as 2020",
+          "options": []
+        },
+        {
+          "name": "max_year",
+          "label": "Newest year",
+          "type": "number",
+          "required": false,
+          "description": "Of the model, such as 2020",
+          "options": []
+        },
+        {
+          "name": "min_price",
+          "label": "Lowest price",
+          "type": "number",
+          "required": false,
+          "description": "In the currency of the site",
+          "options": []
+        },
+        {
+          "name": "max_price",
+          "label": "Highest price",
+          "type": "number",
+          "required": false,
+          "description": "In the currency of the site",
+          "options": []
+        },
+        {
+          "name": "max_distance",
+          "label": "Most distance run",
+          "type": "number",
+          "required": false,
+          "description": "The most that it has run, in the unit that this input says",
+          "options": []
+        },
+        {
+          "name": "fuel",
+          "label": "Fuel",
+          "type": "text",
+          "required": false,
+          "description": "As the site calls it, such as gasoline, diesel, hybrid or electric",
+          "options": []
+        },
+        {
+          "name": "gearbox",
+          "label": "Gearbox",
+          "type": "select",
+          "required": false,
+          "description": "manual or automatic. Without it, both",
+          "options": [
+            {
+              "value": "manual",
+              "label": "manual"
+            },
+            {
+              "value": "automatic",
+              "label": "automatic"
+            }
+          ]
+        },
+        {
+          "name": "seller_kind",
+          "label": "Who sells",
+          "type": "select",
+          "required": false,
+          "description": "private or dealer. Without it, both",
+          "options": [
+            {
+              "value": "private",
+              "label": "private"
+            },
+            {
+              "value": "dealer",
+              "label": "dealer"
+            }
+          ]
+        },
+        {
+          "name": "posted_days",
+          "label": "Posted in the last days",
+          "type": "number",
+          "required": false,
+          "description": "Only the ones posted in this many days, such as 7",
+          "options": []
+        },
+        {
+          "name": "sort",
+          "label": "Order",
+          "type": "select",
+          "required": false,
+          "description": "newest, by the date posted; lowest_price, highest_price, least_distance or latest_year. Without it, the order of the site",
+          "options": [
+            {
+              "value": "newest",
+              "label": "newest"
+            },
+            {
+              "value": "lowest_price",
+              "label": "lowest price"
+            },
+            {
+              "value": "highest_price",
+              "label": "highest price"
+            },
+            {
+              "value": "least_distance",
+              "label": "least distance"
+            },
+            {
+              "value": "latest_year",
+              "label": "latest year"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "label": "Page",
+          "type": "number",
+          "required": false,
+          "description": "Which page of the results of the site, from 1",
+          "options": []
+        }
+      ],
+      "rules": {
+        "condition": {
+          "as": "option",
+          "say": "which_condition"
+        },
+        "min_year": {
+          "as": "number",
+          "least": 1880,
+          "most": 2200,
+          "whole": true
+        },
+        "max_year": {
+          "as": "number",
+          "least": 1880,
+          "most": 2200,
+          "whole": true
+        },
+        "min_price": {
+          "as": "number",
+          "least": 0.01
+        },
+        "max_price": {
+          "as": "number",
+          "least": 0.01
+        },
+        "max_distance": {
+          "as": "number",
+          "unit": "km",
+          "least": 1
+        },
+        "gearbox": {
+          "as": "option",
+          "say": "which_gearbox"
+        },
+        "seller_kind": {
+          "as": "option",
+          "say": "which_seller"
+        },
+        "posted_days": {
+          "as": "number",
+          "least": 1,
+          "most": 365,
+          "whole": true
+        },
+        "sort": {
+          "as": "option",
+          "say": "which_sort"
+        },
+        "page": {
+          "as": "number",
+          "least": 1,
+          "most": 1000,
+          "default": 1,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "page",
+          "type": "number"
+        },
+        {
+          "name": "listings",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "make",
+              "type": "text"
+            },
+            {
+              "name": "model",
+              "type": "text"
+            },
+            {
+              "name": "version",
+              "type": "text"
+            },
+            {
+              "name": "year",
+              "type": "number"
+            },
+            {
+              "name": "distance",
+              "type": "number"
+            },
+            {
+              "name": "distance_unit",
+              "type": "text"
+            },
+            {
+              "name": "fuel",
+              "type": "text"
+            },
+            {
+              "name": "gearbox",
+              "type": "text"
+            },
+            {
+              "name": "condition",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "price_on_request",
+              "type": "boolean"
+            },
+            {
+              "name": "price_note",
+              "type": "text"
+            },
+            {
+              "name": "city",
+              "type": "text"
+            },
+            {
+              "name": "region",
+              "type": "text"
+            },
+            {
+              "name": "posted",
+              "type": "text"
+            },
+            {
+              "name": "seller_kind",
+              "type": "text"
+            },
+            {
+              "name": "seller",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "listings_found",
+          "type": "number"
+        },
+        {
+          "name": "may_fit",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "missing",
+              "type": "list"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "[{}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "contacts"
+            },
+            {
+              "ask": "make",
+              "when": "any(foundAll(asked.make, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "model",
+              "when": "any(foundAll(asked.model, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "kind",
+              "when": "any(foundAll(asked.kind, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "place",
+              "when": "any(foundAll(asked.place, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "query",
+              "when": "any(foundAll(asked.query, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "fuel",
+              "when": "any(foundAll(asked.fuel, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "max_price",
+              "when": "asked.max_price > 0 && asked.max_price < asked.min_price",
+              "say": "range"
+            },
+            {
+              "ask": "max_year",
+              "when": "asked.max_year > 0 && asked.max_year < asked.min_year",
+              "say": "range"
+            },
+            {
+              "as": "page",
+              "let": "asked.page"
+            },
+            {
+              "as": "since",
+              "let": "asked.posted_days == 0 ? '' : (date(today) - duration(decimal(asked.posted_days * 24) + 'h')).Format('2006-01-02')"
+            },
+            {
+              "as": "sort",
+              "let": "texts(asked.sort.value)"
+            },
+            {
+              "as": "rows",
+              "read": "vehicle_listings",
+              "with": {
+                "make": "asked.make",
+                "model": "asked.model",
+                "kind": "asked.kind",
+                "place": "asked.place",
+                "query": "asked.query",
+                "condition": "texts(asked.condition.value)",
+                "min_year": "asked.min_year",
+                "max_year": "asked.max_year",
+                "min_price": "asked.min_price",
+                "max_price": "asked.max_price",
+                "max_distance": "asked.max_distance",
+                "fuel": "asked.fuel",
+                "gearbox": "texts(asked.gearbox.value)",
+                "seller_kind": "texts(asked.seller_kind.value)",
+                "posted_since": "since",
+                "sort": "sort",
+                "page": "page"
+              }
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "exact",
+              "let": "asked.place != '' && any(facts, any(.places, fold(#) == fold(asked.place)))"
+            },
+            {
+              "as": "still",
+              "let": "filter(facts, .row.available != false)"
+            },
+            {
+              "as": "by_words",
+              "let": "map(still, let f = #; let x = f.row; [{name: 'make', ok: asked.make == '' ? true : x.make == nil ? (mentionsAll(x.title, asked.make) ? true : nil) : mentionsAll(x.make, asked.make)}, {name: 'model', ok: asked.model == '' ? true : x.model == nil ? (mentionsAll(x.title, asked.model) ? true : nil) : mentionsAll(texts(x.model, x.version), asked.model)}, {name: 'kind', ok: asked.kind == '' ? true : x.kind == nil ? (mentionsAll(x.title, asked.kind) ? true : nil) : mentionsAll(texts(x.kind, x.title), asked.kind)}, {name: 'place', ok: asked.place == '' ? true : len(f.places) == 0 ? nil : exact ? any(f.places, fold(#) == fold(asked.place)) : mentionsAll(join(f.places, ' '), asked.place)}, {name: 'query', ok: asked.query == '' || mentionsAll(texts(x.title, x.about, x.words, x.make, x.model, x.version, x.fuel), asked.query)}, {name: 'fuel', ok: asked.fuel == '' ? true : x.fuel == nil ? nil : mentionsAll(x.fuel, asked.fuel)}])"
+            },
+            {
+              "as": "by_rules",
+              "let": "map(still, let f = #; let x = f.row; [{name: 'condition', ok: asked.condition == nil ? true : f.condition == nil ? nil : f.condition == asked.condition.value}, {name: 'min_year', ok: asked.min_year == 0 ? true : f.year == nil ? nil : f.year >= asked.min_year}, {name: 'max_year', ok: asked.max_year == 0 ? true : f.year == nil ? nil : f.year <= asked.max_year}, {name: 'min_price', ok: asked.min_price == 0 ? true : f.money == nil || f.code != site.currency ? nil : f.money >= asked.min_price}, {name: 'max_price', ok: asked.max_price == 0 ? true : f.money == nil || f.code != site.currency ? nil : f.money <= asked.max_price}, {name: 'max_distance', ok: asked.max_distance == 0 ? true : convert(f.distance, x.distance_unit, units.max_distance.site) == nil ? nil : convert(f.distance, x.distance_unit, units.max_distance.site) <= asked.max_distance}, {name: 'gearbox', ok: asked.gearbox == nil ? true : f.gearbox == nil ? nil : f.gearbox == asked.gearbox.value}, {name: 'seller_kind', ok: asked.seller_kind == nil ? true : f.seller_kind == nil ? nil : f.seller_kind == asked.seller_kind.value}, {name: 'posted_days', ok: since == '' ? true : f.day == nil ? nil : f.day >= since}])"
+            },
+            {
+              "as": "judged",
+              "let": "map(still, let f = #; {fact: f, fits: concat(by_words[#index], by_rules[#index])})"
+            },
+            {
+              "as": "found",
+              "let": "ordered(map(filter(judged, all(.fits, .ok == true)), let f = .fact; {fact: f, by: let x = f.row; sort == 'newest' ? (f.day == nil ? 0 : -num(replace(f.day, '-', ''))) : sort == 'lowest_price' ? ((f.money == nil || f.code != site.currency ? nil : f.money) ?? 999999999999999) : sort == 'highest_price' ? ((f.money == nil || f.code != site.currency ? nil : -f.money) ?? 0) : sort == 'least_distance' ? (convert(f.distance, x.distance_unit, units.max_distance.site) ?? 999999999999999) : sort == 'latest_year' ? -(f.year ?? 0) : 0}), 'by')"
+            },
+            {
+              "as": "unsure",
+              "let": "filter(judged, none(.fits, .ok == false) && any(.fits, .ok == nil))"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 50)"
+            },
+            {
+              "as": "places",
+              "let": "len(found) > 0 || asked.place == '' ? [] : filter(uniq(flatten(map(facts, .places))), found(#, reach) == nil)"
+            },
+            {
+              "as": "makes",
+              "let": "len(found) > 0 || texts(asked.make, asked.model) == '' ? [] : filter(uniq(map(facts, texts(.row.make, .row.model))), found(#, reach) == nil)"
+            },
+            {
+              "as": "kinds",
+              "let": "len(found) > 0 || asked.kind == '' ? [] : filter(uniq(map(facts, .row.kind)), found(#, reach) == nil)"
+            },
+            {
+              "as": "lists",
+              "let": "[]"
+            },
+            {
+              "as": "rows_read",
+              "let": "len(rows)"
+            },
+            {
+              "as": "rows",
+              "let": "map(shown, .fact.row)"
+            },
+            {
+              "as": "plain_texts",
+              "let": "['title', 'kind', 'make', 'model', 'version', 'distance_unit', 'fuel', 'price_note', 'city', 'region', 'seller']"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "took",
+              "let": "taken"
+            },
+            {
+              "as": "cards",
+              "let": "map(shown, let f = .fact; let x = f.row; let s = said[#index]; {title: s.title, kind: s.kind, make: s.make, model: s.model, version: s.version, year: f.year, distance: f.distance, distance_unit: s.distance_unit, fuel: s.fuel, gearbox: f.gearbox, condition: f.condition, price: plain(f.money, f.code), currency: f.code, price_on_request: x.price_on_request == true ? true : nil, price_note: s.price_note, city: s.city, region: s.region, posted: f.day, seller_kind: f.seller_kind, seller: f.seller_kind == 'dealer' ? s.seller : nil, url: x.url})"
+            },
+            {
+              "as": "rows",
+              "let": "map(take(unsure, 10), .fact.row)"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "may_fit",
+              "let": "map(said, let s = #; {title: s.title, missing: map(filter(unsure[#index].fits, .ok == nil), .name), url: s.row.url})"
+            },
+            {
+              "as": "lot",
+              "let": "map(shown, .fact)"
+            }
+          ],
+          "message": [
+            {
+              "when": "rows_read == 0 && page == 1",
+              "say": "no_listings"
+            },
+            {
+              "when": "rows_read == 0 && page > 1",
+              "say": "last_page"
+            },
+            {
+              "when": "rows_read > 0 && len(found) == 0",
+              "say": "none_fit"
+            },
+            {
+              "when": "len(places) > 0",
+              "say": "places_there"
+            },
+            {
+              "when": "len(makes) > 0",
+              "say": "makes_there"
+            },
+            {
+              "when": "len(kinds) > 0",
+              "say": "kinds_there"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "listings_now"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "unknowns"
+            },
+            {
+              "when": "any(lot, .money == nil)",
+              "say": "no_price"
+            },
+            {
+              "when": "any(lot, .distance != nil)",
+              "say": "units_said"
+            },
+            {
+              "when": "asked.max_distance > 0 && any(lot, .distance != nil && .row.distance_unit != units.max_distance.asked)",
+              "say": "converted"
+            },
+            {
+              "when": "any(lot, .money != nil && .code != site.currency)",
+              "say": "currencies"
+            },
+            {
+              "when": "len(may_fit) > 0",
+              "say": "may_fit"
+            },
+            {
+              "when": "took || taken",
+              "say": "taken_out"
+            },
+            {
+              "when": "sort != '' && len(shown) > 1",
+              "say": "order_here"
+            },
+            {
+              "when": "has.vehicle_listing && len(shown) > 0",
+              "say": "see_one"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_here"
+            },
+            {
+              "when": "rows_read > 0",
+              "say": "next_page"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "page": "page",
+            "listings": "cards",
+            "listings_found": "len(found)",
+            "may_fit": "len(may_fit) == 0 ? nil : may_fit"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Search vehicles",
+          "text": "Vehicles by make, model, year, price and distance. It contacts nobody: you do it on the page of the site.",
+          "job": "Search vehicles",
+          "fields": {
+            "make": "Make",
+            "model": "Model",
+            "kind": "Kind of vehicle",
+            "place": "Place",
+            "query": "Words",
+            "condition": "New or used",
+            "min_year": "Oldest year",
+            "max_year": "Newest year",
+            "min_price": "Lowest price",
+            "max_price": "Highest price",
+            "max_distance": "Most distance run",
+            "fuel": "Fuel",
+            "gearbox": "Gearbox",
+            "seller_kind": "Who sells",
+            "posted_days": "Posted in the last days",
+            "sort": "Order",
+            "page": "Page"
+          },
+          "help": {
+            "make": "Optional",
+            "model": "Without the make or the year. Optional",
+            "kind": "As the site calls it. Optional",
+            "place": "City, neighborhood or region. Optional",
+            "query": "Other words of the listing. Optional",
+            "condition": "Optional: both without it",
+            "min_year": "Such as 2020. Optional",
+            "max_year": "Such as 2020. Optional",
+            "min_price": "In the currency of the site. Optional",
+            "max_price": "In the currency of the site. Optional",
+            "max_distance": "Optional",
+            "fuel": "As the site calls it. Optional",
+            "gearbox": "Optional: both without it",
+            "seller_kind": "Optional: both without it",
+            "posted_days": "Such as 7. Optional",
+            "sort": "Date posted, price, distance or year. Optional",
+            "page": "1 is the first. Optional"
+          },
+          "words": {
+            "new": "new",
+            "used": "used",
+            "manual": "manual",
+            "automatic": "automatic",
+            "km": "km",
+            "mi": "miles",
+            "private": "private",
+            "dealer": "dealer",
+            "on_request": "Price on request",
+            "may_fit": "May fit: the site does not say all that was asked"
+          }
+        },
+        "es": {
+          "title": "Buscar vehículos",
+          "text": "Vehículos por marca, modelo, año, precio y recorrido. No contacta a nadie: lo haces en la página del sitio.",
+          "job": "Buscar vehículos",
+          "fields": {
+            "make": "Marca",
+            "model": "Modelo",
+            "kind": "Tipo de vehículo",
+            "place": "Lugar",
+            "query": "Palabras",
+            "condition": "Nuevo o usado",
+            "min_year": "Año más antiguo",
+            "max_year": "Año más reciente",
+            "min_price": "Precio mínimo",
+            "max_price": "Precio máximo",
+            "max_distance": "Recorrido máximo",
+            "fuel": "Combustible",
+            "gearbox": "Caja de cambios",
+            "seller_kind": "Quién vende",
+            "posted_days": "Publicado en los últimos días",
+            "sort": "Orden",
+            "page": "Página"
+          },
+          "help": {
+            "make": "Es opcional",
+            "model": "Sin la marca ni el año. Es opcional",
+            "kind": "Como lo llama el sitio. Es opcional",
+            "place": "Ciudad, barrio o región. Es opcional",
+            "query": "Otras palabras del anuncio. Es opcional",
+            "condition": "Es opcional: sin él, ambos",
+            "min_year": "Como 2020. Es opcional",
+            "max_year": "Como 2020. Es opcional",
+            "min_price": "En la moneda del sitio. Es opcional",
+            "max_price": "En la moneda del sitio. Es opcional",
+            "max_distance": "Es opcional",
+            "fuel": "Como lo llama el sitio. Es opcional",
+            "gearbox": "Es opcional: sin ella, ambas",
+            "seller_kind": "Es opcional: sin él, ambos",
+            "posted_days": "Como 7. Es opcional",
+            "sort": "Publicación, precio, recorrido o año. Es opcional",
+            "page": "1 es la primera. Es opcional"
+          },
+          "description": "Carros, motos y otros vehículos que un sitio anuncia de muchos vendedores, por marca, modelo, año, precio, recorrido, combustible, caja, lugar y tipo de vendedor. Cada uno con su recorrido y unidad, precio, lugar, fecha y enlace. No contacta a nadie, y nunca da un teléfono, un correo ni el nombre de un vendedor particular.",
+          "inputs": {
+            "make": "La marca del vehículo. Sin ella, todas",
+            "model": "El modelo, sin la marca ni el año",
+            "kind": "Qué es, como lo llama el sitio, como carro, moto o furgoneta. Sin él, todos",
+            "place": "Una ciudad, un barrio o una región, como la escribe el sitio. Sin él, todos",
+            "query": "Otras palabras que debe tener el anuncio, en el idioma del sitio. Sin nombres, teléfonos ni correos",
+            "condition": "new (nuevo) o used (usado). Sin él, ambos",
+            "min_year": "Del modelo, como 2020",
+            "max_year": "Del modelo, como 2020",
+            "min_price": "En la moneda del sitio",
+            "max_price": "En la moneda del sitio",
+            "max_distance": "Lo máximo que ha recorrido, en la unidad que dice esta entrada",
+            "fuel": "Como lo llama el sitio, como gasolina, diésel, híbrido o eléctrico",
+            "gearbox": "manual (mecánica) o automatic (automática). Sin ella, ambas",
+            "seller_kind": "private (particular) o dealer (concesionario). Sin él, ambos",
+            "posted_days": "Solo los publicados en estos días, como 7",
+            "sort": "newest (publicados más recientemente), lowest_price (menor precio), highest_price (mayor precio), least_distance (menor recorrido) o latest_year (modelo más reciente). Sin él, el orden del sitio",
+            "page": "Qué página de los resultados del sitio, desde 1"
+          },
+          "words": {
+            "new": "nuevo",
+            "used": "usado",
+            "manual": "mecánica",
+            "automatic": "automática",
+            "km": "km",
+            "mi": "millas",
+            "private": "particular",
+            "dealer": "concesionario",
+            "on_request": "Precio a consultar",
+            "may_fit": "Podría servir: el sitio no dice todo lo pedido"
+          }
+        },
+        "pt": {
+          "title": "Buscar veículos",
+          "text": "Veículos por marca, modelo, ano, preço e distância. Não contata ninguém: você faz isso na página do site.",
+          "job": "Buscar veículos",
+          "fields": {
+            "make": "Marca",
+            "model": "Modelo",
+            "kind": "Tipo de veículo",
+            "place": "Lugar",
+            "query": "Palavras",
+            "condition": "Novo ou usado",
+            "min_year": "Ano mais antigo",
+            "max_year": "Ano mais recente",
+            "min_price": "Preço mínimo",
+            "max_price": "Preço máximo",
+            "max_distance": "Distância máxima rodada",
+            "fuel": "Combustível",
+            "gearbox": "Câmbio",
+            "seller_kind": "Quem vende",
+            "posted_days": "Publicado nos últimos dias",
+            "sort": "Ordem",
+            "page": "Página"
+          },
+          "help": {
+            "make": "Opcional",
+            "model": "Sem a marca nem o ano. Opcional",
+            "kind": "Como o site chama. Opcional",
+            "place": "Cidade, bairro ou região. Opcional",
+            "query": "Outras palavras do anúncio. Opcional",
+            "condition": "Opcional: sem ele, ambos",
+            "min_year": "Como 2020. Opcional",
+            "max_year": "Como 2020. Opcional",
+            "min_price": "Na moeda do site. Opcional",
+            "max_price": "Na moeda do site. Opcional",
+            "max_distance": "Opcional",
+            "fuel": "Como o site chama. Opcional",
+            "gearbox": "Opcional: sem ele, ambos",
+            "seller_kind": "Opcional: sem ele, ambos",
+            "posted_days": "Como 7. Opcional",
+            "sort": "Publicação, preço, distância ou ano. Opcional",
+            "page": "1 é a primeira. Opcional"
+          },
+          "description": "Carros, motos e outros veículos que um site anuncia de muitos vendedores, por marca, modelo, ano, preço, distância rodada, combustível, câmbio, lugar e tipo de vendedor. Cada um com sua distância e unidade, preço, lugar, data e link. Não contata ninguém, e nunca dá um telefone, um e-mail nem o nome de um vendedor particular.",
+          "inputs": {
+            "make": "A marca do veículo. Sem ela, todas",
+            "model": "O modelo, sem a marca nem o ano",
+            "kind": "O que é, como o site chama, como carro, moto ou furgão. Sem ele, todos",
+            "place": "Uma cidade, um bairro ou uma região, como o site escreve. Sem ele, todos",
+            "query": "Outras palavras que o anúncio deve ter, no idioma do site. Sem nomes, telefones nem e-mails",
+            "condition": "new (novo) ou used (usado). Sem ele, ambos",
+            "min_year": "Do modelo, como 2020",
+            "max_year": "Do modelo, como 2020",
+            "min_price": "Na moeda do site",
+            "max_price": "Na moeda do site",
+            "max_distance": "O máximo que já rodou, na unidade que esta entrada diz",
+            "fuel": "Como o site chama, como gasolina, diesel, híbrido ou elétrico",
+            "gearbox": "manual ou automatic (automático). Sem ele, ambos",
+            "seller_kind": "private (particular) ou dealer (concessionária). Sem ele, ambos",
+            "posted_days": "Só os publicados nestes dias, como 7",
+            "sort": "newest (publicados mais recentemente), lowest_price (menor preço), highest_price (maior preço), least_distance (menos rodado) ou latest_year (modelo mais recente). Sem ele, a ordem do site",
+            "page": "Qual página dos resultados do site, a partir de 1"
+          },
+          "words": {
+            "new": "novo",
+            "used": "usado",
+            "manual": "manual",
+            "automatic": "automático",
+            "km": "km",
+            "mi": "milhas",
+            "private": "particular",
+            "dealer": "concessionária",
+            "on_request": "Preço sob consulta",
+            "may_fit": "Pode servir: o site não diz tudo o que foi pedido"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.listings",
+          "title": "x.title",
+          "detail": "join([x.year == nil ? '' : decimal(x.year), x.condition == nil ? '' : words[x.condition], x.distance == nil ? '' : texts(decimal(x.distance), x.distance_unit == nil ? '' : words[x.distance_unit] ?? x.distance_unit), x.fuel, x.gearbox == nil ? '' : words[x.gearbox], x.city, x.seller ?? (x.seller_kind == nil ? '' : words[x.seller_kind])], ' · ')",
+          "side": "x.price == nil ? (x.price_on_request == true ? words.on_request : '') : money(x.price, x.currency)",
+          "href": "x.url"
+        },
+        {
+          "each": "data.may_fit",
+          "title": "x.title",
+          "detail": "words.may_fit",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "get_vehicle",
+      "title": "Get a vehicle",
+      "description": "One vehicle with all that the site publishes: make, model, year, distance run with its unit, fuel, gearbox, price, place, description, features, kind of seller, and the link where the person contacts. It contacts nobody, and never gives a phone, an email or the name of a private seller.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "vehicle",
+          "label": "Address of the listing",
+          "type": "text",
+          "required": true,
+          "description": "The url of a listing, as search_vehicles returns it",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "make",
+          "type": "text"
+        },
+        {
+          "name": "model",
+          "type": "text"
+        },
+        {
+          "name": "version",
+          "type": "text"
+        },
+        {
+          "name": "year",
+          "type": "number"
+        },
+        {
+          "name": "distance",
+          "type": "number"
+        },
+        {
+          "name": "distance_unit",
+          "type": "text"
+        },
+        {
+          "name": "fuel",
+          "type": "text"
+        },
+        {
+          "name": "gearbox",
+          "type": "text"
+        },
+        {
+          "name": "condition",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "price_on_request",
+          "type": "boolean"
+        },
+        {
+          "name": "price_note",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "posted",
+          "type": "text"
+        },
+        {
+          "name": "seller_kind",
+          "type": "text"
+        },
+        {
+          "name": "seller",
+          "type": "text"
+        },
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "color",
+          "type": "text"
+        },
+        {
+          "name": "engine",
+          "type": "text"
+        },
+        {
+          "name": "power",
+          "type": "text"
+        },
+        {
+          "name": "consumption",
+          "type": "text"
+        },
+        {
+          "name": "inspection",
+          "type": "text"
+        },
+        {
+          "name": "features",
+          "type": "list"
+        },
+        {
+          "name": "doors",
+          "type": "number"
+        },
+        {
+          "name": "owners",
+          "type": "number"
+        },
+        {
+          "name": "contact_url",
+          "type": "text"
+        }
+      ],
+      "tries": "map(take(answers.search_vehicles.listings ?? [], 4), {{vehicle: .url}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "vehicle",
+              "when": "asked.vehicle == '' || !(asked.vehicle contains '/') || !within(asked.vehicle, site.site)",
+              "say": "not_one"
+            },
+            {
+              "use": "contacts"
+            },
+            {
+              "as": "read",
+              "read": "vehicle_listing",
+              "with": {
+                "vehicle": "asked.vehicle"
+              }
+            },
+            {
+              "as": "named",
+              "let": "filter(read, .url == asked.vehicle)"
+            },
+            {
+              "as": "rows",
+              "let": "len(named) > 0 ? take(named, 1) : len(read) == 1 ? read : []"
+            },
+            {
+              "ask": "vehicle",
+              "when": "len(rows) == 0",
+              "say": "no_one"
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "shown",
+              "let": "map(facts, {{fact: #}})"
+            },
+            {
+              "as": "lists",
+              "let": "['features']"
+            },
+            {
+              "as": "plain_texts",
+              "let": "['title', 'kind', 'make', 'model', 'version', 'distance_unit', 'fuel', 'price_note', 'city', 'region', 'seller', 'description', 'color', 'engine', 'power', 'consumption', 'inspection']"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "cards",
+              "let": "map(shown, let f = .fact; let x = f.row; let s = said[#index]; {title: s.title, kind: s.kind, make: s.make, model: s.model, version: s.version, year: f.year, distance: f.distance, distance_unit: s.distance_unit, fuel: s.fuel, gearbox: f.gearbox, condition: f.condition, price: plain(f.money, f.code), currency: f.code, price_on_request: x.price_on_request == true ? true : nil, price_note: s.price_note, city: s.city, region: s.region, posted: f.day, seller_kind: f.seller_kind, seller: f.seller_kind == 'dealer' ? s.seller : nil, url: x.url})"
+            },
+            {
+              "as": "card",
+              "let": "cards[0]"
+            },
+            {
+              "as": "one",
+              "let": "said[0]"
+            },
+            {
+              "as": "lot",
+              "let": "facts"
+            },
+            {
+              "as": "unsaid",
+              "let": "filter(['make', 'model', 'year', 'distance', 'fuel', 'gearbox', 'condition', 'price', 'city', 'posted', 'seller_kind'], let k = #; card[k] == nil && one[k] == nil && one.row[k] == nil)"
+            }
+          ],
+          "message": [
+            {
+              "when": "one.row.available == false",
+              "say": "gone"
+            },
+            {
+              "say": "listing_now"
+            },
+            {
+              "say": "unknowns"
+            },
+            {
+              "when": "len(unsaid) > 0",
+              "say": "not_said"
+            },
+            {
+              "when": "any(lot, .money == nil)",
+              "say": "no_price"
+            },
+            {
+              "when": "any(lot, .distance != nil)",
+              "say": "units_said"
+            },
+            {
+              "when": "taken",
+              "say": "taken_out"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "title": "card.title",
+            "kind": "card.kind",
+            "make": "card.make",
+            "model": "card.model",
+            "version": "card.version",
+            "year": "card.year",
+            "distance": "card.distance",
+            "distance_unit": "card.distance_unit",
+            "fuel": "card.fuel",
+            "gearbox": "card.gearbox",
+            "condition": "card.condition",
+            "price": "card.price",
+            "currency": "card.currency",
+            "price_on_request": "card.price_on_request",
+            "price_note": "card.price_note",
+            "city": "card.city",
+            "region": "card.region",
+            "posted": "card.posted",
+            "seller_kind": "card.seller_kind",
+            "seller": "card.seller",
+            "url": "card.url",
+            "description": "one.description",
+            "color": "one.color",
+            "engine": "one.engine",
+            "power": "one.power",
+            "consumption": "one.consumption",
+            "inspection": "one.inspection",
+            "features": "one.features",
+            "doors": "num(one.row.doors)",
+            "owners": "num(one.row.owners)",
+            "contact_url": "either(one.row.contact_url, one.row.url)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Get a vehicle",
+          "text": "One vehicle with its price, distance, description and features. You contact on the page of the site.",
+          "job": "See a vehicle",
+          "fields": {
+            "vehicle": "Address of the listing"
+          },
+          "help": {
+            "vehicle": "The one that “Search vehicles” returns"
+          },
+          "words": {
+            "new": "new",
+            "used": "used",
+            "manual": "manual",
+            "automatic": "automatic",
+            "km": "km",
+            "mi": "miles",
+            "private": "private",
+            "dealer": "dealer",
+            "on_request": "Price on request",
+            "may_fit": "May fit: the site does not say all that was asked",
+            "inspection": "Inspection",
+            "contact": "Contact on the page of the site"
+          }
+        },
+        "es": {
+          "title": "Ver un vehículo",
+          "text": "Un vehículo con su precio, recorrido, descripción y características. Contactas en la página del sitio.",
+          "job": "Ver un vehículo",
+          "fields": {
+            "vehicle": "Dirección del anuncio"
+          },
+          "help": {
+            "vehicle": "La que devuelve «Buscar vehículos»"
+          },
+          "description": "Un vehículo con todo lo que publica el sitio: marca, modelo, año, recorrido con su unidad, combustible, caja, precio, lugar, descripción, características, tipo de vendedor, y el enlace donde la persona contacta. No contacta a nadie, y nunca da un teléfono, un correo ni el nombre de un vendedor particular.",
+          "inputs": {
+            "vehicle": "La url de un anuncio, como la devuelve search_vehicles"
+          },
+          "words": {
+            "new": "nuevo",
+            "used": "usado",
+            "manual": "mecánica",
+            "automatic": "automática",
+            "km": "km",
+            "mi": "millas",
+            "private": "particular",
+            "dealer": "concesionario",
+            "on_request": "Precio a consultar",
+            "may_fit": "Podría servir: el sitio no dice todo lo pedido",
+            "inspection": "Revisión",
+            "contact": "Contactar en la página del sitio"
+          }
+        },
+        "pt": {
+          "title": "Ver um veículo",
+          "text": "Um veículo com preço, distância, descrição e características. Você entra em contato na página do site.",
+          "job": "Ver um veículo",
+          "fields": {
+            "vehicle": "Endereço do anúncio"
+          },
+          "help": {
+            "vehicle": "O que «Buscar veículos» devolve"
+          },
+          "description": "Um veículo com tudo o que o site publica: marca, modelo, ano, distância rodada com sua unidade, combustível, câmbio, preço, lugar, descrição, características, tipo de vendedor, e o link onde a pessoa entra em contato. Não contata ninguém, e nunca dá um telefone, um e-mail nem o nome de um vendedor particular.",
+          "inputs": {
+            "vehicle": "A url de um anúncio, como search_vehicles a devolve"
+          },
+          "words": {
+            "new": "novo",
+            "used": "usado",
+            "manual": "manual",
+            "automatic": "automático",
+            "km": "km",
+            "mi": "milhas",
+            "private": "particular",
+            "dealer": "concessionária",
+            "on_request": "Preço sob consulta",
+            "may_fit": "Pode servir: o site não diz tudo o que foi pedido",
+            "inspection": "Inspeção",
+            "contact": "Entrar em contato na página do site"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.title",
+          "detail": "join([data.year == nil ? '' : decimal(data.year), data.condition == nil ? '' : words[data.condition], data.distance == nil ? '' : texts(decimal(data.distance), data.distance_unit == nil ? '' : words[data.distance_unit] ?? data.distance_unit), data.fuel, data.gearbox == nil ? '' : words[data.gearbox], data.city, data.seller ?? (data.seller_kind == nil ? '' : words[data.seller_kind])], ' · ')",
+          "side": "data.price == nil ? (data.price_on_request == true ? words.on_request : '') : money(data.price, data.currency)",
+          "href": "data.url"
+        },
+        {
+          "each": "data.features ?? []",
+          "title": "x"
+        },
+        {
+          "title": "data.inspection == nil ? '' : words.inspection",
+          "detail": "data.inspection ?? ''"
+        },
+        {
+          "title": "words.contact",
+          "detail": "data.title",
+          "href": "data.contact_url"
+        }
+      ]
+    }
+  ]
+}

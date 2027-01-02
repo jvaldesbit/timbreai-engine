@@ -208,6 +208,9 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 | `restaurants` (restaurantes) | `get_menu`, `check_table_booking`; sus sedes y horarios son `find_offices` |
 | `health` (salud) | `search_health_services`, `get_health_service`, `get_appointment_slots`: profesionales, exámenes y horas libres. Nada de un paciente |
+| `jobs` (empleo) | `search_jobs`, `get_job`: las ofertas de un sitio de empleo. No se postula a nada |
+| `homes` (vivienda) | `search_homes`, `get_home`: inmuebles en venta o en arriendo que anuncian muchos. No contacta a nadie |
+| `vehicles` (vehículos) | `search_vehicles`, `get_vehicle`: vehículos que venden muchos. El catálogo de un solo concesionario puede ser `shop` |
 | `records` (registros) | `find_records`, para cualquier lista o tabla, y `browse_records`, para una que el propio sitio busca, filtra y pagina |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce**,

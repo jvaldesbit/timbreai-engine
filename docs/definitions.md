@@ -230,6 +230,41 @@ Two reads of the toolset `mobile`. [An example](../examples/definitions/ondaclar
 - **`conditions`**, a list, and `fine_print` and `terms_url` are of `plan`. `buy_url` and `port_url`, to bring a number, are addresses of the site or a fixed one; without
   `buy_url` it is `url`.
 
+### Jobs, homes and vehicles
+
+Three toolsets for the sites that list things posted by many: `jobs`, `homes` and `vehicles`. Examples: [a job board](../examples/definitions/empleosdelaribera.example.json),
+[homes](../examples/definitions/harborhomes.example.json) and [vehicles](../examples/definitions/carrosdoplanalto.example.json).
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `job_offers` | `query`, `place`, `mode`, `contract`, `min_salary`, `salary_period`, `posted_since`, `sort`, `page` | `title` and `url` | `search_jobs` |
+| `job_offer` | `job` (its address) | `title` and `url` | `get_job` |
+| `home_listings` | `deal`, `kind`, `place`, `query`, `min_price`, `max_price`, `price_period`, `min_area`, `max_area`, `min_rooms`, `min_bedrooms`, `min_bathrooms`, `seller_kind`, `posted_since`, `sort`, `page` | `title` and `url` | `search_homes` |
+| `home_listing` | `home` (its address) | `title` and `url` | `get_home` |
+| `vehicle_listings` | `make`, `model`, `kind`, `place`, `query`, `condition`, `min_year`, `max_year`, `min_price`, `max_price`, `max_distance`, `fuel`, `gearbox`, `seller_kind`, `posted_since`, `sort`, `page` | `title` and `url` | `search_vehicles` |
+| `vehicle_listing` | `vehicle` (its address) | `title` and `url` | `get_vehicle` |
+
+- **These, `shop` or `records`?** Many people or companies post, and the person applies or contacts: one of these. One seller offers its own
+  stock with a price, and maybe a cart: `shop`, also for a dealer. Rows that are none of this, such as a register or a table of rates: `records`. Nights in a place
+  to stay are `hotels`.
+- **Nobody is named and nothing reaches a person.** There is no field for a phone, an email, a contact name or a plate: a definition with one is refused. Write `seller`
+  as the site gives it, and `seller_kind`: the name is only answered for an `agency`, a `developer` or a `dealer`, and else it is taken out of the texts too. In a job,
+  `company` is the one that hires; write `"private_employer": "true"` when it is a person. Phones, emails and links inside any text are taken out, and the answer says so.
+  A name that is only inside a text cannot be recognized: if the site has it apart, write it in `seller`; if not, think of leaving `description` out.
+- **What is given can be empty**: a text is then `''` and a number `0`. An address takes no empty value: write `{either(escape(place), 'all')}`, or one request with
+  `"when": "place != ''"` and another with `"when": "place == ''"`. `posted_since` is a date, as `2026-12-31`.
+- **The tool filters and sorts again** the page that the site gave. What lacks something that was asked for comes apart, in `may_fit`, with what is missing. It looks for `query`
+  in the title, in what other short fields say, and in `about` and `words`, which are not shown: when the site already searches, write `"words": "query"`, or its results would be left out.
+- **`page`** begins at 1. When the site gives everything at once, say it in [`inputs`](#inputs): `"page": { "most": 1 }`.
+- **Units are the ones of the site.** `area_unit` and `land_area_unit` are `m2`, `ft2`, `ha` or `acre`, and `distance_unit` is `km` or `mi`: write them in every row. The answer shows each
+  figure as it is, with its unit; to compare it with what was asked, the tool converts, and says so. When the site does not count in `m2` or `km`, say it in `inputs` too: `"min_area": { "unit": "ft2" }`.
+- **Amounts** are numbers, such as `amount(x.price)`, in `currency` or in the one of the site. A 0 is no price; when it is given to who asks, write `"price_on_request": "true"`. `salary_period` and
+  `price_period` are `hour`, `day`, `week`, `month` or `year`. A salary of another period, or an amount in another currency, is never compared; a rent, only when it is asked for with `price_period`.
+- **Values with a fixed name.** `mode`: `remote`, `hybrid` or `on_site`. `deal`: `sale` or `rent`. `seller_kind`: `private`, `agency` or `developer` in a home, `private` or `dealer` in a vehicle. `condition`:
+  `new` or `used`. `gearbox`: `manual` or `automatic`. Anything else is unknown. `kind`, `contract` and `fuel` are the words of the site: give its list in `options`.
+- **`posted`** and `closes` are dates, as `2026-12-31`. `available` in `false` leaves a listing out of the search.
+- **`apply_url`** of a job and **`contact_url`** of the others are addresses of the site. Without them, it is `url`.
+
 ## Inputs
 
 A toolset is for the sites of every country, so it does not know which cities a carrier goes to, how much a parcel can weigh
@@ -252,7 +287,7 @@ or what people search for there. The definition says it, by tool and by input:
 | `least`, `most` | The limits of a number |
 | `default` | What it takes when nobody says. The input is no longer required |
 | `example` | Something that means something there. Agents see it next to the input |
-| `unit` | The unit the site counts in: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km` or `mi` |
+| `unit` | The unit the site counts in: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km`, `mi`, and for an area `m2`, `ft2`, `ha` or `acre` |
 
 `least`, `most` and `default` are in that unit, and an amount of money in the currency of the site. People write in the units of
 the engine, `kg` or `lb`, and the reads always get the number in the one of the site.

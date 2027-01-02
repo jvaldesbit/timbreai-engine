@@ -208,6 +208,9 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `wholesale` | `get_wholesale_prices` |
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
 | `health` | `search_health_services`, `get_health_service`, `get_appointment_slots`: professionals, exams and free times. Nothing of a patient |
+| `jobs` | `search_jobs`, `get_job`: the offers of a job board. It applies to nothing |
+| `homes` | `search_homes`, `get_home`: homes for sale or for rent that many advertise. It contacts nobody |
+| `vehicles` | `search_vehicles`, `get_vehicle`: vehicles that many sell. The catalog of one dealer can be `shop` |
 | `records` | `find_records`, for any list or table, and `browse_records`, for one the site itself searches, filters and pages |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,

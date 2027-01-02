@@ -122,7 +122,7 @@
         "most": { "type": "number" },
         "default": { "type": "string", "maxLength": 200 },
         "example": { "type": "string", "maxLength": 200 },
-        "unit": { "enum": ["", "g", "kg", "oz", "lb", "cm", "m", "km", "in", "ft", "mi"] }
+        "unit": { "enum": ["", "g", "kg", "oz", "lb", "cm", "m", "km", "in", "ft", "mi", "m2", "ft2", "ha", "acre"] }
       }
     },
     "procedure": {
