@@ -1,0 +1,1619 @@
+{
+  "kind": "finance",
+  "rank": 1,
+  "guide": "These tools read what a bank, a lender, a fintech or an insurer publishes to any visitor. They give no advice, and neither do you: present what is published, with its date and the link of its source, and say that the final terms are the institution's. Do not recommend a product, say which one suits the person, or tell if they qualify or will be approved. Compare rates only when kind, per and type are the same, and convert none. Never work out a payment, a total or a return from a rate: get_loan_example, where the site has it, gives only what the site itself publishes or answers. Nothing is applied for or quoted: the person does it on apply_url, and writes their data there. Never ask for, and never send, an income, a document, an age, a health condition, a credit score, an account or card number, or any other data of a person.",
+  "reads": {
+    "finance_products": {
+      "fields": [
+        "name",
+        "kind",
+        "type",
+        "about",
+        "rates",
+        "fees",
+        "currency",
+        "min_amount",
+        "max_amount",
+        "terms",
+        "requirements",
+        "documents",
+        "coverage",
+        "exclusions",
+        "deductible",
+        "stated_on",
+        "url",
+        "apply_url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "kind",
+        "query"
+      ]
+    },
+    "finance_product": {
+      "fields": [
+        "name",
+        "kind",
+        "type",
+        "about",
+        "rates",
+        "fees",
+        "currency",
+        "min_amount",
+        "max_amount",
+        "terms",
+        "requirements",
+        "documents",
+        "coverage",
+        "exclusions",
+        "deductible",
+        "stated_on",
+        "url",
+        "apply_url",
+        "description",
+        "conditions",
+        "fine_print",
+        "terms_url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "product"
+      ]
+    },
+    "loan_examples": {
+      "fields": [
+        "amount",
+        "months",
+        "currency",
+        "payment",
+        "charged",
+        "payments",
+        "total",
+        "rates",
+        "includes",
+        "note",
+        "date",
+        "source",
+        "url"
+      ],
+      "need": [
+        "payment"
+      ],
+      "given": [
+        "product",
+        "amount",
+        "months"
+      ]
+    }
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "no_personal_data": "This looks like an email, a phone, or the number of a document, an account or a card: nothing of the person goes here. Write only what the input asks for.",
+        "which_kind": "Choose account, card, loan, deposit or insurance.",
+        "no_products": "The site gave no products: try without kind and query, or another site; do not guess.",
+        "none_of_kind": "The site has products, but it says of none that it is of that kind.",
+        "kinds_there": "The kinds it has: {join(kinds, ', ')}.",
+        "none_named": "None of those has these words. What it has: {join(take(map(of_kind, .name), 30), ', ')}.",
+        "published": "As the site publishes it now. This is not advice or an offer: give it with its date and its link (url, or site_url without it), do not say which one suits the person or if they will be approved, and say that the final terms are the institution's. The person applies or gets a quote on apply_url.",
+        "no_order": "They come in the order of the site: it is not a ranking.",
+        "unknowns": "What is null or missing is not said by the site: tell it as unknown, never as zero, free, covered or without requirements.",
+        "unsure": "The site does not say the kind of these, which may fit too: {join(take(map(unsure, .name), 10), ', ')}.",
+        "mixed_rates": "These rates are not all of the same kind ({join(take(ways, 12), '; ')}; ? is not said): a nominal, an effective and an APR one, a monthly and a yearly one, or a fixed and a variable one cannot be compared as they are. Say it, give each one with its kind, and do not convert or rank them.",
+        "unsaid_kind": "Of some rates the site does not say the kind (nominal, effective, APR) or the period: say so, and do not suppose it.",
+        "variable": "A variable rate can change after the person signs: say so.",
+        "no_date": "Of some rates the site does not say the date: say that it is not known since when they apply.",
+        "ended": "The until of some rates has passed: say that the site still shows them, and do not give them as the ones of today.",
+        "currencies": "They are not all in the same currency: say the one of each, and do not compare them as they are.",
+        "see_product": "For the full conditions of one of them, use get_financial_product with its url.",
+        "cut_lists": "Some lists are cut here, at {most}: get_financial_product or the page of the site has the rest.",
+        "more_products": "These are {len(shown)} of {len(found)}: give kind or query to see others.",
+        "not_a_product": "Use the url of a product of this site, as list_financial_products returns it.",
+        "no_product": "The site has no product there: use list_financial_products.",
+        "not_said": "The site does not say here: {join(unsaid, ', ')}.",
+        "read_terms": "Give the conditions, exclusions and fine print as the site writes them, without softening or explaining away any.",
+        "no_terms": "It gives no conditions or fine print here: the person should read them on the page of the site before applying.",
+        "only_published": "requirements and documents are what the site asks of its customers: do not ask the person for them, nor say if they meet them.",
+        "see_example": "For what the site itself shows of a payment, use get_loan_example with this url. Do not work it out.",
+        "no_example": "The site gives no example of that. It may need amount and months, or others than these. Do not work out a payment: let the person see it on the page of the site.",
+        "example_now": "An illustration of the site, from its page or its public simulator, as it is now: nothing was worked out here. It is not an offer, a quote or an approval for the person. Give it with its rate, its date and its link, and say that the final terms are the institution's.",
+        "other_terms": "None of them is for the amount and the months asked for: say for which each one is, and do not scale it.",
+        "unsaid_terms": "Of some the site does not say the amount or the months: say so.",
+        "no_includes": "Where includes is missing, the site does not say if the payment has insurance, taxes or fees in it: say so.",
+        "no_rate": "Where rates is missing, the site does not say with which rate: say so."
+      }
+    },
+    "es": {
+      "guide": "Estas herramientas leen lo que un banco, un prestamista, una fintech o una aseguradora publica para cualquier visitante. No dan consejos, y tú tampoco: presenta lo publicado, con su fecha y el enlace de su fuente, y di que las condiciones finales son las de la entidad. No recomiendes un producto, no digas cuál le conviene a la persona, ni si cumple los requisitos o se lo van a aprobar. Compara tasas solo cuando kind, per y type son iguales, y no conviertas ninguna. Nunca calcules una cuota, un total o un rendimiento a partir de una tasa: get_loan_example, donde el sitio lo tiene, da solo lo que el propio sitio publica o responde. No se solicita ni se cotiza nada: la persona lo hace en apply_url, y allí escribe sus datos. Nunca pidas ni envíes un ingreso, un documento, una edad, una condición de salud, un puntaje de crédito, un número de cuenta o de tarjeta, ni ningún otro dato de una persona.",
+      "say": {
+        "no_personal_data": "Esto parece un correo, un teléfono, o el número de un documento, una cuenta o una tarjeta: aquí no va nada de la persona. Escribe solo lo que pide el campo.",
+        "which_kind": "Elige account (cuenta), card (tarjeta), loan (préstamo), deposit (ahorro o depósito) o insurance (seguro).",
+        "no_products": "El sitio no dio productos: prueba sin kind ni query, o en otro sitio; no adivines.",
+        "none_of_kind": "El sitio tiene productos, pero de ninguno dice que sea de ese tipo.",
+        "kinds_there": "Los tipos que tiene: {join(kinds, ', ')}.",
+        "none_named": "Ninguno de esos tiene estas palabras. Lo que tiene: {join(take(map(of_kind, .name), 30), ', ')}.",
+        "published": "Como lo publica el sitio ahora. No es un consejo ni una oferta: dalo con su fecha y su enlace (url, o site_url si falta), no digas cuál le conviene a la persona ni si se lo van a aprobar, y di que las condiciones finales son las de la entidad. La persona lo solicita o lo cotiza en apply_url.",
+        "no_order": "Vienen en el orden del sitio: no es una clasificación.",
+        "unknowns": "Lo que está en null o falta no lo dice el sitio: dilo como desconocido, nunca como cero, gratis, cubierto o sin requisitos.",
+        "unsure": "El sitio no dice de qué tipo son estos, que también podrían servir: {join(take(map(unsure, .name), 10), ', ')}.",
+        "mixed_rates": "Estas tasas no son todas de la misma clase ({join(take(ways, 12), '; ')}; ? es que no se dice): una nominal, una efectiva y un costo anual total (apr), una mensual y una anual, o una fija y una variable no se pueden comparar tal cual. Dilo, da cada una con su clase, y no las conviertas ni las ordenes.",
+        "unsaid_kind": "De algunas tasas el sitio no dice la clase (nominal, efectiva, costo anual total) o el periodo: dilo, y no lo supongas.",
+        "variable": "Una tasa variable puede cambiar después de firmar: dilo.",
+        "no_date": "De algunas tasas el sitio no dice la fecha: di que no se sabe desde cuándo rigen.",
+        "ended": "El until de algunas tasas ya pasó: di que el sitio todavía las muestra, y no las des como las de hoy.",
+        "currencies": "No están todos en la misma moneda: di la de cada uno, y no los compares tal cual.",
+        "see_product": "Para ver las condiciones completas de uno, usa get_financial_product con su url.",
+        "cut_lists": "Algunas listas están cortadas aquí, en {most}: get_financial_product o la página del sitio tiene el resto.",
+        "more_products": "Estos son {len(shown)} de {len(found)}: da kind o query para ver otros.",
+        "not_a_product": "Usa la url de un producto de este sitio, como la devuelve list_financial_products.",
+        "no_product": "El sitio no tiene un producto allí: usa list_financial_products.",
+        "not_said": "El sitio no dice aquí: {join(unsaid, ', ')}.",
+        "read_terms": "Da las condiciones, las exclusiones y la letra pequeña como las escribe el sitio, sin suavizar ninguna ni restarle importancia.",
+        "no_terms": "No da aquí condiciones ni letra pequeña: la persona debe leerlas en la página del sitio antes de solicitarlo.",
+        "only_published": "requirements y documents son lo que el sitio pide a sus clientes: no se los pidas a la persona, ni digas si los cumple.",
+        "see_example": "Para lo que el propio sitio muestra de una cuota, usa get_loan_example con esta url. No la calcules.",
+        "no_example": "El sitio no da un ejemplo de eso. Puede necesitar amount y months, u otros distintos. No calcules una cuota: deja que la persona la vea en la página del sitio.",
+        "example_now": "Una ilustración del sitio, de su página o de su simulador público, como está ahora: aquí no se calculó nada. No es una oferta, una cotización ni una aprobación para la persona. Dala con su tasa, su fecha y su enlace, y di que las condiciones finales son las de la entidad.",
+        "other_terms": "Ninguno es para el monto y los meses pedidos: di para cuáles es cada uno, y no lo ajustes en proporción.",
+        "unsaid_terms": "De algunos el sitio no dice el monto o los meses: dilo.",
+        "no_includes": "Donde falta includes, el sitio no dice si la cuota lleva seguros, impuestos o cargos: dilo.",
+        "no_rate": "Donde falta rates, el sitio no dice con qué tasa: dilo."
+      }
+    },
+    "pt": {
+      "guide": "Estas ferramentas leem o que um banco, uma financeira, uma fintech ou uma seguradora publica para qualquer visitante. Não dão conselhos, e você também não: apresente o que está publicado, com a data e o link da fonte, e diga que as condições finais são as da instituição. Não recomende um produto, não diga qual convém à pessoa, nem se ela cumpre os requisitos ou será aprovada. Compare taxas só quando kind, per e type são iguais, e não converta nenhuma. Nunca calcule uma parcela, um total ou um rendimento a partir de uma taxa: get_loan_example, onde o site o tem, dá só o que o próprio site publica ou responde. Nada é solicitado nem cotado: a pessoa faz isso em apply_url, e lá escreve os seus dados. Nunca peça nem envie uma renda, um documento, uma idade, uma condição de saúde, uma pontuação de crédito, um número de conta ou de cartão, nem qualquer outro dado de uma pessoa.",
+      "say": {
+        "no_personal_data": "Isto parece um e-mail, um telefone, ou o número de um documento, uma conta ou um cartão: aqui não vai nada da pessoa. Escreva só o que o campo pede.",
+        "which_kind": "Escolha account (conta), card (cartão), loan (empréstimo), deposit (poupança ou depósito) ou insurance (seguro).",
+        "no_products": "O site não deu produtos: tente sem kind nem query, ou em outro site; não adivinhe.",
+        "none_of_kind": "O site tem produtos, mas de nenhum diz que seja desse tipo.",
+        "kinds_there": "Os tipos que tem: {join(kinds, ', ')}.",
+        "none_named": "Nenhum desses tem estas palavras. O que tem: {join(take(map(of_kind, .name), 30), ', ')}.",
+        "published": "Como o site o publica agora. Não é um conselho nem uma oferta: dê com a data e o link (url, ou site_url se faltar), não diga qual convém à pessoa nem se será aprovada, e diga que as condições finais são as da instituição. A pessoa solicita ou cota em apply_url.",
+        "no_order": "Vêm na ordem do site: não é uma classificação.",
+        "unknowns": "O que está em null ou falta o site não diz: diga que é desconhecido, nunca zero, grátis, coberto ou sem requisitos.",
+        "unsure": "O site não diz de que tipo são estes, que também podem servir: {join(take(map(unsure, .name), 10), ', ')}.",
+        "mixed_rates": "Estas taxas não são todas do mesmo tipo ({join(take(ways, 12), '; ')}; ? é que não se diz): uma nominal, uma efetiva e um custo anual total (apr), uma mensal e uma anual, ou uma fixa e uma variável não podem ser comparadas como estão. Diga isso, dê cada uma com o seu tipo, e não as converta nem as ordene.",
+        "unsaid_kind": "De algumas taxas o site não diz o tipo (nominal, efetiva, custo anual total) ou o período: diga isso, e não o suponha.",
+        "variable": "Uma taxa variável pode mudar depois de assinar: diga isso.",
+        "no_date": "De algumas taxas o site não diz a data: diga que não se sabe desde quando valem.",
+        "ended": "O until de algumas taxas já passou: diga que o site ainda as mostra, e não as dê como as de hoje.",
+        "currencies": "Não estão todos na mesma moeda: diga a de cada um, e não os compare como estão.",
+        "see_product": "Para ver as condições completas de um, use get_financial_product com a url dele.",
+        "cut_lists": "Algumas listas estão cortadas aqui, em {most}: get_financial_product ou a página do site tem o resto.",
+        "more_products": "Estes são {len(shown)} de {len(found)}: dê kind ou query para ver outros.",
+        "not_a_product": "Use a url de um produto deste site, como list_financial_products a devolve.",
+        "no_product": "O site não tem um produto lá: use list_financial_products.",
+        "not_said": "O site não diz aqui: {join(unsaid, ', ')}.",
+        "read_terms": "Dê as condições, as exclusões e as letras miúdas como o site as escreve, sem suavizar nenhuma nem tirar a importância.",
+        "no_terms": "Não dá aqui condições nem letras miúdas: a pessoa deve lê-las na página do site antes de solicitar.",
+        "only_published": "requirements e documents são o que o site pede aos seus clientes: não os peça à pessoa, nem diga se ela os cumpre.",
+        "see_example": "Para o que o próprio site mostra de uma parcela, use get_loan_example com esta url. Não a calcule.",
+        "no_example": "O site não dá um exemplo disso. Pode precisar de amount e months, ou de outros diferentes. Não calcule uma parcela: deixe a pessoa vê-la na página do site.",
+        "example_now": "Uma ilustração do site, da sua página ou do seu simulador público, como está agora: nada foi calculado aqui. Não é uma oferta, uma cotação nem uma aprovação para a pessoa. Dê com a taxa, a data e o link, e diga que as condições finais são as da instituição.",
+        "other_terms": "Nenhum é para o valor e os meses pedidos: diga para quais é cada um, e não o ajuste em proporção.",
+        "unsaid_terms": "De alguns o site não diz o valor ou os meses: diga isso.",
+        "no_includes": "Onde falta includes, o site não diz se a parcela leva seguros, impostos ou tarifas: diga isso.",
+        "no_rate": "Onde falta rates, o site não diz com qual taxa: diga isso."
+      }
+    }
+  },
+  "blocks": {
+    "facts": [
+      {
+        "as": "rated",
+        "let": "map(shown, let x = #; let since = either(x.stated_on, x.date) == '' ? nil : either(x.stated_on, x.date); {row: x, code: upper(either(x.currency, site.currency)), rates: filter(map((type(x.rates) == 'array' ? x.rates : x.rates == nil || x.rates == '' ? [] : [x.rates]), let r = #; let m = type(r) == 'map' ? r : num(r) != nil ? {percent: r} : {text: texts(r)}; let zero = m.no_interest == true; {percent: zero ? nil : (num(m.percent) == 0 ? nil : num(m.percent)), percent_to: zero ? nil : (num(m.percent_to) == 0 ? nil : num(m.percent_to)), no_interest: zero ? true : nil, kind: m.kind, type: m.type, per: m.per, for: m.for, text: m.text == nil || m.text == '' ? nil : texts(m.text), date: m.date ?? since, until: m.until}), .percent != nil || .percent_to != nil || .no_interest == true || .text != nil)})"
+      }
+    ],
+    "cards": [
+      {
+        "use": "facts"
+      },
+      {
+        "as": "costed",
+        "let": "map(rated, let f = #; let x = f.row; let code = f.code; {row: x, code: code, rates: f.rates, fees: map((type(x.fees) == 'array' ? x.fees : x.fees == nil || x.fees == '' ? [] : [x.fees]), let r = #; let m = type(r) == 'map' ? r : {note: texts(r)}; let c = upper(either(m.currency, code)); let zero = m.free == true; let cost = zero ? '' : priced(m.amount); {name: m.name, amount: cost == '' ? nil : plain(num(cost), c), currency: cost == '' ? nil : c, percent: zero ? nil : (num(m.percent) == 0 ? nil : num(m.percent)), charged: m.charged, free: zero ? true : nil, note: m.note})})"
+      },
+      {
+        "as": "cards",
+        "let": "map(costed, let f = #; let x = f.row; let code = f.code; let rates = f.rates; let fees = f.fees; let terms = (type(x.terms) == 'array' ? x.terms : x.terms == nil || x.terms == '' ? [] : [x.terms]); let requirements = (type(x.requirements) == 'array' ? x.requirements : x.requirements == nil || x.requirements == '' ? [] : [x.requirements]); let documents = (type(x.documents) == 'array' ? x.documents : x.documents == nil || x.documents == '' ? [] : [x.documents]); let coverage = (type(x.coverage) == 'array' ? x.coverage : x.coverage == nil || x.coverage == '' ? [] : [x.coverage]); let exclusions = (type(x.exclusions) == 'array' ? x.exclusions : x.exclusions == nil || x.exclusions == '' ? [] : [x.exclusions]); {name: x.name, kind: x.kind in ['account', 'card', 'loan', 'deposit', 'insurance'] ? x.kind : nil, type: x.type, about: x.about, currency: code, rates: len(rates) == 0 ? nil : take(rates, most), fees: len(fees) == 0 ? nil : take(fees, most), min_amount: plain(num(priced(x.min_amount)), code), max_amount: plain(num(priced(x.max_amount)), code), terms: (len(terms) == 0 ? nil : take(terms, most)), requirements: (len(requirements) == 0 ? nil : take(requirements, most)), documents: (len(documents) == 0 ? nil : take(documents, most)), coverage: (len(coverage) == 0 ? nil : take(coverage, most)), exclusions: (len(exclusions) == 0 ? nil : take(exclusions, most)), deductible: (x.deductible == nil ? nil : texts(x.deductible)), stated_on: x.stated_on, apply_url: x.apply_url ?? x.url, url: x.url, cut: any([rates, fees, terms, requirements, documents, coverage, exclusions], len(#) > most)})"
+      },
+      {
+        "as": "every_rate",
+        "let": "flatten(map(cards, .rates ?? []))"
+      }
+    ],
+    "judge": [
+      {
+        "as": "quoted",
+        "let": "filter(every_rate, .no_interest != true)"
+      },
+      {
+        "as": "ways",
+        "let": "uniq(map(quoted, texts(.kind ?? '?', .type ?? '', .per == nil ? '' : '/ ' + texts(.per))))"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "list_financial_products",
+      "title": "List financial products",
+      "description": "Accounts, cards, loans and mortgages, savings and deposits, and insurance that a bank, a lender or an insurer publishes, by kind and words: rates with their kind, period and date, fees and how often they are charged, amounts and terms, requirements, documents, what an insurance covers and excludes, and the link to apply or get a quote. It recommends nothing and applies for nothing: give what is published, with its date and link; the final terms are the institution's. It takes nothing of the person: never send an income, a document, an age, a health condition, a credit score or an account number.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "kind",
+          "label": "Kind",
+          "type": "select",
+          "required": false,
+          "description": "account, card, loan (mortgages too), deposit (savings too) or insurance. Without it, all of them",
+          "options": [
+            {
+              "value": "account",
+              "label": "account"
+            },
+            {
+              "value": "card",
+              "label": "card"
+            },
+            {
+              "value": "loan",
+              "label": "loan or mortgage"
+            },
+            {
+              "value": "deposit",
+              "label": "savings or deposit"
+            },
+            {
+              "value": "insurance",
+              "label": "insurance"
+            }
+          ]
+        },
+        {
+          "name": "query",
+          "label": "Words",
+          "type": "text",
+          "required": false,
+          "description": "Words of the product, as the site calls it, in its language: mortgage, travel, student. Nothing of the person",
+          "options": []
+        }
+      ],
+      "rules": {
+        "kind": {
+          "as": "option",
+          "say": "which_kind"
+        }
+      },
+      "output": [
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "products",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "type",
+              "type": "text"
+            },
+            {
+              "name": "about",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "rates",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "percent",
+                  "type": "number"
+                },
+                {
+                  "name": "percent_to",
+                  "type": "number"
+                },
+                {
+                  "name": "no_interest",
+                  "type": "boolean"
+                },
+                {
+                  "name": "kind",
+                  "type": "text"
+                },
+                {
+                  "name": "type",
+                  "type": "text"
+                },
+                {
+                  "name": "per",
+                  "type": "text"
+                },
+                {
+                  "name": "for",
+                  "type": "text"
+                },
+                {
+                  "name": "text",
+                  "type": "text"
+                },
+                {
+                  "name": "date",
+                  "type": "text"
+                },
+                {
+                  "name": "until",
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "name": "fees",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "text"
+                },
+                {
+                  "name": "amount",
+                  "type": "text"
+                },
+                {
+                  "name": "currency",
+                  "type": "text"
+                },
+                {
+                  "name": "percent",
+                  "type": "number"
+                },
+                {
+                  "name": "charged",
+                  "type": "text"
+                },
+                {
+                  "name": "free",
+                  "type": "boolean"
+                },
+                {
+                  "name": "note",
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "name": "min_amount",
+              "type": "text"
+            },
+            {
+              "name": "max_amount",
+              "type": "text"
+            },
+            {
+              "name": "terms",
+              "type": "list"
+            },
+            {
+              "name": "requirements",
+              "type": "list"
+            },
+            {
+              "name": "documents",
+              "type": "list"
+            },
+            {
+              "name": "coverage",
+              "type": "list"
+            },
+            {
+              "name": "exclusions",
+              "type": "list"
+            },
+            {
+              "name": "deductible",
+              "type": "text"
+            },
+            {
+              "name": "stated_on",
+              "type": "text"
+            },
+            {
+              "name": "apply_url",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "products_found",
+          "type": "number"
+        },
+        {
+          "name": "site_url",
+          "type": "text"
+        }
+      ],
+      "tries": "[{}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "query",
+              "when": "found(asked.query, '@|(\\\\p{Nd}[\\\\s.,/_-]*){6}') != nil",
+              "say": "no_personal_data"
+            },
+            {
+              "as": "kind",
+              "let": "texts(asked.kind.value)"
+            },
+            {
+              "as": "most",
+              "let": "12"
+            },
+            {
+              "as": "rows",
+              "read": "finance_products",
+              "with": {
+                "kind": "kind",
+                "query": "asked.query"
+              }
+            },
+            {
+              "as": "of_kind",
+              "let": "filter(rows, kind == '' || .kind == kind)"
+            },
+            {
+              "as": "named",
+              "let": "filter(rows, mentionsAll(texts(.name, .type, .about, join((type(.coverage) == 'array' ? .coverage : .coverage == nil || .coverage == '' ? [] : [.coverage]), ' ')), asked.query))"
+            },
+            {
+              "as": "found",
+              "let": "filter(named, kind == '' || .kind == kind)"
+            },
+            {
+              "as": "unsure",
+              "let": "filter(named, kind != '' && !(.kind in ['account', 'card', 'loan', 'deposit', 'insurance']))"
+            },
+            {
+              "as": "kinds",
+              "let": "len(of_kind) > 0 ? [] : filter(['account', 'card', 'loan', 'deposit', 'insurance'], let k = #; any(rows, .kind == k))"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 20)"
+            },
+            {
+              "use": "cards"
+            },
+            {
+              "use": "judge"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(rows) == 0",
+              "say": "no_products"
+            },
+            {
+              "when": "len(rows) > 0 && len(of_kind) == 0",
+              "say": "none_of_kind"
+            },
+            {
+              "when": "len(kinds) > 0",
+              "say": "kinds_there"
+            },
+            {
+              "when": "len(of_kind) > 0 && len(found) == 0",
+              "say": "none_named"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "published"
+            },
+            {
+              "when": "len(shown) > 1",
+              "say": "no_order"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "unknowns"
+            },
+            {
+              "when": "len(ways) > 1",
+              "say": "mixed_rates"
+            },
+            {
+              "when": "any(quoted, .kind == nil || .per == nil)",
+              "say": "unsaid_kind"
+            },
+            {
+              "when": "any(every_rate, .type == 'variable')",
+              "say": "variable"
+            },
+            {
+              "when": "any(every_rate, .date == nil)",
+              "say": "no_date"
+            },
+            {
+              "when": "any(every_rate, found(.until, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') != nil && .until < today)",
+              "say": "ended"
+            },
+            {
+              "when": "len(uniq(concat(map(cards, .currency), flatten(map(cards, map(filter(.fees ?? [], .currency != nil), .currency)))))) > 1",
+              "say": "currencies"
+            },
+            {
+              "when": "len(unsure) > 0",
+              "say": "unsure"
+            },
+            {
+              "when": "any(cards, .requirements != nil || .documents != nil)",
+              "say": "only_published"
+            },
+            {
+              "when": "any(cards, .cut)",
+              "say": "cut_lists"
+            },
+            {
+              "when": "has.finance_product && any(shown, .url != nil)",
+              "say": "see_product"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_products"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "kind": "kind == '' ? nil : kind",
+            "products": "map(cards, let c = #; {name: c.name, kind: c.kind, type: c.type, about: c.about, currency: c.currency, rates: c.rates, fees: c.fees, min_amount: c.min_amount, max_amount: c.max_amount, terms: c.terms, requirements: c.requirements, documents: c.documents, coverage: c.coverage, exclusions: c.exclusions, deductible: c.deductible, stated_on: c.stated_on, apply_url: c.apply_url, url: c.url})",
+            "products_found": "len(found)",
+            "site_url": "site.home"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See financial products",
+          "text": "Accounts, cards, loans, savings and insurance as the site publishes them, with rates, fees and requirements. It recommends nothing and applies for nothing.",
+          "job": "See products",
+          "fields": {
+            "kind": "Kind",
+            "query": "Words"
+          },
+          "help": {
+            "kind": "Account, card, loan, savings or insurance. Optional: all of them without it",
+            "query": "Of the product, such as mortgage. Optional"
+          },
+          "words": {
+            "account": "Account",
+            "card": "Card",
+            "loan": "Loan",
+            "deposit": "Savings or deposit",
+            "insurance": "Insurance",
+            "nominal": "nominal",
+            "effective": "effective",
+            "apr": "APR",
+            "year": "a year",
+            "month": "a month",
+            "day": "a day",
+            "fixed": "fixed",
+            "variable": "variable",
+            "stated": "as of",
+            "no_interest": "no interest",
+            "free": "Free",
+            "once": "once",
+            "monthly": "a month",
+            "yearly": "a year",
+            "weekly": "a week",
+            "per_use": "each use"
+          }
+        },
+        "es": {
+          "title": "Ver productos financieros",
+          "text": "Cuentas, tarjetas, préstamos, ahorro y seguros como los publica el sitio, con tasas, cargos y requisitos. No recomienda ni solicita nada.",
+          "job": "Ver productos",
+          "fields": {
+            "kind": "Tipo",
+            "query": "Palabras"
+          },
+          "help": {
+            "kind": "Cuenta, tarjeta, préstamo, ahorro o seguro. Es opcional: sin él, todos",
+            "query": "Del producto, como hipoteca. Es opcional"
+          },
+          "description": "Cuentas, tarjetas, préstamos e hipotecas, ahorro y depósitos, y seguros que publica un banco, un prestamista o una aseguradora, por tipo y palabras: tasas con su clase, periodo y fecha, cargos y cada cuánto se cobran, montos y plazos, requisitos, documentos, lo que un seguro cubre y excluye, y el enlace para solicitarlo o cotizarlo. No recomienda ni solicita nada: da lo publicado, con su fecha y su enlace; las condiciones finales son las de la entidad. No recibe nada de la persona: nunca envíes un ingreso, un documento, una edad, una condición de salud, un puntaje de crédito ni un número de cuenta.",
+          "inputs": {
+            "kind": "account (cuenta), card (tarjeta), loan (préstamo, también hipotecas), deposit (depósito, también ahorro) o insurance (seguro). Sin él, todos",
+            "query": "Palabras del producto, como lo llama el sitio, en su idioma: hipoteca, viaje, estudiantes. Nada de la persona"
+          },
+          "words": {
+            "account": "Cuenta",
+            "card": "Tarjeta",
+            "loan": "Préstamo",
+            "deposit": "Ahorro o depósito",
+            "insurance": "Seguro",
+            "nominal": "nominal",
+            "effective": "efectiva",
+            "apr": "costo anual total",
+            "year": "al año",
+            "month": "al mes",
+            "day": "al día",
+            "fixed": "fija",
+            "variable": "variable",
+            "stated": "al",
+            "no_interest": "sin intereses",
+            "free": "Gratis",
+            "once": "una vez",
+            "monthly": "al mes",
+            "yearly": "al año",
+            "weekly": "a la semana",
+            "per_use": "por uso"
+          }
+        },
+        "pt": {
+          "title": "Ver produtos financeiros",
+          "text": "Contas, cartões, empréstimos, poupança e seguros como o site os publica, com taxas, tarifas e requisitos. Não recomenda nem solicita nada.",
+          "job": "Ver produtos",
+          "fields": {
+            "kind": "Tipo",
+            "query": "Palavras"
+          },
+          "help": {
+            "kind": "Conta, cartão, empréstimo, poupança ou seguro. Opcional: sem ele, todos",
+            "query": "Do produto, como imobiliário. Opcional"
+          },
+          "description": "Contas, cartões, empréstimos e financiamentos imobiliários, poupança e depósitos, e seguros que um banco, uma financeira ou uma seguradora publica, por tipo e palavras: taxas com o seu tipo, período e data, tarifas e a frequência da cobrança, valores e prazos, requisitos, documentos, o que um seguro cobre e exclui, e o link para solicitar ou cotar. Não recomenda nem solicita nada: dê o que está publicado, com a data e o link; as condições finais são as da instituição. Não recebe nada da pessoa: nunca envie uma renda, um documento, uma idade, uma condição de saúde, uma pontuação de crédito nem um número de conta.",
+          "inputs": {
+            "kind": "account (conta), card (cartão), loan (empréstimo, também imobiliário), deposit (depósito, também poupança) ou insurance (seguro). Sem ele, todos",
+            "query": "Palavras do produto, como o site o chama, no idioma dele: imobiliário, viagem, estudantes. Nada da pessoa"
+          },
+          "words": {
+            "account": "Conta",
+            "card": "Cartão",
+            "loan": "Empréstimo",
+            "deposit": "Poupança ou depósito",
+            "insurance": "Seguro",
+            "nominal": "nominal",
+            "effective": "efetiva",
+            "apr": "custo anual total",
+            "year": "ao ano",
+            "month": "ao mês",
+            "day": "ao dia",
+            "fixed": "fixa",
+            "variable": "variável",
+            "stated": "em",
+            "no_interest": "sem juros",
+            "free": "Grátis",
+            "once": "uma vez",
+            "monthly": "por mês",
+            "yearly": "por ano",
+            "weekly": "por semana",
+            "per_use": "por uso"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.products",
+          "title": "x.name",
+          "detail": "join([x.type ?? (x.kind == nil ? '' : words[x.kind]), join(map(take(x.rates ?? [], 3), let r = #; join([r.text ?? (r.no_interest == true ? words.no_interest : join([r.percent, r.percent_to], ' - ') + ' %'), r.text != nil || r.kind == nil ? '' : words[r.kind] ?? r.kind, r.text != nil || r.per == nil ? '' : words[r.per] ?? r.per, r.type == nil ? '' : words[r.type] ?? r.type, r.for, r.date == nil ? '' : words.stated + ' ' + r.date], ', ')), ' / ')], ' · ')",
+          "href": "x.url ?? x.apply_url"
+        }
+      ]
+    },
+    {
+      "name": "get_financial_product",
+      "title": "Get a financial product",
+      "description": "One account, card, loan, savings product or insurance with its full published conditions: rates with their kind, period and date, fees and how often they are charged, amounts and terms, requirements, documents, what an insurance covers and excludes, the conditions and the fine print, and the link to apply or get a quote. It recommends nothing and applies for nothing: give what is published, with its date and link; the final terms are the institution's. It takes nothing of the person: never send an income, a document, an age, a health condition, a credit score or an account number.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "product",
+          "label": "Product",
+          "type": "text",
+          "required": true,
+          "description": "The url of a product, as list_financial_products returns it",
+          "options": []
+        }
+      ],
+      "rules": {},
+      "output": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "type",
+          "type": "text"
+        },
+        {
+          "name": "about",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "rates",
+          "type": "list",
+          "fields": [
+            {
+              "name": "percent",
+              "type": "number"
+            },
+            {
+              "name": "percent_to",
+              "type": "number"
+            },
+            {
+              "name": "no_interest",
+              "type": "boolean"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "type",
+              "type": "text"
+            },
+            {
+              "name": "per",
+              "type": "text"
+            },
+            {
+              "name": "for",
+              "type": "text"
+            },
+            {
+              "name": "text",
+              "type": "text"
+            },
+            {
+              "name": "date",
+              "type": "text"
+            },
+            {
+              "name": "until",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "fees",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "amount",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "percent",
+              "type": "number"
+            },
+            {
+              "name": "charged",
+              "type": "text"
+            },
+            {
+              "name": "free",
+              "type": "boolean"
+            },
+            {
+              "name": "note",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "min_amount",
+          "type": "text"
+        },
+        {
+          "name": "max_amount",
+          "type": "text"
+        },
+        {
+          "name": "terms",
+          "type": "list"
+        },
+        {
+          "name": "requirements",
+          "type": "list"
+        },
+        {
+          "name": "documents",
+          "type": "list"
+        },
+        {
+          "name": "coverage",
+          "type": "list"
+        },
+        {
+          "name": "exclusions",
+          "type": "list"
+        },
+        {
+          "name": "deductible",
+          "type": "text"
+        },
+        {
+          "name": "stated_on",
+          "type": "text"
+        },
+        {
+          "name": "apply_url",
+          "type": "text"
+        },
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "conditions",
+          "type": "list"
+        },
+        {
+          "name": "fine_print",
+          "type": "text"
+        },
+        {
+          "name": "terms_url",
+          "type": "text"
+        }
+      ],
+      "tries": "map(take(filter(answers.list_financial_products.products ?? [], (.url ?? '') != ''), 4), {{product: .url}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "product",
+              "when": "!within(asked.product, site.site) || !(asked.product startsWith 'https://')",
+              "say": "not_a_product"
+            },
+            {
+              "ask": "product",
+              "when": "found(asked.product, '@|%40|\\\\p{Nd}{10}') != nil",
+              "say": "no_personal_data"
+            },
+            {
+              "as": "most",
+              "let": "250"
+            },
+            {
+              "as": "read",
+              "read": "finance_product",
+              "with": {
+                "product": "asked.product"
+              }
+            },
+            {
+              "as": "named",
+              "let": "filter(read, .url != nil && (.url == asked.product || !(.url contains '?') && trimSuffix(pathof(.url), '/') == trimSuffix(pathof(asked.product), '/')))"
+            },
+            {
+              "as": "shown",
+              "let": "len(named) > 0 ? take(named, 1) : len(read) == 1 && read[0].url == nil ? read : []"
+            },
+            {
+              "ask": "product",
+              "when": "len(shown) == 0",
+              "say": "no_product"
+            },
+            {
+              "use": "cards"
+            },
+            {
+              "use": "judge"
+            },
+            {
+              "as": "card",
+              "let": "cards[0]"
+            },
+            {
+              "as": "one",
+              "let": "shown[0]"
+            },
+            {
+              "as": "unsaid",
+              "let": "filter(concat(['fees'], card.kind == 'insurance' ? ['coverage', 'exclusions', 'deductible'] : ['rates'], card.kind in ['loan', 'deposit'] ? ['terms', 'min_amount', 'max_amount'] : [], ['requirements', 'documents']), let k = #; card[k] == nil)"
+            }
+          ],
+          "message": [
+            {
+              "say": "published"
+            },
+            {
+              "say": "unknowns"
+            },
+            {
+              "when": "len(unsaid) > 0",
+              "say": "not_said"
+            },
+            {
+              "when": "len(ways) > 1",
+              "say": "mixed_rates"
+            },
+            {
+              "when": "any(quoted, .kind == nil || .per == nil)",
+              "say": "unsaid_kind"
+            },
+            {
+              "when": "any(every_rate, .type == 'variable')",
+              "say": "variable"
+            },
+            {
+              "when": "any(every_rate, .date == nil)",
+              "say": "no_date"
+            },
+            {
+              "when": "any(every_rate, found(.until, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') != nil && .until < today)",
+              "say": "ended"
+            },
+            {
+              "when": "any(card.fees ?? [], .currency != nil && .currency != card.currency)",
+              "say": "currencies"
+            },
+            {
+              "when": "card.requirements != nil || card.documents != nil",
+              "say": "only_published"
+            },
+            {
+              "when": "len(one.conditions ?? '') > 0 || (one.fine_print ?? '') != '' || card.exclusions != nil",
+              "say": "read_terms"
+            },
+            {
+              "when": "len(one.conditions ?? '') == 0 && (one.fine_print ?? '') == ''",
+              "say": "no_terms"
+            },
+            {
+              "when": "card.cut",
+              "say": "cut_lists"
+            },
+            {
+              "when": "has.loan_examples && card.kind in ['loan', nil]",
+              "say": "see_example"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "name": "card.name",
+            "kind": "card.kind",
+            "type": "card.type",
+            "about": "card.about",
+            "currency": "card.currency",
+            "rates": "card.rates",
+            "fees": "card.fees",
+            "min_amount": "card.min_amount",
+            "max_amount": "card.max_amount",
+            "terms": "card.terms",
+            "requirements": "card.requirements",
+            "documents": "card.documents",
+            "coverage": "card.coverage",
+            "exclusions": "card.exclusions",
+            "deductible": "card.deductible",
+            "stated_on": "card.stated_on",
+            "apply_url": "card.apply_url ?? asked.product",
+            "url": "card.url ?? asked.product",
+            "description": "one.description",
+            "conditions": "(len((type(one.conditions) == 'array' ? one.conditions : one.conditions == nil || one.conditions == '' ? [] : [one.conditions])) == 0 ? nil : (type(one.conditions) == 'array' ? one.conditions : one.conditions == nil || one.conditions == '' ? [] : [one.conditions]))",
+            "fine_print": "one.fine_print",
+            "terms_url": "one.terms_url"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See a financial product",
+          "text": "One product with its rates, fees, requirements, conditions and fine print, as the site publishes them. It recommends nothing and applies for nothing.",
+          "job": "See a product",
+          "fields": {
+            "product": "Product"
+          },
+          "help": {
+            "product": "The address that See financial products gives"
+          },
+          "words": {
+            "account": "Account",
+            "card": "Card",
+            "loan": "Loan",
+            "deposit": "Savings or deposit",
+            "insurance": "Insurance",
+            "nominal": "nominal",
+            "effective": "effective",
+            "apr": "APR",
+            "year": "a year",
+            "month": "a month",
+            "day": "a day",
+            "fixed": "fixed",
+            "variable": "variable",
+            "stated": "as of",
+            "no_interest": "no interest",
+            "free": "Free",
+            "once": "once",
+            "monthly": "a month",
+            "yearly": "a year",
+            "weekly": "a week",
+            "per_use": "each use",
+            "apply": "Apply or get a quote on the page of the site",
+            "terms": "Terms and conditions",
+            "fee": "Fee",
+            "covers": "Covers",
+            "excludes": "Does not cover"
+          }
+        },
+        "es": {
+          "title": "Ver un producto financiero",
+          "text": "Un producto con sus tasas, cargos, requisitos, condiciones y letra pequeña, como los publica el sitio. No recomienda ni solicita nada.",
+          "job": "Ver un producto",
+          "fields": {
+            "product": "Producto"
+          },
+          "help": {
+            "product": "La dirección que da «Ver productos financieros»"
+          },
+          "description": "Una cuenta, tarjeta, préstamo, producto de ahorro o seguro con sus condiciones publicadas completas: tasas con su clase, periodo y fecha, cargos y cada cuánto se cobran, montos y plazos, requisitos, documentos, lo que un seguro cubre y excluye, las condiciones y la letra pequeña, y el enlace para solicitarlo o cotizarlo. No recomienda ni solicita nada: da lo publicado, con su fecha y su enlace; las condiciones finales son las de la entidad. No recibe nada de la persona: nunca envíes un ingreso, un documento, una edad, una condición de salud, un puntaje de crédito ni un número de cuenta.",
+          "inputs": {
+            "product": "La url de un producto, como la devuelve list_financial_products"
+          },
+          "words": {
+            "account": "Cuenta",
+            "card": "Tarjeta",
+            "loan": "Préstamo",
+            "deposit": "Ahorro o depósito",
+            "insurance": "Seguro",
+            "nominal": "nominal",
+            "effective": "efectiva",
+            "apr": "costo anual total",
+            "year": "al año",
+            "month": "al mes",
+            "day": "al día",
+            "fixed": "fija",
+            "variable": "variable",
+            "stated": "al",
+            "no_interest": "sin intereses",
+            "free": "Gratis",
+            "once": "una vez",
+            "monthly": "al mes",
+            "yearly": "al año",
+            "weekly": "a la semana",
+            "per_use": "por uso",
+            "apply": "Solicitarlo o cotizarlo en la página del sitio",
+            "terms": "Términos y condiciones",
+            "fee": "Cargo",
+            "covers": "Cubre",
+            "excludes": "No cubre"
+          }
+        },
+        "pt": {
+          "title": "Ver um produto financeiro",
+          "text": "Um produto com suas taxas, tarifas, requisitos, condições e letras miúdas, como o site os publica. Não recomenda nem solicita nada.",
+          "job": "Ver um produto",
+          "fields": {
+            "product": "Produto"
+          },
+          "help": {
+            "product": "O endereço que «Ver produtos financeiros» dá"
+          },
+          "description": "Uma conta, cartão, empréstimo, produto de poupança ou seguro com suas condições publicadas completas: taxas com o seu tipo, período e data, tarifas e a frequência da cobrança, valores e prazos, requisitos, documentos, o que um seguro cobre e exclui, as condições e as letras miúdas, e o link para solicitar ou cotar. Não recomenda nem solicita nada: dê o que está publicado, com a data e o link; as condições finais são as da instituição. Não recebe nada da pessoa: nunca envie uma renda, um documento, uma idade, uma condição de saúde, uma pontuação de crédito nem um número de conta.",
+          "inputs": {
+            "product": "A url de um produto, como list_financial_products a devolve"
+          },
+          "words": {
+            "account": "Conta",
+            "card": "Cartão",
+            "loan": "Empréstimo",
+            "deposit": "Poupança ou depósito",
+            "insurance": "Seguro",
+            "nominal": "nominal",
+            "effective": "efetiva",
+            "apr": "custo anual total",
+            "year": "ao ano",
+            "month": "ao mês",
+            "day": "ao dia",
+            "fixed": "fixa",
+            "variable": "variável",
+            "stated": "em",
+            "no_interest": "sem juros",
+            "free": "Grátis",
+            "once": "uma vez",
+            "monthly": "por mês",
+            "yearly": "por ano",
+            "weekly": "por semana",
+            "per_use": "por uso",
+            "apply": "Solicitar ou cotar na página do site",
+            "terms": "Termos e condições",
+            "fee": "Tarifa",
+            "covers": "Cobre",
+            "excludes": "Não cobre"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.name",
+          "detail": "data.type ?? (data.kind == nil ? '' : words[data.kind])",
+          "href": "data.url"
+        },
+        {
+          "each": "data.rates ?? []",
+          "title": "join([x.text ?? (x.no_interest == true ? words.no_interest : join([x.percent, x.percent_to], ' - ') + ' %'), x.text != nil || x.kind == nil ? '' : words[x.kind] ?? x.kind, x.text != nil || x.per == nil ? '' : words[x.per] ?? x.per, x.type == nil ? '' : words[x.type] ?? x.type, x.for, x.date == nil ? '' : words.stated + ' ' + x.date], ', ')"
+        },
+        {
+          "each": "data.fees ?? []",
+          "title": "x.name ?? words.fee",
+          "detail": "x.note",
+          "side": "x.free == true ? words.free : join([x.amount == nil ? '' : money(x.amount, x.currency), x.percent == nil ? '' : decimal(x.percent) + ' %', x.charged == nil ? '' : words[x.charged] ?? x.charged], ' ')"
+        },
+        {
+          "each": "data.coverage ?? []",
+          "title": "x",
+          "detail": "words.covers"
+        },
+        {
+          "each": "data.exclusions ?? []",
+          "title": "x",
+          "detail": "words.excludes"
+        },
+        {
+          "each": "data.conditions ?? []",
+          "title": "x"
+        },
+        {
+          "title": "data.fine_print ?? ''"
+        },
+        {
+          "title": "data.terms_url == nil ? '' : words.terms",
+          "href": "data.terms_url"
+        },
+        {
+          "title": "words.apply",
+          "detail": "data.name",
+          "href": "data.apply_url"
+        }
+      ]
+    },
+    {
+      "name": "get_loan_example",
+      "title": "Get the payment example of a loan",
+      "description": "What a site itself shows of the payment of a loan or mortgage: the example that it publishes, or the answer of its public simulator for an amount and a number of months, with the rate, the total and what the payment includes, when it says so. Nothing is worked out here. It recommends nothing and applies for nothing: give what is published, with its date and link; the final terms are the institution's. It takes nothing of the person: never send an income, a document, an age, a health condition, a credit score or an account number.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "product",
+          "label": "Product",
+          "type": "text",
+          "required": true,
+          "description": "The url of a product, as list_financial_products returns it",
+          "options": []
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "type": "number",
+          "required": false,
+          "description": "The amount of the example, in the currency of the site. It is not the income or the savings of the person",
+          "options": []
+        },
+        {
+          "name": "months",
+          "label": "Months",
+          "type": "number",
+          "required": false,
+          "description": "The term of the example, in months",
+          "options": []
+        }
+      ],
+      "rules": {
+        "amount": {
+          "as": "number",
+          "least": 0.01,
+          "most": 1000000000000
+        },
+        "months": {
+          "as": "number",
+          "least": 1,
+          "most": 600,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "product",
+          "type": "text"
+        },
+        {
+          "name": "asked_amount",
+          "type": "text"
+        },
+        {
+          "name": "asked_months",
+          "type": "number"
+        },
+        {
+          "name": "examples",
+          "type": "list",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "text"
+            },
+            {
+              "name": "months",
+              "type": "number"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "payment",
+              "type": "text"
+            },
+            {
+              "name": "charged",
+              "type": "text"
+            },
+            {
+              "name": "payments",
+              "type": "number"
+            },
+            {
+              "name": "total",
+              "type": "text"
+            },
+            {
+              "name": "rates",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "percent",
+                  "type": "number"
+                },
+                {
+                  "name": "percent_to",
+                  "type": "number"
+                },
+                {
+                  "name": "no_interest",
+                  "type": "boolean"
+                },
+                {
+                  "name": "kind",
+                  "type": "text"
+                },
+                {
+                  "name": "type",
+                  "type": "text"
+                },
+                {
+                  "name": "per",
+                  "type": "text"
+                },
+                {
+                  "name": "for",
+                  "type": "text"
+                },
+                {
+                  "name": "text",
+                  "type": "text"
+                },
+                {
+                  "name": "date",
+                  "type": "text"
+                },
+                {
+                  "name": "until",
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "name": "includes",
+              "type": "list"
+            },
+            {
+              "name": "note",
+              "type": "text"
+            },
+            {
+              "name": "date",
+              "type": "text"
+            },
+            {
+              "name": "source",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "map(take(filter(answers.list_financial_products.products ?? [], .kind == 'loan' && (.url ?? '') != ''), 4), {{product: .url}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "product",
+              "when": "!within(asked.product, site.site) || !(asked.product startsWith 'https://')",
+              "say": "not_a_product"
+            },
+            {
+              "ask": "product",
+              "when": "found(asked.product, '@|%40|\\\\p{Nd}{10}') != nil",
+              "say": "no_personal_data"
+            },
+            {
+              "as": "read",
+              "read": "loan_examples",
+              "with": {
+                "product": "asked.product",
+                "amount": "asked.amount",
+                "months": "asked.months"
+              }
+            },
+            {
+              "as": "shown",
+              "let": "filter(read, priced(.payment) != '')"
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "cards",
+              "let": "map(rated, let f = #; let x = f.row; let code = f.code; {amount: plain(num(priced(x.amount)), code), months: (num(x.months) == 0 ? nil : num(x.months)), currency: code, payment: plain(num(priced(x.payment)), code), charged: x.charged, payments: (num(x.payments) == 0 ? nil : num(x.payments)), total: plain(num(priced(x.total)), code), rates: len(f.rates) == 0 ? nil : f.rates, includes: (len((type(x.includes) == 'array' ? x.includes : x.includes == nil || x.includes == '' ? [] : [x.includes])) == 0 ? nil : (type(x.includes) == 'array' ? x.includes : x.includes == nil || x.includes == '' ? [] : [x.includes])), note: x.note, date: x.date, source: x.source in ['published', 'simulator'] ? x.source : nil, url: x.url ?? asked.product})"
+            },
+            {
+              "as": "exact",
+              "let": "filter(cards, (asked.amount == 0 || num(.amount) == num(plain(asked.amount, .currency)) && .currency == upper(site.currency)) && (asked.months == 0 || .months == asked.months))"
+            },
+            {
+              "as": "shown",
+              "let": "take(len(exact) > 0 ? exact : cards, 20)"
+            },
+            {
+              "as": "every_rate",
+              "let": "flatten(map(shown, .rates ?? []))"
+            },
+            {
+              "use": "judge"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(shown) == 0",
+              "say": "no_example"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "example_now"
+            },
+            {
+              "when": "len(shown) > 0 && len(exact) == 0",
+              "say": "other_terms"
+            },
+            {
+              "when": "any(shown, .amount == nil || .months == nil)",
+              "say": "unsaid_terms"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "unknowns"
+            },
+            {
+              "when": "any(shown, .rates == nil)",
+              "say": "no_rate"
+            },
+            {
+              "when": "any(shown, .includes == nil)",
+              "say": "no_includes"
+            },
+            {
+              "when": "len(ways) > 1",
+              "say": "mixed_rates"
+            },
+            {
+              "when": "any(quoted, .kind == nil || .per == nil)",
+              "say": "unsaid_kind"
+            },
+            {
+              "when": "any(every_rate, .type == 'variable')",
+              "say": "variable"
+            },
+            {
+              "when": "any(every_rate, .date == nil)",
+              "say": "no_date"
+            },
+            {
+              "when": "any(every_rate, found(.until, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') != nil && .until < today)",
+              "say": "ended"
+            },
+            {
+              "when": "len(uniq(map(shown, .currency))) > 1",
+              "say": "currencies"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "product": "asked.product",
+            "asked_amount": "asked.amount == 0 ? nil : plain(asked.amount, site.currency)",
+            "asked_months": "asked.months == 0 ? nil : asked.months",
+            "examples": "shown"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See the payment example of a loan",
+          "text": "The example that the site publishes, or what its public simulator answers. It is not an offer, and nothing is worked out here.",
+          "job": "See an example",
+          "fields": {
+            "product": "Product",
+            "amount": "Amount",
+            "months": "Months"
+          },
+          "help": {
+            "product": "The address that See financial products gives",
+            "amount": "Of the example, in the currency of the site. Optional",
+            "months": "The term of the example. Optional"
+          },
+          "words": {
+            "nominal": "nominal",
+            "effective": "effective",
+            "apr": "APR",
+            "year": "a year",
+            "month": "a month",
+            "day": "a day",
+            "fixed": "fixed",
+            "variable": "variable",
+            "stated": "as of",
+            "no_interest": "no interest",
+            "once": "once",
+            "monthly": "a month",
+            "yearly": "a year",
+            "weekly": "a week",
+            "per_use": "each use",
+            "months": "months",
+            "total": "total"
+          }
+        },
+        "es": {
+          "title": "Ver el ejemplo de cuota de un préstamo",
+          "text": "El ejemplo que publica el sitio, o lo que responde su simulador público. No es una oferta, y aquí no se calcula nada.",
+          "job": "Ver un ejemplo",
+          "fields": {
+            "product": "Producto",
+            "amount": "Monto",
+            "months": "Meses"
+          },
+          "help": {
+            "product": "La dirección que da «Ver productos financieros»",
+            "amount": "Del ejemplo, en la moneda del sitio. Es opcional",
+            "months": "El plazo del ejemplo. Es opcional"
+          },
+          "description": "Lo que el propio sitio muestra de la cuota de un préstamo o una hipoteca: el ejemplo que publica, o la respuesta de su simulador público para un monto y un número de meses, con la tasa, el total y lo que incluye la cuota, cuando lo dice. Aquí no se calcula nada. No recomienda ni solicita nada: da lo publicado, con su fecha y su enlace; las condiciones finales son las de la entidad. No recibe nada de la persona: nunca envíes un ingreso, un documento, una edad, una condición de salud, un puntaje de crédito ni un número de cuenta.",
+          "inputs": {
+            "product": "La url de un producto, como la devuelve list_financial_products",
+            "amount": "El monto del ejemplo, en la moneda del sitio. No es el ingreso ni los ahorros de la persona",
+            "months": "El plazo del ejemplo, en meses"
+          },
+          "words": {
+            "nominal": "nominal",
+            "effective": "efectiva",
+            "apr": "costo anual total",
+            "year": "al año",
+            "month": "al mes",
+            "day": "al día",
+            "fixed": "fija",
+            "variable": "variable",
+            "stated": "al",
+            "no_interest": "sin intereses",
+            "once": "una vez",
+            "monthly": "al mes",
+            "yearly": "al año",
+            "weekly": "a la semana",
+            "per_use": "por uso",
+            "months": "meses",
+            "total": "total"
+          }
+        },
+        "pt": {
+          "title": "Ver o exemplo de parcela de um empréstimo",
+          "text": "O exemplo que o site publica, ou o que o seu simulador público responde. Não é uma oferta, e nada é calculado aqui.",
+          "job": "Ver um exemplo",
+          "fields": {
+            "product": "Produto",
+            "amount": "Valor",
+            "months": "Meses"
+          },
+          "help": {
+            "product": "O endereço que «Ver produtos financeiros» dá",
+            "amount": "Do exemplo, na moeda do site. Opcional",
+            "months": "O prazo do exemplo. Opcional"
+          },
+          "description": "O que o próprio site mostra da parcela de um empréstimo ou financiamento imobiliário: o exemplo que publica, ou a resposta do seu simulador público para um valor e um número de meses, com a taxa, o total e o que a parcela inclui, quando o diz. Nada é calculado aqui. Não recomenda nem solicita nada: dê o que está publicado, com a data e o link; as condições finais são as da instituição. Não recebe nada da pessoa: nunca envie uma renda, um documento, uma idade, uma condição de saúde, uma pontuação de crédito nem um número de conta.",
+          "inputs": {
+            "product": "A url de um produto, como list_financial_products a devolve",
+            "amount": "O valor do exemplo, na moeda do site. Não é a renda nem as economias da pessoa",
+            "months": "O prazo do exemplo, em meses"
+          },
+          "words": {
+            "nominal": "nominal",
+            "effective": "efetiva",
+            "apr": "custo anual total",
+            "year": "ao ano",
+            "month": "ao mês",
+            "day": "ao dia",
+            "fixed": "fixa",
+            "variable": "variável",
+            "stated": "em",
+            "no_interest": "sem juros",
+            "once": "uma vez",
+            "monthly": "por mês",
+            "yearly": "por ano",
+            "weekly": "por semana",
+            "per_use": "por uso",
+            "months": "meses",
+            "total": "total"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.examples",
+          "title": "texts(money(x.payment, x.currency), x.charged == nil ? '' : words[x.charged] ?? x.charged)",
+          "detail": "join([x.amount == nil ? '' : money(x.amount, x.currency), x.months == nil ? '' : decimal(x.months) + ' ' + words.months, join(map(take(x.rates ?? [], 2), let r = #; join([r.text ?? (r.no_interest == true ? words.no_interest : join([r.percent, r.percent_to], ' - ') + ' %'), r.text != nil || r.kind == nil ? '' : words[r.kind] ?? r.kind, r.text != nil || r.per == nil ? '' : words[r.per] ?? r.per, r.type == nil ? '' : words[r.type] ?? r.type, r.for, r.date == nil ? '' : words.stated + ' ' + r.date], ', ')), ' / ')], ' · ')",
+          "side": "x.total == nil ? '' : words.total + ' ' + money(x.total, x.currency)",
+          "href": "x.url"
+        }
+      ]
+    }
+  ]
+}
