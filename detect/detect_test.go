@@ -70,7 +70,7 @@ func TestSignaturesAreWellFormed(t *testing.T) {
 }
 
 func TestReadableIsWhatTheEngineReads(t *testing.T) {
-	page := []byte(`<link href="/wp-content/plugins/woocommerce/a.css"><script>demandware.static</script>`)
+	page := []byte(`<link href="/wp-content/plugins/woocommerce/a.css"><script src="/_ui/responsive/a.js"></script>`)
 	read := func(d Detector) (out []string) {
 		for _, m := range d.Page(nil, page) {
 			if m.Readable {
@@ -80,14 +80,14 @@ func TestReadableIsWhatTheEngineReads(t *testing.T) {
 		return out
 	}
 	rules := spec.RuleFiles()
-	mine := spec.Platform{Name: "salesforce_commerce"} // the name of a rule has no hyphens
+	mine := spec.Platform{Name: "sap_commerce"} // the name of a rule has no hyphens
 	for name, c := range map[string]struct {
 		d    Detector
 		want []string
 	}{
 		"as it comes":  {Detector{}, []string{"woocommerce"}},
 		"no platforms": {For(spec.Rules{}), nil},
-		"one more":     {For(spec.Rules{Platforms: append(slices.Clone(rules.Platforms), mine)}), []string{"woocommerce", "salesforce-commerce"}},
+		"one more":     {For(spec.Rules{Platforms: append(slices.Clone(rules.Platforms), mine)}), []string{"woocommerce", "sap-commerce"}},
 	} {
 		if got := read(c.d); !slices.Equal(got, c.want) {
 			t.Errorf("%s: %v", name, got)
