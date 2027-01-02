@@ -117,6 +117,7 @@ func presta(t *testing.T, currency string, search map[string]any, products map[s
 }
 
 func TestPrestaShopSearch(t *testing.T) {
+	parallel(t)
 	const image = "https://shop.test/1-large/a.jpg"
 	for name, c := range map[string]struct {
 		currency string
@@ -158,6 +159,7 @@ func TestPrestaShopSearch(t *testing.T) {
 }
 
 func TestPrestaShopProduct(t *testing.T) {
+	parallel(t)
 	sold := prestaBuy[:len("<button ")] + "disabled " + prestaBuy[len("<button "):]
 	e, _ := presta(t, "EUR", nil, map[string]string{
 		"/shirts/7-21-linen-shirt.html":    prestaClassic(prestaPrice, prestaData(nil), prestaBuy),

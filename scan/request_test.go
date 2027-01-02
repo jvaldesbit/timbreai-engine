@@ -10,6 +10,7 @@ import (
 )
 
 func TestClosed(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		raw  string
 		deep int
@@ -28,6 +29,7 @@ func TestClosed(t *testing.T) {
 }
 
 func TestSecretive(t *testing.T) {
+	t.Parallel()
 	for name, v := range map[string]string{"api_key": "x", "accessToken": "x", "sid": "1", "sessionId": "1", "csrf": "1", "q": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc", "k": "AIzaSyA1234567890abcdefghijklmnopqrstu"} {
 		if !secretive(name, v) {
 			t.Error(name, "is not taken as a secret")
@@ -42,6 +44,7 @@ func TestSecretive(t *testing.T) {
 }
 
 func TestLayouts(t *testing.T) {
+	t.Parallel()
 	for want, v := range map[string][]string{"2006-01-02": {"2027-03-04", "2027-03-05"}, "20060102": {"20270304", "20270305"}, "02/01/2006": {"04/03/2027", "05/03/2027"},
 		"01/02/2006": {"03/04/2027", "03/05/2027"}, "": {"soon", "later"}} {
 		if got := layoutOf(v); got != want {
@@ -55,6 +58,7 @@ func TestLayouts(t *testing.T) {
 }
 
 func TestPiecesOfARequest(t *testing.T) {
+	t.Parallel()
 	r, err := piecesOf("GET", `https://shop.test/a%20b/c/?q=x&tag=1&tag=2&v=%7B%22page%22%3A3%2C%22in%22%3A%5B%22lima%22%5D%7D`, "")
 	if err != nil {
 		t.Fatal(err)
@@ -92,6 +96,7 @@ func TestPiecesOfARequest(t *testing.T) {
 }
 
 func TestChoose(t *testing.T) {
+	t.Parallel()
 	list := []browser.Option{{Value: "7", Label: "San José"}, {Value: "8", Label: "Lima"}}
 	for _, c := range []struct {
 		seen  []string

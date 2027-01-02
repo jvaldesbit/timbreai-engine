@@ -167,6 +167,7 @@ func odooEngine(t *testing.T, country string) (*engine.Engine, *[]string) {
 
 // Its file is all there is of it: the learner names it by the home page, without a search, and detect says that it is read.
 func TestOdooIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -186,6 +187,7 @@ func TestOdooIsOnlyData(t *testing.T) {
 }
 
 func TestOdooSearch(t *testing.T) {
+	parallel(t)
 	for q, want := range map[string][]spec.ResultItem{
 		"mug & café": {
 			{Title: "Blue mug", URL: "https://shop.test/shop/blue-mug-12", Price: "1202.5", Currency: "EUR", Description: "Made by hand", Image: "https://shop.test/web/image/product.template/Blue%20mug/image_512?unique=1a"},
@@ -222,6 +224,7 @@ func TestOdooSearch(t *testing.T) {
 }
 
 func TestOdooProduct(t *testing.T) {
+	parallel(t)
 	// Up to version 18 a page says nothing of its stock, so its variants leave Available empty.
 	desk := spec.Product{Name: "Desk & lamp", URL: "https://shop.test/shop/desk-lamp-9", Description: "Made by hand", Image: "https://shop.test/web/image/product.template/9/image_1920?unique=1a", Currency: "EUR",
 		Variants:   []spec.Variant{{ID: "31", Name: "Steel / Black", Price: "1202.5", ListPrice: "1500"}},

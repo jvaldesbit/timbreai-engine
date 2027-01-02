@@ -69,7 +69,7 @@ func nube(t *testing.T, site pages, status int) (e *engine.Engine, asked *[]stri
 	t.Helper()
 	asked, again = &[]string{}, new(int)
 	r := spec.Recipe{Site: "https://nube.example", Search: spec.Step{Method: "GET", URL: nubeAt + "/search/?q={query}"}, Probe: "-", Platform: "tiendanube"}
-	e, err := engine.New(engine.WithSender(noted{site, asked, status}), engine.WithLearner(known{r, again}))
+	e, err := engine.NewForTest(engine.WithSender(noted{site, asked, status}), engine.WithLearner(known{r, again}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,6 +95,7 @@ func nubeShop() pages {
 }
 
 func TestTiendanubeSearch(t *testing.T) {
+	t.Parallel()
 	e, asked, again := nube(t, nubeShop(), 0)
 	yes, no := true, false
 	for q, want := range map[string][]spec.ResultItem{
@@ -123,6 +124,7 @@ func TestTiendanubeSearch(t *testing.T) {
 }
 
 func TestTiendanubeThatRefusesIsLeftAlone(t *testing.T) {
+	t.Parallel()
 	for _, status := range []int{401, 403, 429} {
 		e, asked, again := nube(t, nubeShop(), status)
 		if _, err := e.Use(t.Context(), "nube.example", spec.ToolSearch, map[string]string{"query": "luminaria"}); !spec.ErrSiteRefused.Is(err) || len(*asked) != 1 || *again != 0 {
@@ -133,7 +135,8 @@ func TestTiendanubeThatRefusesIsLeftAlone(t *testing.T) {
 
 // Many sites search at /search/: only the recipe tells which ones are of the platform.
 func TestACommonSearchAddressTellsNoPlatform(t *testing.T) {
-	g, err := engine.NewCore(shop.Shop{Fetch: pages{}}, spec.RuleFiles())
+	t.Parallel()
+	g, err := engine.NewCoreForTest(shop.Shop{Fetch: pages{}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,6 +151,7 @@ func TestACommonSearchAddressTellsNoPlatform(t *testing.T) {
 }
 
 func TestTiendanubeProduct(t *testing.T) {
+	t.Parallel()
 	e, _, _ := nube(t, nubeShop(), 0)
 	tools, err := e.Tools(t.Context(), "nube.example")
 	if err != nil || len(tools) != 2 || tools[0].Name != spec.ToolSearch || tools[1].Name != spec.ToolProduct {

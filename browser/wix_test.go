@@ -115,6 +115,7 @@ func wixEngine(t *testing.T) (*engine.Engine, *[]string) {
 
 // Its file is all there is of it: the learner names it by the home page, without a search, and detect says that it is read.
 func TestWixIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -134,6 +135,7 @@ func TestWixIsOnlyData(t *testing.T) {
 }
 
 func TestWixSearch(t *testing.T) {
+	parallel(t)
 	yes, no := true, false
 	for q, want := range map[string][]spec.ResultItem{
 		// Only the first ones of each kind come with the page, and the ones that are not products are left out.
@@ -171,6 +173,7 @@ func TestWixSearch(t *testing.T) {
 }
 
 func TestWixProduct(t *testing.T) {
+	parallel(t)
 	for at, want := range map[string]spec.Product{
 		"/product-page/mug?from=search": {Name: "Blue & mug", URL: "https://shop.test/product-page/mug", Brand: "Invented", Description: `Made by "hand" with care & time`, Category: "Kitchen",
 			Image: "https://static.wixstatic.com/media/mug.jpg/v1/fit/w_500,h_500,q_90/file.jpg", Currency: "USD",

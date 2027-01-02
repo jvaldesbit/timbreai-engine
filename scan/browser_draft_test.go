@@ -117,6 +117,7 @@ func confirmed(kind browser.ParameterKind, in, name string, path []string, value
 var towns = []browser.Option{{Value: "lima", Label: "Lima"}, {Value: "quito", Label: "Quito"}, {Value: "cali", Label: "Cali"}}
 
 func TestInputsOfEveryKind(t *testing.T) {
+	t.Parallel()
 	city := confirmed(browser.KindChoice, "path", "2", nil, "lima", "quito")
 	city.Written, city.Options = "in-{}", towns
 	day := confirmed(browser.KindDate, "query", "day", nil, "04/03/2027", "05/03/2027")
@@ -174,6 +175,7 @@ func TestInputsOfEveryKind(t *testing.T) {
 
 // What a tool has no place for, or nobody confirmed, stays as the page had it, and is told.
 func TestWhatIsLeftForAPerson(t *testing.T) {
+	t.Parallel()
 	const secret = "9f86d081884c7d659a2feaa0c55ad015"
 	f := answering(func(_ *url.URL, body map[string]any) string {
 		if body["sort"] != "new" || body["size"] != 20.0 {
@@ -219,6 +221,7 @@ func TestWhatIsLeftForAPerson(t *testing.T) {
 
 // The tools of a trade take what they have a place for, and the list of the site the rest.
 func TestTradesOfAnExploredPage(t *testing.T) {
+	t.Parallel()
 	f := answering(func(u *url.URL, _ map[string]any) string {
 		q := u.Query()
 		if q.Get("kind") == "" && q.Get("near") == "" {
@@ -252,6 +255,7 @@ func TestTradesOfAnExploredPage(t *testing.T) {
 
 // A long answer is known only by its beginning.
 func TestACutAnswer(t *testing.T) {
+	t.Parallel()
 	list := []string{}
 	for i := range 50 {
 		list = append(list, `{"title":"Row `+strconv.Itoa(i)+`","of":[{"a":1},{"a":2}],"room":"r`+strconv.Itoa(i)+`"}`)
@@ -270,6 +274,7 @@ func TestACutAnswer(t *testing.T) {
 
 // A page that the site writes itself is also a call, with its tables.
 func TestAnExploredPageThatComesWritten(t *testing.T) {
+	t.Parallel()
 	f := answering(func(u *url.URL, _ map[string]any) string {
 		return `<title>Bridges - Shop</title><table><tr><th>Bridge</th><th>Length</th></tr><tr><td>Old ` + u.Query().Get("p") + `</td><td>10</td></tr><tr><td>New</td><td>20</td></tr></table>`
 	})
@@ -284,6 +289,7 @@ func TestAnExploredPageThatComesWritten(t *testing.T) {
 }
 
 func TestCallsThatADefinitionCannotMake(t *testing.T) {
+	t.Parallel()
 	f := answering(func(*url.URL, map[string]any) string { return rows("x") })
 	e, err := engine.New(engine.WithSender(f))
 	if err != nil {

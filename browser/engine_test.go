@@ -50,6 +50,15 @@ func shop(t *testing.T, h http.HandlerFunc) (*httptest.Server, *fetch.Client) {
 	return srv, &fetch.Client{HTTP: &http.Client{Transport: tr}}
 }
 
+// parallel is for the tests that make engines, which take a processor each. When there is a browser they go one by one: the
+// tests that drive it have time limits, and would wait for a processor.
+func parallel(t *testing.T) {
+	t.Helper()
+	if os.Getenv("BROWSER_PATH") == "" {
+		t.Parallel()
+	}
+}
+
 func reply(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(v)

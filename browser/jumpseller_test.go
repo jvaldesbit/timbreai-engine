@@ -108,6 +108,7 @@ func jumpsellerEngine(t *testing.T, country string) (*engine.Engine, *[]string) 
 
 // Its file is all there is of it: the learner names it by the home page, without a search, and detect says that it is read.
 func TestJumpsellerIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -127,6 +128,7 @@ func TestJumpsellerIsOnlyData(t *testing.T) {
 }
 
 func TestJumpsellerSearch(t *testing.T) {
+	parallel(t)
 	yes, no := true, false
 	for q, c := range map[string]struct {
 		country string
@@ -163,6 +165,7 @@ func TestJumpsellerSearch(t *testing.T) {
 }
 
 func TestJumpsellerProduct(t *testing.T) {
+	parallel(t)
 	const made = "Made by hand & with care"
 	for at, want := range map[string]spec.Product{
 		"/camisa-blanca?utm_source=x": {Name: "Camisa blanca", URL: "https://shop.test/camisa-blanca", Brand: "Invented", Description: made, Category: "Shirts",

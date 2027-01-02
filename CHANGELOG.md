@@ -5,6 +5,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 ## Unreleased
 
 - Changed: `detect`, `timbre detect` and `timbre scan` tell a site made with a system from a shop of it that the engine reads. `Readable` is now true only when the page has one of the `signs` of the platform file's `learn`, as for the learner, and the new `Supported` is what `Readable` was: the engine has a file for the system ([#114](https://github.com/jvaldesbit/timbreai-engine/issues/114)).
+- For contributors: the tests run in parallel, and the ones of the root package make their engines with `engine.NewForTest`, which compiles the rules once for each settings. The race tests take a fraction of the time ([#116](https://github.com/jvaldesbit/timbreai-engine/issues/116)).
 
 ## 0.14.0 — 2027-01-02
 

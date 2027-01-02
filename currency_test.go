@@ -19,6 +19,7 @@ func coach(more string) string {
 
 // A price keeps its cents and says its currency: the one of the site, or the one of the country of the engine.
 func TestEverySiteHasItsCurrencyAndItsNumbers(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct {
 		country, says, price              string
 		want, total, currency, hour, side string
@@ -35,7 +36,7 @@ func TestEverySiteHasItsCurrencyAndItsNumbers(t *testing.T) {
 		{"US", `"country":"KW",`, "KD 1.125", "1.125", "2.25", "KWD", "7:30 PM", "KWD 2.250"},
 		{"BR", ``, "R$ 1.234,50", "1234.5", "2469", "BRL", "19:30", "R$ 2.469"},
 	} {
-		e, err := engine.New(engine.WithSettings(spec.Settings{Country: x.country}), engine.WithSender(pages{"https://coach.example/trips": `[{"id":"1","at":"19:30:00","price":"` + x.price + `"}]`}))
+		e, err := engine.NewForTest(engine.WithSettings(spec.Settings{Country: x.country}), engine.WithSender(pages{"https://coach.example/trips": `[{"id":"1","at":"19:30:00","price":"` + x.price + `"}]`}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -60,7 +61,8 @@ func TestEverySiteHasItsCurrencyAndItsNumbers(t *testing.T) {
 }
 
 func TestAPlaceThatDoesNotExist(t *testing.T) {
-	e, err := engine.New()
+	t.Parallel()
+	e, err := engine.NewForTest()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,6 +77,7 @@ const ucpAt = "https://shop.example/api/ucp/mcp"
 
 // Shopify counts in the minor unit of each currency: 1980 yens are not 19.8, and 1500 fils are one dinar and a half.
 func TestProductsSayTheirCurrency(t *testing.T) {
+	t.Parallel()
 	ucp := func(amount, code string) string {
 		one := `{"amount":` + amount + `,"currency":"` + code + `"}`
 		return `{"result":{"structuredContent":{"products":[{"title":"Tea cup","handle":"tea-cup","variants":[{"id":"gid://a/1","title":"Default Title","price":` + one + `,"availability":{"available":true}}]}]}}}`
@@ -99,7 +102,7 @@ func TestProductsSayTheirCurrency(t *testing.T) {
 		{"tiendanube", "/search/?q={query}", "tiendanube", "/produtos/tea-cup/", pages{"https://shop.example/produtos/tea-cup/": nube}, "US", ``, "44.9", "BRL"},
 	} {
 		r := spec.Recipe{Site: "https://shop.example", Search: spec.Step{Method: "GET", URL: "https://shop.example" + x.search}, Probe: "x", Platform: x.platform}
-		e, err := engine.New(engine.WithSettings(spec.Settings{Country: x.country}), engine.WithSender(x.site), engine.WithLearner(known{r, new(int)}))
+		e, err := engine.NewForTest(engine.WithSettings(spec.Settings{Country: x.country}), engine.WithSender(x.site), engine.WithLearner(known{r, new(int)}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -119,8 +122,9 @@ func TestProductsSayTheirCurrency(t *testing.T) {
 
 // The definition of a shop says its sales channel, for the Core and for its carts.
 func TestTheChannelOfAShop(t *testing.T) {
+	t.Parallel()
 	ears := &ear{}
-	g, err := engine.NewCore(shop.Shop{Fetch: ears}, spec.RuleFiles())
+	g, err := engine.NewCoreForTest(shop.Shop{Fetch: ears})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,8 +144,9 @@ func TestTheChannelOfAShop(t *testing.T) {
 
 // Every request says the language of the people, also the ones for data.
 func TestDataIsAskedInTheirLanguage(t *testing.T) {
+	t.Parallel()
 	ears := &ear{}
-	e, err := engine.New(engine.WithSender(ears), engine.WithSettings(spec.Settings{Country: "BR", Language: "pt"}))
+	e, err := engine.NewForTest(engine.WithSender(ears), engine.WithSettings(spec.Settings{Country: "BR", Language: "pt"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,11 +161,12 @@ func TestDataIsAskedInTheirLanguage(t *testing.T) {
 
 // The list of a category on Shopify has no currency: the shop says it apart, and without it there are prices all the same.
 func TestCategoryOfShopifyWithItsCurrency(t *testing.T) {
+	t.Parallel()
 	const goods = "https://shop.example/collections/cups/products.json?limit=20"
 	r := spec.Recipe{Site: "https://shop.example", Search: spec.Step{Method: "GET", URL: "https://shop.example/search/suggest.json?q={query}"}, Probe: "x"}
 	for want, site := range map[string]pages{"EUR": {"https://shop.example/meta.json": `{"currency":"EUR"}`}, "": {}} {
 		site[goods] = `{"products":[{"title":"Tea cup","handle":"tea-cup","variants":[{"available":true,"price":"12.99"}]}]}`
-		e, err := engine.New(engine.WithSender(site), engine.WithLearner(known{r, new(int)}))
+		e, err := engine.NewForTest(engine.WithSender(site), engine.WithLearner(known{r, new(int)}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -176,6 +182,7 @@ func TestCategoryOfShopifyWithItsCurrency(t *testing.T) {
 
 // The id of a seller is for the calls to the shop. A name is only given when the shop says one, and it is not the shop itself.
 func TestWhoSells(t *testing.T) {
+	t.Parallel()
 	item := func(id, seller, name string) string {
 		return `{"itemId":"` + id + `","name":"` + id + `","sellers":[{"sellerId":"` + seller + `","sellerName":` + name + `,"sellerDefault":true,"commertialOffer":{"Price":12,"AvailableQuantity":3}}]}`
 	}

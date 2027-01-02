@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -26,7 +27,7 @@ func speaker(t *testing.T, lang string, more ...engine.Option) *engine.Engine {
 		"https://shop.example/api/ucp/mcp": `{"result":{"structuredContent":{"products":[{"handle":"table","title":"Table","variants":[{"id":"gid://shopify/ProductVariant/7","title":"Red","price":{"amount":10000,"currency":"COP"},"availability":{"available":true}}]}]}}}`,
 	}
 	r := spec.Recipe{Site: "https://shop.example", Search: spec.Step{Method: "GET", URL: "https://shop.example/search/suggest.json?q={query}"}, Probe: "-", Platform: "shopify"}
-	e, err := engine.New(append([]engine.Option{engine.WithSender(shop), engine.WithLearner(known{r, new(int)}), engine.WithSettings(spec.Settings{Country: "CO", Language: lang, AgentProfile: "https://me.example/ucp"})}, more...)...)
+	e, err := engine.NewForTest(append([]engine.Option{engine.WithSender(shop), engine.WithLearner(known{r, new(int)}), engine.WithSettings(spec.Settings{Country: "CO", Language: lang, AgentProfile: "https://me.example/ucp"})}, more...)...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,6 +148,7 @@ func speaks(t *testing.T, lang string, got map[string]string) {
 
 // Engines of one program answer at the same time, each one in its own language.
 func TestTwoEnginesSpeakTheirOwnLanguages(t *testing.T) {
+	t.Parallel()
 	var wg sync.WaitGroup
 	for _, lang := range []string{"es", "pt", "en"} {
 		e := speaker(t, lang)
@@ -159,6 +161,7 @@ func TestTwoEnginesSpeakTheirOwnLanguages(t *testing.T) {
 
 // One engine answers a person who writes in another language, and the next call is in its own again.
 func TestACallAsksForAnotherLanguage(t *testing.T) {
+	t.Parallel()
 	e := speaker(t, "es")
 	var wg sync.WaitGroup
 	for _, lang := range []string{"en", "es", "pt"} {
@@ -174,6 +177,7 @@ func TestACallAsksForAnotherLanguage(t *testing.T) {
 }
 
 func TestAnErrorKeepsItsIdentityInEveryLanguage(t *testing.T) {
+	t.Parallel()
 	_, err := speaker(t, "es").Use(t.Context(), "swiftparcel.example", spec.ToolShowtimes, nil)
 	if !errors.Is(err, spec.ErrNotFound) || !spec.ErrNotFound.Is(err) || err.(*spec.Error).Code != spec.ErrNotFound.Code {
 		t.Error(err)
@@ -185,6 +189,7 @@ func TestAnErrorKeepsItsIdentityInEveryLanguage(t *testing.T) {
 
 // A host adds a language with one file, and what the file does not say comes in English.
 func TestAHostAddsALanguage(t *testing.T) {
+	t.Parallel()
 	file, err := spec.ParseMessages([]byte(`{"language": "it",
 		"messages": {"input.required": "Questo campo è obbligatorio.", "search.results": {"one": "{n} risultato", "other": "{n} risultati"}},
 		"toolsets": {"shipments": {
@@ -208,6 +213,7 @@ func TestAHostAddsALanguage(t *testing.T) {
 
 // Functions are of one engine: another does not know them.
 func TestFunctionsAreOfAnEngine(t *testing.T) {
+	t.Parallel()
 	twice := spec.Function{Name: "twice", Least: 1, Most: 1, Do: func(in []any) (any, error) { return in[0].(string) + in[0].(string), nil }}
 	raw := []byte(`{"site":"echo.example","name":"Echo","home":"https://echo.example/","category":"` + spec.CatalogCategories[0] + `","reads":{"records":[{"request":{"url":"https://echo.example/x.json"},"each":["root as row"],"fields":{"title":"twice(row.t)"}}]}}`)
 	with, err := engine.New(engine.WithSettings(spec.Settings{Functions: []spec.Function{twice}}), engine.WithSender(pages{"https://echo.example/x.json": `[{"t":"ab"}]`}))
@@ -242,6 +248,7 @@ type settling struct {
 func (s settling) For(x spec.Settings) spec.Learner { *s.got = x; return s.known }
 
 func TestALearnerGetsTheSettingsOfTheEngine(t *testing.T) {
+	t.Parallel()
 	var got spec.Settings
 	if _, err := engine.New(engine.WithSettings(spec.Settings{Country: "BR", Language: "pt"}), engine.WithLearner(settling{got: &got})); err != nil {
 		t.Fatal(err)
@@ -253,6 +260,7 @@ func TestALearnerGetsTheSettingsOfTheEngine(t *testing.T) {
 
 // A toolset has the languages it has: neither English nor Spanish is needed.
 func TestAToolsetInOtherLanguages(t *testing.T) {
+	t.Parallel()
 	set, err := spec.ParseToolset([]byte(`{"kind":"teas","language":"pl","reads":{"teas":{"fields":["name"],"need":["name"]}},
 		"texts":{"pl":{"say":{"many_teas":{"one":"{n} herbata","few":"{n} herbaty","many":"{n} herbat","other":"{n} herbaty"}}},"de":{"say":{"many_teas":{"one":"{n} Tee","other":"{n} Tees"}}}},
 		"tools":[{"name":"list_teas","title":"Herbaty","description":"Jakie są herbaty.","effect":"read","input":[],"output":[{"name":"names","type":"list"}],
@@ -263,7 +271,7 @@ func TestAToolsetInOtherLanguages(t *testing.T) {
 		t.Fatal(err)
 	}
 	rules := spec.RuleFiles()
-	rules.Toolsets = append(rules.Toolsets, set)
+	rules.Toolsets = append(slices.Clone(rules.Toolsets), set)
 	e, err := engine.New(engine.WithRules(rules), engine.WithSettings(spec.Settings{Language: "de"}), engine.WithSender(pages{"https://tea.example/t.json": `[{"n":"A"},{"n":"B"},{"n":"C"}]`}))
 	if err != nil {
 		t.Fatal(err)
@@ -294,12 +302,13 @@ func TestAToolsetInOtherLanguages(t *testing.T) {
 
 // What a site says of its inputs, the units of the people and the postal code come in the language of the call too.
 func TestPlacesAreSaidInTheLanguageOfTheCall(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("examples/definitions/prairieparcel.example.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 	r := spec.Recipe{Site: "https://vtex.example", Search: spec.Step{Method: "GET", URL: "https://vtex.example/api/catalog_system/pub/products/search?ft={query}"}, Probe: "-", Platform: "vtex"}
-	e, err := engine.New(engine.WithSettings(spec.Settings{Country: "US", Language: "es"}), engine.WithSender(pages{}), engine.WithLearner(known{r, new(int)}))
+	e, err := engine.NewForTest(engine.WithSettings(spec.Settings{Country: "US", Language: "es"}), engine.WithSender(pages{}), engine.WithLearner(known{r, new(int)}))
 	if err != nil {
 		t.Fatal(err)
 	}

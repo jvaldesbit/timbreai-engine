@@ -94,6 +94,7 @@ func ecwidEngine(t *testing.T, home string) (*engine.Engine, *[]string) {
 
 // Its home page names it, without a search, and its file offers none: the robots.txt of these sites closes it.
 func TestEcwidIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -126,6 +127,7 @@ func TestEcwidIsOnlyData(t *testing.T) {
 
 // A store that scripts draw inside another site has nothing that the file could read, so the learner does not take it for one.
 func TestEcwidInsideAnotherSite(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `<div id="my-store-1000"></div><script src="https://app.ecwid.com/script.js?1000&data_platform=code"></script><script>xProductBrowser("id=my-store-1000");</script>`)
 	})
@@ -137,6 +139,7 @@ func TestEcwidInsideAnotherSite(t *testing.T) {
 }
 
 func TestEcwidProduct(t *testing.T) {
+	parallel(t)
 	for at, want := range map[string]spec.Product{
 		"/Blue-mug-p1000001?utm=x": {Name: "Blue & mug", URL: "https://shop.test/Blue-mug-p1000001", Description: "Made by hand, and cut short nowhere.", Image: "https://images.test/mug.jpg", Currency: "USD",
 			Variants: []spec.Variant{{ID: "1000001", Name: "Medium", Price: "1202.5", Available: new(true)}}, Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Medium"}}},
@@ -167,6 +170,7 @@ func TestEcwidProduct(t *testing.T) {
 }
 
 func TestEcwidCategories(t *testing.T) {
+	parallel(t)
 	for _, c := range []struct {
 		home string
 		want []spec.SiteCategory
@@ -192,6 +196,7 @@ func TestEcwidCategories(t *testing.T) {
 }
 
 func TestEcwidCategoryPage(t *testing.T) {
+	parallel(t)
 	for at, c := range map[string]struct {
 		want []spec.ResultItem
 		asks int

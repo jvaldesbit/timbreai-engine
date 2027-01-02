@@ -87,7 +87,7 @@ func planEngine(t *testing.T, says string, s spec.Settings) (*engine.Engine, fun
 	tr.DialContext = func(ctx context.Context, n, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, n, srv.Listener.Addr().String())
 	}
-	e, err := engine.New(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
+	e, err := engine.NewForTest(engine.WithSender(&fetch.Client{HTTP: &http.Client{Transport: tr}}), engine.WithSettings(s))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,6 +131,7 @@ func askPlans(t *testing.T, e *engine.Engine, tool string, in map[string]any) (p
 const planMoney = `"country":"US","currency":"USD",`
 
 func TestListMobilePlans(t *testing.T) {
+	t.Parallel()
 	e, asked := planEngine(t, planMoney, spec.Settings{Country: "US"})
 	res, _ := askPlans(t, e, "list_mobile_plans", map[string]any{"kind": "postpaid", "data_gb": 5, "max_price": 30})
 	if got := asked()[0]; got != "GET /api/plans?kind=postpaid&gb=5&top=30&days=0" {
@@ -172,6 +173,7 @@ func TestListMobilePlans(t *testing.T) {
 
 // A daily price counts for all the days, in what it costs and against the ceiling.
 func TestAPlanChargedByDay(t *testing.T) {
+	t.Parallel()
 	e, asked := planEngine(t, planMoney, spec.Settings{Country: "US"})
 	in := map[string]any{"destination": "Guava", "days": 5, "max_price": 10}
 	res, _ := askPlans(t, e, "list_mobile_plans", in)
@@ -190,6 +192,7 @@ func TestAPlanChargedByDay(t *testing.T) {
 }
 
 func TestGetAMobilePlan(t *testing.T) {
+	t.Parallel()
 	e, asked := planEngine(t, planMoney, spec.Settings{Country: "US"})
 	for _, id := range []string{"basic", "https://carrier.test/plan/basic"} {
 		res, _ := askPlans(t, e, "get_mobile_plan", map[string]any{"plan": id})
@@ -217,6 +220,7 @@ func TestGetAMobilePlan(t *testing.T) {
 }
 
 func TestWhatAPlanIsAskedWith(t *testing.T) {
+	t.Parallel()
 	e, asked := planEngine(t, planMoney, spec.Settings{Country: "US"})
 	for _, x := range []struct {
 		tool, field string
@@ -245,6 +249,7 @@ func TestWhatAPlanIsAskedWith(t *testing.T) {
 
 // The prices are in the currency of the site, whatever the country of the engine.
 func TestTheCurrencyOfAPlan(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct{ says, country, currency, price string }{
 		{`"country":"JP",`, "US", "JPY", "20"},
 		{`"currency":"EUR",`, "MX", "EUR", "20.5"},
@@ -259,6 +264,7 @@ func TestTheCurrencyOfAPlan(t *testing.T) {
 }
 
 func TestTheExampleOfACarrier(t *testing.T) {
+	t.Parallel()
 	raw := readExample(t, "ondaclara.example")
 	g := coreIn(t, spec.Settings{Country: "PE", Language: "es"}, town{trialPages, &[]fetch.Request{}}, raw)
 	d, err := spec.ParseDefinition([]byte(raw))

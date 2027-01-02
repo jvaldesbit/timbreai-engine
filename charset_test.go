@@ -32,8 +32,9 @@ func legacySite(t *testing.T) (*fetch.Client, *[]string) {
 }
 
 func TestADefinitionOfASiteInAnotherEncoding(t *testing.T) {
+	t.Parallel()
 	web, asked := legacySite(t)
-	e, err := engine.New(engine.WithSender(web))
+	e, err := engine.NewForTest(engine.WithSender(web))
 	if err != nil {
 		t.Fatal(err)
 	}

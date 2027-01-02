@@ -120,6 +120,7 @@ func webflowEngine(t *testing.T, home string) (*engine.Engine, *[]string) {
 
 // Most sites of this system sell nothing: only what its shops write in a page tells one.
 func TestWebflowIsAShopOnlyWithItsMarks(t *testing.T) {
+	parallel(t)
 	e, asked := webflowEngine(t, webflowHome)
 	tools, err := e.Tools(t.Context(), "shop.test")
 	if err != nil {
@@ -144,6 +145,7 @@ func TestWebflowIsAShopOnlyWithItsMarks(t *testing.T) {
 }
 
 func TestWebflowProduct(t *testing.T) {
+	parallel(t)
 	for at, want := range map[string]spec.Product{
 		"/product/blue-mug?utm=x": {Name: "Blue & mug", URL: "https://shop.test/product/blue-mug", Description: "Made by & hand", Image: "https://cdn.prod.website-files.com/s1/mug.jpg", Currency: "USD",
 			Variants:   []spec.Variant{{ID: "sku-mug", Name: "Large / Blue", Price: "1202.5", ListPrice: "1500", Available: new(true)}}, // the others are not in the page
@@ -175,6 +177,7 @@ func TestWebflowProduct(t *testing.T) {
 }
 
 func TestWebflowLists(t *testing.T) {
+	parallel(t)
 	store := []spec.ResultItem{
 		{Title: "Blue mug", URL: "https://shop.test/product/blue-mug", Price: "1202.5", Currency: "USD", Image: "https://cdn.prod.website-files.com/s1/mug.jpg"},
 		{Title: "White plate", URL: "https://shop.test/product/plate-2", Price: "20", Currency: "USD", Image: "https://cdn.prod.website-files.com/s1/plate.jpg"},

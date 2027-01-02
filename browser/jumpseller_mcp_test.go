@@ -104,6 +104,7 @@ func jumpsellerAgents(t *testing.T, entrance http.HandlerFunc) (*engine.Engine, 
 
 // Whoever has the entrance is read only there: no page is opened but the home, to know it.
 func TestJumpsellerByItsEntrance(t *testing.T) {
+	parallel(t)
 	yes, no := true, false
 	e, asked := jumpsellerAgents(t, func(w http.ResponseWriter, r *http.Request) { jumpsellerEntrance(t, w, r) })
 	use := func(tool string, in map[string]string) map[string]any {
@@ -152,6 +153,7 @@ func TestJumpsellerByItsEntrance(t *testing.T) {
 
 // An entrance that is closed or does not work is not the end, but one that asks to wait is.
 func TestJumpsellerWithAClosedEntrance(t *testing.T) {
+	parallel(t)
 	status := func(n int) http.HandlerFunc { return func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(n) } }
 	for name, entrance := range map[string]http.HandlerFunc{
 		"missing": status(404), "closed": status(403), "broken": status(500),

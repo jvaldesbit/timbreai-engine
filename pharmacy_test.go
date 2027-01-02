@@ -105,7 +105,7 @@ var pharmacyRecipe = spec.Recipe{Site: "https://pharmacy.test", Search: spec.Ste
 
 func pharmacyEngine(t *testing.T, p *pharmacy, s spec.Settings) *engine.Engine {
 	t.Helper()
-	e, err := engine.New(engine.WithSettings(s), engine.WithSender(p), engine.WithLearner(learning(pharmacyRecipe, nil)))
+	e, err := engine.NewForTest(engine.WithSettings(s), engine.WithSender(p), engine.WithLearner(learning(pharmacyRecipe, nil)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,6 +159,7 @@ func asJSON(t *testing.T, v any) string {
 }
 
 func TestAPharmacyIsAShopWithMore(t *testing.T) {
+	t.Parallel()
 	p := openPharmacy(t)
 	e := pharmacyEngine(t, p, spec.Settings{Country: "PE"})
 	if got := namesOf(t, e, "pharmacy.test"); !slices.Equal(sorted(got...), sorted(append([]string{"check_branch_stock", "find_pharmacies_on_duty"}, ofTheShop...)...)) {
@@ -173,6 +174,7 @@ func TestAPharmacyIsAShopWithMore(t *testing.T) {
 }
 
 func TestWhichBranchesHaveAProduct(t *testing.T) {
+	t.Parallel()
 	p := openPharmacy(t)
 	e := pharmacyEngine(t, p, spec.Settings{Country: "PE", Language: "en"})
 	soap := pharmacyItem + "soap/"
@@ -217,6 +219,7 @@ func TestWhichBranchesHaveAProduct(t *testing.T) {
 }
 
 func TestWhichPharmaciesAreOnDuty(t *testing.T) {
+	t.Parallel()
 	p := openPharmacy(t)
 	e := pharmacyEngine(t, p, spec.Settings{Country: "DE", Language: "en"}) // hours as 20:00
 	for _, x := range []struct{ city, date, time, want, says string }{
@@ -253,8 +256,9 @@ func TestWhichPharmaciesAreOnDuty(t *testing.T) {
 // Without a city or a date they are the usual city of the site and today. One that closes when it opens never closes. And
 // each language has its lines for people.
 func TestAPharmacyOnDutyToday(t *testing.T) {
+	t.Parallel()
 	p := openPharmacy(t)
-	g, err := engine.NewCore(shop.Shop{Fetch: p, Settings: spec.Settings{Country: "PE", Language: "pt"}}, spec.RuleFiles())
+	g, err := engine.NewCoreForTest(shop.Shop{Fetch: p, Settings: spec.Settings{Country: "PE", Language: "pt"}})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -115,7 +115,7 @@ func marketDefinition(t *testing.T, change ...string) string {
 
 func marketEngine(t *testing.T, m *market, s spec.Settings) *engine.Engine {
 	t.Helper()
-	e, err := engine.New(engine.WithSettings(s), engine.WithSender(m), engine.WithLearner(learning(marketRecipe, nil)))
+	e, err := engine.NewForTest(engine.WithSettings(s), engine.WithSender(m), engine.WithLearner(learning(marketRecipe, nil)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,6 +162,7 @@ func listed(data map[string]any, list string, fields ...string) string {
 }
 
 func TestASupermarketIsAShopWithMore(t *testing.T) {
+	t.Parallel()
 	e := marketEngine(t, openMarket(t), spec.Settings{Country: "US"})
 	more := []string{"find_offices", "check_branch_stock", "check_store_price", "get_delivery_windows"}
 	if got := namesOf(t, e, "market.test"); !slices.Equal(sorted(got...), sorted(append(more, ofTheShop...)...)) {
@@ -178,6 +179,7 @@ func TestASupermarketIsAShopWithMore(t *testing.T) {
 }
 
 func TestWhatAProductCostsInAStore(t *testing.T) {
+	t.Parallel()
 	m := openMarket(t)
 	e := marketEngine(t, m, spec.Settings{Country: "US"})
 	milk := marketItem + "milk/"
@@ -230,6 +232,7 @@ func TestWhatAProductCostsInAStore(t *testing.T) {
 }
 
 func TestWhenAnOrderArrivesOrIsPickedUp(t *testing.T) {
+	t.Parallel()
 	m := openMarket(t)
 	e := marketEngine(t, m, spec.Settings{Country: "US"})
 	got, message := shopping(t, e, "get_delivery_windows", map[string]string{"area": "Providencia"})
@@ -280,6 +283,7 @@ func TestWhenAnOrderArrivesOrIsPickedUp(t *testing.T) {
 
 // A site whose list has every area or store only shows the ones asked for, and it needs no shop and no list of stores.
 func TestTheWindowsOfOneAreaOfAList(t *testing.T) {
+	t.Parallel()
 	const site = `{"site":"market.test","name":"Market","category":"groceries","currency":"EUR","home":"https://market.test/","reads":{"delivery_windows":[{"request":{"url":"https://market.test/w"},
 		"each":["root as w"],"fields":{"way":"w.way","area":"w.area","store":"w.store","days":"w.days","from":"w.from","until":"w.until","cost":"amount(w.cost)"}}]}}`
 	const rows = `[{"way":"delivery","area":"1001 Old Port","days":"Mon-Fri","from":"9:00","until":"12:00","cost":4.5},
@@ -307,6 +311,7 @@ func TestTheWindowsOfOneAreaOfAList(t *testing.T) {
 
 // It says so in each language, its definition passes its trial, and a site that serves one city needs no area.
 func TestASupermarketInEachLanguage(t *testing.T) {
+	t.Parallel()
 	m := openMarket(t)
 	for lang, want := range map[string]string{"en": "Prices as", "es": "Precios como", "pt": "Preços como"} {
 		g := marketCore(t, m, spec.Settings{Country: "CL", Language: lang}, `["santiago", "valparaiso"]`, `["santiago"]`, "/product/leche/", "/product/milk/")

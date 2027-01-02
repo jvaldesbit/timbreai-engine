@@ -12,6 +12,7 @@ import (
 
 // The address of a product is asked for as it is written, whatever its depth, once and without a redirect.
 func TestProductAddressesOfAnyDepth(t *testing.T) {
+	parallel(t)
 	for platform, pages := range map[string][2]string{
 		"prestashop":  {prestaHome("EUR"), prestaClassic(prestaPrice, prestaData(nil), prestaBuy)},
 		"shopware":    {shopwareHome, shopwareNew(true)},

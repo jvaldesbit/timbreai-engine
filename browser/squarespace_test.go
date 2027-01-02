@@ -99,6 +99,7 @@ func squarespaceEngine(t *testing.T) (*engine.Engine, *[]string) {
 
 // Its file is all there is of it: the learner names it by the home page, without a search, and detect says that it is read.
 func TestSquarespaceIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -118,6 +119,7 @@ func TestSquarespaceIsOnlyData(t *testing.T) {
 }
 
 func TestSquarespaceProduct(t *testing.T) {
+	parallel(t)
 	const image = "https://static1.squarespace.com/static/mug.jpg?format=1500w"
 	for at, want := range map[string]spec.Product{
 		"/store/p/blue-mug?utm=x": {Name: "Blue & mug", URL: "https://shop.test/store/p/blue-mug", Description: "Made by & hand", Image: image, Currency: "USD",
@@ -153,6 +155,7 @@ func TestSquarespaceProduct(t *testing.T) {
 }
 
 func TestSquarespaceShopPage(t *testing.T) {
+	parallel(t)
 	store := []spec.ResultItem{
 		{Title: "Blue & mug", URL: "https://shop.test/store/p/blue-mug", Price: "1202.5", Currency: "USD", Image: "https://images.squarespace-cdn.com/content/mug.jpg", Available: new(true)},
 		{Title: "Plate", URL: "https://shop.test/store/p/plate", Price: "20", Currency: "USD", Available: new(false)},
@@ -183,6 +186,7 @@ func TestSquarespaceShopPage(t *testing.T) {
 
 // A platform whose file reads no search gives none, and asks the site nothing for it.
 func TestAPlatformWithoutSearch(t *testing.T) {
+	parallel(t)
 	e, asked := squarespaceEngine(t)
 	tools, err := e.Tools(t.Context(), "shop.test")
 	if err != nil {

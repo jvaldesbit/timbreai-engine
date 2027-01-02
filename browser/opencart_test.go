@@ -143,6 +143,7 @@ func opencartEngine(t *testing.T) (*engine.Engine, *[]string) {
 
 // Its file is all there is of it: the learner names it by the home page, without a search, and detect says that it is read.
 func TestOpenCartIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -162,6 +163,7 @@ func TestOpenCartIsOnlyData(t *testing.T) {
 }
 
 func TestOpenCartSearch(t *testing.T) {
+	parallel(t)
 	for q, want := range map[string][]spec.ResultItem{
 		"mug & café": {
 			{Title: "Blue & mug", URL: "https://shop.test/blue-mug", Price: "1202", Currency: "USD", Description: "For coffee..", Image: "https://shop.test/image/cache/mug.jpg"},
@@ -194,6 +196,7 @@ func TestOpenCartSearch(t *testing.T) {
 }
 
 func TestOpenCartProduct(t *testing.T) {
+	parallel(t)
 	for at, want := range map[string]spec.Product{
 		// What several options add is said, and not combined.
 		"/kitchen/blue-mug/?search=mug": {Name: "Blue & mug", URL: "https://shop.test/kitchen/blue-mug/", Brand: "Invented", Description: "Made by hand with care", Category: "Kitchen",

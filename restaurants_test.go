@@ -106,7 +106,7 @@ const (
 
 func seated(t *testing.T, k *kitchen, where string, reads ...string) *engine.Engine {
 	t.Helper()
-	e, err := engine.New(engine.WithSender(k), engine.WithSettings(spec.Settings{Country: "US", Language: "en"}))
+	e, err := engine.NewForTest(engine.WithSender(k), engine.WithSettings(spec.Settings{Country: "US", Language: "en"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,6 +172,7 @@ func refusedInput(t *testing.T, e *engine.Engine, tool, input, value string) str
 }
 
 func TestTheMenuOfARestaurant(t *testing.T) {
+	t.Parallel()
 	k := openKitchen(t, tableMenu)
 	e := seated(t, k, `"country":"DE","currency":"EUR",`, tableDishes)
 	data, message := servedTo(t, e, "get_menu", nil)
@@ -227,6 +228,7 @@ func TestTheMenuOfARestaurant(t *testing.T) {
 
 // The prices have the currency of the site and its decimals, whatever the country of the engine.
 func TestTheCurrencyOfAMenu(t *testing.T) {
+	t.Parallel()
 	for _, x := range []struct{ where, currency, price string }{
 		{``, "USD", "1800.25"}, {`"country":"CO",`, "COP", "1800"}, {`"country":"JP",`, "JPY", "1800"}, {`"country":"CO","currency":"USD",`, "USD", "1800.25"},
 	} {
@@ -243,6 +245,7 @@ func TestTheCurrencyOfAMenu(t *testing.T) {
 }
 
 func TestALongMenu(t *testing.T) {
+	t.Parallel()
 	var dishes []string
 	for i := range 130 {
 		dishes = append(dishes, fmt.Sprintf(`{"name":"Dish %d","price":1,"allergens":["milk"]}`, i))
@@ -256,6 +259,7 @@ func TestALongMenu(t *testing.T) {
 }
 
 func TestWhetherATableCanBeBooked(t *testing.T) {
+	t.Parallel()
 	k := openKitchen(t, tableMenu)
 	e := seated(t, k, "", tableBooks)
 	data, message := servedTo(t, e, "check_table_booking", nil)
@@ -284,6 +288,7 @@ func TestWhetherATableCanBeBooked(t *testing.T) {
 
 // A restaurant that books on the page of another company writes that address whole, and it is for every branch.
 func TestATableBookedElsewhere(t *testing.T) {
+	t.Parallel()
 	e := seated(t, openKitchen(t, tableMenu), "", `"table_booking":[{"request":{"url":"https://table.test/branches.json"},"each":["[root] as r"],"fields":{"bookable":"true","booking_url":"=https://bookings.test/table"}}]`)
 	data, _ := servedTo(t, e, "check_table_booking", map[string]string{"branch": "Harbor"})
 	same(t, data, `{"branches":[{"name":"","bookable":true,"booking_url":"https://bookings.test/table","phone":null,"least_people":null,"most_people":null,"note":""}]}`)
@@ -291,6 +296,7 @@ func TestATableBookedElsewhere(t *testing.T) {
 
 // The branches and the hours are the ones of find_offices, on the same site, and the other tools say so.
 func TestARestaurantWithBranches(t *testing.T) {
+	t.Parallel()
 	e := seated(t, openKitchen(t, tableMenu), "", tableDishes, tableBooks, tablePlaces)
 	if got := namesOf(t, e, "table.test"); !slices.Equal(sorted(got...), sorted("get_menu", "check_table_booking", "find_offices")) {
 		t.Error(got)
@@ -308,6 +314,7 @@ func TestARestaurantWithBranches(t *testing.T) {
 
 // The example reads its prices as its country writes them, and one dish with two sizes.
 func TestTheExampleOfARestaurant(t *testing.T) {
+	t.Parallel()
 	g := coreIn(t, spec.Settings{Country: "US"}, town{trialPages, &[]fetch.Request{}}, readExample(t, "lanternablu.example"))
 	res, err := ask(t, g, "lanternablu.example", "get_menu", map[string]string{"section": "vini"})
 	if err != nil {

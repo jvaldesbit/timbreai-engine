@@ -78,7 +78,7 @@ func withShop(t *testing.T, l engine.Learner, defs ...[]byte) *engine.Engine {
 	if l != nil {
 		o = append(o, engine.WithLearner(l))
 	}
-	e, err := engine.New(o...)
+	e, err := engine.NewForTest(o...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,6 +105,7 @@ var ofTheShop = []string{"search_site", "get_product", "list_categories", "brows
 func sorted(list ...string) []string { return slices.Sorted(slices.Values(list)) }
 
 func TestAPlatformWithoutReadsOfItsOwn(t *testing.T) {
+	t.Parallel()
 	for name, defs := range map[string][][]byte{"no definition": nil, "only listed": {shopDefinition("lamp")}} {
 		l := learning(wooRecipe, nil)
 		if got := namesOf(t, withShop(t, l, defs...), "shop.test"); !slices.Equal(sorted(got...), sorted(ofTheShop...)) || *l.learned != 1 {
@@ -115,6 +116,7 @@ func TestAPlatformWithoutReadsOfItsOwn(t *testing.T) {
 
 // Nobody learns a site whose definition has no search to learn: it says all there is.
 func TestADefinitionWithoutAPlatform(t *testing.T) {
+	t.Parallel()
 	l := learning(wooRecipe, nil)
 	e := withShop(t, l, shopDefinition("", branches))
 	if got := namesOf(t, e, "shop.test"); !slices.Equal(got, []string{"find_offices"}) {
@@ -129,6 +131,7 @@ func TestADefinitionWithoutAPlatform(t *testing.T) {
 }
 
 func TestADefinitionAddsToThePlatform(t *testing.T) {
+	t.Parallel()
 	l := learning(wooRecipe, nil)
 	e := withShop(t, l, shopDefinition("lamp", branches))
 	for _, site := range []string{"shop.test", "https://www.shop.test/", "shop-too.test"} {
@@ -165,6 +168,7 @@ func TestADefinitionAddsToThePlatform(t *testing.T) {
 }
 
 func TestTheDefinitionWinsReadByRead(t *testing.T) {
+	t.Parallel()
 	l := learning(wooRecipe, nil)
 	e := withShop(t, l, shopDefinition("lamp", ownLamp, ownSearch))
 	if got := namesOf(t, e, "shop.test"); !slices.Equal(sorted(got...), sorted(ofTheShop...)) {
@@ -193,6 +197,7 @@ func TestTheDefinitionWinsReadByRead(t *testing.T) {
 
 // A cart that is filled with what get_product reads takes it from the definition too.
 func TestACartWithTheProductOfTheDefinition(t *testing.T) {
+	t.Parallel()
 	r := spec.Recipe{Site: "https://shop.test", Search: spec.Step{Method: "GET", URL: "https://shop.test/search/suggest.json?q={query}"}, Probe: "-", Platform: "shopify"}
 	res, err := withShop(t, learning(r, nil), shopDefinition("lamp", ownLamp)).Use(t.Context(), "shop.test", "make_cart_link", map[string]string{"product": lampPage})
 	if err != nil {
@@ -205,6 +210,7 @@ func TestACartWithTheProductOfTheDefinition(t *testing.T) {
 
 // What the definition has works while the shop cannot be learned, and nobody tries to learn it each time.
 func TestAShopThatCannotBeLearnedKeepsItsDefinition(t *testing.T) {
+	t.Parallel()
 	l := learning(spec.Recipe{}, spec.ErrSiteRefused)
 	e := withShop(t, l, shopDefinition("lamp", branches))
 	for range 2 {
@@ -228,7 +234,8 @@ func TestAShopThatCannotBeLearnedKeepsItsDefinition(t *testing.T) {
 
 // A program with its own recipes gives the one of the shop, and its definition adds to it.
 func TestACoreJoinsARecipeAndADefinition(t *testing.T) {
-	g, err := engine.NewCore(shop.Shop{Fetch: wooShop()}, spec.RuleFiles())
+	t.Parallel()
+	g, err := engine.NewCoreForTest(shop.Shop{Fetch: wooShop()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -281,6 +288,7 @@ func TestACoreJoinsARecipeAndADefinition(t *testing.T) {
 
 // The reads of a tool can come from both: here each side has one of the two that it needs.
 func TestAToolWithReadsOfBoth(t *testing.T) {
+	t.Parallel()
 	set, err := spec.ParseToolset([]byte(`{"kind":"pairs","reads":{"left":{"fields":["v"],"need":["v"]},"right":{"fields":["v"],"need":["v"]}},"tools":[
 		{"name":"get_left","title":"Left","description":"One.","effect":"read","input":[],"output":[{"name":"v","type":"text"}],"ways":[{"steps":[{"as":"l","read":"left"}],"return":{"v":"l[0].v"}}]},
 		{"name":"get_right","title":"Right","description":"The other.","effect":"read","input":[],"output":[{"name":"v","type":"text"}],"ways":[{"steps":[{"as":"r","read":"right"}],"return":{"v":"r[0].v"}}]},
@@ -312,6 +320,7 @@ func TestAToolWithReadsOfBoth(t *testing.T) {
 
 // Each protocol tells what both give. The document of Poppy names no tools: it says where the other two are.
 func TestEveryProtocolTellsTheUnion(t *testing.T) {
+	t.Parallel()
 	e := withShop(t, learning(wooRecipe, nil), shopDefinition("lamp", branches))
 	all := append([]string{"find_offices"}, ofTheShop...)
 	type listed struct {

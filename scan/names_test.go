@@ -3,6 +3,7 @@ package scan
 import "testing"
 
 func TestNamesOfColumnsInEveryScript(t *testing.T) {
+	t.Parallel()
 	w := writer{page: &Page{hints: DefaultHints()}}
 	for name, want := range map[string]string{
 		"店舗/住所": "店舗住所", "Filiale/Anschrift": "filialeanschrift", "Адрес магазина": "адресмагазина", "Straße": "strasse", "Dirección": "direccion",

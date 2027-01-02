@@ -21,6 +21,7 @@ type member struct {
 	Own   map[string][]spec.Read `json:"own"`
 }
 
+// prepared is of the whole package, so the tests that load a member do not run in parallel.
 var prepared []string
 
 func (m member) Reading() spec.Definition { return m.Definition }

@@ -203,6 +203,7 @@ func onMagento(t *testing.T, closed int) *engine.Engine {
 }
 
 func TestMagentoLists(t *testing.T) {
+	parallel(t)
 	e := onMagento(t, 0)
 	tools, err := e.Tools(t.Context(), "shop.test")
 	if err != nil || len(tools) != 4 {
@@ -245,6 +246,7 @@ func asJSON(t *testing.T, v any) string {
 }
 
 func TestMagentoProduct(t *testing.T) {
+	parallel(t)
 	e := onMagento(t, 0)
 	for at, want := range map[string]spec.Product{
 		"/ropa/camisa-blanca.html?color=1": {Name: "Camisa blanca & lisa", URL: "https://shop.test/camisa-blanca.html", Image: "https://shop.test/media/big/camisa-blanca.jpg",
@@ -277,6 +279,7 @@ func TestMagentoProduct(t *testing.T) {
 
 // A shop can close its /graphql: its page of results is still read as the one of any site, and what nobody can read is an error.
 func TestMagentoWithoutGraphQL(t *testing.T) {
+	parallel(t)
 	for _, status := range []int{403, 404, 500} {
 		e := onMagento(t, status)
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": "camisa"})
@@ -294,6 +297,7 @@ func TestMagentoWithoutGraphQL(t *testing.T) {
 
 // GraphQL says 200 also when it fails. With the platform named there is nobody else to ask, and a failure is not "no results".
 func TestMagentoErrorIsNotAnEmptyAnswer(t *testing.T) {
+	parallel(t)
 	r := spec.Recipe{Site: "https://shop.test", Search: spec.Step{Method: "GET", URL: "https://shop.test/find?q={query}"}, Probe: "-", Platform: "magento"}
 	e, err := engine.New(engine.WithSender(magento(t, 0)), engine.WithLearner(taught{r}))
 	if err != nil {

@@ -115,6 +115,7 @@ func bigcommerceEngine(t *testing.T) (*engine.Engine, *[]string) {
 
 // Its file is all there is of it: the learner names it by the home page, without a search, and detect says that it is read.
 func TestBigCommerceIsOnlyData(t *testing.T) {
+	parallel(t)
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			t.Error("it asked for", r.URL)
@@ -134,6 +135,7 @@ func TestBigCommerceIsOnlyData(t *testing.T) {
 }
 
 func TestBigCommerceSearch(t *testing.T) {
+	parallel(t)
 	yes, no := true, false
 	cards := func(code string) []spec.ResultItem {
 		return []spec.ResultItem{
@@ -172,6 +174,7 @@ func TestBigCommerceSearch(t *testing.T) {
 }
 
 func TestBigCommerceProduct(t *testing.T) {
+	parallel(t)
 	for at, want := range map[string]spec.Product{
 		"/linen-shirt/?utm_source=x": {Name: "Linen shirt", URL: "https://shop.test/linen-shirt/", Brand: "Loom", Description: "Cool & light", Image: "https://cdn.example/big.jpg", Currency: "USD",
 			Variants:   []spec.Variant{{ID: "77", Price: "1250.5", ListPrice: "1500", Available: new(true)}},

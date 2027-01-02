@@ -44,6 +44,7 @@ func example(t *testing.T) *engine.Engine {
 }
 
 func TestASiteGetsTheToolsItCanAnswer(t *testing.T) {
+	t.Parallel()
 	tools, err := example(t).Tools(t.Context(), "https://www.swiftparcel.example/")
 	if err != nil {
 		t.Fatal(err)
@@ -58,6 +59,7 @@ func TestASiteGetsTheToolsItCanAnswer(t *testing.T) {
 }
 
 func TestAToolReadsTheSite(t *testing.T) {
+	t.Parallel()
 	res, err := example(t).Use(t.Context(), "swiftparcel.example", "track_shipment", map[string]string{"number": "sp-123456"})
 	if err != nil {
 		t.Fatal(err)
@@ -71,6 +73,7 @@ func TestAToolReadsTheSite(t *testing.T) {
 }
 
 func TestAShipmentThatIsNotThere(t *testing.T) {
+	t.Parallel()
 	res, err := example(t).Use(t.Context(), "swiftparcel.example", "track_shipment", map[string]string{"number": "SP000000"})
 	if err != nil || res.Data["found"] != false {
 		t.Fatalf("%+v %v", res.Data, err)
@@ -78,6 +81,7 @@ func TestAShipmentThatIsNotThere(t *testing.T) {
 }
 
 func TestUnknownSitesAndTools(t *testing.T) {
+	t.Parallel()
 	e := example(t)
 	if _, err := e.Tools(t.Context(), "nobody.example"); err == nil {
 		t.Error("a site without a definition gave tools")
@@ -88,6 +92,7 @@ func TestUnknownSitesAndTools(t *testing.T) {
 }
 
 func TestAWrongDefinitionIsRefused(t *testing.T) {
+	t.Parallel()
 	e := example(t)
 	bad := `{"site":"other.example","name":"Other","category":"shipping","home":"https://other.example","reads":{"tracking":[{"request":{"url":"https://elsewhere.example/x"},"each":["[root] as x"],"fields":{"status":"x.s"}}]}}`
 	if err := e.AddJSON([]byte(bad)); err == nil {
