@@ -125,6 +125,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 - [x] Learn the search of a shop on a known platform
 - [x] Find the public data of a page on its own: embedded JSON, structured data, tables ([`scan`](scanning.md))
 - [x] Propose a definition for a site, for a person to review
+- [ ] Read what a page asks for after it loads, in a browser, and propose a definition from those calls ([#68](https://github.com/jvaldesbit/timbreai-engine/issues/68))
 - [ ] Notice when a site changed and say what broke
 
 ## Protocols
