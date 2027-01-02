@@ -9,7 +9,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -73,18 +72,6 @@ func (l Learner) agent() string {
 
 func (l Learner) words() *spec.Vocabulary { return l.Settings.Filled().Vocabulary }
 
-type seen struct {
-	step    Step
-	kind    network.ResourceType
-	status  int64
-	items   []spec.ResultItem
-	cookies bool // its answer set some
-	told    bool // the headers of its answer came
-	order   int
-	moved   bool // answered with a redirect
-	note    string
-}
-
 // Outcome tells what was learned and how long each part took.
 type Outcome struct {
 	Recipe     spec.Recipe
@@ -111,12 +98,9 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 	defer context.AfterFunc(ctx, stop)()
 
 	script := boxes(l.words())
-	w := &watcher{tab: tab, script: script, site: host, reading: readingOf(l.Settings), open: map[network.RequestID]*seen{}, early: map[network.RequestID]bool{}, found: make(chan struct{}, 1)}
-	if err := chromedp.Listen(tab, w.on); err != nil {
-		return out, err
-	}
-	post := int64(64 << 10)
-	if _, err := chromedp.Call(tab, network.Enable, network.EnableParams{MaxPostDataSize: &post}); err != nil {
+	w := &finder{Recorder: newRecorder(tab), script: script, site: host, reading: readingOf(l.Settings), found: make(chan struct{}, 1)}
+	w.read = w.results
+	if err := w.start(); err != nil {
 		return out, err
 	}
 	if err := identify(tab, l.agent()); err != nil {
@@ -133,8 +117,8 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 		if err := chromedp.Do(tab, chromedp.Sleep(400*time.Millisecond)); err != nil {
 			return out, err
 		}
-		if st := w.home(); st == 401 || st == 403 || st == 429 {
-			return out, fmt.Errorf("%w: HTTP %d", ErrRefused, st)
+		if err := refused(w.home()); err != nil {
+			return out, err
 		}
 		if box, _ = chromedp.Run(tab, chromedp.Evaluate[bool](script)); box {
 			break
@@ -223,7 +207,7 @@ func identify(tab context.Context, name string) error {
 }
 
 // ask types like a person and looks at what happened: a page that was still waking up gets another try.
-func (w *watcher) ask(word string) error {
+func (w *finder) ask(word string) error {
 	w.word(word)
 	for try := range 4 {
 		if err := chromedp.Do(w.tab, chromedp.Sleep(time.Duration(400+600*try)*time.Millisecond)); err != nil {
@@ -261,11 +245,11 @@ func (w *watcher) ask(word string) error {
 }
 
 // asked tells whether a request that can bring results has carried the word.
-func (w *watcher) asked() bool {
+func (w *finder) asked() bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return slices.ContainsFunc(w.all, func(s *seen) bool {
-		return (s.kind == network.ResourceTypeXHR || s.kind == network.ResourceTypeFetch || s.kind == network.ResourceTypeDocument) && !tracker.MatchString(s.step.URL) && carries(s.step, w.probe, w.encoding)
+		return isData(s.kind) && !tracker.MatchString(s.step.URL) && carries(s.step, w.probe, w.encoding)
 	})
 }
 
@@ -273,26 +257,17 @@ var hint = regexp.MustCompile(`(?i)(suggest|autocomplete|typeahead)`)
 
 var tracker = regexp.MustCompile(`(?i)(google|doubleclick|facebook|tiktok|clarity|hotjar|insider|segment\.|newrelic|nr-data|datadog|sentry|analytics|collect|/events?\b|pixel|telemetry|kevel)`)
 
-type watcher struct {
-	tab    context.Context
-	script string // finds the search box
-	mu     sync.Mutex
-	open   map[network.RequestID]*seen
-	// early has the headers that came before their request was announced, and whether they set cookies: the two events come
-	// from different processes of the browser, in any order.
-	early map[network.RequestID]bool
-	done  []*seen
-	all   []*seen
-	probe string
-	site  string // its host
-	// encoding is the one in which the page of the search box sends its words, when it is not UTF-8.
-	encoding string
-	declared bool // the header of the page says its encoding
-	form     bool // the box is in a form of a page that says its encoding
-	reading  reading
-	order    int
-	first    int64 // how the site answered the visit
-	found    chan struct{}
+// watcher is the recorder by the name it has here, where it watches a search.
+type watcher = Recorder
+
+// finder asks the search box of a page, and finds in what its recorder saw the call that answers.
+type finder struct {
+	*Recorder
+	script  string // finds the search box
+	site    string // its host
+	form    bool   // the box is in a form of a page that says its encoding
+	reading reading
+	found   chan struct{}
 }
 
 func (w *watcher) word(s string) { w.mu.Lock(); w.probe = s; w.mu.Unlock() }
@@ -302,100 +277,32 @@ func sameSite(u, host string) bool {
 	return err == nil && spec.OwnHost(p.Hostname(), host)
 }
 
-func (w *watcher) home() int64 { w.mu.Lock(); defer w.mu.Unlock(); return w.first }
-
-// Headers a visitor's page chooses by itself. Cookies are never kept: they belong to one visit.
-var keepHeader = regexp.MustCompile(`(?i)^(accept|accept-language|content-type|origin|referer|x-.*|api-?key|apikey|client.*|channel|country|store.*|site.*|locale)$`)
-
-// What could tell one visitor from another stays out, so a recipe never shares a session.
-var sessionHeader = regexp.MustCompile(`(?i)(auth|token|session|csrf|xsrf|user|visitor|cart|device)`)
-
-func (w *watcher) on(ev any) {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	switch e := ev.(type) {
-	case *network.EventRequestWillBeSent:
-		w.order++
-		s := &seen{kind: e.Type, order: w.order, step: Step{Method: e.Request.Method, URL: e.Request.URL, Headers: map[string]string{}}}
-		for k, v := range e.Request.Headers {
-			if t, ok := v.(string); ok && keepHeader.MatchString(k) && !sessionHeader.MatchString(k) && len(t) < 3000 {
-				s.step.Headers[k] = t
-			}
-		}
-		for _, p := range e.Request.PostDataEntries {
-			s.step.Body += string(p.Bytes)
-		}
-		if old := w.open[e.RequestID]; old != nil && e.RedirectResponse != nil {
-			old.moved = true
-		}
-		if cookies, ok := w.early[e.RequestID]; ok {
-			s.cookies, s.told = cookies, true
-			delete(w.early, e.RequestID)
-		}
-		w.open[e.RequestID] = s
-		w.all = append(w.all, s)
-	case *network.EventResponseReceivedExtraInfo:
-		cookies := false
-		for k := range e.Headers {
-			cookies = cookies || strings.EqualFold(k, "set-cookie")
-		}
-		s := w.open[e.RequestID]
-		if s == nil || s.told { // of a request, or of the next step of a redirect, still to be announced
-			w.early[e.RequestID] = w.early[e.RequestID] || cookies
-		}
-		if s != nil {
-			s.cookies, s.told = s.cookies || cookies, true
-		}
-	case *network.EventResponseReceived:
-		if s := w.open[e.RequestID]; s != nil {
-			s.status = e.Response.Status
-			if w.first == 0 && e.Type == network.ResourceTypeDocument {
-				w.first = s.status
-				for k, v := range e.Response.Headers {
-					t, _ := v.(string)
-					w.declared = w.declared || strings.EqualFold(k, "content-type") && strings.Contains(strings.ToLower(t), "charset=")
-				}
-			}
-		}
-	case *network.EventLoadingFinished:
-		s := w.open[e.RequestID]
-		if s == nil || s.kind != network.ResourceTypeXHR && s.kind != network.ResourceTypeFetch && s.kind != network.ResourceTypeDocument {
+// results reads what an answer about the word has for sale.
+func (w *finder) results(s *seen, e *network.EventLoadingFinished) func([]byte) {
+	if w.probe == "" || s.status != 200 || !carries(s.step, w.probe, w.encoding) || e.EncodedDataLength > 6<<20 {
+		return nil
+	}
+	probe := w.probe
+	return func(body []byte) {
+		base, err := url.Parse(s.step.URL)
+		if err != nil {
 			return
 		}
-		w.done = append(w.done, s)
-		if w.probe == "" || s.status != 200 || !carries(s.step, w.probe, w.encoding) || e.EncodedDataLength > 6<<20 {
-			return
+		got := w.reading.items(base, body)
+		w.mu.Lock()
+		s.items = got
+		w.mu.Unlock()
+		if about(got, probe) >= 3 {
+			select {
+			case w.found <- struct{}{}:
+			default:
+			}
 		}
-		probe := w.probe
-		go func() { // an answer is lost once the page moves on, so it is read right away
-			res, err := chromedp.Call(w.tab, network.GetResponseBody, network.GetResponseBodyParams{RequestID: e.RequestID})
-			if err != nil {
-				w.mu.Lock()
-				s.note = err.Error()
-				w.mu.Unlock()
-				return
-			}
-			body := res.Body
-			base, err := url.Parse(s.step.URL)
-			if err != nil {
-				return
-			}
-			got := w.reading.items(base, body)
-			w.mu.Lock()
-			s.items = got
-			w.mu.Unlock()
-			if about(got, probe) >= 3 {
-				select {
-				case w.found <- struct{}{}:
-				default:
-				}
-			}
-		}()
 	}
 }
 
 // settle waits for an answer about the word, plus a moment for a better one.
-func (w *watcher) settle(ctx context.Context, most time.Duration) {
+func (w *finder) settle(ctx context.Context, most time.Duration) {
 	select {
 	case <-w.found:
 	case <-time.After(most):
@@ -462,7 +369,7 @@ func generic(s Step, word, encoding string, form bool) Step {
 
 // candidates are the requests that carried the word and got results about it, best first. The address the
 // page ended on is one more: many sites answer there with the results already in the page.
-func (w *watcher) candidates() []*seen {
+func (w *finder) candidates() []*seen {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	out, had := []*seen{}, map[string]bool{}

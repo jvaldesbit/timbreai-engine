@@ -71,7 +71,8 @@ type Page struct {
 	alert   string // what a dialog said
 }
 
-func (l Learner) enter(ctx context.Context, at string) (*Page, func(), error) {
+// enter opens a page. What goes along is done in its tab before the visit.
+func (l Learner) enter(ctx context.Context, at string, along ...func(tab context.Context) error) (*Page, func(), error) {
 	l.Proxy.open.Add(1)
 	life, stop := context.WithTimeout(l.Browser, FormTime)
 	tab, shut := chromedp.NewContext(life, chromedp.WithNewBrowserContext(), chromedp.WithNewWindow(true))
@@ -84,6 +85,11 @@ func (l Learner) enter(ctx context.Context, at string) (*Page, func(), error) {
 	}
 	if err == nil {
 		_, err = chromedp.Call(tab, page.Enable, page.EnableParams{})
+	}
+	for _, do := range along {
+		if err == nil {
+			err = do(tab)
+		}
 	}
 	if err == nil {
 		err = identify(tab, l.agent())
@@ -108,10 +114,7 @@ func (v *Page) Tab() context.Context { return v.tab }
 func (v *Page) Refused() error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	if v.home == 401 || v.home == 403 || v.home == 429 {
-		return fmt.Errorf("%w: HTTP %d", ErrRefused, v.home)
-	}
-	return nil
+	return refused(v.home)
 }
 
 // Follow starts to watch what the page sends. Call it right before pressing a button; Sent tells how it went.
