@@ -14,24 +14,12 @@ import (
 	"golang.org/x/net/html"
 
 	"github.com/jvaldesbit/timbreai-engine/internal/charset"
+	"github.com/jvaldesbit/timbreai-engine/internal/sight"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
-// platforms are the ones the learner knows at sight. A file that says nothing of it and takes the place of one that comes
-// with the engine is known as that one is.
-func (l *Learner) platforms() []spec.Platform {
-	own := spec.RuleFiles().Platforms
-	if l.Platforms == nil {
-		return own
-	}
-	out := slices.Clone(l.Platforms)
-	for i, p := range out {
-		if j := slices.IndexFunc(own, func(o spec.Platform) bool { return o.Name == p.Name }); p.Learn == nil && j >= 0 {
-			out[i].Learn = own[j].Learn
-		}
-	}
-	return out
-}
+// platforms are the ones the learner knows at sight.
+func (l *Learner) platforms() []spec.Platform { return sight.Platforms(l.Platforms) }
 
 func hostOf(site string) string {
 	u, err := url.Parse(site)

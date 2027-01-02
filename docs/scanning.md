@@ -23,7 +23,8 @@ would, and the draft is written for it. The categories are the ones of that engi
 thousand, unless the money of the country has three decimals.
 
 It also says what the page is built with, and if that can be read without a definition: with your platforms in `-rules` and your
-[signatures](extending.md#a-new-platform-technology) in `-signatures`, also for them.
+[signatures](extending.md#a-new-platform-technology) in `-signatures`, also for them. A page made with a system the engine reads, and that shows no shop, is told apart. The signs
+are the ones of a home page, so another page of the same shop may not show them.
 
 ## What it finds
 

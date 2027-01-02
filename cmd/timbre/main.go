@@ -111,11 +111,7 @@ func main() {
 				fmt.Printf("%s: nothing known\n", site)
 			}
 			for _, m := range found {
-				note := ""
-				if m.Readable {
-					note = "  (readable without a definition)"
-				}
-				fmt.Printf("%s: %s [%s]%s\n", site, m.Name, m.Kind, note)
+				fmt.Printf("%s: %s\n", site, built(m))
 			}
 		}
 	case "scan":
@@ -260,6 +256,18 @@ func places(s *spec.Settings, file string) error {
 		s.Categories = slices.Concat(spec.CatalogCategories, p.Categories)
 	}
 	return nil
+}
+
+// built names a system that was found, and says whether the engine reads the site as it is.
+func built(m detect.Match) string {
+	out := fmt.Sprintf("%s [%s]", m.Name, m.Kind)
+	switch {
+	case m.Readable:
+		out += "  (readable without a definition)"
+	case m.Supported:
+		out += "  (made with it, but this page shows no shop that the engine reads)"
+	}
+	return out
 }
 
 // signatures adds the flag with the systems that detect does not know yet.

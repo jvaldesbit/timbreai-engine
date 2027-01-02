@@ -121,11 +121,7 @@ func printJSON(v any) error {
 func tell(p *scan.Page) {
 	fmt.Println(p.Address)
 	for _, m := range p.Built {
-		note := ""
-		if m.Readable {
-			note = "  (readable without a definition)"
-		}
-		fmt.Printf("Built with %s [%s]%s\n", m.Name, m.Kind, note)
+		fmt.Println("Built with", built(m))
 	}
 	for _, n := range p.Notes {
 		fmt.Println("Not read:", n)
