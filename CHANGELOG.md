@@ -4,6 +4,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New in platform files and definitions: `header`, for a request that carries a value which the site prints in its own page for any visitor, to that same host and only under a name of a closed list. Shopware uses it to read every variant by its Store API, where the page prints the `sw-access-key`; the default storefront does not, and its themes and plugins can. Products of a Shopware theme whose groups of options have no title are read too ([#90](https://github.com/jvaldesbit/timbreai-engine/issues/90)).
 - Fixed: on BigCommerce, Ecwid, Jumpseller, Magento, OpenCart, PrestaShop, Shopify, Squarespace, Tiendanube, VTEX and Wix, `available` comes empty when the shop does not say whether there is any, and `false` only when it says so. In OpenCart, a text such as `2-3 Days` is neither ([#115](https://github.com/jvaldesbit/timbreai-engine/issues/115)).
 - Changed: `detect`, `timbre detect` and `timbre scan` tell a site made with a system from a shop of it that the engine reads. `Readable` is now true only when the page has one of the `signs` of the platform file's `learn`, as for the learner, and the new `Supported` is what `Readable` was: the engine has a file for the system ([#114](https://github.com/jvaldesbit/timbreai-engine/issues/114)).
 

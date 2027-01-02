@@ -34,7 +34,13 @@ func (w world) Ask(ctx context.Context, r mapping.Request) ([]byte, error) {
 			q.Headers["Accept"] = "application/json, text/event-stream" // an entrance that speaks MCP over HTTP refuses who does not take both
 		}
 	}
-	return w.g.askFor(ctx, q, r.Keep)
+	if r.Header.Name != "" {
+		if r.Body == nil || !spec.PageHeader(r.Header.Name) {
+			return nil, spec.ErrActionFailed // only a request with a body is never sent on to another address
+		}
+		q.Headers[r.Header.Name] = r.Header.Value()
+	}
+	return w.g.askFor(ctx, q, r.Header, r.Keep)
 }
 
 func (w world) Watch(ctx context.Context, job spec.PageWatch, keep time.Duration) (list []spec.PageAnswer, err error) {

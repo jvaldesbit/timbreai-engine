@@ -209,6 +209,7 @@ res, err := tools.Run(ctx, w, site.Inside(), names[0], input, time.Now())
 
 `w` es tu `mapping.World`. Las peticiones que agregó `Own` le llegan con `Request.Own` activo, y a ti te toca enviarlas
 con la sesión de esa persona, una sola vez. El del motor las rechaza.
+Una consulta con un [`Header`](definitions.es.md#un-encabezado-que-da-la-página) va solo a su propio servidor: envía `Header.Value()` y no sigas ninguna redirección.
 
 Las reglas del intérprete se mantienen: una herramienta solo cambia algo después de un `confirm` que la persona
 respondió, cada cambio necesita otro que lo deshaga, y lo que se hizo se devuelve cuando un paso posterior falla.

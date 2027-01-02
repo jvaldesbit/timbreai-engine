@@ -22,6 +22,7 @@ import (
 )
 
 // Sender is the guarded HTTP client. The Body of its answers is in UTF-8: see fetch.Text.
+// It follows no redirect of a request with a body, which can carry a header that is only for that host.
 type Sender interface {
 	Send(ctx context.Context, r fetch.Request, jar http.CookieJar) (*fetch.Response, error)
 }

@@ -13,7 +13,7 @@ import (
 )
 
 // Definition is all we keep about a site, as data that the engine interprets: how it is listed, how it looks, what a
-// person can do on its official pages and how it is read. It carries no code, no headers and no keys. Which tools it gets
+// person can do on its official pages and how it is read. It carries no code and no keys, and no header but the ones of DefinitionHeader. Which tools it gets
 // comes from the rows it can give: see Toolset.
 type Definition struct {
 	Site     string   `json:"site"`
@@ -110,6 +110,7 @@ type DefinitionRequest struct {
 	Marks  []string          `json:"marks,omitempty"`   // html: "name = css selector", from the outside in; the last one makes the rows
 	Keep   int               `json:"keep,omitempty"`    // seconds an answer is good for; ten minutes without it
 	MaxMiB int               `json:"max_mib,omitempty"` // for a page that can have more than the 2 MiB read of any answer: how many, from 3 to 8
+	Header *DefinitionHeader `json:"header,omitempty"`  // also, with a body: a value that a page of this read prints for any visitor
 	Watch  *DefinitionBrowse `json:"watch,omitempty"`   // the page only shows its data once it runs: our browser opens it
 }
 

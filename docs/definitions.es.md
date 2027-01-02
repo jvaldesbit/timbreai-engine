@@ -85,6 +85,7 @@ lo fija su archivo de herramientas.
 | `request` | `url` y, si es POST, `body`. La respuesta se llama `root`. Sin ella, las filas salen de lo que la herramienta recibió, como el enlace de una página de rastreo |
 | `request.format` | `json` si no se dice; `script`, `state` y `next` sacan los datos incrustados en la página, y `key` dice cuáles; `jsonld` y `microdata` sacan lo que la página describe con schema.org; `tables` saca sus tablas; `html` con `marks` toma lo que escoge cada selector CSS; `lines` toma el texto de la página, línea por línea |
 | `request.max_mib` | Para una página que puede pasar de 2 MiB, que es lo que el motor lee de cualquier respuesta: cuántos, de 3 a 8. Solo con un `format` que lea una página; una respuesta con datos se queda en 2 MiB. Leer una página ocupa en memoria unas once veces lo que pesa, así que decláralo solo donde haga falta |
+| `request.header` | En una consulta de `also` con `body`: un encabezado cuyo valor publica el sitio, para cualquier visitante, en una página de la misma lectura. Ver [Un encabezado que da la página](#un-encabezado-que-da-la-página) |
 | `request.watch` | Para páginas que solo muestran sus datos en un navegador: se abre como cualquier visitante y se escuchan sus consultas. Necesita `engine.WithWatcher` |
 | `absent` | `true` si una página que no existe significa «no hay», como una ruta que la transportadora no cubre |
 | `fallback` | `true` para otra forma de llegar a las filas de la lectura anterior: solo se consulta si esa falla o a sus filas les falta lo necesario. No tener filas es una respuesta. A un sitio que responde 429 no se le vuelve a preguntar |
@@ -107,6 +108,36 @@ lo fija su archivo de herramientas.
 | `tables` | | Cada tabla: `title`, `columns` y `rows`. Una fila tiene `of` (sus celdas por columna: `y.of['Ciudad']`), `cells` y `links`, por posición |
 
 [`timbre scan`](scanning.es.md) dice cuáles de estos tiene una página.
+
+### Un encabezado que da la página
+
+La API pública de algunas vitrinas pide un identificador de la tienda, que sus páginas pueden traer escrito. Una consulta puede llevarlo sin
+que el archivo lo conozca:
+
+```json
+"request": { "url": "https://shop.example/product/{product}", "format": "html", "marks": ["name = h1"] },
+"also": [{
+  "as": "api",
+  "optional": true,
+  "request": {
+    "url": "https://shop.example/store-api/product",
+    "header": { "name": "sw-access-key", "from": "root", "like": "SWSC[A-Z0-9_-]{22}" },
+    "body": { "limit": 100 }
+  }
+}]
+```
+
+- **Solo un valor que el sitio publica para todo visitante.** Una llave que le dieron a una persona, en un correo, un panel o una cuenta, no es para esto,
+  y no hay dónde escribirla.
+- **`name`** es uno de una lista cerrada, `spec.PageHeader`, que hoy solo tiene `sw-access-key`. `Authorization`, `Cookie`, `Host`, los de un
+  proxy y los de una sesión nunca están en ella. Para agregar uno, muestra dónde dice su sistema que identifica al sitio y que no es un secreto.
+- **`from`** es la página que lo trae: `root`, o una anterior de `also`. Es una página simple con un `format` que lee páginas: no datos, ni una con
+  `body` o `watch`. Ninguna expresión calcula el valor, así que no puede salir de lo que escribió la persona ni de un ajuste.
+- **`like`** es una expresión regular para el valor completo, que empieza con 3 letras fijas o más. El valor tiene de 8 a 200 letras, números, `-` y `_`.
+- **Sin un único valor, la consulta no se hace**: cuando la página no trae ninguno, cuando trae dos distintos o cuando lo escribió la persona. Cuenta entonces como
+  una consulta que falló: con `optional` las filas salen de la página, y sin él, del `fallback`.
+- **Va al servidor de esa página y a ningún otro.** Las dos direcciones deben tener el mismo, y no se sigue una redirección.
+- Las expresiones no reciben el valor con ningún nombre, un campo que lo tenga queda fuera de la respuesta, y ningún error ni registro lo trae. Lo que responde la API se guarda aparte para cada valor.
 
 ### Cuando la página no dice si hay
 
@@ -449,7 +480,7 @@ tenga el suyo; `"learn": {}` es ninguno. `detect` mira las mismas `signs` para d
 
 ## Lo que se rechaza
 
-Direcciones fuera del sitio, sin `https` o con puerto; encabezados y llaves; funciones, nombres o campos que no
+Direcciones fuera del sitio, sin `https` o con puerto; llaves, y encabezados que no sean [el que da la página](#un-encabezado-que-da-la-página); funciones, nombres o campos que no
 existen; y un valor del sitio que intente cambiar la dirección de una consulta.
 
 ## Revisar tu trabajo

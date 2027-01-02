@@ -100,7 +100,7 @@ wrong ones. What the page sends only after it is used goes in a second request, 
 - What changed without a reason. It is left out.
 - Where the next page starts, when only the answer before it says so. It is left out: there is only the first page.
 - What may be a key or a token of that visit. It is left out, and its value is never told.
-- The headers of the page that are not the usual ones of a browser, by name. A definition sends none.
+- The headers of the page that are not the usual ones of a browser, by name. A definition sends none but [one that a page prints](definitions.md#a-header-that-the-page-gives).
 
 Run `timbre try`: it tells if the site answers without what was left out.
 

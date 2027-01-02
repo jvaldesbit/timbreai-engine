@@ -72,7 +72,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | Jumpseller | ✅ | ✅ por su entrada MCP pública; sin ella, búsqueda y productos por sus páginas, en los temas que los marcan como los oficiales |
 | BigCommerce | ✅ | ✅ productos con sus opciones, en sus temas Stencil; también la búsqueda, donde la tienda deja entrar visitas automáticas |
 | OpenCart | ✅ | ✅ búsqueda y productos, en el tema por defecto de las versiones 2.3 a 4.1 y en los que los marcan como él. Cada tienda escribe su propio texto para lo que no tiene en existencia: donde no dice ni sí ni no, como `2-3 Days`, `available` viene vacío |
-| Shopware | ✅ | ✅ versión 6, en las tiendas que conservan su propia vitrina; una variante a la vez |
+| Shopware | ✅ | ✅ versión 6, en las tiendas que conservan su propia vitrina; una variante a la vez, y hasta 100 con su precio y existencias, por su [Store API](https://developer.shopware.com/docs/concepts/api/store-api.html) pública, donde la página trae el `sw-access-key` de la tienda. La vitrina original no lo trae desde la 6.1.6, así que está cuando lo agrega un tema o un plugin |
 | Wix Stores | ✅ | ✅ productos con sus opciones, en un dominio propio; búsqueda solo donde el sitio tiene la app Wix Site Search en `/search`, y a menudo solo sus tres primeros productos. Sus páginas se leen hasta los 8 MiB, porque su servidor escribe en ellas los datos de toda la página |
 | Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen si hay: su `available` viene vacío |
 | Salesforce Commerce Cloud | ✅ | planeado |
