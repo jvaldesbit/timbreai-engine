@@ -1,0 +1,281 @@
+{
+  "name": "salesforce_commerce",
+  "title": "Salesforce Commerce Cloud",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "demandware.store/Sites-"
+    ],
+    "search": [
+      "https://HOST/search?q={query}"
+    ]
+  },
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/search?q={escape(query)}",
+          "format": "html",
+          "marks": [
+            "zone = .product[data-pid], .product-tile[data-pid], .recommendations, .einstein-carousel, [id^=\"cq_recomm\"], footer",
+            "tile = .product-grid .product[data-pid], .product-grid .product-tile[data-pid], .search-results .product[data-pid]",
+            "box = .price, .price .sales, .price del, .price .list, .price .strike-through",
+            "part = .no-results, .search-no-results, .search-tips, .product[data-pid] a[href], .product-tile[data-pid] a[href], .pdp-link, .tile-body .link, .tile-name, .product-name, .price .value, .product[data-pid] img, .product-tile[data-pid] img"
+          ]
+        },
+        "let": [
+          {
+            "as": "answered",
+            "value": "len(any(root.rows, .tile != nil || .part.attr.class matches '(^| )(no-results|search-no-results|search-tips)( |$)') ? root.rows : nil)"
+          }
+        ],
+        "each": [
+          "groups(filter(root.rows, .tile != nil), 'tile.attr.data_pid') as g",
+          "[first(filter(g.items, .part.text != '' && .part.attr.class matches '(^| )(pdp-link|link|tile-name|product-name)( |$)')).part] as name",
+          "[filter(g.items, (let at = .part.attr.href ?? ''; at matches '^(https:/)?/' && (!(at contains '/on/demandware.store/') || at contains '/Product-Show?')))] as links",
+          "[name.attr.href ?? first(links).part.attr.href] as at",
+          "[first(ordered(map(filter(g.items, .part.attr.class matches '(^| )value( |$)' && .box != nil && !(.box.attr.class matches '(^| )(strike-through|list)( |$)' || len(.box.attr) == 0)), ({part: .part, box: .box, late: .box.attr.class matches '(^| )sales( |$)' ? 0 : 1})), 'late'))] as cost"
+        ],
+        "where": [
+          "name != nil"
+        ],
+        "fields": {
+          "title": "cut(clean(name.text), 200)",
+          "url": "own('https://HOST' + pathof(at) + (pathof(at) endsWith '/Product-Show' && found(at, '[?&]pid=([^&#]+)') != nil ? '?pid=' + found(at, '[?&]pid=([^&#]+)')[1] : ''))",
+          "price": "plain(priced((num(cost.part.attr.content) ?? amount(cost.part.text))), (currency(cost.part.text) ?? currency(cost.box.text)))",
+          "currency": "(currency(cost.part.text) ?? currency(cost.box.text))",
+          "image": "let photo = first(filter(g.items, .part.attr.src != nil || .part.attr.data_src != nil)).part.attr; let src = either(photo.data_src, photo.src); src startsWith '/' && !(src startsWith '//') ? 'https://HOST' + src : src"
+        }
+      },
+      {
+        "fallback": true,
+        "request": {
+          "url": "https://HOST/",
+          "format": "html",
+          "marks": [
+            "form = form[action]",
+            "box = form[action] input[name=\"q\"]"
+          ]
+        },
+        "also": [
+          {
+            "as": "page",
+            "request": {
+              "url": "https://HOST{first(filter(root.rows, .form != nil)).form.attr.action}?q={escape(query)}",
+              "format": "html",
+              "marks": [
+                "zone = .product[data-pid], .product-tile[data-pid], .recommendations, .einstein-carousel, [id^=\"cq_recomm\"], footer",
+                "tile = .product-grid .product[data-pid], .product-grid .product-tile[data-pid], .search-results .product[data-pid]",
+                "box = .price, .price .sales, .price del, .price .list, .price .strike-through",
+                "part = .no-results, .search-no-results, .search-tips, .product[data-pid] a[href], .product-tile[data-pid] a[href], .pdp-link, .tile-body .link, .tile-name, .product-name, .price .value, .product[data-pid] img, .product-tile[data-pid] img"
+              ]
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "answered",
+            "value": "len(any(page.rows, .tile != nil || .part.attr.class matches '(^| )(no-results|search-no-results|search-tips)( |$)') ? page.rows : nil)"
+          }
+        ],
+        "each": [
+          "groups(filter(page.rows, .tile != nil), 'tile.attr.data_pid') as g",
+          "[first(filter(g.items, .part.text != '' && .part.attr.class matches '(^| )(pdp-link|link|tile-name|product-name)( |$)')).part] as name",
+          "[filter(g.items, (let at = .part.attr.href ?? ''; at matches '^(https:/)?/' && (!(at contains '/on/demandware.store/') || at contains '/Product-Show?')))] as links",
+          "[name.attr.href ?? first(links).part.attr.href] as at",
+          "[first(ordered(map(filter(g.items, .part.attr.class matches '(^| )value( |$)' && .box != nil && !(.box.attr.class matches '(^| )(strike-through|list)( |$)' || len(.box.attr) == 0)), ({part: .part, box: .box, late: .box.attr.class matches '(^| )sales( |$)' ? 0 : 1})), 'late'))] as cost"
+        ],
+        "where": [
+          "name != nil"
+        ],
+        "fields": {
+          "title": "cut(clean(name.text), 200)",
+          "url": "own('https://HOST' + pathof(at) + (pathof(at) endsWith '/Product-Show' && found(at, '[?&]pid=([^&#]+)') != nil ? '?pid=' + found(at, '[?&]pid=([^&#]+)')[1] : ''))",
+          "price": "plain(priced((num(cost.part.attr.content) ?? amount(cost.part.text))), (currency(cost.part.text) ?? currency(cost.box.text)))",
+          "currency": "(currency(cost.part.text) ?? currency(cost.box.text))",
+          "image": "let photo = first(filter(g.items, .part.attr.src != nil || .part.attr.data_src != nil)).part.attr; let src = either(photo.data_src, photo.src); src startsWith '/' && !(src startsWith '//') ? 'https://HOST' + src : src"
+        }
+      }
+    ],
+    "product": [
+      {
+        "when": "pathof(product) endsWith '/Product-Show' && found(product, '[?&]pid=([^&#]+)') != nil",
+        "request": {
+          "url": "https://HOST{product}?pid={escape(unescape(found(product, '[?&]pid=([^&#]+)')[1]))}",
+          "format": "html",
+          "marks": [
+            "zone = .product-detail[data-pid], .product[data-pid], .product-tile[data-pid], .recommendations, .einstein-carousel, footer",
+            "detail = .product-detail[data-pid]",
+            "choice = .product-detail [data-attr]",
+            "hold = .product-detail [data-attr] a, .product-detail [data-attr] button",
+            "box = .price, .price .sales, .price del, .price .list, .price .strike-through",
+            "part = .product-detail .product-name, .product-detail .price .value, .product-detail [data-attr] label, .product-detail [data-attr] .non-input-label, .product-detail [data-attr-value]"
+          ]
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{product}?pid={escape(unescape(found(product, '[?&]pid=([^&#]+)')[1]))}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "thing",
+            "value": "first(filter(things ?? [], 'ProductGroup' in (#['@type'] ?? []))) ?? first(filter(things ?? [], 'Product' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "list",
+            "value": "take(type(thing.hasVariant) == 'array' ? thing.hasVariant : [], 100)"
+          },
+          {
+            "as": "kinds",
+            "value": "uniq(map(type(thing.variesBy) == 'array' ? thing.variesBy : [thing.variesBy], found(#, '([a-zA-Z]+)$')[1]))"
+          },
+          {
+            "as": "offer",
+            "value": "let told = len(list) > 0 ? first(list).offers : thing.offers; type(told) == 'array' ? first(told) : told"
+          },
+          {
+            "as": "pid",
+            "value": "first(filter(root.rows, .detail != nil)).detail.attr.data_pid"
+          },
+          {
+            "as": "mine",
+            "value": "filter(root.rows, .detail.attr.data_pid == pid && pid != nil)"
+          },
+          {
+            "as": "prices",
+            "value": "filter(mine, .box != nil && .part.attr.class matches '(^| )value( |$)')"
+          },
+          {
+            "as": "now",
+            "value": "first(ordered(map(filter(prices, !(.box.attr.class matches '(^| )(strike-through|list)( |$)' || len(.box.attr) == 0)), ({part: .part, box: .box, late: .box.attr.class matches '(^| )sales( |$)' ? 0 : 1})), 'late'))"
+          },
+          {
+            "as": "was",
+            "value": "first(filter(prices, (.box.attr.class matches '(^| )(strike-through|list)( |$)' || len(.box.attr) == 0))).part"
+          },
+          {
+            "as": "code",
+            "value": "offer.priceCurrency ?? (currency(now.part.text) ?? currency(now.box.text))"
+          },
+          {
+            "as": "price",
+            "value": "now != nil ? (num(now.part.attr.content) ?? amount(now.part.text)) : num(offer.price ?? offer.lowPrice)"
+          }
+        ],
+        "each": [
+          "[first(filter(mine, .part.attr.class matches '(^| )product-name( |$)')).part.text ?? untag(thing.name)] as title"
+        ],
+        "where": [
+          "title != nil",
+          "title != ''",
+          "pid != nil || thing != nil"
+        ],
+        "fields": {
+          "name": "cut(clean(title), 200)",
+          "url": "own('https://HOST' + pathof(product) + (pathof(product) endsWith '/Product-Show' && found(product, '[?&]pid=([^&#]+)') != nil ? '?pid=' + found(product, '[?&]pid=([^&#]+)')[1] : ''))",
+          "brand": "cut(untag(type(thing.brand) == 'map' ? thing.brand.name : thing.brand), 80)",
+          "description": "cut(untag(untag(thing.description)), 1500)",
+          "image": "let src = (type(thing.image) == 'array' ? first(thing.image) : thing.image) ?? ''; src startsWith '/' && !(src startsWith '//') ? 'https://HOST' + src : src",
+          "currency": "code",
+          "variants": "len(list) > 0 ? map(list, let v = #; let o = type(v.offers) == 'array' ? first(v.offers) : v.offers; ({id: v.sku ?? '', name: cut(clean(join(map(kinds, v[#]), ' / ')), 120), price: plain(priced(num(o.price)), o.priceCurrency) ?? '', list_price: '', available: (o.availability ?? '') matches '(^|/)(InStock|LimitedAvailability|OnlineOnly|PreOrder|BackOrder)$'})) : [{id: pid ?? thing.sku ?? thing.productGroupID ?? '', name: '', price: plain(priced(price), code) ?? '', list_price: was == nil ? '' : plain(priced((num(was.attr.content) ?? amount(was.text))), code) ?? '', available: (offer.availability ?? '') matches '(^|/)(InStock|LimitedAvailability|OnlineOnly|PreOrder|BackOrder)$'}]",
+          "attributes": "let told = filter(mine, .choice != nil); len(told) == 0 ? map(kinds, let k = #; ({name: capital(k), value: cut(join(uniq(map(list, let v = #; clean(v[k]))), ' | '), 1500)})) : map(groups(told, 'choice.attr.data_attr'), let g = #; ({name: cut(either(before(first(filter(g.items, .part.attr.data_attr_value == nil && .part.text != '')).part.text, ':'), g['choice.attr.data_attr']), 80), value: cut(join(uniq(map(filter(g.items, .part.attr.data_attr_value != nil), either(.part.text, .part.attr.title, without(.hold.attr.aria_label, '^Select [^ ]+ '), .part.attr.data_attr_value))), ' | '), 1500)}))"
+        }
+      },
+      {
+        "when": "!(pathof(product) endsWith '/Product-Show' && found(product, '[?&]pid=([^&#]+)') != nil)",
+        "request": {
+          "url": "https://HOST{product}",
+          "format": "html",
+          "marks": [
+            "zone = .product-detail[data-pid], .product[data-pid], .product-tile[data-pid], .recommendations, .einstein-carousel, footer",
+            "detail = .product-detail[data-pid]",
+            "choice = .product-detail [data-attr]",
+            "hold = .product-detail [data-attr] a, .product-detail [data-attr] button",
+            "box = .price, .price .sales, .price del, .price .list, .price .strike-through",
+            "part = .product-detail .product-name, .product-detail .price .value, .product-detail [data-attr] label, .product-detail [data-attr] .non-input-label, .product-detail [data-attr-value]"
+          ]
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{product}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "thing",
+            "value": "first(filter(things ?? [], 'ProductGroup' in (#['@type'] ?? []))) ?? first(filter(things ?? [], 'Product' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "list",
+            "value": "take(type(thing.hasVariant) == 'array' ? thing.hasVariant : [], 100)"
+          },
+          {
+            "as": "kinds",
+            "value": "uniq(map(type(thing.variesBy) == 'array' ? thing.variesBy : [thing.variesBy], found(#, '([a-zA-Z]+)$')[1]))"
+          },
+          {
+            "as": "offer",
+            "value": "let told = len(list) > 0 ? first(list).offers : thing.offers; type(told) == 'array' ? first(told) : told"
+          },
+          {
+            "as": "pid",
+            "value": "first(filter(root.rows, .detail != nil)).detail.attr.data_pid"
+          },
+          {
+            "as": "mine",
+            "value": "filter(root.rows, .detail.attr.data_pid == pid && pid != nil)"
+          },
+          {
+            "as": "prices",
+            "value": "filter(mine, .box != nil && .part.attr.class matches '(^| )value( |$)')"
+          },
+          {
+            "as": "now",
+            "value": "first(ordered(map(filter(prices, !(.box.attr.class matches '(^| )(strike-through|list)( |$)' || len(.box.attr) == 0)), ({part: .part, box: .box, late: .box.attr.class matches '(^| )sales( |$)' ? 0 : 1})), 'late'))"
+          },
+          {
+            "as": "was",
+            "value": "first(filter(prices, (.box.attr.class matches '(^| )(strike-through|list)( |$)' || len(.box.attr) == 0))).part"
+          },
+          {
+            "as": "code",
+            "value": "offer.priceCurrency ?? (currency(now.part.text) ?? currency(now.box.text))"
+          },
+          {
+            "as": "price",
+            "value": "now != nil ? (num(now.part.attr.content) ?? amount(now.part.text)) : num(offer.price ?? offer.lowPrice)"
+          }
+        ],
+        "each": [
+          "[first(filter(mine, .part.attr.class matches '(^| )product-name( |$)')).part.text ?? untag(thing.name)] as title"
+        ],
+        "where": [
+          "title != nil",
+          "title != ''",
+          "pid != nil || thing != nil"
+        ],
+        "fields": {
+          "name": "cut(clean(title), 200)",
+          "url": "own('https://HOST' + pathof(product) + (pathof(product) endsWith '/Product-Show' && found(product, '[?&]pid=([^&#]+)') != nil ? '?pid=' + found(product, '[?&]pid=([^&#]+)')[1] : ''))",
+          "brand": "cut(untag(type(thing.brand) == 'map' ? thing.brand.name : thing.brand), 80)",
+          "description": "cut(untag(untag(thing.description)), 1500)",
+          "image": "let src = (type(thing.image) == 'array' ? first(thing.image) : thing.image) ?? ''; src startsWith '/' && !(src startsWith '//') ? 'https://HOST' + src : src",
+          "currency": "code",
+          "variants": "len(list) > 0 ? map(list, let v = #; let o = type(v.offers) == 'array' ? first(v.offers) : v.offers; ({id: v.sku ?? '', name: cut(clean(join(map(kinds, v[#]), ' / ')), 120), price: plain(priced(num(o.price)), o.priceCurrency) ?? '', list_price: '', available: (o.availability ?? '') matches '(^|/)(InStock|LimitedAvailability|OnlineOnly|PreOrder|BackOrder)$'})) : [{id: pid ?? thing.sku ?? thing.productGroupID ?? '', name: '', price: plain(priced(price), code) ?? '', list_price: was == nil ? '' : plain(priced((num(was.attr.content) ?? amount(was.text))), code) ?? '', available: (offer.availability ?? '') matches '(^|/)(InStock|LimitedAvailability|OnlineOnly|PreOrder|BackOrder)$'}]",
+          "attributes": "let told = filter(mine, .choice != nil); len(told) == 0 ? map(kinds, let k = #; ({name: capital(k), value: cut(join(uniq(map(list, let v = #; clean(v[k]))), ' | '), 1500)})) : map(groups(told, 'choice.attr.data_attr'), let g = #; ({name: cut(either(before(first(filter(g.items, .part.attr.data_attr_value == nil && .part.text != '')).part.text, ':'), g['choice.attr.data_attr']), 80), value: cut(join(uniq(map(filter(g.items, .part.attr.data_attr_value != nil), either(.part.text, .part.attr.title, without(.hold.attr.aria_label, '^Select [^ ]+ '), .part.attr.data_attr_value))), ' | '), 1500)}))"
+        }
+      }
+    ]
+  }
+}
