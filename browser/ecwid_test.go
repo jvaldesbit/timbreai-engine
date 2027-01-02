@@ -139,9 +139,9 @@ func TestEcwidInsideAnotherSite(t *testing.T) {
 func TestEcwidProduct(t *testing.T) {
 	for at, want := range map[string]spec.Product{
 		"/Blue-mug-p1000001?utm=x": {Name: "Blue & mug", URL: "https://shop.test/Blue-mug-p1000001", Description: "Made by hand, and cut short nowhere.", Image: "https://images.test/mug.jpg", Currency: "USD",
-			Variants: []spec.Variant{{ID: "1000001", Name: "Medium", Price: "1202.5", Available: true}}, Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Medium"}}},
+			Variants: []spec.Variant{{ID: "1000001", Name: "Medium", Price: "1202.5", Available: new(true)}}, Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Medium"}}},
 		"/products/sweater": {Name: "Sweater", URL: "https://shop.test/products/sweater", Brand: "Invented", Description: "Warm", Category: "Clothes", Currency: "EUR",
-			Variants:   []spec.Variant{{ID: "1000002", Name: "Red", Price: "99.9", Available: true}},
+			Variants:   []spec.Variant{{ID: "1000002", Name: "Red", Price: "99.9", Available: new(true)}},
 			Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}, {Name: "Size (unavailable)", Value: "XS"}, {Name: "Color", Value: "Red"}}},
 		"/products/plate": {Name: "Plate", URL: "https://shop.test/products/plate", Currency: "JPY", Variants: []spec.Variant{{Price: "3000"}}, Attributes: []spec.Attribute{}}, // without the page of the store
 	} {
