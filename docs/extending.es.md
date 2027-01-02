@@ -158,7 +158,8 @@ e, err := engine.New(engine.WithSender(mine))   // implementa shop.Sender
 ```
 
 El que viene, `fetch.New()`, rechaza direcciones privadas y no sigue proxies. Si lo reemplazas, conserva esas
-garantías y entrega el `Body` en UTF-8: `fetch.Text(contentType, raw)` lee la codificación de una respuesta. En las pruebas, un `Sender` que responde desde un mapa las mantiene fuera de la red: mira
+garantías y entrega el `Body` en UTF-8: `fetch.Text(contentType, raw)` lee la codificación de una respuesta. `Request.Max` dice
+cuántos bytes puede necesitar una respuesta cuando una definición declara `max_mib`. Un `fetch.Client` con un `Max` propio se queda con ese. En las pruebas, un `Sender` que responde desde un mapa las mantiene fuera de la red: mira
 [`engine_test.go`](../engine_test.go).
 
 ## Tiendas sin definición
