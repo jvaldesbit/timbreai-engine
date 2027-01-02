@@ -27,6 +27,11 @@
     "names": ["recherche", "rechercher", "chercher", "motcle", "motscles"],
     "not": [" ville ", "adresse", "code postal", "quartier", "commune", "courriel", "infolettre"]
   },
+  "paging": {
+    "next": ["^suivant$", "^suivante$", "^suivants$", "^suivantes$", "page suivante"],
+    "previous": [" precedent ", " precedente ", " precedents ", " precedentes "],
+    "more": ["charger plus", "afficher plus", "montrer plus", "charger davantage", "afficher davantage", "^voir plus$", "voir plus de resultats", "voir plus de produits", "^plus de resultats$"]
+  },
   "shop": {
     "try": ["noir", "savon", "cafe", "livre"],
     "skip": [
