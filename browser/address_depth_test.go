@@ -34,6 +34,9 @@ func TestProductAddressesOfAnyDepth(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if _, err := e.Tools(t.Context(), "shop.test"); err != nil { // from here on, the shop is known
+				t.Fatal(err)
+			}
 			for _, at := range []string{"/shirt-1", "/a/b/c/shirt-4", "/a/b/c/d/e/shirt-6"} {
 				for _, end := range []string{"", "/"} {
 					asked = nil

@@ -167,6 +167,21 @@ res, err := e.Use(ctx, "some-shop.com", "search_site", map[string]string{"query"
 The learner recognises the platforms of the engine by what their files say in `learn`, and falls back to a plain search form. What it
 learns is a `spec.Recipe` — data, checked to stay on the site — kept in memory by the engine.
 
+When the platform file finds nothing in a shop, because its theme is another or an outside service fills the results, or when the file
+reads no search, the learner goes on: a search form, and then the browser service if you gave one. What it learns is the search of the
+shop, and the file keeps the other reads, such as products and categories. If it learns nothing, a shop that its page alone tells
+has what the file reads, and one that the address of its search tells (`matches`) is not learned.
+
+If your program stores recipes:
+
+- Such a recipe has `platform` and `platform_at`, the host that the file reads, and its `search` is the learned one. Keep both fields:
+  without `platform_at`, the search of the file is used again.
+- The ones you already have work as before, also when a file for their system arrives: nothing learns them again. Call `Learn` again
+  only if you want the other reads of the file for that shop.
+- One with `platform`, without `platform_at` and whose searches never find anything was stored before the file was tried, or when nothing
+  else could be learned. Call `Learn` again for it.
+- `Learn` can take longer in the shops of a platform: a few searches, and the browser when they find nothing.
+
 ## Fields of your own in a definition
 
 `spec.ParseDefinition` refuses the fields it does not know. If your program keeps more about a site, embed the type and

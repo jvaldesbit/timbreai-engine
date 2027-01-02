@@ -15,8 +15,7 @@ import (
 // The pages of an invented shop, with the marks that the default storefront of Shopware 6 writes.
 const (
 	shopwareHome = `<link rel="stylesheet" href="https://shop.test/theme/0a1b/css/all.css"><script src="https://shop.test/bundles/storefront/x.js"></script>
-		<script>window.router = {'frontend.cart.offcanvas': '/checkout/offcanvas'}; window.salesChannelId = '0198';</script>
-		<form action="/search" method="get"><input type="search" name="search"></form>` + menu
+		<script>window.router = {'frontend.cart.offcanvas': '/checkout/offcanvas'}; window.salesChannelId = '0198';</script>` + menu
 
 	// What the page recommends says nothing of what was asked.
 	shopwareSlider = `<div class="product-slider-item"><div class="card product-box box-standard"><a href="https://shop.test/Other/SW9" class="product-name">Other</a>

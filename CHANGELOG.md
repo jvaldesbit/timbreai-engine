@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- Fixed: when the search of a platform file finds nothing in a shop, or is refused, the learner goes on with the search form and the browser, and the file keeps the other reads. Such a `spec.Recipe` has the new `PlatformAt` (`platform_at`): programs that store recipes keep it too; the ones already stored work as before ([#113](https://github.com/jvaldesbit/timbreai-engine/issues/113)).
+
 ## 0.14.0 — 2027-01-02
 
 To move from 0.13: `Available` of a `spec.Variant` is now a `*bool`. Write `new(true)` where you wrote `true`, read it with a nil check, and treat nil as "the page does not tell", not as sold out.

@@ -41,56 +41,91 @@ func hostOf(site string) string {
 	return u.Hostname()
 }
 
-// Shortcut finds a recipe without a browser: the platform's own address or a plain search form.
+// Shortcut finds a recipe without a browser: the platform's own address or a plain search form. On a platform whose file does
+// not find anything in this shop, and without a form that does, it gives the recipe of the file all the same.
 func (l *Learner) Shortcut(ctx context.Context, site string, words []string) (Outcome, error) {
+	o, k, err := l.quick(ctx, site, words, false)
+	if err != nil && k != nil && k.alone != nil {
+		return Outcome{Recipe: *k.alone}, nil
+	}
+	return o, err
+}
+
+// quick is Shortcut for who can go on when it is not enough, which is what more says. With an error, it also gives the platform
+// of the site when it is known.
+func (l *Learner) quick(ctx context.Context, site string, words []string, more bool) (Outcome, *known, error) {
 	res, err := l.Fetch.Get(ctx, site)
 	if err != nil {
-		return Outcome{}, err
+		return Outcome{}, nil, err
 	}
 	if res.Status == 401 || res.Status == 403 || res.Status == 429 {
-		return Outcome{}, ErrRefused
+		return Outcome{}, nil, ErrRefused
 	}
 	if res.URL.Scheme != "https" {
-		return Outcome{}, ErrNoCall
+		return Outcome{}, nil, ErrNoCall
 	}
 	v, language := l.words(), l.Settings.Filled().Language
 	labels, forms, speaks := readHome(v, res.URL, res.Body, res.Charset)
 	if len(words) < 2 {
 		words = append(pickWords(v, labels, 3, res.URL.Host), trials(v, language, speaks)...)
 	}
-	steps := []Step{}
+	steps, of := []Step{}, []*known{} // of each step, the platform whose address it is
+	var k *known
 	// The page says which platform it runs on, so no site is asked for what it does not have.
 	for _, p := range l.platforms() {
 		if !p.Learn.In(res.Body) {
 			continue
 		}
+		mine := &known{Platform: p, host: res.URL.Hostname()}
 		for _, at := range p.Learn.SearchAt(res.URL.Host) {
 			s := Step{Method: "GET", URL: at}
 			// An address too common to tell the platform, such as /search/: the page is what tells, and its file knows how to
-			// read the answers, so no words are tried: a shop that also gives what is only similar would not pass.
+			// read the answers, so it is the file that is tried: a shop that also gives what is only similar would not pass prove.
 			if u, err := url.Parse(strings.ReplaceAll(at, mark, "x")); err != nil || !p.Match(u.Path) {
-				return Outcome{Recipe: spec.Recipe{Site: site, Search: s, Probe: "-", Platform: p.Name}}, nil
+				if mine.alone != nil { // the file has one search, whatever its addresses
+					continue
+				}
+				r := spec.Recipe{Site: site, Search: s, Probe: "-", Platform: p.Name}
+				if !more && len(forms) == 0 || l.finds(ctx, p, r, words) { // with nothing else to try, a trial changes nothing
+					return Outcome{Recipe: r}, nil, nil
+				}
+				mine.alone = &r
+				if k == nil {
+					k = mine
+				}
+				continue
 			}
-			steps = append(steps, s)
+			steps, of = append(steps, s), append(of, mine)
 		}
 	}
-	steps = append(steps, forms[:min(len(forms), 2)]...)
-	found := make([]*Outcome, len(steps))
+	forms = forms[:min(len(forms), 2)]
+	steps, of = append(steps, forms...), append(of, make([]*known, len(forms))...)
+	found, failed := make([]*Outcome, len(steps)), make([]error, len(steps))
 	var wg sync.WaitGroup
 	for i, s := range steps {
 		wg.Go(func() {
 			if o, err := l.prove(ctx, spec.Recipe{Site: site, Search: s}, words); err == nil {
 				found[i] = &o
+			} else {
+				failed[i] = err
 			}
 		})
 	}
 	wg.Wait()
-	for _, o := range found { // in order: a platform's data beats a page
+	for i, o := range found { // in order: a platform's data beats a page
+		if o != nil && of[i] != nil {
+			return *o, nil, nil
+		}
+		// An address that tells the platform and that the site does not have tells that it is not on it.
+		if k == nil && of[i] != nil && !errors.Is(failed[i], errNoPage) {
+			k = of[i]
+		}
 		if o != nil {
-			return *o, nil
+			o.Recipe = k.beside(o.Recipe)
+			return *o, nil, nil
 		}
 	}
-	return Outcome{}, ErrNoCall
+	return Outcome{}, k, ErrNoCall
 }
 
 // trials are words to try in a shop that does not say what it sells: in the language of the engine and in the one of the
