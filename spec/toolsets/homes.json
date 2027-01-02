@@ -1,0 +1,1593 @@
+{
+  "kind": "homes",
+  "rank": 1,
+  "guide": "These tools read the homes that a site lists for sale or for rent. They contact nobody, and ask for no visit: give the person contact_url, or the url of the listing. Never ask for, and never send, the name, the phone or the email of the person, and do not look for the ones of who advertises. Places to stay for some nights are in search_stays, where a site has it.",
+  "reads": {
+    "home_listings": {
+      "fields": [
+        "title",
+        "about",
+        "words",
+        "deal",
+        "kind",
+        "price",
+        "currency",
+        "price_period",
+        "price_on_request",
+        "price_note",
+        "price_includes",
+        "fees",
+        "fees_period",
+        "area",
+        "area_unit",
+        "area_note",
+        "land_area",
+        "land_area_unit",
+        "rooms",
+        "bedrooms",
+        "bathrooms",
+        "parking",
+        "district",
+        "city",
+        "region",
+        "posted",
+        "seller_kind",
+        "seller",
+        "available",
+        "url"
+      ],
+      "need": [
+        "title",
+        "url"
+      ],
+      "given": [
+        "deal",
+        "kind",
+        "place",
+        "query",
+        "min_price",
+        "max_price",
+        "price_period",
+        "min_area",
+        "max_area",
+        "min_rooms",
+        "min_bedrooms",
+        "min_bathrooms",
+        "seller_kind",
+        "posted_since",
+        "sort",
+        "page"
+      ],
+      "unique": "url"
+    },
+    "home_listing": {
+      "fields": [
+        "title",
+        "about",
+        "deal",
+        "kind",
+        "price",
+        "currency",
+        "price_period",
+        "price_on_request",
+        "price_note",
+        "price_includes",
+        "fees",
+        "fees_period",
+        "area",
+        "area_unit",
+        "area_note",
+        "land_area",
+        "land_area_unit",
+        "rooms",
+        "bedrooms",
+        "bathrooms",
+        "parking",
+        "district",
+        "city",
+        "region",
+        "posted",
+        "seller_kind",
+        "seller",
+        "available",
+        "url",
+        "description",
+        "features",
+        "address",
+        "floor",
+        "year_built",
+        "available_from",
+        "energy",
+        "contact_url"
+      ],
+      "need": [
+        "title",
+        "url"
+      ],
+      "given": [
+        "home"
+      ]
+    }
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "no_contacts": "This looks like a phone, an email or a link: write only what the input asks for. For years, prices and sizes there are inputs of their own.",
+        "no_listings": "The site gave no listings: try fewer filters, other words or another site; do not guess.",
+        "last_page": "The site has nothing on page {page}: the ones before are all there is.",
+        "none_fit": "The site gave {rows_read} listings on this page, but none that it shows with all that was asked: ask for less, or try the next page.",
+        "places_there": "The places it names: {join(take(places, 40), ', ')}.",
+        "listings_now": "Listings as the site publishes them now. Nothing is sent to anyone: the person contacts on the url of the one they choose.",
+        "unknowns": "What is null, the site does not say: tell it as unknown, never as zero, free, included or not needed.",
+        "may_fit": "The ones in may_fit could fit too, but the site does not say of them what is in missing: tell them apart from the others.",
+        "currencies": "Some amounts are in another currency: say the currency of each one, and do not compare them as they are.",
+        "order_here": "They are in that order among the listings of this page, as the site gave them.",
+        "more_here": "These are {len(shown)} of the {len(found)} of this page that fit: give more filters to see the others.",
+        "next_page": "The site can have more: ask for page {page + 1}, where page takes it.",
+        "taken_out": "Phones, emails, links or the name of a private advertiser were taken out of the texts: do not look for them. The person contacts from the page of the listing.",
+        "listing_now": "The listing as the site publishes it now. Nothing is sent to anyone: the person contacts on contact_url.",
+        "not_said": "The site does not say here: {join(unsaid, ', ')}.",
+        "gone": "The site says that it is no longer available: say so first.",
+        "which_deal": "Choose sale or rent.",
+        "which_period": "Choose day, week, month or year.",
+        "which_seller": "Choose private, agency or developer.",
+        "which_sort": "Choose newest, lowest_price, highest_price or largest.",
+        "range": "The highest cannot be under the lowest.",
+        "period_of_rent": "price_period is only for a rent: leave it out for a sale.",
+        "kinds_there": "The kinds it names: {join(take(kinds, 30), ', ')}.",
+        "no_price": "The ones without a price do not publish it, or give it on request: say that it is unknown.",
+        "no_period": "Some rents come without their period: say that the site does not tell it.",
+        "periods": "Not all the prices are for the same period: say price_period next to each one, and do not compare them as they are.",
+        "what_it_includes": "Say what price_includes and fees tell: where they are null, the site does not say if there is more to pay.",
+        "units_said": "Say each area with its area_unit, as the site publishes it.",
+        "converted": "The area asked for, in {units.min_area.asked}, was converted only to compare: the site publishes some areas in another unit, and they are shown as it does.",
+        "see_one": "For its description and features, use get_home with its url.",
+        "not_one": "Use the url of a listing of this site, as search_homes returns it.",
+        "no_one": "The site has no listing there: use search_homes."
+      }
+    },
+    "es": {
+      "guide": "Estas herramientas leen los inmuebles que un sitio anuncia en venta o en arriendo. No contactan a nadie ni piden visitas: da a la persona contact_url, o la url del anuncio. Nunca pidas ni envíes el nombre, el teléfono ni el correo de la persona, y no busques los de quien anuncia. Los alojamientos por noches están en search_stays, donde el sitio lo tenga.",
+      "say": {
+        "no_contacts": "Esto parece un teléfono, un correo o un enlace: escribe solo lo que pide la entrada. Para años, precios y tamaños hay entradas propias.",
+        "no_listings": "El sitio no dio anuncios: prueba con menos filtros, otras palabras u otro sitio; no adivines.",
+        "last_page": "El sitio no tiene nada en la página {page}: las anteriores son todo lo que hay.",
+        "none_fit": "El sitio dio {rows_read} anuncios en esta página, pero ninguno que muestre con todo lo pedido: pide menos, o prueba la página siguiente.",
+        "places_there": "Los lugares que nombra: {join(take(places, 40), ', ')}.",
+        "listings_now": "Anuncios como los publica el sitio ahora. No se envía nada a nadie: la persona contacta en la url del que elija.",
+        "unknowns": "Lo que está en null no lo dice el sitio: dilo como desconocido, nunca como cero, gratis, incluido o innecesario.",
+        "may_fit": "Los de may_fit también podrían servir, pero el sitio no dice de ellos lo que está en missing: preséntalos aparte de los demás.",
+        "currencies": "Algunos montos están en otra moneda: di la moneda de cada uno, y no los compares tal cual.",
+        "order_here": "Están en ese orden entre los anuncios de esta página, como los dio el sitio.",
+        "more_here": "Estos son {len(shown)} de los {len(found)} de esta página que sirven: da más filtros para ver los demás.",
+        "next_page": "El sitio puede tener más: pide la página {page + 1}, donde page la reciba.",
+        "taken_out": "Se quitaron de los textos teléfonos, correos, enlaces o el nombre de un anunciante particular: no los busques. La persona contacta desde la página del anuncio.",
+        "listing_now": "El anuncio como lo publica el sitio ahora. No se envía nada a nadie: la persona contacta en contact_url.",
+        "not_said": "El sitio no dice aquí: {join(unsaid, ', ')}.",
+        "gone": "El sitio dice que ya no está disponible: dilo primero.",
+        "which_deal": "Elige sale (venta) o rent (arriendo).",
+        "which_period": "Elige day (día), week (semana), month (mes) o year (año).",
+        "which_seller": "Elige private (particular), agency (inmobiliaria) o developer (constructora).",
+        "which_sort": "Elige newest (más recientes), lowest_price (menor precio), highest_price (mayor precio) o largest (más área).",
+        "range": "El máximo no puede ser menor que el mínimo.",
+        "period_of_rent": "price_period es solo para un arriendo: quítalo para una venta.",
+        "kinds_there": "Los tipos que nombra: {join(take(kinds, 30), ', ')}.",
+        "no_price": "Los que no tienen precio no lo publican, o lo dan a quien pregunte: di que es desconocido.",
+        "no_period": "Algunos arriendos vienen sin su período: di que el sitio no lo cuenta.",
+        "periods": "No todos los precios son del mismo período: di price_period junto a cada uno, y no los compares tal cual.",
+        "what_it_includes": "Di lo que cuentan price_includes y fees: donde están en null, el sitio no dice si hay algo más por pagar.",
+        "units_said": "Di cada área con su area_unit, como la publica el sitio.",
+        "converted": "El área pedida, en {units.min_area.asked}, se convirtió solo para comparar: el sitio publica algunas áreas en otra unidad, y se muestran como él lo hace.",
+        "see_one": "Para ver su descripción y sus características, usa get_home con su url.",
+        "not_one": "Usa la url de un anuncio de este sitio, como la devuelve search_homes.",
+        "no_one": "El sitio no tiene un anuncio ahí: usa search_homes."
+      }
+    },
+    "pt": {
+      "guide": "Estas ferramentas leem os imóveis que um site anuncia à venda ou para alugar. Não contatam ninguém nem pedem visitas: dê à pessoa contact_url, ou a url do anúncio. Nunca peça nem envie o nome, o telefone nem o e-mail da pessoa, e não procure os de quem anuncia. As hospedagens por noites estão em search_stays, onde o site tiver.",
+      "say": {
+        "no_contacts": "Isto parece um telefone, um e-mail ou um link: escreva só o que a entrada pede. Para anos, preços e tamanhos há entradas próprias.",
+        "no_listings": "O site não deu anúncios: tente com menos filtros, outras palavras ou outro site; não adivinhe.",
+        "last_page": "O site não tem nada na página {page}: as anteriores são tudo o que há.",
+        "none_fit": "O site deu {rows_read} anúncios nesta página, mas nenhum que mostre com tudo o que foi pedido: peça menos, ou tente a página seguinte.",
+        "places_there": "Os lugares que cita: {join(take(places, 40), ', ')}.",
+        "listings_now": "Anúncios como o site os publica agora. Nada é enviado a ninguém: a pessoa entra em contato na url do que escolher.",
+        "unknowns": "O que está em null o site não diz: informe como desconhecido, nunca como zero, grátis, incluído ou desnecessário.",
+        "may_fit": "Os de may_fit também podem servir, mas o site não diz deles o que está em missing: apresente-os separados dos outros.",
+        "currencies": "Alguns valores estão em outra moeda: diga a moeda de cada um, e não os compare como estão.",
+        "order_here": "Estão nessa ordem entre os anúncios desta página, como o site os deu.",
+        "more_here": "Estes são {len(shown)} dos {len(found)} desta página que servem: informe mais filtros para ver os outros.",
+        "next_page": "O site pode ter mais: peça a página {page + 1}, onde page a receber.",
+        "taken_out": "Foram tirados dos textos telefones, e-mails, links ou o nome de um anunciante particular: não os procure. A pessoa entra em contato pela página do anúncio.",
+        "listing_now": "O anúncio como o site o publica agora. Nada é enviado a ninguém: a pessoa entra em contato em contact_url.",
+        "not_said": "O site não diz aqui: {join(unsaid, ', ')}.",
+        "gone": "O site diz que já não está disponível: diga isso primeiro.",
+        "which_deal": "Escolha sale (venda) ou rent (aluguel).",
+        "which_period": "Escolha day (dia), week (semana), month (mês) ou year (ano).",
+        "which_seller": "Escolha private (particular), agency (imobiliária) ou developer (construtora).",
+        "which_sort": "Escolha newest (mais recentes), lowest_price (menor preço), highest_price (maior preço) ou largest (mais área).",
+        "range": "O máximo não pode ser menor que o mínimo.",
+        "period_of_rent": "price_period é só para um aluguel: deixe de fora para uma venda.",
+        "kinds_there": "Os tipos que cita: {join(take(kinds, 30), ', ')}.",
+        "no_price": "Os que não têm preço não o publicam, ou o dão sob consulta: diga que é desconhecido.",
+        "no_period": "Alguns aluguéis vêm sem o período: diga que o site não conta.",
+        "periods": "Nem todos os preços são do mesmo período: diga price_period junto a cada um, e não os compare como estão.",
+        "what_it_includes": "Diga o que price_includes e fees contam: onde estão em null, o site não diz se há algo mais a pagar.",
+        "units_said": "Diga cada área com sua area_unit, como o site a publica.",
+        "converted": "A área pedida, em {units.min_area.asked}, foi convertida só para comparar: o site publica algumas áreas em outra unidade, e elas são mostradas como ele faz.",
+        "see_one": "Para ver a descrição e as características, use get_home com a url dele.",
+        "not_one": "Use a url de um anúncio deste site, como search_homes a devolve.",
+        "no_one": "O site não tem um anúncio ali: use search_homes."
+      }
+    }
+  },
+  "blocks": {
+    "contacts": [
+      {
+        "as": "figure",
+        "let": "`\\p{Nd}+(?:[.,]\\p{Nd}+)*`"
+      },
+      {
+        "as": "reach",
+        "let": "`[^\\s@]+ ?@ ?[^\\s@]+\\.[^\\s@]+|[^\\s@]*@[^\\s@]+|[^\\s@]+ ?[(\\[] ?(?:at|arroba|em) ?[)\\]] ?[^\\s@]+|(?i:https?://|www\\.|mailto:|tel:)\\S+|[\\p{L}\\p{N}.-]+\\.(?:me|com|link|app|chat)/\\S+|(?:\\p{Sc} ?)?[+(]*\\p{Nd}(?:[\\s()./·–_*-]{0,3}\\p{Nd}){6,}(?: ?\\p{Sc})?`"
+      },
+      {
+        "as": "fine",
+        "let": "`^(?:(?:19|20)\\p{Nd}{2}[-/.][01]?\\p{Nd}[-/.][0-3]?\\p{Nd}|[0-3]?\\p{Nd}[-/.][0-3]?\\p{Nd}[-/.](?:19|20)\\p{Nd}{2}|(?:19|20)\\p{Nd}{2} ?[-–/] ?(?:19|20)\\p{Nd}{2}|\\p{Sc} ?\\p{Nd}{1,3}(?:\\.\\p{Nd}{3})+|\\p{Nd}{1,3}(?:\\.\\p{Nd}{3})+ ?\\p{Sc}|(?:\\p{Nd}{1,4} )?\\p{Nd}\\.\\p{Nd}(?: \\p{Nd}{1,4}){0,2}|(?:19|20)\\p{Nd}{2} \\p{Nd}{1,3}\\.\\p{Nd}{3})$`"
+      },
+      {
+        "as": "figures",
+        "let": "['price', 'fees', 'area', 'land_area', 'rooms', 'bedrooms', 'bathrooms', 'parking', 'year_built']"
+      }
+    ],
+    "clean": [
+      {
+        "as": "said",
+        "let": "map(rows, let r = #; let who = r.seller_kind in ['agency', 'developer'] ? '' : texts(r.seller); let parts = map(foundAll(who, `[\\p{L}\\p{M}]{3,}`), fold(#[0])); let known = map(foundAll(join(map(filter(map(figures, r[#]), type(#) in ['int', 'float'] || found(#, reach) == nil), #), ' '), figure), replace(replace(#[0], '.', ''), ',', '')); fromPairs(concat([['row', r]], map(concat(plain_texts, lists), let k = #; let out = filter(map(type(r[k]) == 'array' ? r[k] : [r[k]], let t = texts(#); let a = reduce(filter(map(foundAll(t, reach), #[0]), found(#, fine) == nil && (found(#, `[@\\p{L}]`) != nil || !all(foundAll(#, figure), replace(replace(#[0], '.', ''), ',', '') in known))), replace(#acc, #, ' '), t); let b = who == '' ? a : replace(a, who, ' '); len(parts) == 0 ? texts(b) : join(filter(split(b, ' '), none(foundAll(#, `[\\p{L}\\p{M}]+`), fold(#[0]) in parts)), ' ')), # != ''); [k, len(out) == 0 ? nil : k in lists ? out : join(out, ', ')]))))"
+      },
+      {
+        "as": "taken",
+        "let": "any(said, let s = #; any(concat(plain_texts, lists), let k = #; let v = s.row[k]; k != 'seller' && texts(type(v) == 'array' ? join(map(v, texts(#)), ', ') : v) != texts(type(s[k]) == 'array' ? join(s[k], ', ') : s[k])))"
+      }
+    ],
+    "facts": [
+      {
+        "as": "facts",
+        "let": "map(rows, let x = #; {row: x, code: upper(either(x.currency, site.currency)), money: x.price_on_request == true ? nil : num(priced(x.price)), period: x.price_period, deal: x.deal in ['sale', 'rent'] ? x.deal : nil, area: num(priced(x.area)), rooms: num(priced(x.rooms)), bedrooms: num(x.bedrooms), bathrooms: num(x.bathrooms), seller_kind: x.seller_kind in ['private', 'agency', 'developer'] ? x.seller_kind : nil, day: found(x.posted, `^\\d{4}-\\d{2}-\\d{2}$`) == nil ? nil : x.posted, places: filter([x.district, x.city, x.region], (# ?? '') != '')})"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "search_homes",
+      "title": "Search homes",
+      "description": "Homes for sale or for rent that a site lists, by kind, place, price, area, rooms, who advertises and date. Each with its price and what it includes, area with its unit, rooms, place, date and link. It contacts nobody, and never gives a phone, an email or the name of a private advertiser.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "deal",
+          "label": "Sale or rent",
+          "type": "select",
+          "required": true,
+          "description": "sale, or rent",
+          "options": [
+            {
+              "value": "sale",
+              "label": "sale"
+            },
+            {
+              "value": "rent",
+              "label": "rent"
+            }
+          ]
+        },
+        {
+          "name": "kind",
+          "label": "Kind of home",
+          "type": "text",
+          "required": false,
+          "description": "What it is, as the site calls it, such as apartment, house or room. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "place",
+          "label": "Place",
+          "type": "text",
+          "required": false,
+          "description": "A city, a neighborhood or a region, as the site writes it. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "query",
+          "label": "Words",
+          "type": "text",
+          "required": false,
+          "description": "Other words that the listing has to have, in the language of the site. No names, phones or emails",
+          "options": []
+        },
+        {
+          "name": "min_price",
+          "label": "Lowest price",
+          "type": "number",
+          "required": false,
+          "description": "In the currency of the site; of a rent, for what the site charges each time",
+          "options": []
+        },
+        {
+          "name": "max_price",
+          "label": "Highest price",
+          "type": "number",
+          "required": false,
+          "description": "In the currency of the site; of a rent, for what the site charges each time",
+          "options": []
+        },
+        {
+          "name": "price_period",
+          "label": "Rent per",
+          "type": "select",
+          "required": false,
+          "description": "Only for a rent: day, week, month or year, what min_price and max_price are for. Only rents published for that period are compared",
+          "options": [
+            {
+              "value": "day",
+              "label": "day"
+            },
+            {
+              "value": "week",
+              "label": "week"
+            },
+            {
+              "value": "month",
+              "label": "month"
+            },
+            {
+              "value": "year",
+              "label": "year"
+            }
+          ]
+        },
+        {
+          "name": "min_area",
+          "label": "Least area",
+          "type": "number",
+          "required": false,
+          "description": "The least area they want, in the unit that this input says",
+          "options": []
+        },
+        {
+          "name": "max_area",
+          "label": "Most area",
+          "type": "number",
+          "required": false,
+          "description": "The most area they want, in the unit that this input says",
+          "options": []
+        },
+        {
+          "name": "min_rooms",
+          "label": "Least rooms",
+          "type": "number",
+          "required": false,
+          "description": "For sites that count all the rooms, and not only the bedrooms",
+          "options": []
+        },
+        {
+          "name": "min_bedrooms",
+          "label": "Least bedrooms",
+          "type": "number",
+          "required": false,
+          "description": "Such as 2",
+          "options": []
+        },
+        {
+          "name": "min_bathrooms",
+          "label": "Least bathrooms",
+          "type": "number",
+          "required": false,
+          "description": "Such as 1",
+          "options": []
+        },
+        {
+          "name": "seller_kind",
+          "label": "Who advertises",
+          "type": "select",
+          "required": false,
+          "description": "private, agency or developer. Without it, all of them",
+          "options": [
+            {
+              "value": "private",
+              "label": "private"
+            },
+            {
+              "value": "agency",
+              "label": "agency"
+            },
+            {
+              "value": "developer",
+              "label": "developer"
+            }
+          ]
+        },
+        {
+          "name": "posted_days",
+          "label": "Posted in the last days",
+          "type": "number",
+          "required": false,
+          "description": "Only the ones posted in this many days, such as 7",
+          "options": []
+        },
+        {
+          "name": "sort",
+          "label": "Order",
+          "type": "select",
+          "required": false,
+          "description": "newest, lowest_price, highest_price or largest. Without it, the order of the site",
+          "options": [
+            {
+              "value": "newest",
+              "label": "newest"
+            },
+            {
+              "value": "lowest_price",
+              "label": "lowest price"
+            },
+            {
+              "value": "highest_price",
+              "label": "highest price"
+            },
+            {
+              "value": "largest",
+              "label": "largest"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "label": "Page",
+          "type": "number",
+          "required": false,
+          "description": "Which page of the results of the site, from 1",
+          "options": []
+        }
+      ],
+      "rules": {
+        "deal": {
+          "as": "option",
+          "say": "which_deal"
+        },
+        "min_price": {
+          "as": "number",
+          "least": 0.01
+        },
+        "max_price": {
+          "as": "number",
+          "least": 0.01
+        },
+        "price_period": {
+          "as": "option",
+          "say": "which_period"
+        },
+        "min_area": {
+          "as": "number",
+          "unit": "m2",
+          "least": 1
+        },
+        "max_area": {
+          "as": "number",
+          "unit": "m2",
+          "least": 1
+        },
+        "min_rooms": {
+          "as": "number",
+          "least": 1,
+          "most": 50
+        },
+        "min_bedrooms": {
+          "as": "number",
+          "least": 1,
+          "most": 50,
+          "whole": true
+        },
+        "min_bathrooms": {
+          "as": "number",
+          "least": 1,
+          "most": 50
+        },
+        "seller_kind": {
+          "as": "option",
+          "say": "which_seller"
+        },
+        "posted_days": {
+          "as": "number",
+          "least": 1,
+          "most": 365,
+          "whole": true
+        },
+        "sort": {
+          "as": "option",
+          "say": "which_sort"
+        },
+        "page": {
+          "as": "number",
+          "least": 1,
+          "most": 1000,
+          "default": 1,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "deal",
+          "type": "text"
+        },
+        {
+          "name": "page",
+          "type": "number"
+        },
+        {
+          "name": "listings",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "deal",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "price_period",
+              "type": "text"
+            },
+            {
+              "name": "price_on_request",
+              "type": "boolean"
+            },
+            {
+              "name": "price_note",
+              "type": "text"
+            },
+            {
+              "name": "price_includes",
+              "type": "text"
+            },
+            {
+              "name": "fees",
+              "type": "text"
+            },
+            {
+              "name": "fees_period",
+              "type": "text"
+            },
+            {
+              "name": "area",
+              "type": "number"
+            },
+            {
+              "name": "area_unit",
+              "type": "text"
+            },
+            {
+              "name": "area_note",
+              "type": "text"
+            },
+            {
+              "name": "land_area",
+              "type": "number"
+            },
+            {
+              "name": "land_area_unit",
+              "type": "text"
+            },
+            {
+              "name": "rooms",
+              "type": "number"
+            },
+            {
+              "name": "bedrooms",
+              "type": "number"
+            },
+            {
+              "name": "bathrooms",
+              "type": "number"
+            },
+            {
+              "name": "parking",
+              "type": "number"
+            },
+            {
+              "name": "district",
+              "type": "text"
+            },
+            {
+              "name": "city",
+              "type": "text"
+            },
+            {
+              "name": "region",
+              "type": "text"
+            },
+            {
+              "name": "posted",
+              "type": "text"
+            },
+            {
+              "name": "seller_kind",
+              "type": "text"
+            },
+            {
+              "name": "seller",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "listings_found",
+          "type": "number"
+        },
+        {
+          "name": "may_fit",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "missing",
+              "type": "list"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "[{deal: 'sale'}, {deal: 'rent'}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "contacts"
+            },
+            {
+              "ask": "kind",
+              "when": "any(foundAll(asked.kind, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "place",
+              "when": "any(foundAll(asked.place, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "query",
+              "when": "any(foundAll(asked.query, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "max_price",
+              "when": "asked.max_price > 0 && asked.max_price < asked.min_price",
+              "say": "range"
+            },
+            {
+              "ask": "max_area",
+              "when": "asked.max_area > 0 && asked.max_area < asked.min_area",
+              "say": "range"
+            },
+            {
+              "ask": "price_period",
+              "when": "asked.price_period != nil && asked.deal.value != 'rent'",
+              "say": "period_of_rent"
+            },
+            {
+              "as": "page",
+              "let": "asked.page"
+            },
+            {
+              "as": "since",
+              "let": "asked.posted_days == 0 ? '' : (date(today) - duration(decimal(asked.posted_days * 24) + 'h')).Format('2006-01-02')"
+            },
+            {
+              "as": "sort",
+              "let": "texts(asked.sort.value)"
+            },
+            {
+              "as": "rows",
+              "read": "home_listings",
+              "with": {
+                "deal": "asked.deal.value",
+                "kind": "asked.kind",
+                "place": "asked.place",
+                "query": "asked.query",
+                "min_price": "asked.min_price",
+                "max_price": "asked.max_price",
+                "price_period": "texts(asked.price_period.value)",
+                "min_area": "asked.min_area",
+                "max_area": "asked.max_area",
+                "min_rooms": "asked.min_rooms",
+                "min_bedrooms": "asked.min_bedrooms",
+                "min_bathrooms": "asked.min_bathrooms",
+                "seller_kind": "texts(asked.seller_kind.value)",
+                "posted_since": "since",
+                "sort": "sort",
+                "page": "page"
+              }
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "exact",
+              "let": "asked.place != '' && any(facts, any(.places, fold(#) == fold(asked.place)))"
+            },
+            {
+              "as": "still",
+              "let": "filter(facts, .row.available != false)"
+            },
+            {
+              "as": "by_words",
+              "let": "map(still, let f = #; let x = f.row; [{name: 'kind', ok: asked.kind == '' ? true : x.kind == nil ? (mentionsAll(x.title, asked.kind) ? true : nil) : mentionsAll(texts(x.kind, x.title), asked.kind)}, {name: 'place', ok: asked.place == '' ? true : len(f.places) == 0 ? nil : exact ? any(f.places, fold(#) == fold(asked.place)) : mentionsAll(join(f.places, ' '), asked.place)}, {name: 'query', ok: asked.query == '' || mentionsAll(texts(x.title, x.about, x.words, x.kind, x.district), asked.query)}])"
+            },
+            {
+              "as": "by_rules",
+              "let": "map(still, let f = #; let x = f.row; [{name: 'deal', ok: f.deal == nil ? nil : f.deal == asked.deal.value}, {name: 'min_price', ok: asked.min_price == 0 ? true : f.money == nil || f.code != site.currency || asked.price_period != nil && f.period != asked.price_period.value ? nil : f.money >= asked.min_price}, {name: 'max_price', ok: asked.max_price == 0 ? true : f.money == nil || f.code != site.currency || asked.price_period != nil && f.period != asked.price_period.value ? nil : f.money <= asked.max_price}, {name: 'min_area', ok: asked.min_area == 0 ? true : convert(f.area, x.area_unit, units.min_area.site) == nil ? nil : convert(f.area, x.area_unit, units.min_area.site) >= asked.min_area}, {name: 'max_area', ok: asked.max_area == 0 ? true : convert(f.area, x.area_unit, units.min_area.site) == nil ? nil : convert(f.area, x.area_unit, units.min_area.site) <= asked.max_area}, {name: 'min_rooms', ok: asked.min_rooms == 0 ? true : f.rooms == nil ? nil : f.rooms >= asked.min_rooms}, {name: 'min_bedrooms', ok: asked.min_bedrooms == 0 ? true : f.bedrooms == nil ? nil : f.bedrooms >= asked.min_bedrooms}, {name: 'min_bathrooms', ok: asked.min_bathrooms == 0 ? true : f.bathrooms == nil ? nil : f.bathrooms >= asked.min_bathrooms}, {name: 'seller_kind', ok: asked.seller_kind == nil ? true : f.seller_kind == nil ? nil : f.seller_kind == asked.seller_kind.value}, {name: 'posted_days', ok: since == '' ? true : f.day == nil ? nil : f.day >= since}])"
+            },
+            {
+              "as": "judged",
+              "let": "map(still, let f = #; {fact: f, fits: concat(by_words[#index], by_rules[#index])})"
+            },
+            {
+              "as": "found",
+              "let": "ordered(map(filter(judged, all(.fits, .ok == true)), let f = .fact; {fact: f, by: let x = f.row; sort == 'newest' ? (f.day == nil ? 0 : -num(replace(f.day, '-', ''))) : sort == 'lowest_price' ? ((f.money == nil || f.code != site.currency || asked.price_period != nil && f.period != asked.price_period.value ? nil : f.money) ?? 999999999999999) : sort == 'highest_price' ? ((f.money == nil || f.code != site.currency || asked.price_period != nil && f.period != asked.price_period.value ? nil : -f.money) ?? 0) : sort == 'largest' ? -(convert(f.area, x.area_unit, units.min_area.site) ?? 0) : 0}), 'by')"
+            },
+            {
+              "as": "unsure",
+              "let": "filter(judged, none(.fits, .ok == false) && any(.fits, .ok == nil))"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 50)"
+            },
+            {
+              "as": "places",
+              "let": "len(found) > 0 || asked.place == '' ? [] : filter(uniq(flatten(map(facts, .places))), found(#, reach) == nil)"
+            },
+            {
+              "as": "kinds",
+              "let": "len(found) > 0 || asked.kind == '' ? [] : filter(uniq(map(facts, .row.kind)), found(#, reach) == nil)"
+            },
+            {
+              "as": "lists",
+              "let": "[]"
+            },
+            {
+              "as": "rows_read",
+              "let": "len(rows)"
+            },
+            {
+              "as": "rows",
+              "let": "map(shown, .fact.row)"
+            },
+            {
+              "as": "plain_texts",
+              "let": "['title', 'kind', 'price_period', 'price_note', 'price_includes', 'fees_period', 'area_unit', 'area_note', 'land_area_unit', 'district', 'city', 'region', 'seller']"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "took",
+              "let": "taken"
+            },
+            {
+              "as": "cards",
+              "let": "map(shown, let f = .fact; let x = f.row; let s = said[#index]; {title: s.title, deal: f.deal, kind: s.kind, price: plain(f.money, f.code), currency: f.code, price_period: s.price_period, price_on_request: x.price_on_request == true ? true : nil, price_note: s.price_note, price_includes: s.price_includes, fees: plain(num(x.fees), f.code), fees_period: s.fees_period, area: f.area, area_unit: s.area_unit, area_note: s.area_note, land_area: num(priced(x.land_area)), land_area_unit: s.land_area_unit, rooms: f.rooms, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: num(x.parking), district: s.district, city: s.city, region: s.region, posted: f.day, seller_kind: f.seller_kind, seller: f.seller_kind in ['agency', 'developer'] ? s.seller : nil, url: x.url})"
+            },
+            {
+              "as": "rows",
+              "let": "map(take(unsure, 10), .fact.row)"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "may_fit",
+              "let": "map(said, let s = #; {title: s.title, missing: map(filter(unsure[#index].fits, .ok == nil), .name), url: s.row.url})"
+            },
+            {
+              "as": "lot",
+              "let": "map(shown, .fact)"
+            }
+          ],
+          "message": [
+            {
+              "when": "rows_read == 0 && page == 1",
+              "say": "no_listings"
+            },
+            {
+              "when": "rows_read == 0 && page > 1",
+              "say": "last_page"
+            },
+            {
+              "when": "rows_read > 0 && len(found) == 0",
+              "say": "none_fit"
+            },
+            {
+              "when": "len(places) > 0",
+              "say": "places_there"
+            },
+            {
+              "when": "len(kinds) > 0",
+              "say": "kinds_there"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "listings_now"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "unknowns"
+            },
+            {
+              "when": "any(lot, .money == nil)",
+              "say": "no_price"
+            },
+            {
+              "when": "any(lot, .deal == 'rent' && .money != nil && .period == nil)",
+              "say": "no_period"
+            },
+            {
+              "when": "len(uniq(map(filter(lot, .money != nil), .period))) > 1",
+              "say": "periods"
+            },
+            {
+              "when": "any(lot, .money != nil)",
+              "say": "what_it_includes"
+            },
+            {
+              "when": "any(lot, .area != nil)",
+              "say": "units_said"
+            },
+            {
+              "when": "asked.min_area + asked.max_area > 0 && any(lot, .area != nil && .row.area_unit != units.min_area.asked)",
+              "say": "converted"
+            },
+            {
+              "when": "any(lot, .money != nil && .code != site.currency)",
+              "say": "currencies"
+            },
+            {
+              "when": "len(may_fit) > 0",
+              "say": "may_fit"
+            },
+            {
+              "when": "took || taken",
+              "say": "taken_out"
+            },
+            {
+              "when": "sort != '' && len(shown) > 1",
+              "say": "order_here"
+            },
+            {
+              "when": "has.home_listing && len(shown) > 0",
+              "say": "see_one"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_here"
+            },
+            {
+              "when": "rows_read > 0",
+              "say": "next_page"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "page": "page",
+            "listings": "cards",
+            "listings_found": "len(found)",
+            "may_fit": "len(may_fit) == 0 ? nil : may_fit",
+            "deal": "asked.deal.value"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Search homes",
+          "text": "Homes for sale or for rent, by place, price, area and rooms. It contacts nobody: you do it on the page of the site.",
+          "job": "Search homes",
+          "fields": {
+            "deal": "Sale or rent",
+            "kind": "Kind of home",
+            "place": "Place",
+            "query": "Words",
+            "min_price": "Lowest price",
+            "max_price": "Highest price",
+            "price_period": "Rent per",
+            "min_area": "Least area",
+            "max_area": "Most area",
+            "min_rooms": "Least rooms",
+            "min_bedrooms": "Least bedrooms",
+            "min_bathrooms": "Least bathrooms",
+            "seller_kind": "Who advertises",
+            "posted_days": "Posted in the last days",
+            "sort": "Order",
+            "page": "Page"
+          },
+          "help": {
+            "deal": "Sale or rent",
+            "kind": "As the site calls it. Optional",
+            "place": "City, neighborhood or region. Optional",
+            "query": "Other words of the listing. Optional",
+            "min_price": "In the currency of the site. Optional",
+            "max_price": "In the currency of the site. Optional",
+            "price_period": "Only for a rent. Optional",
+            "min_area": "Optional",
+            "max_area": "Optional",
+            "min_rooms": "Where the site counts all the rooms. Optional",
+            "min_bedrooms": "Such as 2. Optional",
+            "min_bathrooms": "Such as 1. Optional",
+            "seller_kind": "Private, agency or developer. Optional",
+            "posted_days": "Such as 7. Optional",
+            "sort": "Newest, price or area. Optional",
+            "page": "1 is the first. Optional"
+          },
+          "words": {
+            "sale": "for sale",
+            "rent": "for rent",
+            "day": "a day",
+            "week": "a week",
+            "month": "a month",
+            "year": "a year",
+            "m2": "m²",
+            "ft2": "sq ft",
+            "ha": "ha",
+            "acre": "acres",
+            "rooms": "rooms",
+            "bedrooms": "bedrooms",
+            "bathrooms": "bathrooms",
+            "on_request": "Price on request",
+            "private": "private",
+            "agency": "agency",
+            "developer": "developer",
+            "may_fit": "May fit: the site does not say all that was asked"
+          }
+        },
+        "es": {
+          "title": "Buscar inmuebles",
+          "text": "Inmuebles en venta o en arriendo, por lugar, precio, área y habitaciones. No contacta a nadie: lo haces en la página del sitio.",
+          "job": "Buscar inmuebles",
+          "fields": {
+            "deal": "Venta o arriendo",
+            "kind": "Tipo de inmueble",
+            "place": "Lugar",
+            "query": "Palabras",
+            "min_price": "Precio mínimo",
+            "max_price": "Precio máximo",
+            "price_period": "Arriendo por",
+            "min_area": "Área mínima",
+            "max_area": "Área máxima",
+            "min_rooms": "Ambientes mínimos",
+            "min_bedrooms": "Habitaciones mínimas",
+            "min_bathrooms": "Baños mínimos",
+            "seller_kind": "Quién anuncia",
+            "posted_days": "Publicado en los últimos días",
+            "sort": "Orden",
+            "page": "Página"
+          },
+          "help": {
+            "deal": "Venta o arriendo",
+            "kind": "Como lo llama el sitio. Es opcional",
+            "place": "Ciudad, barrio o región. Es opcional",
+            "query": "Otras palabras del anuncio. Es opcional",
+            "min_price": "En la moneda del sitio. Es opcional",
+            "max_price": "En la moneda del sitio. Es opcional",
+            "price_period": "Solo para un arriendo. Es opcional",
+            "min_area": "Es opcional",
+            "max_area": "Es opcional",
+            "min_rooms": "Donde el sitio cuenta todos los ambientes. Es opcional",
+            "min_bedrooms": "Como 2. Es opcional",
+            "min_bathrooms": "Como 1. Es opcional",
+            "seller_kind": "Particular, inmobiliaria o constructora. Es opcional",
+            "posted_days": "Como 7. Es opcional",
+            "sort": "Más recientes, precio o área. Es opcional",
+            "page": "1 es la primera. Es opcional"
+          },
+          "description": "Inmuebles en venta o en arriendo que anuncia un sitio, por tipo, lugar, precio, área, habitaciones, quién anuncia y fecha. Cada uno con su precio y lo que incluye, área con su unidad, habitaciones, lugar, fecha y enlace. No contacta a nadie, y nunca da un teléfono, un correo ni el nombre de un anunciante particular.",
+          "inputs": {
+            "deal": "sale (venta) o rent (arriendo)",
+            "kind": "Qué es, como lo llama el sitio, como apartamento, casa o habitación. Sin él, todos",
+            "place": "Una ciudad, un barrio o una región, como la escribe el sitio. Sin él, todos",
+            "query": "Otras palabras que debe tener el anuncio, en el idioma del sitio. Sin nombres, teléfonos ni correos",
+            "min_price": "En la moneda del sitio; de un arriendo, lo que se cobra cada vez",
+            "max_price": "En la moneda del sitio; de un arriendo, lo que se cobra cada vez",
+            "price_period": "Solo para un arriendo: day (día), week (semana), month (mes) o year (año), a qué corresponden min_price y max_price. Solo se comparan los arriendos publicados para ese período",
+            "min_area": "El área mínima que quieren, en la unidad que dice esta entrada",
+            "max_area": "El área máxima que quieren, en la unidad que dice esta entrada",
+            "min_rooms": "Para sitios que cuentan todos los ambientes, y no solo las habitaciones para dormir",
+            "min_bedrooms": "Habitaciones para dormir, como 2",
+            "min_bathrooms": "Como 1",
+            "seller_kind": "private (particular), agency (inmobiliaria) o developer (constructora). Sin él, todos",
+            "posted_days": "Solo los publicados en estos días, como 7",
+            "sort": "newest (más recientes), lowest_price (menor precio), highest_price (mayor precio) o largest (más área). Sin él, el orden del sitio",
+            "page": "Qué página de los resultados del sitio, desde 1"
+          },
+          "words": {
+            "sale": "en venta",
+            "rent": "en arriendo",
+            "day": "por día",
+            "week": "por semana",
+            "month": "al mes",
+            "year": "al año",
+            "m2": "m²",
+            "ft2": "ft²",
+            "ha": "ha",
+            "acre": "acres",
+            "rooms": "ambientes",
+            "bedrooms": "habitaciones",
+            "bathrooms": "baños",
+            "on_request": "Precio a consultar",
+            "private": "particular",
+            "agency": "inmobiliaria",
+            "developer": "constructora",
+            "may_fit": "Podría servir: el sitio no dice todo lo pedido"
+          }
+        },
+        "pt": {
+          "title": "Buscar imóveis",
+          "text": "Imóveis à venda ou para alugar, por lugar, preço, área e quartos. Não contata ninguém: você faz isso na página do site.",
+          "job": "Buscar imóveis",
+          "fields": {
+            "deal": "Venda ou aluguel",
+            "kind": "Tipo de imóvel",
+            "place": "Lugar",
+            "query": "Palavras",
+            "min_price": "Preço mínimo",
+            "max_price": "Preço máximo",
+            "price_period": "Aluguel por",
+            "min_area": "Área mínima",
+            "max_area": "Área máxima",
+            "min_rooms": "Cômodos mínimos",
+            "min_bedrooms": "Quartos mínimos",
+            "min_bathrooms": "Banheiros mínimos",
+            "seller_kind": "Quem anuncia",
+            "posted_days": "Publicado nos últimos dias",
+            "sort": "Ordem",
+            "page": "Página"
+          },
+          "help": {
+            "deal": "Venda ou aluguel",
+            "kind": "Como o site chama. Opcional",
+            "place": "Cidade, bairro ou região. Opcional",
+            "query": "Outras palavras do anúncio. Opcional",
+            "min_price": "Na moeda do site. Opcional",
+            "max_price": "Na moeda do site. Opcional",
+            "price_period": "Só para um aluguel. Opcional",
+            "min_area": "Opcional",
+            "max_area": "Opcional",
+            "min_rooms": "Onde o site conta todos os cômodos. Opcional",
+            "min_bedrooms": "Como 2. Opcional",
+            "min_bathrooms": "Como 1. Opcional",
+            "seller_kind": "Particular, imobiliária ou construtora. Opcional",
+            "posted_days": "Como 7. Opcional",
+            "sort": "Mais recentes, preço ou área. Opcional",
+            "page": "1 é a primeira. Opcional"
+          },
+          "description": "Imóveis à venda ou para alugar que um site anuncia, por tipo, lugar, preço, área, quartos, quem anuncia e data. Cada um com seu preço e o que inclui, área com sua unidade, quartos, lugar, data e link. Não contata ninguém, e nunca dá um telefone, um e-mail nem o nome de um anunciante particular.",
+          "inputs": {
+            "deal": "sale (venda) ou rent (aluguel)",
+            "kind": "O que é, como o site chama, como apartamento, casa ou quarto. Sem ele, todos",
+            "place": "Uma cidade, um bairro ou uma região, como o site escreve. Sem ele, todos",
+            "query": "Outras palavras que o anúncio deve ter, no idioma do site. Sem nomes, telefones nem e-mails",
+            "min_price": "Na moeda do site; de um aluguel, o que se cobra a cada vez",
+            "max_price": "Na moeda do site; de um aluguel, o que se cobra a cada vez",
+            "price_period": "Só para um aluguel: day (dia), week (semana), month (mês) ou year (ano), a que correspondem min_price e max_price. Só se comparam os aluguéis publicados para esse período",
+            "min_area": "A área mínima que querem, na unidade que esta entrada diz",
+            "max_area": "A área máxima que querem, na unidade que esta entrada diz",
+            "min_rooms": "Para sites que contam todos os cômodos, e não só os quartos",
+            "min_bedrooms": "Quartos de dormir, como 2",
+            "min_bathrooms": "Como 1",
+            "seller_kind": "private (particular), agency (imobiliária) ou developer (construtora). Sem ele, todos",
+            "posted_days": "Só os publicados nestes dias, como 7",
+            "sort": "newest (mais recentes), lowest_price (menor preço), highest_price (maior preço) ou largest (mais área). Sem ele, a ordem do site",
+            "page": "Qual página dos resultados do site, a partir de 1"
+          },
+          "words": {
+            "sale": "à venda",
+            "rent": "para alugar",
+            "day": "por dia",
+            "week": "por semana",
+            "month": "por mês",
+            "year": "por ano",
+            "m2": "m²",
+            "ft2": "ft²",
+            "ha": "ha",
+            "acre": "acres",
+            "rooms": "cômodos",
+            "bedrooms": "quartos",
+            "bathrooms": "banheiros",
+            "on_request": "Preço sob consulta",
+            "private": "particular",
+            "agency": "imobiliária",
+            "developer": "construtora",
+            "may_fit": "Pode servir: o site não diz tudo o que foi pedido"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.listings",
+          "title": "x.title",
+          "detail": "join([x.deal == nil ? '' : words[x.deal], x.kind, x.area == nil ? '' : texts(decimal(x.area), x.area_unit == nil ? '' : words[x.area_unit] ?? x.area_unit), x.rooms == nil ? '' : decimal(x.rooms) + ' ' + words.rooms, x.bedrooms == nil ? '' : decimal(x.bedrooms) + ' ' + words.bedrooms, x.bathrooms == nil ? '' : decimal(x.bathrooms) + ' ' + words.bathrooms, x.district, x.city, x.seller ?? (x.seller_kind == nil ? '' : words[x.seller_kind])], ' · ')",
+          "side": "x.price == nil ? (x.price_on_request == true ? words.on_request : '') : texts(money(x.price, x.currency), x.price_period == nil ? '' : words[x.price_period] ?? x.price_period)",
+          "href": "x.url"
+        },
+        {
+          "each": "data.may_fit",
+          "title": "x.title",
+          "detail": "words.may_fit",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "get_home",
+      "title": "Get a home",
+      "description": "One home for sale or for rent with all that the site publishes: price and what it includes, fees, area with its unit, rooms, place, description, features, date, kind of advertiser, and the link where the person contacts. It contacts nobody, and never gives a phone, an email or the name of a private advertiser.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "home",
+          "label": "Address of the listing",
+          "type": "text",
+          "required": true,
+          "description": "The url of a listing, as search_homes returns it",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "deal",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "price_period",
+          "type": "text"
+        },
+        {
+          "name": "price_on_request",
+          "type": "boolean"
+        },
+        {
+          "name": "price_note",
+          "type": "text"
+        },
+        {
+          "name": "price_includes",
+          "type": "text"
+        },
+        {
+          "name": "fees",
+          "type": "text"
+        },
+        {
+          "name": "fees_period",
+          "type": "text"
+        },
+        {
+          "name": "area",
+          "type": "number"
+        },
+        {
+          "name": "area_unit",
+          "type": "text"
+        },
+        {
+          "name": "area_note",
+          "type": "text"
+        },
+        {
+          "name": "land_area",
+          "type": "number"
+        },
+        {
+          "name": "land_area_unit",
+          "type": "text"
+        },
+        {
+          "name": "rooms",
+          "type": "number"
+        },
+        {
+          "name": "bedrooms",
+          "type": "number"
+        },
+        {
+          "name": "bathrooms",
+          "type": "number"
+        },
+        {
+          "name": "parking",
+          "type": "number"
+        },
+        {
+          "name": "district",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "posted",
+          "type": "text"
+        },
+        {
+          "name": "seller_kind",
+          "type": "text"
+        },
+        {
+          "name": "seller",
+          "type": "text"
+        },
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "floor",
+          "type": "text"
+        },
+        {
+          "name": "available_from",
+          "type": "text"
+        },
+        {
+          "name": "energy",
+          "type": "text"
+        },
+        {
+          "name": "features",
+          "type": "list"
+        },
+        {
+          "name": "year_built",
+          "type": "number"
+        },
+        {
+          "name": "contact_url",
+          "type": "text"
+        }
+      ],
+      "tries": "map(take(answers.search_homes.listings ?? [], 4), {{home: .url}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "home",
+              "when": "asked.home == '' || !(asked.home contains '/') || !within(asked.home, site.site)",
+              "say": "not_one"
+            },
+            {
+              "use": "contacts"
+            },
+            {
+              "as": "read",
+              "read": "home_listing",
+              "with": {
+                "home": "asked.home"
+              }
+            },
+            {
+              "as": "named",
+              "let": "filter(read, .url == asked.home)"
+            },
+            {
+              "as": "rows",
+              "let": "len(named) > 0 ? take(named, 1) : len(read) == 1 ? read : []"
+            },
+            {
+              "ask": "home",
+              "when": "len(rows) == 0",
+              "say": "no_one"
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "shown",
+              "let": "map(facts, {{fact: #}})"
+            },
+            {
+              "as": "lists",
+              "let": "['features']"
+            },
+            {
+              "as": "plain_texts",
+              "let": "['title', 'kind', 'price_period', 'price_note', 'price_includes', 'fees_period', 'area_unit', 'area_note', 'land_area_unit', 'district', 'city', 'region', 'seller', 'description', 'address', 'floor', 'available_from', 'energy']"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "cards",
+              "let": "map(shown, let f = .fact; let x = f.row; let s = said[#index]; {title: s.title, deal: f.deal, kind: s.kind, price: plain(f.money, f.code), currency: f.code, price_period: s.price_period, price_on_request: x.price_on_request == true ? true : nil, price_note: s.price_note, price_includes: s.price_includes, fees: plain(num(x.fees), f.code), fees_period: s.fees_period, area: f.area, area_unit: s.area_unit, area_note: s.area_note, land_area: num(priced(x.land_area)), land_area_unit: s.land_area_unit, rooms: f.rooms, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: num(x.parking), district: s.district, city: s.city, region: s.region, posted: f.day, seller_kind: f.seller_kind, seller: f.seller_kind in ['agency', 'developer'] ? s.seller : nil, url: x.url})"
+            },
+            {
+              "as": "card",
+              "let": "cards[0]"
+            },
+            {
+              "as": "one",
+              "let": "said[0]"
+            },
+            {
+              "as": "lot",
+              "let": "facts"
+            },
+            {
+              "as": "unsaid",
+              "let": "filter(['price', 'price_period', 'price_includes', 'fees', 'area', 'rooms', 'bedrooms', 'bathrooms', 'parking', 'city', 'posted', 'seller_kind'], let k = #; card[k] == nil && one[k] == nil && one.row[k] == nil)"
+            }
+          ],
+          "message": [
+            {
+              "when": "one.row.available == false",
+              "say": "gone"
+            },
+            {
+              "say": "listing_now"
+            },
+            {
+              "say": "unknowns"
+            },
+            {
+              "when": "len(unsaid) > 0",
+              "say": "not_said"
+            },
+            {
+              "when": "any(lot, .money == nil)",
+              "say": "no_price"
+            },
+            {
+              "when": "any(lot, .deal == 'rent' && .money != nil && .period == nil)",
+              "say": "no_period"
+            },
+            {
+              "when": "any(lot, .money != nil)",
+              "say": "what_it_includes"
+            },
+            {
+              "when": "any(lot, .area != nil)",
+              "say": "units_said"
+            },
+            {
+              "when": "taken",
+              "say": "taken_out"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "title": "card.title",
+            "deal": "card.deal",
+            "kind": "card.kind",
+            "price": "card.price",
+            "currency": "card.currency",
+            "price_period": "card.price_period",
+            "price_on_request": "card.price_on_request",
+            "price_note": "card.price_note",
+            "price_includes": "card.price_includes",
+            "fees": "card.fees",
+            "fees_period": "card.fees_period",
+            "area": "card.area",
+            "area_unit": "card.area_unit",
+            "area_note": "card.area_note",
+            "land_area": "card.land_area",
+            "land_area_unit": "card.land_area_unit",
+            "rooms": "card.rooms",
+            "bedrooms": "card.bedrooms",
+            "bathrooms": "card.bathrooms",
+            "parking": "card.parking",
+            "district": "card.district",
+            "city": "card.city",
+            "region": "card.region",
+            "posted": "card.posted",
+            "seller_kind": "card.seller_kind",
+            "seller": "card.seller",
+            "url": "card.url",
+            "description": "one.description",
+            "address": "one.address",
+            "floor": "one.floor",
+            "available_from": "one.available_from",
+            "energy": "one.energy",
+            "features": "one.features",
+            "year_built": "num(one.row.year_built)",
+            "contact_url": "either(one.row.contact_url, one.row.url)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Get a home",
+          "text": "One home with its price, area, rooms and description. You contact on the page of the site.",
+          "job": "See a home",
+          "fields": {
+            "home": "Address of the listing"
+          },
+          "help": {
+            "home": "The one that “Search homes” returns"
+          },
+          "words": {
+            "sale": "for sale",
+            "rent": "for rent",
+            "day": "a day",
+            "week": "a week",
+            "month": "a month",
+            "year": "a year",
+            "m2": "m²",
+            "ft2": "sq ft",
+            "ha": "ha",
+            "acre": "acres",
+            "rooms": "rooms",
+            "bedrooms": "bedrooms",
+            "bathrooms": "bathrooms",
+            "on_request": "Price on request",
+            "private": "private",
+            "agency": "agency",
+            "developer": "developer",
+            "may_fit": "May fit: the site does not say all that was asked",
+            "address": "Address",
+            "contact": "Contact on the page of the site"
+          }
+        },
+        "es": {
+          "title": "Ver un inmueble",
+          "text": "Un inmueble con su precio, área, habitaciones y descripción. Contactas en la página del sitio.",
+          "job": "Ver un inmueble",
+          "fields": {
+            "home": "Dirección del anuncio"
+          },
+          "help": {
+            "home": "La que devuelve «Buscar inmuebles»"
+          },
+          "description": "Un inmueble en venta o en arriendo con todo lo que publica el sitio: precio y lo que incluye, cuotas, área con su unidad, habitaciones, lugar, descripción, características, fecha, tipo de anunciante, y el enlace donde la persona contacta. No contacta a nadie, y nunca da un teléfono, un correo ni el nombre de un anunciante particular.",
+          "inputs": {
+            "home": "La url de un anuncio, como la devuelve search_homes"
+          },
+          "words": {
+            "sale": "en venta",
+            "rent": "en arriendo",
+            "day": "por día",
+            "week": "por semana",
+            "month": "al mes",
+            "year": "al año",
+            "m2": "m²",
+            "ft2": "ft²",
+            "ha": "ha",
+            "acre": "acres",
+            "rooms": "ambientes",
+            "bedrooms": "habitaciones",
+            "bathrooms": "baños",
+            "on_request": "Precio a consultar",
+            "private": "particular",
+            "agency": "inmobiliaria",
+            "developer": "constructora",
+            "may_fit": "Podría servir: el sitio no dice todo lo pedido",
+            "address": "Dirección",
+            "contact": "Contactar en la página del sitio"
+          }
+        },
+        "pt": {
+          "title": "Ver um imóvel",
+          "text": "Um imóvel com preço, área, quartos e descrição. Você entra em contato na página do site.",
+          "job": "Ver um imóvel",
+          "fields": {
+            "home": "Endereço do anúncio"
+          },
+          "help": {
+            "home": "O que «Buscar imóveis» devolve"
+          },
+          "description": "Um imóvel à venda ou para alugar com tudo o que o site publica: preço e o que inclui, taxas, área com sua unidade, quartos, lugar, descrição, características, data, tipo de anunciante, e o link onde a pessoa entra em contato. Não contata ninguém, e nunca dá um telefone, um e-mail nem o nome de um anunciante particular.",
+          "inputs": {
+            "home": "A url de um anúncio, como search_homes a devolve"
+          },
+          "words": {
+            "sale": "à venda",
+            "rent": "para alugar",
+            "day": "por dia",
+            "week": "por semana",
+            "month": "por mês",
+            "year": "por ano",
+            "m2": "m²",
+            "ft2": "ft²",
+            "ha": "ha",
+            "acre": "acres",
+            "rooms": "cômodos",
+            "bedrooms": "quartos",
+            "bathrooms": "banheiros",
+            "on_request": "Preço sob consulta",
+            "private": "particular",
+            "agency": "imobiliária",
+            "developer": "construtora",
+            "may_fit": "Pode servir: o site não diz tudo o que foi pedido",
+            "address": "Endereço",
+            "contact": "Entrar em contato na página do site"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.title",
+          "detail": "join([data.deal == nil ? '' : words[data.deal], data.kind, data.area == nil ? '' : texts(decimal(data.area), data.area_unit == nil ? '' : words[data.area_unit] ?? data.area_unit), data.rooms == nil ? '' : decimal(data.rooms) + ' ' + words.rooms, data.bedrooms == nil ? '' : decimal(data.bedrooms) + ' ' + words.bedrooms, data.bathrooms == nil ? '' : decimal(data.bathrooms) + ' ' + words.bathrooms, data.district, data.city, data.seller ?? (data.seller_kind == nil ? '' : words[data.seller_kind])], ' · ')",
+          "side": "data.price == nil ? (data.price_on_request == true ? words.on_request : '') : texts(money(data.price, data.currency), data.price_period == nil ? '' : words[data.price_period] ?? data.price_period)",
+          "href": "data.url"
+        },
+        {
+          "each": "data.features ?? []",
+          "title": "x"
+        },
+        {
+          "title": "data.address == nil ? '' : words.address",
+          "detail": "data.address ?? ''"
+        },
+        {
+          "title": "words.contact",
+          "detail": "data.title",
+          "href": "data.contact_url"
+        }
+      ]
+    }
+  ]
+}

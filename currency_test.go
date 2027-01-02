@@ -130,7 +130,7 @@ func TestTheChannelOfAShop(t *testing.T) {
 	}
 	r := spec.Recipe{Site: "https://vtex.example", Search: spec.Step{Method: "GET", URL: "https://vtex.example/api/catalog_system/pub/products/search?ft={query}"}}
 	g.Product = func(context.Context, spec.Recipe, string) (spec.Product, error) {
-		return spec.Product{Name: "Cup", Currency: "EUR", Variants: []spec.Variant{{ID: "1", Price: "1.10", Seller: "1", Available: true}}}, nil
+		return spec.Product{Name: "Cup", Currency: "EUR", Variants: []spec.Variant{{ID: "1", Price: "1.10", Seller: "1", Available: new(true)}}}, nil
 	}
 	cart, err := g.Cart(t.Context(), r, []spec.CartItem{{URL: "https://vtex.example/cup/p", Quantity: 3}})
 	if err != nil || !strings.Contains(cart.URL, "sc=7") || cart.Total != "3.3" || !strings.Contains(ears.all("", "Accept-Language"), "simulation?sc=7 en-US,en") {

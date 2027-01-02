@@ -74,7 +74,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | OpenCart | ✅ | ✅ búsqueda y productos, en el tema por defecto de las versiones 2.3 a 4.1 y en los que los marcan como él |
 | Shopware | ✅ | ✅ versión 6, en las tiendas que conservan su propia vitrina; una variante a la vez |
 | Wix Stores | ✅ | ✅ productos con sus opciones, en un dominio propio; búsqueda solo donde el sitio tiene la app Wix Site Search en `/search`, y a menudo solo sus tres primeros productos. Sus páginas se leen hasta los 8 MiB, porque su servidor escribe en ellas los datos de toda la página |
-| Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen cuándo está agotada |
+| Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen si hay: su `available` viene vacío |
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | planeado |
 | Mercado Shops | ✅ | planeado |
@@ -104,8 +104,8 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Restaurantes | `restaurants`, con `places` para las sedes y los horarios | ✅ |
 | Citas de salud | `health`: solo lo que es público, y nada de un paciente | ✅ |
 | Eventos y boletas | `events` | ✅ |
-| Bancos y seguros | tasas y productos públicos | planeado |
-| Otros buscadores | empleo, vivienda, carros | planeado |
+| Bancos y seguros | `finance`: solo lo que está publicado, sin consejos y sin nada de una persona | ✅ |
+| Empleo, vivienda y vehículos | `jobs`, `homes`, `vehicles`: no se postulan a nada ni contactan a nadie | ✅ |
 
 **Las farmacias y los supermercados no faltan.** Son tiendas, y `shop` ya les sirve como a cualquier otra tienda.
 Lo planeado es solo lo que los hace distintos:

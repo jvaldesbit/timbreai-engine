@@ -308,11 +308,23 @@ func described(texts ...string) object {
 	return object{"plain": ""}
 }
 
-func stock(yes bool) object {
-	if yes {
-		return object{"available": true, "status": "in_stock"}
+// stocked says whether there is any of a variant. When the shop does not tell, the field is left out.
+func stocked(variant object, available *bool) {
+	switch {
+	case available == nil:
+	case *available:
+		variant["availability"] = object{"available": true, "status": "in_stock"}
+	default:
+		variant["availability"] = object{"available": false, "status": "out_of_stock"}
 	}
-	return object{"available": false, "status": "out_of_stock"}
+}
+
+// untold is the note for the variants that come without their availability, so nobody takes them for available or sold out.
+func (s *Server) untold(ctx context.Context, path string, list []offer) []object {
+	if !slices.ContainsFunc(list, func(o offer) bool { return o.Available == nil }) {
+		return nil
+	}
+	return []object{info("availability_not_told", path, s.say(ctx, "ucp.availability_not_told", nil))}
 }
 
 func openable(raw string) bool {
@@ -350,9 +362,7 @@ func listed(x Item) (object, int64, bool) {
 	price := amount(units, x.Currency)
 	v := object{"id": spec.VariantID(x.URL, ""), "title": x.Title, "description": described(x.Description, x.Title), "price": price, "url": x.URL,
 		"seller": seller(cmp.Or(x.Shop.Name, x.Shop.Domain))}
-	if x.Available != nil {
-		v["availability"] = stock(*x.Available)
-	}
+	stocked(v, x.Available)
 	p := general(x.URL, x.Title, x.Image, x.Shop.Category)
 	p["description"], p["price_range"], p["variants"] = described(x.Description, x.Title), object{"min": price, "max": price}, []object{v}
 	return p, units, true
@@ -389,7 +399,14 @@ func offers(p Product, f filters, wanted string) (out []offer, foreign bool) {
 			out = append(out, offer{v, units})
 		}
 	}
-	first := slices.IndexFunc(out, func(o offer) bool { return wanted == "" && o.Available || wanted != "" && o.ID == wanted })
+	first := slices.IndexFunc(out, func(o offer) bool { return o.ID == wanted })
+	if wanted == "" {
+		left := make([]spec.Variant, len(out))
+		for i, o := range out {
+			left[i] = o.Variant
+		}
+		first = spec.FirstToOffer(left)
+	}
 	if first < 0 && wanted != "" {
 		return nil, false
 	}
@@ -412,7 +429,8 @@ func detailed(id string, p Product, list []offer) object {
 		least, most = min(least, o.units), max(most, o.units)
 		title := cmp.Or(o.Name, name)
 		v := object{"id": spec.VariantID(id, o.ID), "title": title, "description": described(o.Name, p.Description, name), "price": amount(o.units, p.Currency),
-			"availability": stock(o.Available), "url": out["url"], "seller": seller(cmp.Or(o.SellerName, p.Shop.Name, p.Shop.Domain))}
+			"url": out["url"], "seller": seller(cmp.Or(o.SellerName, p.Shop.Name, p.Shop.Domain))}
+		stocked(v, o.Available)
 		if before, ok := money.Units(o.ListPrice, p.Currency); ok && before > o.units {
 			v["list_price"] = amount(before, p.Currency)
 		}
@@ -487,7 +505,7 @@ func (s *Server) lookup(ctx context.Context, c *Call) (map[string]any, error) {
 		})
 	}
 	wait.Wait()
-	products, foreign := []object{}, false
+	products, foreign, all := []object{}, false, []offer{}
 	for _, g := range groups {
 		if e := (*Error)(nil); errors.As(g.err, &e) && e.Status != 0 {
 			return nil, e // the program has a limit, not the shop
@@ -529,6 +547,7 @@ func (s *Server) lookup(ctx context.Context, c *Call) (map[string]any, error) {
 			}
 			continue
 		}
+		all = append(all, chosen...)
 		p := detailed(g.url, g.product, chosen)
 		for i, v := range p["variants"].([]object) {
 			v["inputs"] = inputs[chosen[i].ID]
@@ -538,7 +557,7 @@ func (s *Server) lookup(ctx context.Context, c *Call) (map[string]any, error) {
 	if foreign {
 		notes = append(notes, s.otherMoney(ctx, f))
 	}
-	return with(object{"products": products}, notes), nil
+	return with(object{"products": products}, append(notes, s.untold(ctx, "$.products", all)...)), nil
 }
 
 func priced(p Product) bool {
@@ -588,5 +607,5 @@ func (s *Server) product(ctx context.Context, c *Call) (map[string]any, error) {
 		notes = append(notes, info("more_variants", "$.product.variants", s.say(ctx, "ucp.more_variants", spec.Args{"n": len(list) - mostVariant})))
 		list = list[:mostVariant]
 	}
-	return with(object{"product": detailed(at, p, list)}, notes), nil
+	return with(object{"product": detailed(at, p, list)}, append(notes, s.untold(ctx, "$.product.variants", list)...)), nil
 }

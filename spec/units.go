@@ -2,7 +2,7 @@ package spec
 
 import "math"
 
-// Units are the ones that people write and read weights and sizes in.
+// Units are the ones that people write and read weights, lengths and areas in.
 type Units string
 
 const (
@@ -29,6 +29,11 @@ var units = map[string]struct {
 	"in": {"length", 0.0254, "in", "cm"},
 	"ft": {"length", 0.3048, "ft", "m"},
 	"mi": {"length", 1609.344, "mi", "km"},
+
+	"m2":   {"area", 1, "ft2", "m2"},
+	"ft2":  {"area", 0.09290304, "ft2", "m2"},
+	"ha":   {"area", 10000, "acre", "ha"},
+	"acre": {"area", 4046.8564224, "acre", "ha"},
 }
 
 // Of gives the unit that takes the place of another for these people: lb for kg. One it does not know stays as it is.

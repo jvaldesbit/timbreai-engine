@@ -72,7 +72,7 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | OpenCart | ✅ | ✅ search and products, in the default theme of versions 2.3 to 4.1 and the ones that mark them like it |
 | Shopware | ✅ | ✅ version 6, in the shops that keep its own storefront; one variant at a time |
 | Wix Stores | ✅ | ✅ products with their options, on a domain of their own; search only where the site has the Wix Site Search app at `/search`, and often just its first three products. Its pages are read up to 8 MiB, because its server writes the data of the whole page in them |
-| Odoo | ✅ | ✅ search and products, in versions 16 to 19; every variant in 19, and the one shown in the others, whose pages do not say when it is out of stock |
+| Odoo | ✅ | ✅ search and products, in versions 16 to 19; every variant in 19, and the one shown in the others, whose pages do not say whether there is any: its `available` comes empty |
 | Salesforce Commerce Cloud | ✅ | planned |
 | SAP Commerce | ✅ | planned |
 | Mercado Shops | ✅ | planned |
@@ -102,8 +102,8 @@ What an agent can do on a site, whatever it is built with.
 | Restaurants | `restaurants`, with `places` for branches and opening hours | ✅ |
 | Health appointments | `health`: only what is public, and nothing of a patient | ✅ |
 | Events and tickets | `events` | ✅ |
-| Banks and insurance | public rates and products | planned |
-| Other search engines | jobs, real estate, cars | planned |
+| Banks and insurance | `finance`: only what is published, without advice and with nothing of a person | ✅ |
+| Jobs, real estate and vehicles | `jobs`, `homes`, `vehicles`: they apply to nothing and contact nobody | ✅ |
 
 **Pharmacies and supermarkets are not missing.** They are shops, and `shop` already works for them as for any other shop.
 What is planned is only what makes them different:

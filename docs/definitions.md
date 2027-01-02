@@ -108,6 +108,11 @@ is set by its toolset.
 
 [`timbre scan`](scanning.md) tells which of these a page has.
 
+### When the page does not say whether there is any
+
+`available`, of a product in a list or of each one of the `variants`, is `true`, `false` or `nil`. Leave it `nil` when the page does not say
+it: `x.stock == nil ? nil : x.stock > 0`. The tools then give `null` and say that it is not known, and a cart takes it only when nothing else is in stock.
+
 ### Stock by branch and pharmacies on duty
 
 Two reads of the toolset `pharmacy`. [An example](../examples/definitions/boticadelpuerto.example.json) has both.
@@ -231,6 +236,74 @@ Two reads of the toolset `mobile`. [An example](../examples/definitions/ondaclar
 - **`conditions`**, a list, and `fine_print` and `terms_url` are of `plan`. `buy_url` and `port_url`, to bring a number, are addresses of the site or a fixed one; without
   `buy_url` it is `url`.
 
+### Banks and insurance
+
+Three reads of the toolset `finance`, for banks, lenders, fintechs and insurers. [An example](../examples/definitions/bancocaracola.example.json) has all of them.
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `finance_products` | `kind` and `query` | `name` | `list_financial_products` |
+| `finance_product` | `product` (its address) | `name` | `get_financial_product` |
+| `loan_examples` | `product`, `amount` and `months` | `payment` | `get_loan_example` |
+
+- **Only what is published to any visitor, without advice and with nothing of a person.** No read is given an income, a document, an age, a health
+  condition, a score or an account number. When a page or a simulator asks for any of that, leave it out, and never fill it in with an invented value.
+- **A row is one product.** `kind` is `account`, `card`, `loan` (mortgages too), `deposit` (savings too) or `insurance`, and `type` what the site calls it. A row
+  without `kind` is listed, and comes apart, by its name, when one is asked for.
+- **What is given can be empty**: a text is then `''` and a number `0`. An address takes no empty value, so write one request with `"when": "kind != ''"` and
+  another with `"when": "kind == ''"`. The tool filters again, so a list of everything works too. It finds `query` in `name`, `type`, `about` and `coverage`.
+- **`rates`** is a list, as `map(p.rates, {{percent: amount(before(.value, '%')), kind: 'effective', per: 'year', text: .value}})`. Each one has what the site says of:
+  `percent`, and `percent_to` when it is a range; `kind`, which is `nominal`, `effective` or `apr` (the yearly cost with its fees), or the words of the site; `type`, `fixed` or
+  `variable`; `per`, `year`, `month` or `day`; `for`, such as its term or amount; `text`, as the site writes it; `date`, the one it is stated for; and `until`. Write the two dates as `2026-12-31`.
+  Without its `date`, a rate takes the `stated_on` of the row. Do not convert a rate, and do not guess its kind or its period: the tool tells that they are not said, and that
+  rates of different kinds cannot be compared.
+- **`fees`** is a list too, each with `name`, `amount` or `percent`, `currency` when it is another one, `charged` (`once`, `weekly`, `monthly`, `yearly`, `per_use`, or the words of the site)
+  and `note`. The price that an insurer publishes goes here, with its name.
+- **A 0 is no data**, in rates, fees and amounts. When the site says that there is no fee, write `free: true`, and for a rate without interest `no_interest: true`.
+- **`min_amount` and `max_amount`** are numbers, in `currency` or in the one of the site. `terms`, `requirements`, `documents`, `coverage`, `exclusions` and `conditions` are a text or a
+  list of texts, as the site writes them, and `deductible` is a text.
+- **`url` and `apply_url`.** `url` is the source, and the only way to ask for one product: it cannot have 10 digits in a row, which may be the number of a person. `apply_url` is where the
+  person applies or gets a quote; without it, it is `url`. In `finance_product`, a row with the `url` of another product is not taken.
+- **`loan_examples`** is only what the site shows: the example that it publishes (`"source": "'published'"`), or the answer of its public simulator (`'simulator'`). Never work out `payment` or `total` in
+  an expression. Each row says its own `amount`, `months`, `charged`, `total`, `rates` and `includes`, what the payment has in it. A simulator needs both numbers, so ask it with
+  `"when": "amount > 0 && months > 0"`, and give its limits in [`inputs`](#inputs).
+- `description`, `conditions`, `fine_print` and `terms_url` are of `finance_product`.
+
+### Jobs, homes and vehicles
+
+Three toolsets for the sites that list things posted by many: `jobs`, `homes` and `vehicles`. Examples: [a job board](../examples/definitions/empleosdelaribera.example.json),
+[homes](../examples/definitions/harborhomes.example.json) and [vehicles](../examples/definitions/carrosdoplanalto.example.json).
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `job_offers` | `query`, `place`, `mode`, `contract`, `min_salary`, `salary_period`, `posted_since`, `sort`, `page` | `title` and `url` | `search_jobs` |
+| `job_offer` | `job` (its address) | `title` and `url` | `get_job` |
+| `home_listings` | `deal`, `kind`, `place`, `query`, `min_price`, `max_price`, `price_period`, `min_area`, `max_area`, `min_rooms`, `min_bedrooms`, `min_bathrooms`, `seller_kind`, `posted_since`, `sort`, `page` | `title` and `url` | `search_homes` |
+| `home_listing` | `home` (its address) | `title` and `url` | `get_home` |
+| `vehicle_listings` | `make`, `model`, `kind`, `place`, `query`, `condition`, `min_year`, `max_year`, `min_price`, `max_price`, `max_distance`, `fuel`, `gearbox`, `seller_kind`, `posted_since`, `sort`, `page` | `title` and `url` | `search_vehicles` |
+| `vehicle_listing` | `vehicle` (its address) | `title` and `url` | `get_vehicle` |
+
+- **These, `shop` or `records`?** Many people or companies post, and the person applies or contacts: one of these. One seller offers its own
+  stock with a price, and maybe a cart: `shop`, also for a dealer. Rows that are none of this, such as a register or a table of rates: `records`. Nights in a place
+  to stay are `hotels`.
+- **Nobody is named and nothing reaches a person.** There is no field for a phone, an email, a contact name or a plate: a definition with one is refused. Write `seller`
+  as the site gives it, and `seller_kind`: the name is only answered for an `agency`, a `developer` or a `dealer`, and else it is taken out of the texts too. In a job,
+  `company` is the one that hires; write `"private_employer": "true"` when it is a person. Phones, emails and links inside any text are taken out, and the answer says so.
+  A name that is only inside a text cannot be recognized: if the site has it apart, write it in `seller`; if not, think of leaving `description` out.
+- **What is given can be empty**: a text is then `''` and a number `0`. An address takes no empty value: write `{either(escape(place), 'all')}`, or one request with
+  `"when": "place != ''"` and another with `"when": "place == ''"`. `posted_since` is a date, as `2026-12-31`.
+- **The tool filters and sorts again** the page that the site gave. What lacks something that was asked for comes apart, in `may_fit`, with what is missing. It looks for `query`
+  in the title, in what other short fields say, and in `about` and `words`, which are not shown: when the site already searches, write `"words": "query"`, or its results would be left out.
+- **`page`** begins at 1. When the site gives everything at once, say it in [`inputs`](#inputs): `"page": { "most": 1 }`.
+- **Units are the ones of the site.** `area_unit` and `land_area_unit` are `m2`, `ft2`, `ha` or `acre`, and `distance_unit` is `km` or `mi`: write them in every row. The answer shows each
+  figure as it is, with its unit; to compare it with what was asked, the tool converts, and says so. When the site does not count in `m2` or `km`, say it in `inputs` too: `"min_area": { "unit": "ft2" }`.
+- **Amounts** are numbers, such as `amount(x.price)`, in `currency` or in the one of the site. A 0 is no price; when it is given to who asks, write `"price_on_request": "true"`. `salary_period` and
+  `price_period` are `hour`, `day`, `week`, `month` or `year`. A salary of another period, or an amount in another currency, is never compared; a rent, only when it is asked for with `price_period`.
+- **Values with a fixed name.** `mode`: `remote`, `hybrid` or `on_site`. `deal`: `sale` or `rent`. `seller_kind`: `private`, `agency` or `developer` in a home, `private` or `dealer` in a vehicle. `condition`:
+  `new` or `used`. `gearbox`: `manual` or `automatic`. Anything else is unknown. `kind`, `contract` and `fuel` are the words of the site: give its list in `options`.
+- **`posted`** and `closes` are dates, as `2026-12-31`. `available` in `false` leaves a listing out of the search.
+- **`apply_url`** of a job and **`contact_url`** of the others are addresses of the site. Without them, it is `url`.
+
 ## Inputs
 
 A toolset is for the sites of every country, so it does not know which cities a carrier goes to, how much a parcel can weigh
@@ -253,7 +326,7 @@ or what people search for there. The definition says it, by tool and by input:
 | `least`, `most` | The limits of a number |
 | `default` | What it takes when nobody says. The input is no longer required |
 | `example` | Something that means something there. Agents see it next to the input |
-| `unit` | The unit the site counts in: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km` or `mi` |
+| `unit` | The unit the site counts in: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km`, `mi`, and for an area `m2`, `ft2`, `ha` or `acre` |
 
 `least`, `most` and `default` are in that unit, and an amount of money in the currency of the site. People write in the units of
 the engine, `kg` or `lb`, and the reads always get the number in the one of the site.

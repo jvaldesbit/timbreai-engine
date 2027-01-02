@@ -108,6 +108,11 @@ lo fija su archivo de herramientas.
 
 [`timbre scan`](scanning.es.md) dice cuáles de estos tiene una página.
 
+### Cuando la página no dice si hay
+
+`available`, de un producto de una lista o de cada una de las `variants`, es `true`, `false` o `nil`. Déjalo en `nil` cuando la página no lo
+dice: `x.stock == nil ? nil : x.stock > 0`. Entonces las herramientas responden `null` y avisan que no se sabe, y un carrito solo lo toma cuando no hay nada más disponible.
+
 ### Existencias por sede y farmacias de turno
 
 Dos lecturas del archivo de herramientas `pharmacy`. [Un ejemplo](../examples/definitions/boticadelpuerto.example.json) tiene ambas.
@@ -231,6 +236,74 @@ Dos lecturas del archivo de herramientas `mobile`. [Un ejemplo](../examples/defi
 - **`conditions`**, una lista, y `fine_print` y `terms_url` son de `plan`. `buy_url` y `port_url`, para traer un número, son direcciones del sitio o una fija; sin
   `buy_url` es la `url`.
 
+### Bancos y seguros
+
+Tres lecturas del archivo de herramientas `finance`, para bancos, prestamistas, fintechs y aseguradoras. [Un ejemplo](../examples/definitions/bancocaracola.example.json) las tiene todas.
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `finance_products` | `kind` y `query` | `name` | `list_financial_products` |
+| `finance_product` | `product` (su dirección) | `name` | `get_financial_product` |
+| `loan_examples` | `product`, `amount` y `months` | `payment` | `get_loan_example` |
+
+- **Solo lo que se publica para cualquier visitante, sin consejos y sin nada de una persona.** Ninguna lectura recibe un ingreso, un documento, una edad, una condición de
+  salud, un puntaje ni un número de cuenta. Cuando una página o un simulador pide algo así, déjalo fuera, y nunca lo llenes con un valor inventado.
+- **Una fila es un producto.** `kind` es `account` (cuenta), `card` (tarjeta), `loan` (préstamo, también hipotecas), `deposit` (depósito, también ahorro) o `insurance` (seguro), y `type` como lo llama
+  el sitio. Una fila sin `kind` sale en la lista, y va aparte, por su nombre, cuando se pide uno.
+- **Lo que recibe puede venir vacío**: un texto es entonces `''` y un número `0`. Una dirección no acepta un valor vacío, así que escribe una petición con `"when": "kind != ''"` y
+  otra con `"when": "kind == ''"`. La herramienta vuelve a filtrar, así que también sirve una lista de todo. Busca `query` en `name`, `type`, `about` y `coverage`.
+- **`rates`** es una lista, como `map(p.rates, {{percent: amount(before(.value, '%')), kind: 'effective', per: 'year', text: .value}})`. Cada una tiene lo que el sitio dice de:
+  `percent`, y `percent_to` cuando es un rango; `kind`, que es `nominal`, `effective` (efectiva) o `apr` (el costo anual con sus cargos), o las palabras del sitio; `type`, `fixed` (fija) o
+  `variable`; `per`, `year`, `month` o `day`; `for`, como su plazo o su monto; `text`, como la escribe el sitio; `date`, la fecha para la que se informa; y `until`. Escribe las dos fechas como `2026-12-31`.
+  Sin su `date`, una tasa toma el `stated_on` de la fila. No conviertas una tasa, ni adivines su clase o su periodo: la herramienta cuenta que no se dicen, y que
+  las tasas de clases distintas no se pueden comparar.
+- **`fees`** también es una lista, cada uno con `name`, `amount` o `percent`, `currency` cuando es otra, `charged` (`once`, `weekly`, `monthly`, `yearly`, `per_use`, o las palabras del sitio)
+  y `note`. El precio que publica una aseguradora va aquí, con su nombre.
+- **Un 0 es no tener el dato**, en tasas, cargos y montos. Cuando el sitio dice que no hay cargo, escribe `free: true`, y para una tasa sin intereses `no_interest: true`.
+- **`min_amount` y `max_amount`** son números, en `currency` o en la moneda del sitio. `terms`, `requirements`, `documents`, `coverage`, `exclusions` y `conditions` son un texto o una
+  lista de textos, como los escribe el sitio, y `deductible` es un texto.
+- **`url` y `apply_url`.** `url` es la fuente, y la única forma de pedir un producto: no puede tener 10 dígitos seguidos, que pueden ser el número de una persona. `apply_url` es donde la
+  persona lo solicita o lo cotiza; sin él, es la `url`. En `finance_product`, una fila con la `url` de otro producto no se toma.
+- **`loan_examples`** es solo lo que muestra el sitio: el ejemplo que publica (`"source": "'published'"`), o la respuesta de su simulador público (`'simulator'`). Nunca calcules `payment` ni `total` en
+  una expresión. Cada fila dice su propio `amount`, `months`, `charged`, `total`, `rates` e `includes`, lo que lleva la cuota. Un simulador necesita los dos números, así que pregúntale con
+  `"when": "amount > 0 && months > 0"`, y da sus límites en [`inputs`](#datos-de-entrada).
+- `description`, `conditions`, `fine_print` y `terms_url` son de `finance_product`.
+
+### Empleos, inmuebles y vehículos
+
+Tres archivos de herramientas para los sitios que anuncian cosas publicadas por muchos: `jobs`, `homes` y `vehicles`. Ejemplos: [un sitio de empleo](../examples/definitions/empleosdelaribera.example.json),
+[inmuebles](../examples/definitions/harborhomes.example.json) y [vehículos](../examples/definitions/carrosdoplanalto.example.json).
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `job_offers` | `query`, `place`, `mode`, `contract`, `min_salary`, `salary_period`, `posted_since`, `sort`, `page` | `title` y `url` | `search_jobs` |
+| `job_offer` | `job` (su dirección) | `title` y `url` | `get_job` |
+| `home_listings` | `deal`, `kind`, `place`, `query`, `min_price`, `max_price`, `price_period`, `min_area`, `max_area`, `min_rooms`, `min_bedrooms`, `min_bathrooms`, `seller_kind`, `posted_since`, `sort`, `page` | `title` y `url` | `search_homes` |
+| `home_listing` | `home` (su dirección) | `title` y `url` | `get_home` |
+| `vehicle_listings` | `make`, `model`, `kind`, `place`, `query`, `condition`, `min_year`, `max_year`, `min_price`, `max_price`, `max_distance`, `fuel`, `gearbox`, `seller_kind`, `posted_since`, `sort`, `page` | `title` y `url` | `search_vehicles` |
+| `vehicle_listing` | `vehicle` (su dirección) | `title` y `url` | `get_vehicle` |
+
+- **¿Estos, `shop` o `records`?** Publican muchas personas o empresas, y la persona se postula o contacta: uno de estos. Un solo vendedor ofrece lo suyo
+  con un precio, y quizá un carrito: `shop`, también para un concesionario. Filas que no son nada de esto, como un registro o una tabla de tarifas: `records`. Las noches en un
+  alojamiento son `hotels`.
+- **No se nombra a nadie ni se llega a ninguna persona.** No hay campo para un teléfono, un correo, el nombre de un contacto ni una placa: una definición que traiga uno se rechaza. Escribe `seller`
+  como lo da el sitio, y `seller_kind`: el nombre solo se responde si es `agency`, `developer` o `dealer`, y si no, también se quita de los textos. En un empleo,
+  `company` es quien contrata; escribe `"private_employer": "true"` cuando es una persona. Los teléfonos, correos y enlaces dentro de cualquier texto se quitan, y la respuesta lo dice.
+  Un nombre que solo está dentro de un texto no se puede reconocer: si el sitio lo tiene aparte, escríbelo en `seller`; si no, piensa en dejar `description` por fuera.
+- **Lo que recibe puede venir vacío**: un texto es entonces `''` y un número `0`. Una dirección no acepta un valor vacío: escribe `{either(escape(place), 'all')}`, o una petición con
+  `"when": "place != ''"` y otra con `"when": "place == ''"`. `posted_since` es una fecha, como `2026-12-31`.
+- **La herramienta filtra y ordena otra vez** la página que dio el sitio. Lo que no dice algo de lo pedido viene aparte, en `may_fit`, con lo que falta. Busca `query`
+  en el título, en lo que dicen otros campos cortos, y en `about` y `words`, que no se muestran: cuando el sitio ya busca, escribe `"words": "query"`, o sus resultados quedarían por fuera.
+- **`page`** empieza en 1. Cuando el sitio da todo de una vez, dilo en [`inputs`](#datos-de-entrada): `"page": { "most": 1 }`.
+- **Las unidades son las del sitio.** `area_unit` y `land_area_unit` son `m2`, `ft2`, `ha` o `acre`, y `distance_unit` es `km` o `mi`: escríbelas en cada fila. La respuesta muestra cada
+  cifra como está, con su unidad; para compararla con lo pedido, la herramienta convierte, y lo dice. Cuando el sitio no cuenta en `m2` o `km`, dilo también en `inputs`: `"min_area": { "unit": "ft2" }`.
+- **Los montos** son números, como `amount(x.price)`, en `currency` o en la moneda del sitio. Un 0 no es un precio; cuando se da a quien pregunta, escribe `"price_on_request": "true"`. `salary_period` y
+  `price_period` son `hour`, `day`, `week`, `month` o `year`. Un salario de otro período, o un monto en otra moneda, nunca se compara; un arriendo, solo cuando se pide con `price_period`.
+- **Valores con nombre fijo.** `mode`: `remote`, `hybrid` u `on_site`. `deal`: `sale` o `rent`. `seller_kind`: `private`, `agency` o `developer` en un inmueble, `private` o `dealer` en un vehículo. `condition`:
+  `new` o `used`. `gearbox`: `manual` o `automatic`. Cualquier otra cosa es desconocida. `kind`, `contract` y `fuel` son las palabras del sitio: da su lista en `options`.
+- **`posted`** y `closes` son fechas, como `2026-12-31`. `available` en `false` deja un anuncio por fuera de la búsqueda.
+- **`apply_url`** de un empleo y **`contact_url`** de los otros son direcciones del sitio. Sin ellas, es `url`.
+
 ## Datos de entrada
 
 Un archivo de herramientas sirve a los sitios de todos los países, así que no sabe a qué ciudades va una transportadora, cuánto
@@ -253,7 +326,7 @@ puede pesar un paquete ni qué busca la gente allá. Lo dice la definición, por
 | `least`, `most` | Los límites de un número |
 | `default` | Lo que toma si nadie lo dice. El dato deja de ser obligatorio |
 | `example` | Algo que tenga sentido allá. Los agentes lo ven junto al dato |
-| `unit` | La unidad en que cuenta el sitio: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km` o `mi` |
+| `unit` | La unidad en que cuenta el sitio: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km`, `mi`, y para un área `m2`, `ft2`, `ha` o `acre` |
 
 `least`, `most` y `default` van en esa unidad, y un monto en la moneda del sitio. La gente escribe en las unidades del motor, `kg` o
 `lb`, y las lecturas siempre reciben el número en la del sitio.

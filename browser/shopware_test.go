@@ -207,11 +207,11 @@ func TestShopwareProduct(t *testing.T) {
 		"/Contact": shopwareHome + `<meta property="og:type" content="website"><meta property="og:title" content="Contact">`,
 	}
 	full := spec.Product{Name: "Linen shirt", URL: "https://shop.test/Linen-shirt/SW10.1", Brand: "Loom", Description: "Cool & light", Category: "Shirts", Image: "https://shop.test/media/shirt.jpg", Currency: "EUR",
-		Variants:   []spec.Variant{{ID: "0a11", Name: "White / M", Price: "1234.56", ListPrice: "1500", Available: true}},
+		Variants:   []spec.Variant{{ID: "0a11", Name: "White / M", Price: "1234.56", ListPrice: "1500", Available: new(true)}},
 		Attributes: []spec.Attribute{{Name: "Color", Value: "White | Black"}, {Name: "Size", Value: "S | M | L"}, {Name: "Fabric", Value: "Linen, Cotton"}}}
 	tiers, plain := full, full
-	tiers.Description, tiers.Attributes, tiers.Variants = "Cool", []spec.Attribute{}, []spec.Variant{{ID: "0a11", Price: "1010.5", Available: true}}
-	plain.Description, plain.Attributes, plain.Currency, plain.Variants = "Cool", []spec.Attribute{}, "CHF", []spec.Variant{{ID: "0b22", Price: "9.9"}}
+	tiers.Description, tiers.Attributes, tiers.Variants = "Cool", []spec.Attribute{}, []spec.Variant{{ID: "0a11", Price: "1010.5", Available: new(true)}}
+	plain.Description, plain.Attributes, plain.Currency, plain.Variants = "Cool", []spec.Attribute{}, "CHF", []spec.Variant{{ID: "0b22", Price: "9.9", Available: new(false)}}
 	e, asked := shopwareEngine(t, "US", nil, pages)
 	for at, want := range map[string]spec.Product{
 		"/Linen-shirt/SW10.1?utm_source=x#top": full, "/de/Linen-shirt/SW10.1": full, "/detail/0a11": tiers, "/tiers": tiers, "/fr/Linen-shirt/SW10.1/": full, "/Plain/SW11": plain,
