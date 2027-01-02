@@ -86,6 +86,7 @@ is set by its toolset.
 | `request.format` | `json` by default; `script`, `state` and `next` take data embedded in the page, and `key` says which; `jsonld` and `microdata` take what the page describes with schema.org; `tables` takes its tables; `html` with `marks` takes what each CSS selector picks; `lines` takes the text of the page, line by line |
 | `request.watch` | For pages that only show their data in a browser: the page is opened as any visitor and its requests are listened to. Needs `engine.WithWatcher` |
 | `absent` | `true` when a missing page means "there is none", such as a route a carrier does not cover |
+| `fallback` | `true` for another way to the rows of the read before it: it is only asked when that one fails or its rows lack what they need. No rows is an answer. A site that answers 429 is not asked again |
 | `also` | Up to 3 more requests, each with a name (`as`); `optional` if it may fail |
 | `let` | Named values worked out once |
 | `each` | The lists to open, from the outside in: `root.data as t`, `t.items as x`. `x_at` is the position |

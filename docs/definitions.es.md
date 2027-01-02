@@ -86,6 +86,7 @@ lo fija su archivo de herramientas.
 | `request.format` | `json` si no se dice; `script`, `state` y `next` sacan los datos incrustados en la página, y `key` dice cuáles; `jsonld` y `microdata` sacan lo que la página describe con schema.org; `tables` saca sus tablas; `html` con `marks` toma lo que escoge cada selector CSS; `lines` toma el texto de la página, línea por línea |
 | `request.watch` | Para páginas que solo muestran sus datos en un navegador: se abre como cualquier visitante y se escuchan sus consultas. Necesita `engine.WithWatcher` |
 | `absent` | `true` si una página que no existe significa «no hay», como una ruta que la transportadora no cubre |
+| `fallback` | `true` para otra forma de llegar a las filas de la lectura anterior: solo se consulta si esa falla o a sus filas les falta lo necesario. No tener filas es una respuesta. A un sitio que responde 429 no se le vuelve a preguntar |
 | `also` | Hasta 3 consultas más, cada una con nombre (`as`); `optional` si puede fallar |
 | `let` | Valores con nombre que se calculan una vez |
 | `each` | Las listas que se abren, de afuera hacia adentro: `root.data as t`, `t.items as x`. `x_at` es la posición |
