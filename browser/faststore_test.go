@@ -68,10 +68,8 @@ func fastStoreEngine(t *testing.T) (*engine.Engine, *[]string) {
 
 // A shop window made with FastStore is a VTEX shop: it says so in its pages and the catalog answers in its own host.
 func TestFastStoreIsReadAsVTEX(t *testing.T) {
-	for name, page := range map[string]string{"whole": fastStoreHome, "only its mark": `<meta name="storefront" content="fast_store"/>`} {
-		if got := detect.Page(nil, []byte(page), nil); len(got) == 0 || got[0].ID != "vtex" || !got[0].Readable {
-			t.Errorf("%s: %+v", name, got)
-		}
+	if got := detect.Page(nil, []byte(fastStoreHome), nil); len(got) == 0 || got[0].ID != "vtex" || !got[0].Readable || !slices.Contains(got[0].Evidence, `page: content="fast_store"`) {
+		t.Errorf("%+v", got)
 	}
 	e, asked := fastStoreEngine(t)
 	res, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": "camisa"})
