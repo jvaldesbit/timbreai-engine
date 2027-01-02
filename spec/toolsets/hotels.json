@@ -1,0 +1,993 @@
+{
+  "kind": "hotels",
+  "rank": 1,
+  "reads": {
+    "stays": {
+      "fields": [
+        "id",
+        "name",
+        "kind",
+        "area",
+        "address",
+        "stars",
+        "score",
+        "reviews",
+        "night",
+        "total",
+        "taxes",
+        "included",
+        "cancellation",
+        "free",
+        "sold_out",
+        "url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "place",
+        "check_in",
+        "check_out",
+        "nights",
+        "guests"
+      ],
+      "unique": "id"
+    },
+    "stay": {
+      "fields": [
+        "id",
+        "name",
+        "kind",
+        "area",
+        "address",
+        "phone",
+        "stars",
+        "score",
+        "reviews",
+        "description",
+        "included",
+        "services",
+        "arrive_from",
+        "leave_by",
+        "cancellation",
+        "rules",
+        "url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "stay",
+        "check_in",
+        "check_out",
+        "nights",
+        "guests"
+      ]
+    },
+    "stay_rooms": {
+      "fields": [
+        "id",
+        "name",
+        "rate",
+        "beds",
+        "sleeps",
+        "night",
+        "total",
+        "taxes",
+        "included",
+        "cancellation",
+        "free",
+        "sold_out",
+        "url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "stay",
+        "id",
+        "check_in",
+        "check_out",
+        "nights",
+        "guests"
+      ],
+      "unique": "id"
+    }
+  },
+  "blocks": {
+    "dates": [
+      {
+        "ask": "check_in",
+        "when": "asked.check_in == ''",
+        "say": "which_days"
+      },
+      {
+        "ask": "check_out",
+        "when": "asked.check_out == ''",
+        "say": "which_days"
+      },
+      {
+        "ask": "check_in",
+        "when": "asked.check_in < today",
+        "say": "day_passed"
+      },
+      {
+        "ask": "check_out",
+        "when": "asked.check_out <= asked.check_in",
+        "say": "leaves_later"
+      },
+      {
+        "as": "nights",
+        "let": "int((date(asked.check_out) - date(asked.check_in)).Hours() / 24)"
+      }
+    ],
+    "stay": [
+      {
+        "use": "dates"
+      },
+      {
+        "ask": "stay",
+        "when": "!within(asked.stay, site.site) || !(asked.stay contains '/')",
+        "say": "not_a_stay"
+      },
+      {
+        "as": "places",
+        "read": "stay",
+        "with": {
+          "stay": "asked.stay",
+          "check_in": "asked.check_in",
+          "check_out": "asked.check_out",
+          "nights": "nights",
+          "guests": "asked.guests"
+        }
+      },
+      {
+        "ask": "stay",
+        "when": "len(places) == 0",
+        "say": "no_stay"
+      },
+      {
+        "as": "stay",
+        "let": "places[0]"
+      }
+    ],
+    "prices": [
+      {
+        "as": "open",
+        "let": "filter(rows, .sold_out != true && num(.free) != 0)"
+      },
+      {
+        "as": "priced",
+        "let": "map(open, let x = #; let night = num(priced(x.night)); let total = num(priced(x.total)); {row: x, night: night ?? (total == nil ? nil : total / nights), total: total ?? (night == nil ? nil : night * nights), estimated: total == nil && night != nil && nights > 1})"
+      },
+      {
+        "as": "found",
+        "let": "concat(ordered(filter(priced, .total != nil), 'total'), filter(priced, .total == nil))"
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "which_days": "Say the day they arrive and the day they leave, as 2026-12-31.",
+        "which_place": "Say in which city, area or town.",
+        "day_passed": "That day has passed.",
+        "leaves_later": "The day they leave goes after the day they arrive.",
+        "no_stays": "No stays came out for that place on those dates: the site may have none there, or give the place another name. Check the place, try other dates or another site; do not guess.",
+        "none_named": "There are stays there, but none with those words: try without query, or with others.",
+        "all_taken": "There are stays there, but the site shows none free on those dates for those guests: try other dates, or fewer guests.",
+        "stays_now": "Stays as the site shows them now, the cheapest first; rooms and prices change as others book. price_per_night and total are for all the guests in one room or home, and total is for all the nights. Nothing is held: the person chooses, books and pays on url.",
+        "see_rooms": "For the rooms of one of them, with their rates and terms, use get_stay with its url.",
+        "rooms_now": "Rooms and rates as the site shows them now, the cheapest first; they change as others book. price_per_night and total are for all the guests in one room or home, and total is for all the nights. Nothing is held: the person chooses, books and pays on book_url.",
+        "worked_out": "Where estimated_total is true the site only gives the price of a night, and total is that price for all the nights: the nights may not all cost the same, so do not state it as final.",
+        "no_price": "The site gives no price for the ones without total: say so instead of guessing it.",
+        "no_taxes": "The site does not say here if the price of the ones without taxes includes them, or other fees: say so.",
+        "no_terms": "The site does not say here the cancellation terms of the ones without cancellation: say so, and do not suppose that cancelling is free.",
+        "more_stays": "These are {len(shown)} of {len(found)}: give query to see others.",
+        "not_a_stay": "Use the url of a stay on this site, as search_stays returns it.",
+        "no_stay": "The site has no stay there: use search_stays.",
+        "no_rooms": "The site shows no room free on those dates for those guests: try other dates, or fewer guests.",
+        "no_rates": "This site does not publish its rooms and prices by date: the person sees them on book_url."
+      }
+    },
+    "es": {
+      "say": {
+        "which_days": "Di el día en que llegan y el día en que se van, como 2026-12-31.",
+        "which_place": "Di en qué ciudad, zona o pueblo.",
+        "day_passed": "Ese día ya pasó.",
+        "leaves_later": "El día de salida va después del día de llegada.",
+        "no_stays": "No salieron alojamientos en ese lugar para esas fechas: puede que el sitio no tenga ninguno allí, o que llame al lugar de otra forma. Revisa el lugar, prueba otras fechas u otro sitio; no adivines.",
+        "none_named": "Hay alojamientos allí, pero ninguno con esas palabras: prueba sin query, o con otras.",
+        "all_taken": "Hay alojamientos allí, pero el sitio no muestra ninguno libre en esas fechas para esos huéspedes: prueba otras fechas, o menos huéspedes.",
+        "stays_now": "Alojamientos como los muestra el sitio ahora, primero los más baratos; las habitaciones y los precios cambian a medida que otros reservan. price_per_night y total son por todos los huéspedes en una habitación o casa, y total es por todas las noches. No hay nada apartado: la persona elige, reserva y paga en url.",
+        "see_rooms": "Para ver las habitaciones de uno, con sus tarifas y condiciones, usa get_stay con su url.",
+        "rooms_now": "Habitaciones y tarifas como las muestra el sitio ahora, primero las más baratas; cambian a medida que otros reservan. price_per_night y total son por todos los huéspedes en una habitación o casa, y total es por todas las noches. No hay nada apartado: la persona elige, reserva y paga en book_url.",
+        "worked_out": "Donde estimated_total es true el sitio solo da el precio de una noche, y total es ese precio por todas las noches: puede que no todas cuesten lo mismo, así que no lo des como definitivo.",
+        "no_price": "El sitio no da el precio de los que no tienen total: dilo en vez de adivinarlo.",
+        "no_taxes": "El sitio no dice aquí si el precio de los que no tienen taxes incluye los impuestos u otros cargos: dilo.",
+        "no_terms": "El sitio no dice aquí las condiciones de cancelación de los que no tienen cancellation: dilo, y no supongas que cancelar es gratis.",
+        "more_stays": "Estos son {len(shown)} de {len(found)}: da query para ver otros.",
+        "not_a_stay": "Usa la url de un alojamiento de este sitio, como la devuelve search_stays.",
+        "no_stay": "El sitio no tiene un alojamiento ahí: usa search_stays.",
+        "no_rooms": "El sitio no muestra ninguna habitación libre en esas fechas para esos huéspedes: prueba otras fechas, o menos huéspedes.",
+        "no_rates": "Este sitio no publica sus habitaciones y precios por fecha: la persona los ve en book_url."
+      }
+    },
+    "pt": {
+      "say": {
+        "which_days": "Informe o dia em que chegam e o dia em que saem, como 2026-12-31.",
+        "which_place": "Informe em qual cidade, região ou vila.",
+        "day_passed": "Esse dia já passou.",
+        "leaves_later": "O dia da saída vem depois do dia da chegada.",
+        "no_stays": "Não apareceram hospedagens nesse lugar para essas datas: talvez o site não tenha nenhuma ali, ou use outro nome para o lugar. Confira o lugar, tente outras datas ou outro site; não adivinhe.",
+        "none_named": "Há hospedagens ali, mas nenhuma com essas palavras: tente sem query, ou com outras.",
+        "all_taken": "Há hospedagens ali, mas o site não mostra nenhuma livre nessas datas para esses hóspedes: tente outras datas, ou menos hóspedes.",
+        "stays_now": "Hospedagens como o site as mostra agora, primeiro as mais baratas; os quartos e os preços mudam conforme outros reservam. price_per_night e total são para todos os hóspedes em um quarto ou casa, e total é para todas as noites. Nada está reservado: a pessoa escolhe, reserva e paga em url.",
+        "see_rooms": "Para ver os quartos de uma delas, com tarifas e condições, use get_stay com a url dela.",
+        "rooms_now": "Quartos e tarifas como o site os mostra agora, primeiro os mais baratos; mudam conforme outros reservam. price_per_night e total são para todos os hóspedes em um quarto ou casa, e total é para todas as noites. Nada está reservado: a pessoa escolhe, reserva e paga em book_url.",
+        "worked_out": "Onde estimated_total é true o site só dá o preço de uma noite, e total é esse preço por todas as noites: talvez nem todas custem o mesmo, então não o informe como definitivo.",
+        "no_price": "O site não dá o preço dos que não têm total: diga isso em vez de adivinhar.",
+        "no_taxes": "O site não diz aqui se o preço dos que não têm taxes inclui os impostos ou outras taxas: avise.",
+        "no_terms": "O site não diz aqui as condições de cancelamento dos que não têm cancellation: avise, e não suponha que cancelar é grátis.",
+        "more_stays": "Estas são {len(shown)} de {len(found)}: informe query para ver outras.",
+        "not_a_stay": "Use a url de uma hospedagem deste site, como search_stays a devolve.",
+        "no_stay": "O site não tem uma hospedagem aí: use search_stays.",
+        "no_rooms": "O site não mostra nenhum quarto livre nessas datas para esses hóspedes: tente outras datas, ou menos hóspedes.",
+        "no_rates": "Este site não publica seus quartos e preços por data: a pessoa os vê em book_url."
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_stays",
+      "title": "Search stays",
+      "description": "Hotels and other places to stay in a place, free between two days, with the price of a night and of the whole stay, what it includes and how it is cancelled when the site says it. It holds, books and pays nothing: the person books on the url of the one they choose.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "place",
+          "label": "Place",
+          "type": "text",
+          "required": true,
+          "description": "City, area or town where they want to stay",
+          "options": []
+        },
+        {
+          "name": "check_in",
+          "label": "Arrival",
+          "type": "text",
+          "required": true,
+          "description": "Day they arrive, as 2026-12-31",
+          "options": []
+        },
+        {
+          "name": "check_out",
+          "label": "Departure",
+          "type": "text",
+          "required": true,
+          "description": "Day they leave, as 2027-01-02. It goes after check_in",
+          "options": []
+        },
+        {
+          "name": "guests",
+          "label": "Guests",
+          "type": "number",
+          "required": true,
+          "description": "How many people sleep there, children too, between 1 and 30",
+          "options": []
+        },
+        {
+          "name": "query",
+          "label": "Name or kind",
+          "type": "text",
+          "required": false,
+          "description": "Part of its name, its area or its kind, such as hostel. Without it, all of them",
+          "options": []
+        }
+      ],
+      "rules": {
+        "check_in": {
+          "as": "date"
+        },
+        "check_out": {
+          "as": "date"
+        },
+        "guests": {
+          "as": "number",
+          "least": 1,
+          "most": 30,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "place",
+          "type": "text"
+        },
+        {
+          "name": "check_in",
+          "type": "text"
+        },
+        {
+          "name": "check_out",
+          "type": "text"
+        },
+        {
+          "name": "nights",
+          "type": "number"
+        },
+        {
+          "name": "guests",
+          "type": "number"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "stays",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "stars",
+              "type": "number"
+            },
+            {
+              "name": "score",
+              "type": "number"
+            },
+            {
+              "name": "reviews",
+              "type": "number"
+            },
+            {
+              "name": "price_per_night",
+              "type": "text"
+            },
+            {
+              "name": "total",
+              "type": "text"
+            },
+            {
+              "name": "estimated_total",
+              "type": "boolean"
+            },
+            {
+              "name": "taxes",
+              "type": "text"
+            },
+            {
+              "name": "included",
+              "type": "list"
+            },
+            {
+              "name": "cancellation",
+              "type": "text"
+            },
+            {
+              "name": "rooms_left",
+              "type": "number"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "map(take(cities, 3), {{place: .label, check_in: nextdays(today, 31)[30].date, check_out: nextdays(nextdays(today, 31)[30].date, 3)[2].date, guests: '2'}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "place",
+              "when": "asked.place == ''",
+              "say": "which_place"
+            },
+            {
+              "use": "dates"
+            },
+            {
+              "as": "all",
+              "read": "stays",
+              "with": {
+                "place": "asked.place",
+                "check_in": "asked.check_in",
+                "check_out": "asked.check_out",
+                "nights": "nights",
+                "guests": "asked.guests"
+              }
+            },
+            {
+              "as": "rows",
+              "let": "filter(all, mentions(texts(.name, .kind, .area, .address), asked.query))"
+            },
+            {
+              "use": "prices"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 30)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(all) == 0",
+              "say": "no_stays"
+            },
+            {
+              "when": "len(all) > 0 && len(rows) == 0",
+              "say": "none_named"
+            },
+            {
+              "when": "len(rows) > 0 && len(found) == 0",
+              "say": "all_taken"
+            },
+            {
+              "when": "len(found) > 0",
+              "say": "stays_now"
+            },
+            {
+              "when": "len(found) > 0 && has.stay",
+              "say": "see_rooms"
+            },
+            {
+              "when": "any(shown, .estimated)",
+              "say": "worked_out"
+            },
+            {
+              "when": "any(shown, .total == nil)",
+              "say": "no_price"
+            },
+            {
+              "when": "any(shown, .total != nil && (.row.taxes ?? '') == '')",
+              "say": "no_taxes"
+            },
+            {
+              "when": "any(shown, (.row.cancellation ?? '') == '')",
+              "say": "no_terms"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_stays"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "place": "asked.place",
+            "check_in": "asked.check_in",
+            "check_out": "asked.check_out",
+            "nights": "nights",
+            "guests": "asked.guests",
+            "currency": "site.currency",
+            "stays": "map(shown, let x = #; {name: x.row.name, kind: x.row.kind, area: x.row.area, address: x.row.address, stars: num(x.row.stars), score: num(x.row.score), reviews: num(x.row.reviews), price_per_night: plain(x.night, site.currency), total: plain(x.total, site.currency), estimated_total: x.estimated ? true : nil, taxes: x.row.taxes, included: (type(x.row.included) == 'string' ? (x.row.included == '' ? nil : [x.row.included]) : x.row.included), cancellation: x.row.cancellation, rooms_left: num(x.row.free), url: x.row.url})"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Search places to stay",
+          "text": "Places to stay between two days, with the price of a night and of the whole stay. It books nothing: you choose and pay on the page of the site.",
+          "job": "Search places to stay",
+          "fields": {
+            "place": "Place",
+            "query": "Name or kind",
+            "check_in": "Arrival",
+            "check_out": "Departure",
+            "guests": "Guests"
+          },
+          "help": {
+            "place": "City, area or town",
+            "query": "Words to search. Optional",
+            "check_in": "As 2026-12-31",
+            "check_out": "As 2027-01-02",
+            "guests": "How many people, children too"
+          },
+          "words": {
+            "night": "a night"
+          }
+        },
+        "es": {
+          "title": "Buscar alojamiento",
+          "text": "Lugares para quedarse entre dos días, con el precio por noche y el de toda la estadía. No reserva: eliges y pagas en la página del sitio.",
+          "job": "Buscar alojamiento",
+          "fields": {
+            "place": "Lugar",
+            "query": "Nombre o tipo",
+            "check_in": "Llegada",
+            "check_out": "Salida",
+            "guests": "Huéspedes"
+          },
+          "help": {
+            "place": "Ciudad, zona o pueblo",
+            "query": "Palabras para buscar. Es opcional",
+            "check_in": "Como 2026-12-31",
+            "check_out": "Como 2027-01-02",
+            "guests": "Cuántas personas, con los niños"
+          },
+          "words": {
+            "night": "por noche"
+          },
+          "description": "Hoteles y otros alojamientos en un lugar, libres entre dos días, con el precio por noche y el de toda la estadía, lo que incluye y cómo se cancela cuando el sitio lo dice. No aparta, reserva ni paga nada: la persona reserva en la url del que elija.",
+          "inputs": {
+            "place": "Ciudad, zona o pueblo donde se quieren quedar",
+            "query": "Parte de su nombre, su zona o su tipo, como hostal. Sin él, todos",
+            "check_in": "Día en que llegan, como 2026-12-31",
+            "check_out": "Día en que se van, como 2027-01-02. Va después de check_in",
+            "guests": "Cuántas personas duermen allí, con los niños, entre 1 y 30"
+          }
+        },
+        "pt": {
+          "title": "Buscar hospedagem",
+          "text": "Lugares para ficar entre dois dias, com o preço por noite e o da estadia inteira. Não reserva: você escolhe e paga na página do site.",
+          "job": "Buscar hospedagem",
+          "fields": {
+            "place": "Lugar",
+            "query": "Nome ou tipo",
+            "check_in": "Chegada",
+            "check_out": "Saída",
+            "guests": "Hóspedes"
+          },
+          "help": {
+            "place": "Cidade, região ou vila",
+            "query": "Palavras para buscar. Opcional",
+            "check_in": "Como 2026-12-31",
+            "check_out": "Como 2027-01-02",
+            "guests": "Quantas pessoas, com as crianças"
+          },
+          "words": {
+            "night": "por noite"
+          },
+          "description": "Hotéis e outras hospedagens em um lugar, livres entre dois dias, com o preço por noite e o da estadia inteira, o que inclui e como se cancela quando o site diz. Não segura, reserva nem paga nada: a pessoa reserva na url da que escolher.",
+          "inputs": {
+            "place": "Cidade, região ou vila onde querem ficar",
+            "query": "Parte do nome, da região ou do tipo, como hostel. Sem ela, todas",
+            "check_in": "Dia em que chegam, como 2026-12-31",
+            "check_out": "Dia em que saem, como 2027-01-02. Vem depois de check_in",
+            "guests": "Quantas pessoas dormem ali, com as crianças, entre 1 e 30"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.stays",
+          "title": "x.name",
+          "detail": "join([x.kind, x.area ?? x.address, x.price_per_night == nil ? '' : money(x.price_per_night, data.currency) + ' ' + words.night, x.taxes, x.cancellation], ' · ')",
+          "side": "money(x.total, data.currency)",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "get_stay",
+      "title": "Get a stay",
+      "description": "One place to stay between two days: its rooms and rates with the price of a night and of the whole stay, what each includes, the cancellation terms as the site writes them, its services and rules, and the link where the person books. It holds, books and pays nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "stay",
+          "label": "Address of the stay",
+          "type": "text",
+          "required": true,
+          "description": "The url of a stay, as search_stays returns it",
+          "options": []
+        },
+        {
+          "name": "check_in",
+          "label": "Arrival",
+          "type": "text",
+          "required": true,
+          "description": "Day they arrive, as 2026-12-31",
+          "options": []
+        },
+        {
+          "name": "check_out",
+          "label": "Departure",
+          "type": "text",
+          "required": true,
+          "description": "Day they leave, as 2027-01-02. It goes after check_in",
+          "options": []
+        },
+        {
+          "name": "guests",
+          "label": "Guests",
+          "type": "number",
+          "required": true,
+          "description": "How many people sleep there, children too, between 1 and 30",
+          "options": []
+        }
+      ],
+      "rules": {
+        "check_in": {
+          "as": "date"
+        },
+        "check_out": {
+          "as": "date"
+        },
+        "guests": {
+          "as": "number",
+          "least": 1,
+          "most": 30,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "area",
+          "type": "text"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "stars",
+          "type": "number"
+        },
+        {
+          "name": "score",
+          "type": "number"
+        },
+        {
+          "name": "reviews",
+          "type": "number"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "included",
+          "type": "list"
+        },
+        {
+          "name": "services",
+          "type": "list"
+        },
+        {
+          "name": "arrive_from",
+          "type": "text"
+        },
+        {
+          "name": "leave_by",
+          "type": "text"
+        },
+        {
+          "name": "cancellation",
+          "type": "text"
+        },
+        {
+          "name": "rules",
+          "type": "list"
+        },
+        {
+          "name": "check_in",
+          "type": "text"
+        },
+        {
+          "name": "check_out",
+          "type": "text"
+        },
+        {
+          "name": "nights",
+          "type": "number"
+        },
+        {
+          "name": "guests",
+          "type": "number"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "rooms",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "rate",
+              "type": "text"
+            },
+            {
+              "name": "beds",
+              "type": "text"
+            },
+            {
+              "name": "sleeps",
+              "type": "number"
+            },
+            {
+              "name": "price_per_night",
+              "type": "text"
+            },
+            {
+              "name": "total",
+              "type": "text"
+            },
+            {
+              "name": "estimated_total",
+              "type": "boolean"
+            },
+            {
+              "name": "taxes",
+              "type": "text"
+            },
+            {
+              "name": "included",
+              "type": "list"
+            },
+            {
+              "name": "cancellation",
+              "type": "text"
+            },
+            {
+              "name": "rooms_left",
+              "type": "number"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "book_url",
+          "type": "text"
+        }
+      ],
+      "tries": "let a = answers.search_stays; map(take(filter(a.stays ?? [], (.url ?? '') != ''), 4), {{stay: .url, check_in: a.check_in, check_out: a.check_out, guests: string(a.guests)}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "stay"
+            },
+            {
+              "as": "all",
+              "read": "stay_rooms",
+              "with": {
+                "stay": "asked.stay",
+                "id": "stay.id",
+                "check_in": "asked.check_in",
+                "check_out": "asked.check_out",
+                "nights": "nights",
+                "guests": "asked.guests"
+              }
+            },
+            {
+              "as": "rows",
+              "let": "filter(all, (num(.sleeps) ?? asked.guests) >= asked.guests)"
+            },
+            {
+              "use": "prices"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 60)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(found) == 0",
+              "say": "no_rooms"
+            },
+            {
+              "when": "len(found) > 0",
+              "say": "rooms_now"
+            },
+            {
+              "when": "any(shown, .estimated)",
+              "say": "worked_out"
+            },
+            {
+              "when": "any(shown, .total == nil)",
+              "say": "no_price"
+            },
+            {
+              "when": "any(shown, .total != nil && (.row.taxes ?? '') == '')",
+              "say": "no_taxes"
+            },
+            {
+              "when": "(stay.cancellation ?? '') == '' && any(shown, (.row.cancellation ?? '') == '')",
+              "say": "no_terms"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "name": "stay.name",
+            "kind": "stay.kind",
+            "area": "stay.area",
+            "address": "stay.address",
+            "phone": "stay.phone",
+            "stars": "num(stay.stars)",
+            "score": "num(stay.score)",
+            "reviews": "num(stay.reviews)",
+            "description": "stay.description",
+            "included": "(type(stay.included) == 'string' ? (stay.included == '' ? nil : [stay.included]) : stay.included)",
+            "services": "(type(stay.services) == 'string' ? (stay.services == '' ? nil : [stay.services]) : stay.services)",
+            "arrive_from": "stay.arrive_from",
+            "leave_by": "stay.leave_by",
+            "cancellation": "stay.cancellation",
+            "rules": "(type(stay.rules) == 'string' ? (stay.rules == '' ? nil : [stay.rules]) : stay.rules)",
+            "check_in": "asked.check_in",
+            "check_out": "asked.check_out",
+            "nights": "nights",
+            "guests": "asked.guests",
+            "currency": "site.currency",
+            "book_url": "either(stay.url, asked.stay)",
+            "rooms": "map(shown, let x = #; {name: x.row.name, rate: x.row.rate, beds: x.row.beds, sleeps: num(x.row.sleeps), price_per_night: plain(x.night, site.currency), total: plain(x.total, site.currency), estimated_total: x.estimated ? true : nil, taxes: x.row.taxes, included: (type(x.row.included) == 'string' ? (x.row.included == '' ? nil : [x.row.included]) : x.row.included), cancellation: x.row.cancellation, rooms_left: num(x.row.free), url: x.row.url})"
+          }
+        },
+        {
+          "steps": [
+            {
+              "use": "stay"
+            }
+          ],
+          "message": [
+            {
+              "say": "no_rates"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "name": "stay.name",
+            "kind": "stay.kind",
+            "area": "stay.area",
+            "address": "stay.address",
+            "phone": "stay.phone",
+            "stars": "num(stay.stars)",
+            "score": "num(stay.score)",
+            "reviews": "num(stay.reviews)",
+            "description": "stay.description",
+            "included": "(type(stay.included) == 'string' ? (stay.included == '' ? nil : [stay.included]) : stay.included)",
+            "services": "(type(stay.services) == 'string' ? (stay.services == '' ? nil : [stay.services]) : stay.services)",
+            "arrive_from": "stay.arrive_from",
+            "leave_by": "stay.leave_by",
+            "cancellation": "stay.cancellation",
+            "rules": "(type(stay.rules) == 'string' ? (stay.rules == '' ? nil : [stay.rules]) : stay.rules)",
+            "check_in": "asked.check_in",
+            "check_out": "asked.check_out",
+            "nights": "nights",
+            "guests": "asked.guests",
+            "currency": "site.currency",
+            "book_url": "either(stay.url, asked.stay)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See a place to stay",
+          "text": "Its rooms with their prices, what they include and how they are cancelled. It books nothing: you choose and pay on the page of the site.",
+          "job": "See a place to stay",
+          "fields": {
+            "stay": "Address of the place",
+            "check_in": "Arrival",
+            "check_out": "Departure",
+            "guests": "Guests"
+          },
+          "help": {
+            "stay": "The one that “Search places to stay” returns",
+            "check_in": "As 2026-12-31",
+            "check_out": "As 2027-01-02",
+            "guests": "How many people, children too"
+          },
+          "words": {
+            "night": "a night",
+            "page": "Choose and book on the page of the site"
+          }
+        },
+        "es": {
+          "title": "Ver un alojamiento",
+          "text": "Sus habitaciones con precios, lo que incluyen y cómo se cancelan. No reserva: eliges y pagas en la página del sitio.",
+          "job": "Ver un alojamiento",
+          "fields": {
+            "stay": "Dirección web del alojamiento",
+            "check_in": "Llegada",
+            "check_out": "Salida",
+            "guests": "Huéspedes"
+          },
+          "help": {
+            "stay": "La que devuelve «Buscar alojamiento»",
+            "check_in": "Como 2026-12-31",
+            "check_out": "Como 2027-01-02",
+            "guests": "Cuántas personas, con los niños"
+          },
+          "words": {
+            "night": "por noche",
+            "page": "Elegir y reservar en la página del sitio"
+          },
+          "description": "Un alojamiento entre dos días: sus habitaciones y tarifas con el precio por noche y el de toda la estadía, lo que incluye cada una, las condiciones de cancelación como las escribe el sitio, sus servicios y reglas, y el enlace donde la persona reserva. No aparta, reserva ni paga nada.",
+          "inputs": {
+            "stay": "La url de un alojamiento, como la devuelve search_stays",
+            "check_in": "Día en que llegan, como 2026-12-31",
+            "check_out": "Día en que se van, como 2027-01-02. Va después de check_in",
+            "guests": "Cuántas personas duermen allí, con los niños, entre 1 y 30"
+          }
+        },
+        "pt": {
+          "title": "Ver uma hospedagem",
+          "text": "Seus quartos com preços, o que incluem e como se cancelam. Não reserva: você escolhe e paga na página do site.",
+          "job": "Ver uma hospedagem",
+          "fields": {
+            "stay": "Endereço da hospedagem",
+            "check_in": "Chegada",
+            "check_out": "Saída",
+            "guests": "Hóspedes"
+          },
+          "help": {
+            "stay": "O que “Buscar hospedagem” devolve",
+            "check_in": "Como 2026-12-31",
+            "check_out": "Como 2027-01-02",
+            "guests": "Quantas pessoas, com as crianças"
+          },
+          "words": {
+            "night": "por noite",
+            "page": "Escolher e reservar na página do site"
+          },
+          "description": "Uma hospedagem entre dois dias: seus quartos e tarifas com o preço por noite e o da estadia inteira, o que cada um inclui, as condições de cancelamento como o site as escreve, seus serviços e regras, e o link onde a pessoa reserva. Não segura, reserva nem paga nada.",
+          "inputs": {
+            "stay": "A url de uma hospedagem, como search_stays a devolve",
+            "check_in": "Dia em que chegam, como 2026-12-31",
+            "check_out": "Dia em que saem, como 2027-01-02. Vem depois de check_in",
+            "guests": "Quantas pessoas dormem ali, com as crianças, entre 1 e 30"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.rooms ?? []",
+          "title": "texts(x.name, x.rate == nil ? '' : '(' + x.rate + ')')",
+          "detail": "join([x.beds, x.price_per_night == nil ? '' : money(x.price_per_night, data.currency) + ' ' + words.night, x.taxes, join(x.included ?? [], ', '), x.cancellation ?? data.cancellation], ' · ')",
+          "side": "money(x.total, data.currency)",
+          "href": "x.url"
+        },
+        {
+          "title": "words.page",
+          "detail": "data.name",
+          "href": "data.book_url"
+        }
+      ]
+    }
+  ]
+}

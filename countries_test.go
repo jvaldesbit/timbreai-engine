@@ -98,6 +98,9 @@ var trialPages = map[string]string{
 	"https://lichtspielhaus.example/api/filme/7/":    `{"vorstellungen":[{"id":70,"kino":"Am Ufer","tag":"2026-12-31","beginn":"19:30:00","fassung":"OmU","saal":"Saal 2"}]}`,
 	"https://lichtspielhaus.example/api/filme":       `{"filme":[{"id":7,"titel":"Der Fluss","slug":"der-fluss","genre":"Drama","dauer":96}]}`,
 	"https://machiyakusho.example/api/offices":       `{"offices":[{"id":"1","ward":"北区","name":"北区役所","address":"扇町2-1-27","hours":"9:00–17:30","services":["住民票","パスポート"]},{"id":"2","ward":"中央区","name":"中央区役所","services":"住民票"}]}`,
+	"https://posadasdelfaro.example/api/posadas?":    `{"posadas":[{"id":4,"slug":"casa-del-mar","nombre":"Casa del Mar","tipo":"Posada","zona":"Costa Norte","nota":8.9,"opiniones":120,"desde":"80,50 €","impuestos":"IVA incluido","libres":2}]}`,
+	"https://posadasdelfaro.example/api/posada/":     `{"id":4,"slug":"casa-del-mar","nombre":"Casa del Mar","servicios":["Wifi","Desayuno"],"entrada_desde":"15:00","salida_hasta":"11:00"}`,
+	"https://posadasdelfaro.example/api/posada/4/":   `{"habitaciones":[{"nombre":"Doble","camas":"1 cama doble","plazas":2,"libres":1,"tarifas":[{"id":41,"nombre":"Flexible","total":"1.170,00 €","impuestos":"IVA incluido","incluye":["Desayuno"],"cancelacion":"Gratis hasta 2 días antes"}]}]}`,
 	"https://plazacentral.example/api/boletin":       `{"semana":"21 al 27 de diciembre","hasta":"2026-12-27","precios":[{"plaza":"Bogotá, Plaza del Sur","alimento":"Papa","promedio":"2.300","minimo":"2.000","maximo":"2.500","cambio":-3},{"plaza":"Medellín, Plaza del Norte","alimento":"Papa","promedio":"2.100","minimo":"1.900","maximo":"2.400","cambio":2}]}`,
 }
 
