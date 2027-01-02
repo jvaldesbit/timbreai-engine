@@ -37,7 +37,7 @@
         "each": [
           "all as x",
           "[x.product] as p",
-          "[first(filter(p.variants ?? [], .stock_available)) ?? first(p.variants ?? []) ?? p] as v"
+          "[first(filter(p.variants ?? [], .stock_available == true)) ?? first(filter(p.variants ?? [], .stock_available == nil)) ?? first(p.variants ?? []) ?? p] as v"
         ],
         "fields": {
           "title": "cut(clean(p.name), 200)",
@@ -46,7 +46,7 @@
           "currency": "p.currency",
           "description": "cut(untag(p.description), 300)",
           "image": "first(p.images)",
-          "available": "v.stock_available == true"
+          "available": "v.stock_available"
         }
       },
       {
@@ -132,7 +132,7 @@
           "category": "cut(clean(join(p.categories, ', ')), 100)",
           "image": "first(p.images)",
           "currency": "p.currency",
-          "variants": "map(take(len(p.variants ?? []) > 0 ? p.variants : [p], 100), ({id: last(split(.id, '/')), name: cut(clean(join(map(.options ?? [], .value), ' / ')), 120), price: priced(.price), list_price: (num(.compare_at_price) ?? 0) > (num(.price) ?? 0) ? priced(.compare_at_price) : '', available: .stock_available == true}))",
+          "variants": "map(take(len(p.variants ?? []) > 0 ? p.variants : [p], 100), ({id: last(split(.id, '/')), name: cut(clean(join(map(.options ?? [], .value), ' / ')), 120), price: priced(.price), list_price: (num(.compare_at_price) ?? 0) > (num(.price) ?? 0) ? priced(.compare_at_price) : '', available: .stock_available}))",
           "attributes": "map(take(groups(flatten(map(p.variants ?? [], .options ?? [])), 'name'), 20), ({name: cut(clean(.name), 80), value: cut(join(uniq(map(.items, .value)), ' | '), 1500)}))"
         }
       },
@@ -210,7 +210,7 @@
           "category": "cut(clean(about.category), 100)",
           "image": "first(filter(root.rows, .tag.attr.property == 'og:image')).tag.attr.content",
           "currency": "first(filter(root.rows, .tag.attr.property == 'product:price:currency')).tag.attr.content",
-          "variants": "len(kinds) > 0 ? map(take(kinds, 100), ({id: decimal(.variant.id), name: cut(clean(join(map(.values ?? [], .value.name), ' / ')), 120), price: priced((num(.price) ?? 0) - (num(.discount) ?? 0)), list_price: (num(.discount) ?? 0) > 0 ? priced(.price) : '', available: .status == 'available' and (.variant.stock_unlimited == true or (num(.variant.stock) ?? 0) > 0)})) : [{id: id, name: '', price: priced(now), list_price: (num(was) ?? 0) > (num(now) ?? 0) ? priced(was) : '', available: first(filter(root.rows, .tag.attr.property == 'product:availability')).tag.attr.content == 'instock'}]",
+          "variants": "len(kinds) > 0 ? map(take(kinds, 100), ({id: decimal(.variant.id), name: cut(clean(join(map(.values ?? [], .value.name), ' / ')), 120), price: priced((num(.price) ?? 0) - (num(.discount) ?? 0)), list_price: (num(.discount) ?? 0) > 0 ? priced(.price) : '', available: .status != nil && .status != 'available' ? false : .variant.stock_unlimited == true ? true : num(.variant.stock) == nil ? nil : num(.variant.stock) > 0})) : [{id: id, name: '', price: priced(now), list_price: (num(was) ?? 0) > (num(now) ?? 0) ? priced(was) : '', available: (let told = first(filter(root.rows, .tag.attr.property == 'product:availability')).tag.attr.content ?? ''; told == '' ? nil : told == 'instock')}]",
           "attributes": "map(take(filter(form.info.product.options ?? [], len(.values ?? []) > 0), 20), ({name: cut(clean(.name), 80), value: cut(join(map(.values, .name), ' | '), 1500)}))"
         }
       }
@@ -272,7 +272,7 @@
         "each": [
           "all as x",
           "[x.product] as p",
-          "[first(filter(p.variants ?? [], .stock_available)) ?? first(p.variants ?? []) ?? p] as v"
+          "[first(filter(p.variants ?? [], .stock_available == true)) ?? first(filter(p.variants ?? [], .stock_available == nil)) ?? first(p.variants ?? []) ?? p] as v"
         ],
         "fields": {
           "title": "cut(clean(p.name), 200)",
@@ -281,7 +281,7 @@
           "currency": "p.currency",
           "description": "cut(untag(p.description), 300)",
           "image": "first(p.images)",
-          "available": "v.stock_available == true"
+          "available": "v.stock_available"
         }
       }
     ]

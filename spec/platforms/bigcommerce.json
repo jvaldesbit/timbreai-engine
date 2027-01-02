@@ -121,7 +121,7 @@
           "description": "cut(untag(untag(either(about.description, first(filter(root.rows, .tag.attr.property == 'og:description')).tag.attr.content))), 1500)",
           "image": "either(about.image, first(filter(root.rows, .tag.attr.property == 'og:image')).tag.attr.content)",
           "currency": "code",
-          "variants": "[{id: first(filter(root.rows, .tag.attr.name == 'product_id')).tag.attr.value ?? '', name: '', price: price, list_price: (num(was) ?? 0) > (num(price) ?? 0) ? was : '', available: d.instock != nil ? d.instock == true && d.purchasable != false : (offer.availability ?? '') matches '(InStock|PreOrder|LimitedAvailability)$'}]",
+          "variants": "[{id: first(filter(root.rows, .tag.attr.name == 'product_id')).tag.attr.value ?? '', name: '', price: price, list_price: (num(was) ?? 0) > (num(price) ?? 0) ? was : '', available: d.instock != nil ? d.instock == true && d.purchasable != false : (offer.availability ?? '') matches '(InStock|PreOrder|LimitedAvailability)$' ? true : (offer.availability ?? '') matches '(^|/)(OutOfStock|SoldOut|Discontinued)$' ? false : nil}]",
           "attributes": "filter(map(filter(root.rows, .option != nil && .value == nil && .tag.attr.class contains 'form-label--alternate'), let o = #; ({name: cut(without(before(o.tag.text, ':'), '[*]'), 80), value: cut(join(uniq(map(filter(picks, .option.text == o.option.text), clean(either(.tag.attr.title, .tag.text)))), ' | '), 1500)})), .value != '')"
         }
       }

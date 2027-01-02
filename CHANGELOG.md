@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- Fixed: on BigCommerce, Ecwid, Jumpseller, Magento, OpenCart, PrestaShop, Shopify, Squarespace, Tiendanube, VTEX and Wix, `available` comes empty when the shop does not say whether there is any, and `false` only when it says so. In OpenCart, a text such as `2-3 Days` is neither ([#115](https://github.com/jvaldesbit/timbreai-engine/issues/115)).
+
 ## 0.14.0 — 2027-01-02
 
 To move from 0.13: `Available` of a `spec.Variant` is now a `*bool`. Write `new(true)` where you wrote `true`, read it with a nil check, and treat nil as "the page does not tell", not as sold out.
