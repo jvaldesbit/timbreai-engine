@@ -1,6 +1,7 @@
 package browser
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -74,7 +75,7 @@ type Page struct {
 // enter opens a page. What goes along is done in its tab before the visit.
 func (l Learner) enter(ctx context.Context, at string, along ...func(tab context.Context) error) (*Page, func(), error) {
 	l.Proxy.open.Add(1)
-	life, stop := context.WithTimeout(l.Browser, FormTime)
+	life, stop := context.WithTimeout(l.Browser, cmp.Or(l.life, FormTime))
 	tab, shut := chromedp.NewContext(life, chromedp.WithNewBrowserContext(), chromedp.WithNewWindow(true))
 	unhook := context.AfterFunc(ctx, stop)
 	leave := func() { unhook(); shut(); stop(); l.Proxy.open.Add(-1) }

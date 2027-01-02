@@ -73,10 +73,47 @@ El escaneo dice qué supuso. Mira por lo menos:
 - Una página sin filas: una sola cosa se lee únicamente cuando los datos estructurados dicen qué es.
 - Páginas de más de 2 MB, que piden iniciar sesión o que rechazan visitas automáticas.
 
-`timbre scan` todavía no abre un navegador. Para un programa, `Learner.Record`, del paquete `browser`, abre una página en uno
-y entrega las llamadas con las que pide datos: dirección, método, lo que envía y cómo empieza la respuesta. No repite ninguna ni
-inicia sesión. De las cookies y de los encabezados que podrían llevar un secreto no guarda ningún valor, pero una dirección o
-una respuesta pueden traer un token de esa visita: no publiques una grabación.
+## Lo que pide una página
+
+`timbre scan` todavía no abre un navegador. Un programa sí puede, con el paquete `browser`:
+
+| | Qué hace |
+|---|---|
+| `Learner.Record` | Abre una página y entrega las llamadas con las que pide datos: dirección, método, lo que envía y cómo empieza la respuesta. No repite ninguna |
+| `Recording.Judge` | Dice cuáles de esas llamadas traen los datos que ve un visitante, y por qué cada una de las demás no |
+| `Learner.Explore` | Las dos cosas, y luego usa la página para encontrar qué cambia las llamadas que traen datos |
+
+```go
+l := browser.Learner{Proxy: browser.NewProxy()}
+x, err := l.Explore(ctx, "/usr/bin/google-chrome", "https://www.algun-sitio.example/sedes")
+for _, d := range x.Data {
+	fmt.Println(d.Order, d.Path, d.Parameters)
+}
+```
+
+**Qué llamadas traen datos.** Una llamada se queda cuando la página muestra lo que dice su respuesta: varios de sus registros,
+cada uno por un valor que los demás no tienen, o la mayoría de los textos de un solo registro. La dirección sola nunca descarta una
+llamada; cuando se parece a la de un rastreador, la que se queda lo dice en `Doubts`. Las demás tienen un motivo (`Reason`) y, en `Why`,
+la evidencia: `failed`, `refused`, `held`, `moved`, `format`, `unread`, `empty`, `frame`, `tracking`, `session`, `settings`, `around` (solo
+la muestran los menús), `shell` (la página sin sus datos) o `unseen`.
+
+**Qué las cambia.** Pasa a la página siguiente, escoge en máximo dos listas, cambia una fecha y busca palabras de los registros,
+y compara cada llamada con la anterior. Hace como mucho diez cosas, con una pausa después de cada una. Un parámetro queda confirmado
+(`Confirmed`) cuando dos valores trajeron registros distintos. Si no, `Note` dice qué falta: es una suposición.
+
+No hace ninguna llamada propia. Mientras prueba, detiene lo que podría ser algo distinto de una lectura: solo sale `GET`, y un
+`POST` que ya trajo datos o que lleva las palabras de la búsqueda al mismo sitio. Cuando una llamada de datos responde 401, 403 o 429 se
+detiene de inmediato, con `ErrRefused` y lo que encontró hasta ahí.
+
+No ve:
+
+- Una página siguiente que solo se reconoce por una palabra en otro idioma, como un botón *Siguiente* sin número, sin `rel="next"` y sin
+  un `next` en su código. Busca el número de la página, cómo la llama el código, y baja hasta el final de la página.
+- Las listas para escoger que no son un `select` ni botones de opción, y los calendarios que no son un `input` de fechas.
+- Los valores que la página escribe distinto que su respuesta: `2027-01-02` como *2 de enero*.
+
+De las cookies y de los encabezados que podrían llevar un secreto, una grabación no guarda ningún valor, pero una dirección o una
+respuesta pueden traer un token de esa visita: no la publiques.
 
 ## Desde Go
 

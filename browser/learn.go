@@ -46,6 +46,8 @@ type Learner struct {
 	// Platforms are the ones Shortcut knows at sight, as their files say in learn. Without any (nil), the ones that come with
 	// the engine. See Engine.WithPlatforms.
 	Platforms []spec.Platform
+
+	life time.Duration // of a page it enters, when it is not FormTime
 }
 
 // With is the same learner with the settings of an engine.
