@@ -1,0 +1,93 @@
+{
+  "site": "entradasdelsur.example",
+  "name": "Entradas del Sur",
+  "category": "entertainment",
+  "country": "CL",
+  "currency": "CLP",
+  "home": "https://entradasdelsur.example/",
+  "note": "A made-up ticket site of Chile.",
+  "inputs": {
+    "search_events": {
+      "city": { "example": "Valdivia" },
+      "query": { "example": "teatro" }
+    }
+  },
+  "reads": {
+    "event_dates": [
+      {
+        "when": "query == ''",
+        "request": { "url": "https://entradasdelsur.example/api/eventos?desde={from}&hasta={until}" },
+        "each": ["root.eventos as e", "e.funciones as f"],
+        "fields": {
+          "name": "e.nombre",
+          "kind": "e.tipo",
+          "about": "join(e.artistas, ' ')",
+          "day": "before(f.inicio, 'T')",
+          "clock": "cut(after(f.inicio, 'T'), 5)",
+          "venue": "e.recinto.nombre",
+          "city": "e.recinto.ciudad",
+          "address": "e.recinto.direccion",
+          "price_from": "amount(e.desde)",
+          "price_to": "amount(e.hasta)",
+          "sold_out": "f.agotada",
+          "url": "=https://entradasdelsur.example/evento/{key(e.slug)}"
+        }
+      },
+      {
+        "when": "query != ''",
+        "request": { "url": "https://entradasdelsur.example/api/eventos?desde={from}&hasta={until}&texto={escape(query)}" },
+        "each": ["root.eventos as e", "e.funciones as f"],
+        "fields": {
+          "name": "e.nombre",
+          "kind": "e.tipo",
+          "about": "join(e.artistas, ' ')",
+          "day": "before(f.inicio, 'T')",
+          "clock": "cut(after(f.inicio, 'T'), 5)",
+          "venue": "e.recinto.nombre",
+          "city": "e.recinto.ciudad",
+          "address": "e.recinto.direccion",
+          "price_from": "amount(e.desde)",
+          "price_to": "amount(e.hasta)",
+          "sold_out": "f.agotada",
+          "url": "=https://entradasdelsur.example/evento/{key(e.slug)}"
+        }
+      }
+    ],
+    "event": [
+      {
+        "request": { "url": "https://entradasdelsur.example/api/evento/{key(after(pathof(event), '/evento/'))}" },
+        "absent": true,
+        "each": ["root.funciones as f"],
+        "fields": {
+          "id": "string(root.id)",
+          "date_id": "string(f.id)",
+          "name": "root.nombre",
+          "kind": "root.tipo",
+          "description": "root.resena",
+          "ages": "root.edades",
+          "day": "before(f.inicio, 'T')",
+          "clock": "cut(after(f.inicio, 'T'), 5)",
+          "venue": "root.recinto.nombre",
+          "city": "root.recinto.ciudad",
+          "address": "root.recinto.direccion",
+          "fees": "root.cargos",
+          "sold_out": "f.agotada",
+          "url": "=https://entradasdelsur.example/evento/{key(root.slug)}"
+        }
+      }
+    ],
+    "event_tickets": [
+      {
+        "request": { "url": "https://entradasdelsur.example/api/evento/{id}/funcion/{date_id}/localidades" },
+        "each": ["root.localidades as l"],
+        "fields": {
+          "name": "l.nombre",
+          "kind": "l.numerada == true ? 'Numerada' : 'General'",
+          "price": "amount(l.precio)",
+          "fee": "amount(l.cargo)",
+          "sold_out": "l.agotada"
+        }
+      }
+    ]
+  }
+}

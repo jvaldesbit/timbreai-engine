@@ -4,6 +4,9 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform: **OpenCart**, read by its pages, without a key: search, and products with their options, price and currency ([#50](https://github.com/jvaldesbit/timbreai-engine/issues/50)).
+- New platform: **BigCommerce**, read by the pages of its Stencil themes, without a key: products with their options, price and currency, and search where the shop lets automated visits in ([#45](https://github.com/jvaldesbit/timbreai-engine/issues/45)).
+- New toolset `events`: `search_events` finds concerts, theater, sports and talks by city, days and words, and `get_event` reads one with its dates, venue, tickets and fees. It holds and pays nothing ([#61](https://github.com/jvaldesbit/timbreai-engine/issues/61)).
 - Platform files can read public MCP entrances: a request with a body takes JSON or an event stream, and a read can be the `fallback` of the one
   before it. Jumpseller is now read by its entrance, also its categories, and by its pages where there is none
   ([#80](https://github.com/jvaldesbit/timbreai-engine/issues/80)).

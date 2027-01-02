@@ -148,6 +148,30 @@ product, write [`branch_stock`](#stock-by-branch-and-pharmacies-on-duty).
 - **`day`** is the date of a window, as `2026-12-31`. The read gets the day asked for, or today; rows of any other day, or already past, are left out. For a
   schedule that is the same every week, write `days` instead, as the site says it: `Monday to Friday`.
 - **`available`** is `false` for a window that is full, or for a product that cannot be bought in that store.
+### Events and tickets
+
+Three reads of the toolset `events`. [An example](../examples/definitions/entradasdelsur.example.json) has all of them.
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `event_dates` | `city`, `from`, `until` and `query` | `name` and `day` | `search_events` |
+| `event` | `event` (its address) | `name` | `get_event` |
+| `event_tickets` | `event`, the `id` and `date_id` of the `event` row, `day` and `clock` | `name` | the sections and prices of `get_event`. Without it, the tool says that the site does not publish them |
+
+- **`cinema` or `events`?** A movie with showtimes is `cinema`, even on a site that sells tickets for everything. What has its own dates at
+  a venue is `events`: a concert, a play, a match, a talk. A site with both writes the reads of both, and leaves the movies out of
+  `event_dates` with `where`.
+- **A row is one date.** In `event_dates` and in `event`, an event given three times is three rows with the same `name`, `url`, `venue` and
+  `city`, and the tools put them together. Something open for weeks is one row with `day` and `last_day`.
+- **`day` and `clock`** are the ones of the venue: of `2026-12-31T20:00:00-05:00` take `before(x, 'T')` and `cut(after(x, 'T'), 5)`. `day()` and
+  `hour()` would give the ones of the engine. In `event`, a row without `day` has no date yet.
+- **`city` and `query` can be empty**, and an address takes no empty value: write one request with `"when": "query != ''"` and another with
+  `"when": "query == ''"`. The tool looks at the days, the city and the words again, so a list of everything works too. It finds
+  words in `name`, `kind`, `venue`, `area` and `about`, where you put who performs. A row without `city` is taken as of the one asked for.
+- **Prices.** `price_from` and `price_to` are for one ticket. In `event_tickets`, `price` goes without fees, `fee` is what is added to it and `total`
+  is both; with the first two, the tool adds them. What the site says of its fees in words goes in `fees`. A price of 0 is no price: when it is
+  free, write `free_entry`.
+- **`sold_out`** is `true` or `false`, and nothing when the site does not say. In `event_tickets`, `left` is how many are left.
 
 ## Inputs
 

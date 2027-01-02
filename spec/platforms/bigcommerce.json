@@ -1,0 +1,295 @@
+{
+  "name": "bigcommerce",
+  "title": "BigCommerce",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "bigcommerce.stencil",
+      "stencilBootstrap("
+    ],
+    "search": [
+      "https://HOST/search.php?search_query={query}"
+    ]
+  },
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/search.php?search_query={escape(query)}",
+          "format": "html",
+          "marks": [
+            "page = .body[data-currency-code]",
+            "card = #product-listing-container .card, #product-listing-container .listItem",
+            "part = #product-listing-container .card-title a[href], #product-listing-container .listItem-title a[href], #product-listing-container .card img, #product-listing-container .listItem img, #product-listing-container [data-product-price-with-tax], #product-listing-container [data-product-price-without-tax], #product-listing-container [class*=\"sold-out-flag\"], #product-listing-container [data-button-type=\"add-cart\"]"
+          ]
+        },
+        "each": [
+          "groups(filter(root.rows, .card != nil), 'card.attr.data_entity_id', 'card.attr.data_test', 'card.text') as g",
+          "[first(filter(g.items, .part.attr.href != nil and .part.attr.data_button_type == nil)).part] as link",
+          "[first(filter(g.items, .part.attr.src != nil)).part.attr] as photo",
+          "[first(filter(g.items, .part.attr.data_product_price_with_tax != nil and .part.text != '')).part.text ?? first(filter(g.items, .part.attr.data_product_price_without_tax != nil and .part.text != '')).part.text] as shown",
+          "[currency(before(shown, ' - ')) ?? first(g.items).page.attr.data_currency_code] as code"
+        ],
+        "where": [
+          "link != nil"
+        ],
+        "fields": {
+          "title": "cut(clean(link.text), 200)",
+          "url": "own((link.attr.href startsWith '/' ? 'https://HOST' : '') + before(before(link.attr.href, '#'), '?'))",
+          "price": "let raw = first(g.items).card.attr.data_product_price; shown == nil ? '' : plain(priced(num(raw) != nil and !(shown contains ' - ') ? raw : amount(before(shown, ' - '))), code)",
+          "currency": "code",
+          "image": "either(photo.data_src, photo.src)",
+          "available": "any(g.items, .part.attr.class contains 'sold-out-flag') ? false : any(g.items, .part.attr.data_button_type == 'add-cart') ? true : nil"
+        }
+      }
+    ],
+    "product": [
+      {
+        "when": "len(filter(split(pathof(product), '/'), # != '')) == 1",
+        "request": {
+          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}",
+          "format": "html",
+          "marks": [
+            "option = [data-product-attribute]",
+            "value = [data-product-attribute-value]",
+            "tag = .body[data-currency-code], meta[property], .productView-brand, .productView input[name=\"product_id\"], [data-product-attribute] .form-label--alternate, [data-product-attribute-value], [data-product-attribute-value] span[title]"
+          ]
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}",
+              "format": "jsonld"
+            }
+          },
+          {
+            "as": "data",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}",
+              "format": "state",
+              "key": "BCData"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "about",
+            "value": "first(filter(things ?? [], 'Product' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "offer",
+            "value": "type(about.offers) == 'array' ? first(about.offers) : about.offers"
+          },
+          {
+            "as": "d",
+            "value": "data.product_attributes"
+          },
+          {
+            "as": "least",
+            "value": "d.price.price_range.min"
+          },
+          {
+            "as": "code",
+            "value": "offer.priceCurrency ?? first(filter(root.rows, .tag.attr.data_currency_code != nil)).tag.attr.data_currency_code ?? first(filter(root.rows, .tag.attr.property == 'product:price:currency')).tag.attr.content ?? (d.price.with_tax ?? d.price.without_tax).currency"
+          },
+          {
+            "as": "price",
+            "value": "plain(priced((least.with_tax ?? least.without_tax ?? d.price.with_tax ?? d.price.without_tax).value ?? offer.minPrice ?? offer.price ?? first(filter(root.rows, .tag.attr.property == 'product:price:amount')).tag.attr.content), code) ?? ''"
+          },
+          {
+            "as": "was",
+            "value": "least != nil ? '' : plain(priced((d.price.with_tax != nil ? d.price.non_sale_price_with_tax : d.price.non_sale_price_without_tax).value), code) ?? ''"
+          },
+          {
+            "as": "picks",
+            "value": "filter(root.rows, .value != nil && (.tag.attr.data_product_attribute_value != nil || .tag.attr.title != nil) && (d.out_of_stock_behavior != 'hide_option' || num(.value.attr.data_product_attribute_value) in (d.in_stock_attributes ?? [])))"
+          }
+        ],
+        "each": [
+          "[about.name ?? first(filter(root.rows, .tag.attr.property == 'og:title')).tag.attr.content] as title"
+        ],
+        "where": [
+          "title != nil",
+          "type(d) == 'map' || first(filter(root.rows, .tag.attr.property == 'og:type')).tag.attr.content == 'product'"
+        ],
+        "fields": {
+          "name": "cut(untag(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(either(untag(about.brand.name), untag(about.brand), clean(first(filter(root.rows, .tag.attr.class contains 'productView-brand')).tag.text)), 100)",
+          "description": "cut(untag(untag(either(about.description, first(filter(root.rows, .tag.attr.property == 'og:description')).tag.attr.content))), 1500)",
+          "image": "either(about.image, first(filter(root.rows, .tag.attr.property == 'og:image')).tag.attr.content)",
+          "currency": "code",
+          "variants": "[{id: first(filter(root.rows, .tag.attr.name == 'product_id')).tag.attr.value ?? '', name: '', price: price, list_price: (num(was) ?? 0) > (num(price) ?? 0) ? was : '', available: d.instock != nil ? d.instock == true && d.purchasable != false : (offer.availability ?? '') matches '(InStock|PreOrder|LimitedAvailability)$'}]",
+          "attributes": "filter(map(filter(root.rows, .option != nil && .value == nil && .tag.attr.class contains 'form-label--alternate'), let o = #; ({name: cut(without(before(o.tag.text, ':'), '[*]'), 80), value: cut(join(uniq(map(filter(picks, .option.text == o.option.text), clean(either(.tag.attr.title, .tag.text)))), ' | '), 1500)})), .value != '')"
+        }
+      },
+      {
+        "when": "len(filter(split(pathof(product), '/'), # != '')) == 2",
+        "request": {
+          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
+          "format": "html",
+          "marks": [
+            "option = [data-product-attribute]",
+            "value = [data-product-attribute-value]",
+            "tag = .body[data-currency-code], meta[property], .productView-brand, .productView input[name=\"product_id\"], [data-product-attribute] .form-label--alternate, [data-product-attribute-value], [data-product-attribute-value] span[title]"
+          ]
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
+              "format": "jsonld"
+            }
+          },
+          {
+            "as": "data",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
+              "format": "state",
+              "key": "BCData"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "about",
+            "value": "first(filter(things ?? [], 'Product' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "offer",
+            "value": "type(about.offers) == 'array' ? first(about.offers) : about.offers"
+          },
+          {
+            "as": "d",
+            "value": "data.product_attributes"
+          },
+          {
+            "as": "least",
+            "value": "d.price.price_range.min"
+          },
+          {
+            "as": "code",
+            "value": "offer.priceCurrency ?? first(filter(root.rows, .tag.attr.data_currency_code != nil)).tag.attr.data_currency_code ?? first(filter(root.rows, .tag.attr.property == 'product:price:currency')).tag.attr.content ?? (d.price.with_tax ?? d.price.without_tax).currency"
+          },
+          {
+            "as": "price",
+            "value": "plain(priced((least.with_tax ?? least.without_tax ?? d.price.with_tax ?? d.price.without_tax).value ?? offer.minPrice ?? offer.price ?? first(filter(root.rows, .tag.attr.property == 'product:price:amount')).tag.attr.content), code) ?? ''"
+          },
+          {
+            "as": "was",
+            "value": "least != nil ? '' : plain(priced((d.price.with_tax != nil ? d.price.non_sale_price_with_tax : d.price.non_sale_price_without_tax).value), code) ?? ''"
+          },
+          {
+            "as": "picks",
+            "value": "filter(root.rows, .value != nil && (.tag.attr.data_product_attribute_value != nil || .tag.attr.title != nil) && (d.out_of_stock_behavior != 'hide_option' || num(.value.attr.data_product_attribute_value) in (d.in_stock_attributes ?? [])))"
+          }
+        ],
+        "each": [
+          "[about.name ?? first(filter(root.rows, .tag.attr.property == 'og:title')).tag.attr.content] as title"
+        ],
+        "where": [
+          "title != nil",
+          "type(d) == 'map' || first(filter(root.rows, .tag.attr.property == 'og:type')).tag.attr.content == 'product'"
+        ],
+        "fields": {
+          "name": "cut(untag(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(either(untag(about.brand.name), untag(about.brand), clean(first(filter(root.rows, .tag.attr.class contains 'productView-brand')).tag.text)), 100)",
+          "description": "cut(untag(untag(either(about.description, first(filter(root.rows, .tag.attr.property == 'og:description')).tag.attr.content))), 1500)",
+          "image": "either(about.image, first(filter(root.rows, .tag.attr.property == 'og:image')).tag.attr.content)",
+          "currency": "code",
+          "variants": "[{id: first(filter(root.rows, .tag.attr.name == 'product_id')).tag.attr.value ?? '', name: '', price: price, list_price: (num(was) ?? 0) > (num(price) ?? 0) ? was : '', available: d.instock != nil ? d.instock == true && d.purchasable != false : (offer.availability ?? '') matches '(InStock|PreOrder|LimitedAvailability)$'}]",
+          "attributes": "filter(map(filter(root.rows, .option != nil && .value == nil && .tag.attr.class contains 'form-label--alternate'), let o = #; ({name: cut(without(before(o.tag.text, ':'), '[*]'), 80), value: cut(join(uniq(map(filter(picks, .option.text == o.option.text), clean(either(.tag.attr.title, .tag.text)))), ' | '), 1500)})), .value != '')"
+        }
+      },
+      {
+        "when": "len(filter(split(pathof(product), '/'), # != '')) == 3",
+        "request": {
+          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
+          "format": "html",
+          "marks": [
+            "option = [data-product-attribute]",
+            "value = [data-product-attribute-value]",
+            "tag = .body[data-currency-code], meta[property], .productView-brand, .productView input[name=\"product_id\"], [data-product-attribute] .form-label--alternate, [data-product-attribute-value], [data-product-attribute-value] span[title]"
+          ]
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
+              "format": "jsonld"
+            }
+          },
+          {
+            "as": "data",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
+              "format": "state",
+              "key": "BCData"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "about",
+            "value": "first(filter(things ?? [], 'Product' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "offer",
+            "value": "type(about.offers) == 'array' ? first(about.offers) : about.offers"
+          },
+          {
+            "as": "d",
+            "value": "data.product_attributes"
+          },
+          {
+            "as": "least",
+            "value": "d.price.price_range.min"
+          },
+          {
+            "as": "code",
+            "value": "offer.priceCurrency ?? first(filter(root.rows, .tag.attr.data_currency_code != nil)).tag.attr.data_currency_code ?? first(filter(root.rows, .tag.attr.property == 'product:price:currency')).tag.attr.content ?? (d.price.with_tax ?? d.price.without_tax).currency"
+          },
+          {
+            "as": "price",
+            "value": "plain(priced((least.with_tax ?? least.without_tax ?? d.price.with_tax ?? d.price.without_tax).value ?? offer.minPrice ?? offer.price ?? first(filter(root.rows, .tag.attr.property == 'product:price:amount')).tag.attr.content), code) ?? ''"
+          },
+          {
+            "as": "was",
+            "value": "least != nil ? '' : plain(priced((d.price.with_tax != nil ? d.price.non_sale_price_with_tax : d.price.non_sale_price_without_tax).value), code) ?? ''"
+          },
+          {
+            "as": "picks",
+            "value": "filter(root.rows, .value != nil && (.tag.attr.data_product_attribute_value != nil || .tag.attr.title != nil) && (d.out_of_stock_behavior != 'hide_option' || num(.value.attr.data_product_attribute_value) in (d.in_stock_attributes ?? [])))"
+          }
+        ],
+        "each": [
+          "[about.name ?? first(filter(root.rows, .tag.attr.property == 'og:title')).tag.attr.content] as title"
+        ],
+        "where": [
+          "title != nil",
+          "type(d) == 'map' || first(filter(root.rows, .tag.attr.property == 'og:type')).tag.attr.content == 'product'"
+        ],
+        "fields": {
+          "name": "cut(untag(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(either(untag(about.brand.name), untag(about.brand), clean(first(filter(root.rows, .tag.attr.class contains 'productView-brand')).tag.text)), 100)",
+          "description": "cut(untag(untag(either(about.description, first(filter(root.rows, .tag.attr.property == 'og:description')).tag.attr.content))), 1500)",
+          "image": "either(about.image, first(filter(root.rows, .tag.attr.property == 'og:image')).tag.attr.content)",
+          "currency": "code",
+          "variants": "[{id: first(filter(root.rows, .tag.attr.name == 'product_id')).tag.attr.value ?? '', name: '', price: price, list_price: (num(was) ?? 0) > (num(price) ?? 0) ? was : '', available: d.instock != nil ? d.instock == true && d.purchasable != false : (offer.availability ?? '') matches '(InStock|PreOrder|LimitedAvailability)$'}]",
+          "attributes": "filter(map(filter(root.rows, .option != nil && .value == nil && .tag.attr.class contains 'form-label--alternate'), let o = #; ({name: cut(without(before(o.tag.text, ':'), '[*]'), 80), value: cut(join(uniq(map(filter(picks, .option.text == o.option.text), clean(either(.tag.attr.title, .tag.text)))), ' | '), 1500)})), .value != '')"
+        }
+      }
+    ]
+  }
+}

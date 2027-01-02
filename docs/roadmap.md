@@ -43,7 +43,7 @@ They combine. A pharmacy on VTEX is the platform `vtex` with the toolset `shop`:
 A site can have both: a shop on a platform with a file adds its branches with
 [a definition](definitions.md#a-shop-with-reads-of-its-own), and has the tools of the two.
 
-A draft is a definition that a person still has to review. Today the seven platform files serve the toolset `shop` and no other.
+A draft is a definition that a person still has to review. Today the ten platform files serve the toolset `shop` and no other.
 
 Which one do I need?
 
@@ -68,11 +68,12 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | Adobe Commerce (Magento) | ✅ | ✅ through its GraphQL |
 | PrestaShop | ✅ | ✅ version 1.7 and later; one combination at a time |
 | Jumpseller | ✅ | ✅ through its public MCP entrance; without it, search and products by its pages, in the themes that mark them like the official ones |
+| BigCommerce | ✅ | ✅ products with their options, in its Stencil themes; search too, where the shop lets automated visits in |
+| OpenCart | ✅ | ✅ search and products, in the default theme of versions 2.3 to 4.1 and the ones that mark them like it |
 | Shopware | ✅ | ✅ version 6, in the shops that keep its own storefront; one variant at a time |
-| BigCommerce | ✅ | planned |
 | Salesforce Commerce Cloud | ✅ | planned |
 | SAP Commerce | ✅ | planned |
-| Mercado Shops, Ecwid, OpenCart, Odoo | ✅ | planned |
+| Mercado Shops, Ecwid, Odoo | ✅ | planned |
 | Wix, Squarespace, Webflow | ✅ | planned |
 | VTEX FastStore and other headless shops | not yet | planned |
 
@@ -96,7 +97,7 @@ What an agent can do on a site, whatever it is built with.
 | Mobile plans and SIM cards | plans, coverage, prices | planned |
 | Restaurants | `restaurants`, with `places` for branches and opening hours | ✅ |
 | Health appointments | specialties, free slots | planned |
-| Events and tickets | dates, places, prices | planned |
+| Events and tickets | `events` | ✅ |
 | Banks and insurance | public rates and products | planned |
 | Other search engines | jobs, real estate, cars | planned |
 
@@ -167,7 +168,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   `القاهرة`. `Muenchen` does not find `München` either.
 - **Seven languages.** In a page in another one, the engine does not know which fields of a form ask for personal data, nor
   which button pays. [Add its words](words.md) before you let an agent send forms there.
-- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads seven of them, and the ones you [add](extending.md#a-new-platform-technology).
+- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads ten of them, and the ones you [add](extending.md#a-new-platform-technology).
 - **Carts are code.** The ones of VTEX, Shopify and WooCommerce, and the stores and deliveries of VTEX, are Go. A platform added as data
   has search, products and what else its file reads, without a cart.
 - **Tiendanube has search and products only.** Categories and carts are missing, a search gives the first page of results,
