@@ -111,8 +111,8 @@ func (r *rules) prepare(from Definition) (out defined, err error) {
 	}
 	read := len(d.Reads) > 0 || d.Near || d.Prices != "" || d.Note != ""
 	switch {
-	case (read || len(d.Procedures) > 0) != (d.Example == ""):
-		return out, errors.New("example: a shop needs a search that works, and a site with tools of its own has none")
+	case !read && len(d.Procedures) == 0 && d.Example == "":
+		return out, errors.New("example: a shop needs a search that works, and any other site needs reads or procedures")
 	case !read && len(d.Procedures) == 0:
 		if len(d.Inputs) > 0 {
 			return out, errors.New("inputs: they are of the tools of a site with reads or procedures")

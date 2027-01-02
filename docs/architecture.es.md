@@ -42,7 +42,8 @@ hacer un agente allí, que es una industria. Mira [Dos preguntas, dos archivos](
 
 1. Un archivo de herramientas declara **lecturas**: formas con nombre, como `tracking` con los campos `status`,
    `place`, `date`.
-2. Una definición dice cómo responde su sitio algunas de esas lecturas.
+2. Una definición dice cómo responde su sitio algunas de esas lecturas, y un archivo de plataforma cómo las responden todos los sitios
+   de un sistema. Una tienda puede tener los dos: entonces la definición va primero, lectura por lectura, y la plataforma da las demás.
 3. Cada herramienta tiene una o más **formas** (`ways`), y cada forma necesita algunas lecturas. A un sitio se le
    ofrece una herramienta cuando puede responder todas las lecturas de al menos una forma.
 

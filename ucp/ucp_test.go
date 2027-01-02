@@ -859,3 +859,18 @@ func TestItemID(t *testing.T) {
 		}
 	}
 }
+
+// A shop that is also learned has the search of its definition when there is nobody to learn it.
+func TestAShopWithASearchOfItsOwnNeedsNoLearner(t *testing.T) {
+	e, err := engine.New(engine.WithSender(&web{pages: map[string]string{"https://teas.example/s?q=tea": `[{"name":"Sencha","url":"https://teas.example/p/1","price":"180","stock":true}]`}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.AddJSON([]byte(strings.Replace(teas, `"category":"food"`, `"category":"food","example":"tea"`, 1))); err != nil {
+		t.Fatal(err, fields(err))
+	}
+	found, err := ucp.FromEngine(e).Search(t.Context(), ucp.Query{Text: "tea"})
+	if err != nil || len(found.Items) != 1 || len(found.Silent) != 0 {
+		t.Error(found, err)
+	}
+}

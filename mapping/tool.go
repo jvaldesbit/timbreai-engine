@@ -472,6 +472,28 @@ func (s *Site) With(kind string, f Rows) *Site {
 	return &out
 }
 
+// Over is the same site with what another way of reading it adds: the reads that this one does not have itself. The prices are
+// written as base says, which knows at least as much of where the site is. Without a base it is the site as it was.
+func (s *Site) Over(base *Site) *Site {
+	if base == nil {
+		return s
+	}
+	out := *s
+	out.lang, out.facts, out.reads, out.rows = base.lang, maps.Clone(s.facts), maps.Clone(s.reads), maps.Clone(s.rows)
+	out.facts["country"], out.facts["currency"] = base.facts["country"], base.facts["currency"]
+	for kind, r := range base.reads {
+		if !s.has(kind) {
+			out.reads[kind] = r
+		}
+	}
+	for kind, f := range base.rows {
+		if !s.has(kind) {
+			out.rows[kind] = f
+		}
+	}
+	return &out
+}
+
 func (s *Site) has(kind string) bool {
 	return s.reads[kind] != nil || s.rows[kind] != nil || s.does[kind] != nil
 }

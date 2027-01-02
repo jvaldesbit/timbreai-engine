@@ -4,6 +4,21 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- **A definition adds to the platform of its site.** A shop whose search is learned can now have `reads` or `procedures` of its own next to
+  its `example`, which was refused before. It gets the tools of its platform and the ones of its definition. When both give the same
+  read, the definition wins, and only for that read. See [A shop with reads of its own](docs/definitions.md#a-shop-with-reads-of-its-own).
+  - Nothing changes for a definition with reads and no `example`: the site has the tools of its reads, and nobody learns it. **To get the
+    ones of its platform too, add `example`** to it, with a learner in the engine.
+  - While such a shop cannot be learned, `Engine` gives the tools of its definition, and tries to learn it again after ten minutes.
+- For a program built on `Core`:
+  - **Changed:** `Offers`, `ToolsFor`, `Use`, `Searcher`, `RuleSites`, `CheckRule` and `TryRule`, with a recipe that says how the site searches
+    (`Recipe.Search`), now count what its definition reads. Before, `Offers`, `ToolsFor`, `Use` and `Searcher` ignored the definition, and the
+    others ignored the recipe. To ask for the definition alone, give the recipe of `Known`, as before.
+  - `Known` still gives the recipe of the definition alone. For a site that `Known` knows and whose `CatalogSite.Searches()` is true, give
+    the recipe that you keep instead, or the tools of its platform are missing.
+  - `CatalogSite.Searches()` can now be true for a site with tools of its own. `Core.Try` tries the ones of its definition only.
+- `mapping.Site.Over`, new: a site with the reads of another one where it has none.
+
 ## 0.9.2 — 2027-01-02
 
 - Docs: platforms (technology, how a site is read) and toolsets (industry, what an agent can do there) are explained apart, and each has its issue template.
