@@ -72,6 +72,11 @@ The scan lists what it guessed. Look at least at:
 - A page without rows: one thing is only read when structured data says what it is.
 - Pages over 2 MB, behind a sign-in, or that refuse automated visits.
 
+`timbre scan` does not open a browser yet. For a program, `Learner.Record` of the package `browser` opens a page in one and
+gives the calls for data it makes: address, method, what it sends, and how the answer begins. It repeats none and signs in
+nowhere. Of cookies and of the headers that could carry a secret it keeps no value, but an address or an answer can have a token
+of that visit: do not publish a recording.
+
 ## From Go
 
 ```go
