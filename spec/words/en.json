@@ -32,6 +32,11 @@
     "names": ["search"],
     "not": ["city", "address", "zip code", "postcode", "postal code", "subscribe"]
   },
+  "paging": {
+    "next": [" next "],
+    "previous": [" prev ", " previous "],
+    "more": ["load more", "show more", "view more", "see more"]
+  },
   "shop": {
     "try": ["black", "water", "coffee", "book"],
     "skip": [

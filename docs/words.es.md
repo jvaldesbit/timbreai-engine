@@ -29,6 +29,7 @@ personales sin que el motor lo sepa: agrega sus palabras antes de dejar que un a
     "problem": ["ongeldig", " fout "]
   },
   "search": {"says": ["zoek"], "names": ["zoeken"], "not": ["postcode"]},
+  "paging": {"next": ["^volgende$", "volgende pagina"], "previous": [" vorige "], "more": ["meer laden", "toon meer"]},
   "shop": {"try": ["zwart", "water", "koffie", "boek"], "skip": ["winkelwagen", "klantenservice"]},
   "data": {"fields": {"title": ["naam", "omschrijving"], "price": ["prijs"]}},
   "menu": ["afdrukken", "delen"],
@@ -48,6 +49,7 @@ Solo `language` es obligatorio. No lleva país: `pt`, `zh-Hant`. Un nombre que n
 | `form.mail` | Un correo electrónico |
 | `form.thanks`, `form.problem` | Lo que dice una página cuando recibió el formulario, y cuando no. Si dice las dos cosas, no lo recibió |
 | `search.says`, `search.names`, `search.not` | Lo que dice un buscador, el nombre completo de su campo, y lo que dice una casilla para otra cosa |
+| `paging.next`, `paging.previous`, `paging.more` | Lo que dice el control que pasa a la página siguiente de una lista, el que vuelve a la anterior y el que agrega más a la lista. Una palabra que también puede empezar otra cosa se escribe completa, como `^weiter$` |
 | `shop.try` | Al menos dos cosas que venden muchas tiendas, para una que no dice qué tiene |
 | `shop.skip` | Palabras completas de una tienda que no son algo que venda |
 | `data.fields` | Nombres completos de cada campo, el mejor primero: `title`, `description`, `price`, `other_price`, `link`, `image`, `currency`, `available`, `brand`, `category`, `place`, `address`, `area`, `hours`, `phone`, `date` |
@@ -60,7 +62,7 @@ Solo `language` es obligatorio. No lleva país: `pt`, `zh-Hant`. Un nombre que n
 ## Cómo se encuentra una palabra
 
 - No importan las mayúsculas, las tildes ni los signos entre palabras: escribe `codigo postal` o `código postal`.
-- Las palabras de `form`, `search`, `data.not_results`, `data.has_price` y `data.old_price` se encuentran **en cualquier parte** del texto, también
+- Las palabras de `form`, `search`, `paging`, `data.not_results`, `data.has_price` y `data.old_price` se encuentran **en cualquier parte** del texto, también
   dentro de otra palabra. Un espacio en una punta dice que la palabra empieza o termina ahí: `" pin "` no está en *shipping*.
 - `^` al comienzo y `$` al final dicen que el texto empieza o termina ahí.
 - Una palabra de varias partes también se encuentra pegada, como la escribe el código: `credit card` está en `creditCard` y en

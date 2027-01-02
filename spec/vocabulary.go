@@ -28,6 +28,11 @@ type WordFile struct {
 		Names []string `json:"names,omitempty"` // the whole name of its input, such as q
 		Not   []string `json:"not,omitempty"`   // what a box for something else says, such as a newsletter
 	} `json:"search,omitzero"`
+	Paging struct {
+		Next     []string `json:"next,omitempty"`     // what goes to the next page of a list says of itself
+		Previous []string `json:"previous,omitempty"` // what goes back to the one before
+		More     []string `json:"more,omitempty"`     // what adds more to the list
+	} `json:"paging,omitzero"`
 	Shop struct {
 		Try  []string `json:"try,omitempty"`  // things to look for in a shop that says nothing of what it sells
 		Skip []string `json:"skip,omitempty"` // whole words of a shop that are not something it sells
@@ -102,6 +107,7 @@ func ParseWords(raw []byte) (f WordFile, err error) { return f, Decode(raw, MaxR
 type Vocabulary struct {
 	sensitive, consent, payment, trap, mail, thanks, problem *Matcher
 	searchSays, searchNot, notResults, hasPrice, oldPrice    *Matcher
+	next, previous, more                                     *Matcher
 
 	searchNames, skip, menu map[string]bool
 	fields                  map[string][]string
@@ -156,6 +162,9 @@ func NewVocabulary(files ...WordFile) (*Vocabulary, error) {
 		v.problem = match(f, "form.problem", f.Form.Problem)
 		v.searchSays = match(f, "search.says", f.Search.Says)
 		v.searchNot = match(f, "search.not", f.Search.Not)
+		v.next = match(f, "paging.next", f.Paging.Next)
+		v.previous = match(f, "paging.previous", f.Paging.Previous)
+		v.more = match(f, "paging.more", f.Paging.More)
 		v.notResults = match(f, "data.not_results", f.Data.NotResults)
 		v.hasPrice = match(f, "data.has_price", f.Data.HasPrice)
 		v.oldPrice = match(f, "data.old_price", f.Data.OldPrice)
@@ -255,6 +264,11 @@ func (v *Vocabulary) SearchInput(name string) bool {
 // SearchWords are the words that tell a search box, for a script that looks for one: see WordFile.Search.
 func (v *Vocabulary) SearchWords() (says, names, not []string) {
 	return slices.Clone(v.searchSays.words), slices.Sorted(maps.Keys(v.searchNames)), slices.Clone(v.searchNot.words)
+}
+
+// PagingWords are the words that tell what goes to another page of a list, for a script that looks for it: see WordFile.Paging.
+func (v *Vocabulary) PagingWords() (next, previous, more []string) {
+	return slices.Clone(v.next.words), slices.Clone(v.previous.words), slices.Clone(v.more.words)
 }
 
 // Trials are things to look for in a shop, in the first of the languages that has some, or in English.
