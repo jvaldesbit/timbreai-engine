@@ -101,7 +101,7 @@ What an agent can do on a site, whatever it is built with.
 | Restaurants | `restaurants`, with `places` for branches and opening hours | ✅ |
 | Health appointments | `health`: only what is public, and nothing of a patient | ✅ |
 | Events and tickets | `events` | ✅ |
-| Banks and insurance | public rates and products | planned |
+| Banks and insurance | `finance`: only what is published, without advice and with nothing of a person | ✅ |
 | Other search engines | jobs, real estate, cars | planned |
 
 **Pharmacies and supermarkets are not missing.** They are shops, and `shop` already works for them as for any other shop.
