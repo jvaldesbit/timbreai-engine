@@ -1,0 +1,198 @@
+{
+  "name": "webflow",
+  "title": "Webflow Ecommerce",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "data-node-type=\"commerce-",
+      "data-wf-sku-bindings=",
+      "data-commerce-product-id="
+    ],
+    "search": [
+      "https://HOST/search?query={query}"
+    ]
+  },
+  "reads": {
+    "product": [
+      {
+        "request": {
+          "url": "https://HOST{product}",
+          "format": "html",
+          "marks": [
+            "one = h1, h2, h3, h4, h5, h6, [data-wf-sku-bindings*=\"%22f_price_%22\"], [data-wf-sku-bindings*=\"%22f_compare_at_price_7dr10dr%22\"], [data-wf-sku-bindings*=\"%22f_sku_%22\"], [data-wf-sku-bindings*=\"%22f_main_image_4dr\"], form[data-node-type=\"commerce-add-to-cart-form\"], .w-commerce-commerceaddtocartoutofstock, title, meta[property=\"og:title\"], meta[name=\"description\"], meta[property=\"og:image\"]",
+            "listed = .w-dyn-item h1, .w-dyn-item h2, .w-dyn-item h3, .w-dyn-item h4, .w-dyn-item h5, .w-dyn-item h6, .w-dyn-item [data-wf-sku-bindings*=\"%22f_price_%22\"], .w-dyn-item [data-wf-sku-bindings*=\"%22f_compare_at_price_7dr10dr%22\"], .w-dyn-item [data-wf-sku-bindings*=\"%22f_sku_%22\"], .w-dyn-item [data-wf-sku-bindings*=\"%22f_main_image_4dr\"], .w-dyn-item form[data-node-type=\"commerce-add-to-cart-form\"], .w-dyn-item .w-commerce-commerceaddtocartoutofstock",
+            "head = h1, h2, h3, h4, h5, h6",
+            "first = h1",
+            "price = [data-wf-sku-bindings*=\"%22f_price_%22\"]",
+            "was = [data-wf-sku-bindings*=\"%22f_compare_at_price_7dr10dr%22\"]",
+            "sku = [data-wf-sku-bindings*=\"%22f_sku_%22\"]",
+            "photo = [data-wf-sku-bindings*=\"%22f_main_image_4dr\"]",
+            "form = form[data-node-type=\"commerce-add-to-cart-form\"]",
+            "gone = .w-commerce-commerceaddtocartoutofstock",
+            "title = title",
+            "part = h1, h2, h3, h4, h5, h6, [data-wf-sku-bindings*=\"%22f_price_%22\"], [data-wf-sku-bindings*=\"%22f_compare_at_price_7dr10dr%22\"], [data-wf-sku-bindings*=\"%22f_sku_%22\"], [data-wf-sku-bindings*=\"%22f_main_image_4dr\"], form[data-node-type=\"commerce-add-to-cart-form\"], .w-commerce-commerceaddtocartoutofstock, title, meta[property=\"og:title\"], meta[name=\"description\"], meta[property=\"og:image\"]"
+          ]
+        },
+        "also": [
+          {
+            "as": "page",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{product}",
+              "format": "state",
+              "key": "__WEBFLOW_CURRENCY_SETTINGS"
+            }
+          },
+          {
+            "as": "choices",
+            "request": {
+              "url": "https://HOST{product}",
+              "format": "html",
+              "marks": [
+                "form = form[data-node-type=\"commerce-add-to-cart-form\"]",
+                "list = [data-node-type=\"commerce-add-to-cart-option-list\"]",
+                "label = [data-node-type=\"commerce-add-to-cart-option-list\"] label",
+                "set = [data-commerce-option-set-id]",
+                "item = [data-commerce-option-set-id] option[value]:not([value=\"\"]), [data-commerce-option-set-id] [data-option-id]"
+              ]
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "own_rows",
+            "value": "filter(root.rows, .listed == nil)"
+          },
+          {
+            "as": "form",
+            "value": "first(filter(own_rows, .form != nil)).form.attr"
+          },
+          {
+            "as": "said",
+            "value": "first(filter(own_rows, .price.text matches '[0-9]')).price.text"
+          },
+          {
+            "as": "now",
+            "value": "(let figure = found(said, '[0-9](?:[0-9.,\\'’\\\\s]*[0-9])?')[0]; figure == nil ? nil : page.decimal == nil ? amount(figure) : num(replace(join(map(foundAll(join(split(figure, page.decimal), 'D'), '[0-9]+|D'), #[0]), ''), 'D', '.')))"
+          },
+          {
+            "as": "old",
+            "value": "(let figure = found(first(filter(own_rows, .was.text matches '[0-9]')).was.text, '[0-9](?:[0-9.,\\'’\\\\s]*[0-9])?')[0]; figure == nil ? nil : page.decimal == nil ? amount(figure) : num(replace(join(map(foundAll(join(split(figure, page.decimal), 'D'), '[0-9]+|D'), #[0]), ''), 'D', '.')))"
+          },
+          {
+            "as": "named",
+            "value": "slug(unescape(last(filter(split(pathof(product), '/'), # != ''))))"
+          },
+          {
+            "as": "titles",
+            "value": "[first(filter(own_rows, .head != nil && slug(.head.text) == named)).head.text, first(filter(own_rows, .first.text != nil && .first.text != '')).first.text, first(filter(own_rows, .part.attr.property == 'og:title')).part.attr.content, first(filter(own_rows, .title != nil)).title.text]"
+          },
+          {
+            "as": "mine",
+            "value": "filter(choices.rows, .form.attr.data_commerce_product_id == form.data_commerce_product_id && .form.attr.data_commerce_sku_id == form.data_commerce_sku_id)"
+          },
+          {
+            "as": "shown",
+            "value": "foundAll(unescape(first(mine).list.attr.data_commerce_product_sku_values), '\"([^\"]+)\":\"([^\"]+)\"')"
+          },
+          {
+            "as": "options",
+            "value": "map(groups(mine, 'set.attr.data_commerce_option_set_id'), let g = #; let pick = first(filter(shown, #[1] == g['set.attr.data_commerce_option_set_id']))[2]; ({name: either(g.items[0].label.text, g.items[0].set.attr.aria_label, 'Option'), now: first(filter(g.items, (.item.attr.value ?? .item.attr.data_option_id) == pick)).item.text, values: uniq(map(g.items, .item.text))}))"
+          }
+        ],
+        "each": [
+          "[first(filter(titles, # != nil && # != ''))] as title"
+        ],
+        "where": [
+          "title != nil",
+          "form != nil || said != nil"
+        ],
+        "fields": {
+          "name": "cut(clean(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "description": "cut(clean(first(filter(own_rows, .part.attr.name == 'description')).part.attr.content), 1500)",
+          "image": "let photo = first(filter(own_rows, .photo != nil)).photo.attr; either(photo.src ?? found(photo.style, 'url\\\\(\\\\s*[\"\\']?([^\"\\')]+)')[1], first(filter(own_rows, .part.attr.property == 'og:image')).part.attr.content)",
+          "currency": "page.currencyCode ?? currency(said)",
+          "variants": "[{id: form.data_commerce_sku_id ?? '', name: cut(clean(join(filter(map(options, .now), # != nil), ' / ')), 120), price: plain(priced(now), page.currencyCode ?? currency(said)) ?? '', list_price: old != nil && now != nil && old > now ? plain(priced(old), page.currencyCode ?? currency(said)) : '', available: form != nil && !(form.style matches 'display: ?none') && !any(own_rows, .gone != nil && !(.gone.attr.style matches 'display: ?none'))}]",
+          "attributes": "filter(concat([{name: 'SKU', value: cut(clean(first(filter(own_rows, .sku != nil)).sku.text), 80)}], map(take(options, 29), ({name: cut(clean(.name), 80), value: cut(join(map(.values, clean(#)), ' | '), 1500)}))), .value != '')"
+        }
+      }
+    ],
+    "goods": [
+      {
+        "request": {
+          "url": "https://HOST{category startsWith 'https://' ? category : '/' + trimPrefix(category, '/')}",
+          "format": "html",
+          "marks": [
+            "card = .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"])",
+            "one = a[href^=\"/\"][href*=\"/product/\"], h1, h2, h3, h4, h5, h6, [data-wf-sku-bindings*=\"%22f_price_%22\"], [data-wf-sku-bindings*=\"%22f_main_image_4dr\"], form[data-node-type=\"commerce-add-to-cart-form\"], .w-commerce-commerceaddtocartoutofstock",
+            "link = a[href^=\"/\"][href*=\"/product/\"]",
+            "head = h1, h2, h3, h4, h5, h6",
+            "price = [data-wf-sku-bindings*=\"%22f_price_%22\"]",
+            "photo = [data-wf-sku-bindings*=\"%22f_main_image_4dr\"]",
+            "form = form[data-node-type=\"commerce-add-to-cart-form\"]",
+            "gone = .w-commerce-commerceaddtocartoutofstock",
+            "part = .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) a[href^=\"/\"][href*=\"/product/\"], .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) h1, .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) h2, .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) h3, .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) h4, .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) h5, .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) h6, .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) [data-wf-sku-bindings*=\"%22f_price_%22\"], .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) [data-wf-sku-bindings*=\"%22f_main_image_4dr\"], .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) form[data-node-type=\"commerce-add-to-cart-form\"], .w-dyn-item:has(a[href^=\"/\"][href*=\"/product/\"]) .w-commerce-commerceaddtocartoutofstock"
+          ]
+        },
+        "also": [
+          {
+            "as": "page",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{category startsWith 'https://' ? category : '/' + trimPrefix(category, '/')}",
+              "format": "state",
+              "key": "__WEBFLOW_CURRENCY_SETTINGS"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "cards",
+            "value": "flatten(map(groups(root.rows, 'card.text'), let g = #; let links = uniq(map(filter(g.items, .link != nil), pathof(.link.attr.href))); map(links, ({link: #, alone: len(links) == 1, lines: g.items[0].card.lines, items: g.items}))))"
+          }
+        ],
+        "each": [
+          "groups(cards, 'link') as g",
+          "[g.items[0]] as x",
+          "[first(filter(x.items, .price.text matches '[0-9]')).price.text] as said",
+          "[slug(unescape(last(filter(split(g.link, '/'), # != ''))))] as named",
+          "[filter(x.items, .form != nil || .gone != nil)] as cart"
+        ],
+        "where": [
+          "g.link matches '/product/[^/]+/?$'"
+        ],
+        "fields": {
+          "title": "cut(clean(either(first(filter(x.lines, slug(#) == named)), first(filter(x.items, .head.text != nil && .head.text != '')).head.text, first(filter(x.lines, # matches '\\\\pL' && # != said)), named)), 200)",
+          "url": "own('https://HOST' + g.link)",
+          "price": "plain(priced((let figure = found(said, '[0-9](?:[0-9.,\\'’\\\\s]*[0-9])?')[0]; figure == nil ? nil : page.decimal == nil ? amount(figure) : num(replace(join(map(foundAll(join(split(figure, page.decimal), 'D'), '[0-9]+|D'), #[0]), ''), 'D', '.')))), page.currencyCode ?? currency(said))",
+          "currency": "said != nil ? page.currencyCode ?? currency(said) : nil",
+          "image": "let photo = x.alone ? first(filter(x.items, .photo != nil)).photo.attr : nil; photo.src ?? found(photo.style, 'url\\\\(\\\\s*[\"\\']?([^\"\\')]+)')[1]",
+          "available": "any(cart, .form != nil) ? !any(cart, .form.attr.style matches 'display: ?none' || .gone != nil && !(.gone.attr.style matches 'display: ?none')) : nil"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "request": {
+          "url": "https://HOST/",
+          "format": "html",
+          "marks": [
+            "link = a[href^=\"/\"][href*=\"/category/\"]"
+          ]
+        },
+        "each": [
+          "groups(map(root.rows, ({path: trimSuffix(pathof(.link.attr.href), '/'), name: first(.link.lines) ?? .link.text})), 'path') as g"
+        ],
+        "where": [
+          "g.path matches '^(/[a-zA-Z-]{2,7})?/category/[^/]+$'"
+        ],
+        "fields": {
+          "id": "trimPrefix(g.path, '/')",
+          "name": "cut(clean(either(first(filter(g.items, .name != '')).name, replace(unescape(last(split(g.path, '/'))), '-', ' '))), 100)",
+          "url": "own('https://HOST' + g.path)"
+        }
+      }
+    ]
+  }
+}
