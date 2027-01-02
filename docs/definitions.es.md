@@ -447,7 +447,7 @@ hecha.
   conocido: mira [Tiendas sin definición](extending.es.md#tiendas-sin-definición).
 
 Sin `learn` ningún sitio se conoce a simple vista. Un archivo con el nombre de uno que trae el motor toma el `learn` de ese, salvo que
-tenga el suyo; `"learn": {}` es ninguno.
+tenga el suyo; `"learn": {}` es ninguno. `detect` mira las mismas `signs` para decir que un sitio se puede leer.
 
 ## Lo que se rechaza
 

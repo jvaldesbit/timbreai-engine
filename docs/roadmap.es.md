@@ -71,7 +71,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | PrestaShop | ✅ | ✅ desde la versión 1.7; una combinación a la vez |
 | Jumpseller | ✅ | ✅ por su entrada MCP pública; sin ella, búsqueda y productos por sus páginas, en los temas que los marcan como los oficiales |
 | BigCommerce | ✅ | ✅ productos con sus opciones, en sus temas Stencil; también la búsqueda, donde la tienda deja entrar visitas automáticas |
-| OpenCart | ✅ | ✅ búsqueda y productos, en el tema por defecto de las versiones 2.3 a 4.1 y en los que los marcan como él |
+| OpenCart | ✅ | ✅ búsqueda y productos, en el tema por defecto de las versiones 2.3 a 4.1 y en los que los marcan como él. Cada tienda escribe su propio texto para lo que no tiene en existencia: donde no dice ni sí ni no, como `2-3 Days`, `available` viene vacío |
 | Shopware | ✅ | ✅ versión 6, en las tiendas que conservan su propia vitrina; una variante a la vez |
 | Wix Stores | ✅ | ✅ productos con sus opciones, en un dominio propio; búsqueda solo donde el sitio tiene la app Wix Site Search en `/search`, y a menudo solo sus tres primeros productos. Sus páginas se leen hasta los 8 MiB, porque su servidor escribe en ellas los datos de toda la página |
 | Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen si hay: su `available` viene vacío |
@@ -80,7 +80,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | Mercado Shops | ✅ | planeado |
 | Ecwid | ✅ | ✅ sus Instant Sites, en `company.site` o en un dominio propio: productos con sus opciones, precio y existencias, las categorías que el sitio muestra primero, y los primeros productos de cada una. Sin búsqueda por palabras: su `robots.txt` la cierra a los programas. Una tienda que los scripts dibujan dentro de otro sitio se reconoce y no se lee |
 | Squarespace | ✅ | ✅ productos con sus variantes, y los productos de una página de tienda, por su dirección, en los temas que los marcan como las versiones 7.0 (Brine) y 7.1. Sin búsqueda por palabras: su `robots.txt` la cierra a los programas |
-| Webflow Ecommerce | ✅ junto con cualquier otro sitio de Webflow: `detect` no distingue sus tiendas | ✅ productos con sus opciones y el precio de su variante predeterminada, los productos de cualquier página que los liste, y las categorías que enlaza la portada. Los precios de las otras variantes no están en la página. Sin búsqueda por palabras: donde el sitio la tiene, no da precios |
+| Webflow Ecommerce | ✅ | ✅ productos con sus opciones y el precio de su variante predeterminada, los productos de cualquier página que los liste, y las categorías que enlaza la portada. Los precios de las otras variantes no están en la página. Sin búsqueda por palabras: donde el sitio la tiene, no da precios |
 | VTEX FastStore y otras tiendas «headless» | todavía no | planeado |
 
 
@@ -174,7 +174,7 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
   `القاهرة`. Tampoco `Muenchen` encuentra `München`.
 - **Siete idiomas.** En una página en otro, el motor no sabe qué campos de un formulario piden datos personales, ni qué botón
   paga. [Agrega sus palabras](words.es.md) antes de dejar que un agente envíe formularios allí.
-- **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee quince, y las que tú [agregues](extending.es.md#una-plataforma-nueva-tecnología).
+- **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee quince, y las que tú [agregues](extending.es.md#una-plataforma-nueva-tecnología). De esos, `detect` dice también si la página muestra una tienda que se lee.
 - **Los carritos son código.** Los de VTEX, Shopify y WooCommerce, y las sedes y los envíos de VTEX, son Go. Una plataforma agregada como
   datos tiene búsqueda, productos y lo demás que lea su archivo, sin carrito.
 - **Tiendanube solo tiene búsqueda y productos.** Faltan las categorías y el carrito, una búsqueda da la primera página de

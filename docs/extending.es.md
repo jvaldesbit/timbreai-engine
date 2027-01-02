@@ -42,6 +42,10 @@ mine, err := detect.ParseSignatures(raw)          // tu JSON: una lista
 found, err := detect.For(e.Rules(), mine...).Site(ctx, fetch.New(), "some-shop.com")   // Readable, según las plataformas de e
 ```
 
+Cada resultado dice dos cosas. `Supported`: el motor tiene un archivo de plataforma para el sistema. `Readable`: este sitio es una
+tienda que ese archivo lee, porque su página tiene una de las `signs` de su `learn`, las mismas que mira el aprendiz. Un sitio hecho
+con Wix que no vende nada es lo primero y no lo segundo. Con un archivo sin `signs`, todo sitio de su sistema se puede leer.
+
 `detect.Site` y `detect.Page` solo conocen los archivos de plataforma que trae el motor. Desde la línea de comandos:
 `timbre detect -rules ./mias -signatures signatures.json some-shop.com`, y `timbre scan` recibe los mismos dos; deja las firmas fuera de
 la carpeta de `-rules`. Para enviarnos una plataforma, agrega su archivo a `spec/platforms` y su firma a `signatures.json`.

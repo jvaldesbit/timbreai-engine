@@ -69,7 +69,7 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | PrestaShop | ✅ | ✅ version 1.7 and later; one combination at a time |
 | Jumpseller | ✅ | ✅ through its public MCP entrance; without it, search and products by its pages, in the themes that mark them like the official ones |
 | BigCommerce | ✅ | ✅ products with their options, in its Stencil themes; search too, where the shop lets automated visits in |
-| OpenCart | ✅ | ✅ search and products, in the default theme of versions 2.3 to 4.1 and the ones that mark them like it |
+| OpenCart | ✅ | ✅ search and products, in the default theme of versions 2.3 to 4.1 and the ones that mark them like it. Each shop writes its own text for what is not in stock: where it says neither yes nor no, as `2-3 Days`, `available` comes empty |
 | Shopware | ✅ | ✅ version 6, in the shops that keep its own storefront; one variant at a time |
 | Wix Stores | ✅ | ✅ products with their options, on a domain of their own; search only where the site has the Wix Site Search app at `/search`, and often just its first three products. Its pages are read up to 8 MiB, because its server writes the data of the whole page in them |
 | Odoo | ✅ | ✅ search and products, in versions 16 to 19; every variant in 19, and the one shown in the others, whose pages do not say whether there is any: its `available` comes empty |
@@ -78,7 +78,7 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | Mercado Shops | ✅ | planned |
 | Ecwid | ✅ | ✅ its Instant Sites, on `company.site` or a domain of their own: products with their options, price and stock, the categories that the site shows first, and the first products of each one. No search by words: their `robots.txt` closes it to programs. A store that scripts draw inside another site is recognized and not read |
 | Squarespace | ✅ | ✅ products with their variants, and the products of a shop page, by its address, in the themes that mark them like versions 7.0 (Brine) and 7.1. No search by words: its `robots.txt` closes it to programs |
-| Webflow Ecommerce | ✅ with any other Webflow site: `detect` does not tell its shops apart | ✅ products with their options and the price of their default variant, the products of any page that lists them, and the categories that the home page links. The prices of the other variants are not in the page. No search by words: where a site has one, it gives no prices |
+| Webflow Ecommerce | ✅ | ✅ products with their options and the price of their default variant, the products of any page that lists them, and the categories that the home page links. The prices of the other variants are not in the page. No search by words: where a site has one, it gives no prices |
 | VTEX FastStore and other headless shops | not yet | planned |
 
 
@@ -172,7 +172,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   `القاهرة`. `Muenchen` does not find `München` either.
 - **Seven languages.** In a page in another one, the engine does not know which fields of a form ask for personal data, nor
   which button pays. [Add its words](words.md) before you let an agent send forms there.
-- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads fifteen of them, and the ones you [add](extending.md#a-new-platform-technology).
+- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads fifteen of them, and the ones you [add](extending.md#a-new-platform-technology). Of those, `detect` also says whether the page shows a shop that is read.
 - **Carts are code.** The ones of VTEX, Shopify and WooCommerce, and the stores and deliveries of VTEX, are Go. A platform added as data
   has search, products and what else its file reads, without a cart.
 - **Tiendanube has search and products only.** Categories and carts are missing, a search gives the first page of results,

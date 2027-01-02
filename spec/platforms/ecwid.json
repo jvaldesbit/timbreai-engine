@@ -64,7 +64,7 @@
           "category": "cut(clean(first(filter(page.rows ?? [], .part.attr.data_category_id != nil)).part.text), 100)",
           "image": "picture.contentUrl ?? picture.url ?? picture",
           "currency": "offer.priceCurrency",
-          "variants": "[{id: found(first(filter(page.rows ?? [], .part.attr.class contains 'ec-store__product-page--')).part.attr.class, 'ec-store__product-page--([0-9]{3,})')[1] ?? '', name: cut(join(flatten(map(options, uniq(.chosen))), ' / '), 160), price: plain(priced(offer.price ?? offer.lowPrice), offer.priceCurrency) ?? '', list_price: '', available: (offer.availability ?? '') matches '(^|/)InStock$'}]",
+          "variants": "[{id: found(first(filter(page.rows ?? [], .part.attr.class contains 'ec-store__product-page--')).part.attr.class, 'ec-store__product-page--([0-9]{3,})')[1] ?? '', name: cut(join(flatten(map(options, uniq(.chosen))), ' / '), 160), price: plain(priced(offer.price ?? offer.lowPrice), offer.priceCurrency) ?? '', list_price: '', available: (offer.availability ?? '') matches '(^|/)InStock$' ? true : (offer.availability ?? '') matches '(^|/)(OutOfStock|SoldOut|Discontinued)$' ? false : nil}]",
           "attributes": "filter(flatten(map(options, [{name: .name, value: cut(join(uniq(.open), ' | '), 1500)}, {name: .name + ' (unavailable)', value: cut(join(uniq(.closed), ' | '), 1500)}])), .value != '')"
         }
       }

@@ -45,7 +45,7 @@
         },
         "each": [
           "root.result.structuredContent.products as p",
-          "[first(filter(p.variants, .availability.available)) ?? first(p.variants)] as v"
+          "[first(filter(p.variants, .availability.available == true)) ?? first(filter(p.variants, .availability.available == nil)) ?? first(p.variants)] as v"
         ],
         "fields": {
           "title": "cut(clean(p.title), 200)",
@@ -54,7 +54,7 @@
           "currency": "v.price.currency",
           "description": "cut(untag(p.description.html), 300)",
           "image": "first(p.media).url ?? first(v.media).url",
-          "available": "v.availability.available == true"
+          "available": "v.availability.available"
         }
       }
     ],
@@ -103,7 +103,7 @@
           "description": "cut(untag(p.description.html), 1500)",
           "image": "first(p.media).url ?? first(first(p.variants).media).url",
           "currency": "first(p.variants).price.currency",
-          "variants": "map(p.variants, ({id: last(split(.id, '/')), name: .title == 'Default Title' ? '' : cut(clean(.title), 120), price: priced(minor(.price.amount, .price.currency)), list_price: (num(.list_price.amount) ?? 0) > .price.amount ? priced(minor(.list_price.amount, .list_price.currency ?? .price.currency)) : '', available: .availability.available == true}))",
+          "variants": "map(p.variants, ({id: last(split(.id, '/')), name: .title == 'Default Title' ? '' : cut(clean(.title), 120), price: priced(minor(.price.amount, .price.currency)), list_price: (num(.list_price.amount) ?? 0) > .price.amount ? priced(minor(.list_price.amount, .list_price.currency ?? .price.currency)) : '', available: .availability.available}))",
           "attributes": "map(filter(p.options ?? [], .name != 'Title'), ({name: cut(clean(.name), 80), value: cut(join(map(.values, .label), ' | '), 1500)}))"
         }
       }
@@ -139,16 +139,16 @@
         ],
         "each": [
           "root.products as p",
-          "[first(filter(p.variants, .available)) ?? first(p.variants)] as v"
+          "[first(filter(p.variants, .available == true)) ?? first(filter(p.variants, .available == nil)) ?? first(p.variants)] as v"
         ],
         "fields": {
           "title": "cut(clean(p.title), 200)",
           "url": "=https://HOST/products/{escape(p.handle)}",
-          "price": "v.available ? priced(v.price) : ''",
+          "price": "v.available == false ? '' : priced(v.price)",
           "currency": "shop.currency",
           "description": "cut(clean(p.vendor), 80)",
           "image": "first(p.images).src",
-          "available": "v.available == true"
+          "available": "v.available"
         }
       }
     ]

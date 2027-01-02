@@ -25,7 +25,7 @@
           "groups(root.rows, 'card.attr.data_product_id') as g",
           "[first(filter(g.items, .part.attr.href != nil)).part.attr] as link",
           "[fromJSON(first(filter(g.items, .part.attr.data_variants != nil)).part.attr.data_variants ?? '[]')] as options",
-          "[first(filter(options, .available)) ?? first(options)] as v"
+          "[first(filter(options, .available == true)) ?? first(filter(options, .available == nil)) ?? first(options)] as v"
         ],
         "where": [
           "g.items[0].card != nil"
@@ -36,7 +36,7 @@
           "price": "priced(v.price_number)",
           "currency": "currency(v.price_long)",
           "image": "v.image_url",
-          "available": "v.available == true"
+          "available": "v.available"
         }
       }
     ],
@@ -61,7 +61,7 @@
           "description": "cut(untag(first(filter(root.rows, .tag.attr.property == 'og:description')).tag.attr.content), 1500)",
           "image": "first(filter(root.rows, .tag.attr.property == 'og:image:secure_url')).tag.attr.content",
           "currency": "let long = first(filter(fromJSON(first(filter(root.rows, .tag.attr.id == 'single-product')).tag.attr.data_variants ?? '[]'), (.price_long ?? '') != '')).price_long ?? first(filter(root.rows, .tag.attr.name == 'twitter:data1')).tag.attr.content; currency(long)",
-          "variants": "map(take(fromJSON(first(filter(root.rows, .tag.attr.id == 'single-product')).tag.attr.data_variants ?? '[]'), 100), ({id: decimal(.id), name: cut(clean(join([.option0, .option1, .option2], ' / ')), 120), price: priced(.price_number), list_price: (num(.compare_at_price_number) ?? 0) > (num(.price_number) ?? 0) ? priced(.compare_at_price_number) : '', available: .available == true}))"
+          "variants": "map(take(fromJSON(first(filter(root.rows, .tag.attr.id == 'single-product')).tag.attr.data_variants ?? '[]'), 100), ({id: decimal(.id), name: cut(clean(join([.option0, .option1, .option2], ' / ')), 120), price: priced(.price_number), list_price: (num(.compare_at_price_number) ?? 0) > (num(.price_number) ?? 0) ? priced(.compare_at_price_number) : '', available: .available}))"
         }
       }
     ]
