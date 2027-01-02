@@ -17,6 +17,9 @@ The engine has three kinds of data and one interpreter.
                  fetch: guarded HTTP        browser: optional, for pages that need one
 ```
 
+A platform and a toolset answer different questions: how a site is read, which is technology, and what an agent can do there,
+which is an industry. See [Two questions, two files](roadmap.md#two-questions-two-files).
+
 ## Packages
 
 | Package | What it is |

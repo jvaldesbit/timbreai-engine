@@ -58,6 +58,9 @@ extractor por sitio tampoco escala. El motor queda en el medio:
 - **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX, WooCommerce o Tiendanube.
 - **Solo lectura.** El motor no inicia sesión, no compra y no envía nada.
 
+Una plataforma es tecnología, cómo se lee un sitio; un archivo de herramientas es una industria, qué puede hacer un agente allí.
+Una farmacia en VTEX usa uno de cada uno: mira [Dos preguntas, dos archivos](docs/roadmap.es.md#dos-preguntas-dos-archivos).
+
 ## Instalar
 
 ```sh

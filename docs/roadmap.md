@@ -23,9 +23,37 @@ Three things have to grow for that, and each one grows as data, not as code:
 The engine itself stays agnostic. A test fails if the interpreter names a trade or a site, and another one if anything
 outside the data of each country and each language names a country, a city or a currency.
 
+## Two questions, two files
+
+Two things are easy to mix up, because both are called "supporting" a site:
+
+- **How is this site read?** That is technology, and the answer is a **platform**: Shopify, VTEX, WooCommerce, Tiendanube.
+  One file in [`spec/platforms`](../spec/platforms) reads every shop built on that system.
+- **What can an agent do here?** That is an industry, and the answer is a **toolset**: shops, cinemas, shipments, procedures.
+  One file in [`spec/toolsets`](../spec/toolsets) says what the tools of that trade ask and answer, whatever the site.
+
+They combine. A pharmacy on VTEX is the platform `vtex` with the toolset `shop`:
+
+| What it is (toolset) | On a platform with a file | With a definition of its own | Scanned with `timbre scan` |
+|---|---|---|---|
+| Shop, pharmacy or supermarket (`shop`) | ✅ nothing to write | ✅ | a draft for `shop` |
+| Branches and offices (`places`) | no platform file yet | ✅ | a draft for `places` |
+| Cinema (`cinema`) | no platform file yet | ✅ | only as a list: a draft for `records` |
+
+A draft is a definition that a person still has to review. Today the four platform files serve the toolset `shop` and no other.
+
+Which one do I need?
+
+- **A site on a system the engine reads:** nothing. The engine only needs [a learner](extending.md#shops-without-a-definition).
+- **Another site of a trade it knows:** [a definition](definitions.md), one small file for that site.
+- **A system it does not read yet:** [a platform file](extending.md#a-new-platform-technology).
+- **A trade it does not know yet:** [a toolset](extending.md#a-new-toolset-industry), and a definition for each site.
+
+Countries and protocols are two more questions, apart from these: where the people are, and how an agent reaches the engine.
+
 ## Platforms
 
-The engine recognizes a system with `detect`, and reads it when it has a platform file.
+The technology: how a site is read. The engine recognizes a system with `detect`, and reads it when it has a platform file.
 
 | System | Recognized | Read without a definition |
 |---|---|---|
@@ -47,6 +75,8 @@ The engine recognizes a system with `detect`, and reads it when it has a platfor
 
 ## Industries
 
+What an agent can do on a site, whatever it is built with.
+
 | Trade | Toolset | Status |
 |---|---|---|
 | Shops | `shop` | ✅ |
@@ -58,8 +88,6 @@ The engine recognizes a system with `detect`, and reads it when it has a platfor
 | Car workshops | `workshops` | ✅ |
 | Wholesale prices | `wholesale` | ✅ |
 | Any list or table, whatever it is about | `records` | ✅ |
-| Pharmacies | availability by branch, on-duty pharmacies | planned |
-| Supermarkets | price by store, delivery windows | planned |
 | Mobile plans and SIM cards | plans, coverage, prices | planned |
 | Hotels and stays | availability and price by date | planned |
 | Restaurants | menu, opening hours, booking | planned |
@@ -68,8 +96,13 @@ The engine recognizes a system with `detect`, and reads it when it has a platfor
 | Banks and insurance | public rates and products | planned |
 | Other search engines | jobs, real estate, cars | planned |
 
-Pharmacies and supermarkets are shops today: `shop` already searches them. What is planned is what makes them
-different, such as stock by branch.
+**Pharmacies and supermarkets are not missing.** They are shops, and `shop` already works for them as for any other shop.
+What is planned is only what makes them different:
+
+| Trade | Works today with | Planned on top |
+|---|---|---|
+| Pharmacies | ✅ `shop` | availability by branch, on-duty pharmacies |
+| Supermarkets | ✅ `shop` | price by store, delivery windows |
 
 ## Countries
 

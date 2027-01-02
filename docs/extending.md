@@ -15,9 +15,39 @@ err := e.AddJSON(raw)          // or e.Add(spec.Definition{...})
 `e.Check(d)` tells whether it is well written without visiting the site. `e.Try(ctx, d)` reads the real site and
 tells how many rows each tool got.
 
-## A new toolset or platform
+## A new platform (technology)
 
-Start from the ones that come with the engine and add yours:
+You need one when many sites are built with the same system and the engine does not read it yet; you do not need one for a
+single site, which takes a [definition](definitions.md), nor for a new trade, which takes a [toolset](#a-new-toolset-industry).
+
+Start from the rules that come with the engine and add yours:
+
+```go
+rules := spec.RuleFiles()
+
+p, err := spec.ParsePlatform(raw)         // your JSON
+rules.Platforms = append(rules.Platforms, p)
+
+e, err := engine.New(engine.WithRules(rules))
+```
+
+The files in [`spec/platforms`](../spec/platforms) are the best examples, and [A platform](definitions.md#a-platform) says what
+goes in one. To make `detect` name the system, add its signature to
+[`detect/signatures.json`](../detect/signatures.json).
+
+- **Which tools it gives.** A platform file answers reads, and a site gets every tool whose reads it answers. The ones that come
+  with the engine only answer reads of `shop`. Yours can answer the ones of another toolset: the engine takes any file that is
+  enough for one tool.
+- **How a site gets to it.** By the [recipe](#shops-without-a-definition) of a site without a definition: its search address has
+  a piece of `matches`, or it names the platform. The learner of `browser` learns searches, and the systems it knows at
+  sight are a list in its code. For a system that is not in the list and whose sites have no search it can learn, the recipe has to
+  come from a learner of yours.
+- **A definition with reads goes first.** The platform file is not used for that site, not even for what the definition leaves out.
+
+## A new toolset (industry)
+
+You need one when no toolset has the tools of a trade; you do not need one for another site of a trade that has it, which takes
+a [definition](definitions.md), nor for a new system, which takes a [platform file](#a-new-platform-technology).
 
 ```go
 rules := spec.RuleFiles()
@@ -25,14 +55,12 @@ rules := spec.RuleFiles()
 mine, err := spec.ParseToolset(raw)       // your JSON
 rules.Toolsets = append(rules.Toolsets, mine)
 
-p, err := spec.ParsePlatform(raw)
-rules.Platforms = append(rules.Platforms, p)
-
 e, err := engine.New(engine.WithRules(rules))
 ```
 
-The files in [`spec/toolsets`](../spec/toolsets) and [`spec/platforms`](../spec/platforms) are the best examples.
-[`trips.json`](../spec/toolsets/trips.json) is a whole trade in one file.
+Then each site of that trade needs its own definition, unless a platform file answers the reads of the toolset. The files in
+[`spec/toolsets`](../spec/toolsets) are the best examples: [`trips.json`](../spec/toolsets/trips.json) is a whole trade in one
+file. [A toolset](definitions.md#a-toolset) says what goes in one.
 
 ## A new language
 

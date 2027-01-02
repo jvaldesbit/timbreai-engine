@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- Docs: platforms (technology, how a site is read) and toolsets (industry, what an agent can do there) are explained apart, and each has its issue template.
+
 ## 0.9.1 — 2026-12-30
 
 - `ucp`, for the program that serves it, all optional:

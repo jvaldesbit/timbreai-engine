@@ -1,17 +1,23 @@
-name: New toolset or platform
-description: A trade or a shop system the engine should know
+name: New toolset (industry)
+description: A trade the engine should have tools for. For a system that sites are built with, use "New platform"
 labels: [toolset]
 body:
   - type: input
     attributes:
-      label: Trade or platform
-      description: For example "hotels", or "PrestaShop".
+      label: Trade
+      description: For example "hotels".
     validations:
       required: true
   - type: textarea
     attributes:
       label: Tools it would give
-      description: Names, what each one asks and what it answers.
+      description: The name of each one and what it is for.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What each tool asks and answers
+      description: Its inputs, and the fields of its answer.
     validations:
       required: true
   - type: textarea

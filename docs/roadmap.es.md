@@ -23,9 +23,39 @@ Para eso tienen que crecer tres cosas, y cada una crece como dato, no como códi
 El motor se mantiene agnóstico. Una prueba falla si el intérprete nombra un sector o un sitio, y otra si algo
 fuera de los datos de cada país y de cada idioma nombra un país, una ciudad o una moneda.
 
+## Dos preguntas, dos archivos
+
+Hay dos cosas fáciles de confundir, porque a las dos se les dice «soportar» un sitio:
+
+- **¿Cómo se lee este sitio?** Eso es tecnología, y la respuesta es una **plataforma**: Shopify, VTEX, WooCommerce, Tiendanube.
+  Un archivo de [`spec/platforms`](../spec/platforms) lee todas las tiendas hechas con ese sistema.
+- **¿Qué puede hacer un agente aquí?** Eso es una industria, y la respuesta es un **archivo de herramientas**: tiendas, cines,
+  envíos, trámites. Un archivo de [`spec/toolsets`](../spec/toolsets) dice qué piden y qué responden las herramientas de ese
+  sector, sea cual sea el sitio.
+
+Se combinan. Una farmacia en VTEX es la plataforma `vtex` con las herramientas `shop`:
+
+| Qué es (herramientas) | En una plataforma con archivo | Con su propia definición | Escaneado con `timbre scan` |
+|---|---|---|---|
+| Tienda, farmacia o supermercado (`shop`) | ✅ nada que escribir | ✅ | un borrador para `shop` |
+| Sedes y oficinas (`places`) | aún sin archivo de plataforma | ✅ | un borrador para `places` |
+| Cine (`cinema`) | aún sin archivo de plataforma | ✅ | solo como lista: un borrador para `records` |
+
+Un borrador es una definición que una persona todavía tiene que revisar. Hoy los cuatro archivos de plataforma sirven a las
+herramientas `shop` y a ninguna otra.
+
+¿Cuál necesito?
+
+- **Un sitio en un sistema que el motor lee:** nada. El motor solo necesita [un aprendiz](extending.es.md#tiendas-sin-definición).
+- **Otro sitio de un sector que ya conoce:** [una definición](definitions.es.md), un archivo pequeño para ese sitio.
+- **Un sistema que aún no lee:** [un archivo de plataforma](extending.es.md#una-plataforma-nueva-tecnología).
+- **Un sector que aún no conoce:** [un archivo de herramientas](extending.es.md#un-archivo-de-herramientas-nuevo-industria), y una definición por sitio.
+
+Los países y los protocolos son otras dos preguntas, aparte de estas: dónde está la gente, y cómo llega un agente al motor.
+
 ## Plataformas
 
-El motor reconoce un sistema con `detect`, y lo lee cuando tiene su archivo de plataforma.
+La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`, y lo lee cuando tiene su archivo de plataforma.
 
 | Sistema | Reconocido | Leído sin definición |
 |---|---|---|
@@ -47,6 +77,8 @@ El motor reconoce un sistema con `detect`, y lo lee cuando tiene su archivo de p
 
 ## Industrias
 
+Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
+
 | Sector | Herramientas | Estado |
 |---|---|---|
 | Tiendas | `shop` | ✅ |
@@ -58,8 +90,6 @@ El motor reconoce un sistema con `detect`, y lo lee cuando tiene su archivo de p
 | Talleres de carros | `workshops` | ✅ |
 | Precios mayoristas | `wholesale` | ✅ |
 | Cualquier lista o tabla, sin importar el tema | `records` | ✅ |
-| Farmacias | disponibilidad por sede, farmacias de turno | planeado |
-| Supermercados | precio por tienda, horarios de entrega | planeado |
 | Planes móviles y chips (SIM) | planes, cobertura, precios | planeado |
 | Hoteles y alojamiento | disponibilidad y precio por fecha | planeado |
 | Restaurantes | menú, horarios, reservas | planeado |
@@ -68,8 +98,13 @@ El motor reconoce un sistema con `detect`, y lo lee cuando tiene su archivo de p
 | Bancos y seguros | tasas y productos públicos | planeado |
 | Otros buscadores | empleo, vivienda, carros | planeado |
 
-Las farmacias y los supermercados hoy son tiendas: `shop` ya busca en ellos. Lo planeado es lo que los hace
-distintos, como las existencias por sede.
+**Las farmacias y los supermercados no faltan.** Son tiendas, y `shop` ya les sirve como a cualquier otra tienda.
+Lo planeado es solo lo que los hace distintos:
+
+| Sector | Funciona hoy con | Planeado además |
+|---|---|---|
+| Farmacias | ✅ `shop` | disponibilidad por sede, farmacias de turno |
+| Supermercados | ✅ `shop` | precio por tienda, horarios de entrega |
 
 ## Países
 

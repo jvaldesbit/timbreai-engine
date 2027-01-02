@@ -15,9 +15,41 @@ err := e.AddJSON(raw)          // o e.Add(spec.Definition{...})
 `e.Check(d)` dice si está bien escrita sin visitar el sitio. `e.Try(ctx, d)` lee el sitio real y dice cuántas filas
 obtuvo cada herramienta.
 
-## Un tipo de herramienta o una plataforma nueva
+## Una plataforma nueva (tecnología)
 
-Parte de los que trae el motor y suma los tuyos:
+La necesitas cuando muchos sitios están hechos con el mismo sistema y el motor aún no lo lee; no la necesitas para un solo sitio,
+que lleva una [definición](definitions.es.md), ni para un sector nuevo, que lleva un
+[archivo de herramientas](#un-archivo-de-herramientas-nuevo-industria).
+
+Parte de las reglas que trae el motor y suma la tuya:
+
+```go
+rules := spec.RuleFiles()
+
+p, err := spec.ParsePlatform(raw)         // tu JSON
+rules.Platforms = append(rules.Platforms, p)
+
+e, err := engine.New(engine.WithRules(rules))
+```
+
+Los archivos de [`spec/platforms`](../spec/platforms) son los mejores ejemplos, y [Una plataforma](definitions.es.md#una-plataforma)
+dice qué va en uno. Para que `detect` nombre el sistema, agrega su firma a
+[`detect/signatures.json`](../detect/signatures.json).
+
+- **Qué herramientas da.** Un archivo de plataforma responde lecturas, y un sitio recibe cada herramienta cuyas lecturas
+  responde. Los que trae el motor solo responden lecturas de `shop`. El tuyo puede responder las de otro archivo de herramientas:
+  el motor acepta cualquiera que alcance para una herramienta.
+- **Cómo llega un sitio a ella.** Por la [receta](#tiendas-sin-definición) de un sitio sin definición: la dirección de su
+  búsqueda tiene un trozo de `matches`, o la receta nombra la plataforma. El aprendiz de `browser` aprende búsquedas, y los sistemas
+  que conoce a simple vista son una lista en su código. Para un sistema que no está en la lista y cuyos sitios no tienen una búsqueda
+  que pueda aprender, la receta tiene que venir de un aprendiz tuyo.
+- **Una definición con lecturas va primero.** En ese sitio no se usa el archivo de plataforma, ni siquiera para lo que la definición no dice.
+
+## Un archivo de herramientas nuevo (industria)
+
+Lo necesitas cuando ningún archivo tiene las herramientas de un sector; no lo necesitas para otro sitio de un sector que ya lo
+tiene, que lleva una [definición](definitions.es.md), ni para un sistema nuevo, que lleva un
+[archivo de plataforma](#una-plataforma-nueva-tecnología).
 
 ```go
 rules := spec.RuleFiles()
@@ -25,14 +57,13 @@ rules := spec.RuleFiles()
 mine, err := spec.ParseToolset(raw)       // tu JSON
 rules.Toolsets = append(rules.Toolsets, mine)
 
-p, err := spec.ParsePlatform(raw)
-rules.Platforms = append(rules.Platforms, p)
-
 e, err := engine.New(engine.WithRules(rules))
 ```
 
-Los archivos de [`spec/toolsets`](../spec/toolsets) y [`spec/platforms`](../spec/platforms) son los mejores ejemplos.
+Después, cada sitio de ese sector necesita su propia definición, salvo que un archivo de plataforma responda las lecturas de esas
+herramientas. Los archivos de [`spec/toolsets`](../spec/toolsets) son los mejores ejemplos:
 [`trips.json`](../spec/toolsets/trips.json) es un sector completo en un solo archivo.
+[Un archivo de herramientas](definitions.es.md#un-archivo-de-herramientas) dice qué va en uno.
 
 ## Un idioma nuevo
 
