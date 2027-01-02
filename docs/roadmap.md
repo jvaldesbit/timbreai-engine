@@ -65,8 +65,8 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | VTEX | ✅ | ✅ |
 | WooCommerce | ✅ | ✅ |
 | Tiendanube / Nuvemshop | ✅ | ✅ |
-| Adobe Commerce (Magento) | ✅ | next |
-| PrestaShop | ✅ | next |
+| Adobe Commerce (Magento) | ✅ | ✅ through its GraphQL |
+| PrestaShop | ✅ | ✅ version 1.7 and later; one combination at a time |
 | Jumpseller | ✅ | ✅ search and products, in the themes that mark them like the official ones |
 | BigCommerce | ✅ | planned |
 | Salesforce Commerce Cloud | ✅ | planned |
@@ -88,12 +88,12 @@ What an agent can do on a site, whatever it is built with.
 | Cinemas | `cinema` | ✅ |
 | Public offices and procedures | `procedures` | ✅ |
 | Trips | `trips` | ✅ |
+| Hotels and stays | `hotels` | ✅ |
 | Branches and offices | `places` | ✅ |
 | Car workshops | `workshops` | ✅ |
 | Wholesale prices | `wholesale` | ✅ |
 | Any list or table, whatever it is about | `records` | ✅ |
 | Mobile plans and SIM cards | plans, coverage, prices | planned |
-| Hotels and stays | availability and price by date | planned |
 | Restaurants | `restaurants`, with `places` for branches and opening hours | ✅ |
 | Health appointments | specialties, free slots | planned |
 | Events and tickets | dates, places, prices | planned |
@@ -105,7 +105,7 @@ What is planned is only what makes them different:
 
 | Trade | Works today with | Planned on top |
 |---|---|---|
-| Pharmacies | ✅ `shop` | availability by branch, on-duty pharmacies |
+| Pharmacies | ✅ `shop`, and `pharmacy` for stock by branch and pharmacies on duty | nothing else for now |
 | Supermarkets | ✅ `shop` | price by store, delivery windows |
 
 ## Countries

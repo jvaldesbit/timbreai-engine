@@ -106,6 +106,24 @@ is set by its toolset.
 
 [`timbre scan`](scanning.md) tells which of these a page has.
 
+### Stock by branch and pharmacies on duty
+
+Two reads of the toolset `pharmacy`. [An example](../examples/definitions/boticadelpuerto.example.json) has both.
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `branch_stock` | `product` (its address), `variant` (an id of `get_product`, or empty) and `city` | `branch` | `check_branch_stock`, for any shop with branches |
+| `duty_shifts` | `city` and `day` | `name` and `day` | `find_pharmacies_on_duty` |
+
+- **`city`** is the name as the person wrote it, or the usual one of the site: a text, without `.value` or `.label`. In both, a row without
+  `city` is taken as of the city asked for, so write it when the site answers with several.
+- **`branch_stock`** says who has the product in `available` (`true` or `false`) or in `units`. A branch with neither is shown as unconfirmed,
+  and when none has them the tool fails.
+- **`day`** of a shift is the one it begins on, as `2026-12-31`. The tool reads the day asked for and the one before, and leaves out the rows
+  of any other, so a list of the whole month works. When the site answers for one day only, write `"day": "day"`.
+- **`opens` and `closes`** are hours as people write them. A `closes` before `opens` is of the next day, the same hour in both is 24 hours, and
+  `24:00` is midnight. Without one of them, the pharmacy is shown as on duty that day, without saying that it is open.
+
 ## Inputs
 
 A toolset is for the sites of every country, so it does not know which cities a carrier goes to, how much a parcel can weigh

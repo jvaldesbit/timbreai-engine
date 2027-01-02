@@ -19,8 +19,8 @@ func TestPageNamesTheSystem(t *testing.T) {
 		"vtex":        {nil, `<link href="https://shop.vtexassets.com/_v/public/x.css">`, "vtex", true},
 		"woocommerce": {nil, `<body class="woocommerce-no-js"><link href="/wp-content/plugins/woocommerce/a.css">`, "woocommerce", true},
 		"tiendanube":  {nil, `<script>LS.store = {id: 1}</script><img src="https://acdn.mitiendanube.com/x.png">`, "tiendanube", true},
-		"magento":     {http.Header{"Set-Cookie": {"mage-cache-sessid=true; path=/"}}, `<script type="text/x-magento-init">{}</script>`, "magento", false},
-		"prestashop":  {nil, `<meta name="generator" content="PrestaShop">`, "prestashop", false},
+		"magento":     {http.Header{"Set-Cookie": {"mage-cache-sessid=true; path=/"}}, `<script type="text/x-magento-init">{}</script>`, "magento", true},
+		"prestashop":  {nil, `<meta name="generator" content="PrestaShop">`, "prestashop", true},
 		"next":        {http.Header{"X-Powered-By": {"Next.js"}}, `<script id="__NEXT_DATA__">{}</script>`, "nextjs", false},
 	}
 	for name, c := range cases {

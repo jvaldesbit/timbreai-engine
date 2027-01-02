@@ -1,0 +1,142 @@
+{
+  "name": "magento",
+  "title": "Adobe Commerce (Magento)",
+  "matches": [
+    "/catalogsearch/result"
+  ],
+  "learn": {
+    "signs": [
+      "text/x-magento-init",
+      "data-mage-init",
+      "mage-cache-sessid"
+    ],
+    "search": [
+      "https://HOST/catalogsearch/result/?q={query}"
+    ]
+  },
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/graphql",
+          "body": {
+            "query": "{'query ($words: String!) { products(search: $words, pageSize: 20) { items { name url_key url_suffix stock_status short_description { html } small_image { url } price_range { minimum_price { final_price { value currency } regular_price { value } } } } } }'}",
+            "variables": {
+              "words": "{query}"
+            }
+          }
+        },
+        "let": [
+          {
+            "as": "answered",
+            "value": "len(root.data.products.items)"
+          }
+        ],
+        "each": [
+          "root.data.products.items as p"
+        ],
+        "fields": {
+          "title": "cut(untag(p.name), 200)",
+          "url": "own('https://HOST/' + escape(p.url_key) + (p.url_suffix ?? ''))",
+          "price": "priced(p.price_range.minimum_price.final_price.value)",
+          "currency": "p.price_range.minimum_price.final_price.currency",
+          "description": "cut(untag(p.short_description.html), 300)",
+          "image": "p.small_image.url",
+          "available": "p.stock_status == 'IN_STOCK'"
+        }
+      }
+    ],
+    "product": [
+      {
+        "when": "found(unescape(pathof(product)), '([^/.]+)(?:[.][a-zA-Z0-9]+)?/?$')[1] != nil",
+        "request": {
+          "url": "https://HOST/graphql",
+          "body": {
+            "query": "{'query ($key: String!) { products(filter: { url_key: { eq: $key } }, pageSize: 1) { items { name sku url_key url_suffix stock_status description { html } short_description { html } image { url } categories { name level } price_range { minimum_price { final_price { value currency } regular_price { value } } } ... on ConfigurableProduct { configurable_options { label values { label } } variants { attributes { label } product { sku stock_status price_range { minimum_price { final_price { value currency } regular_price { value } } } } } } } } }'}",
+            "variables": {
+              "key": "{found(unescape(pathof(product)), '([^/.]+)(?:[.][a-zA-Z0-9]+)?/?$')[1]}"
+            }
+          }
+        },
+        "let": [
+          {
+            "as": "answered",
+            "value": "len(root.data.products.items)"
+          }
+        ],
+        "each": [
+          "take(root.data.products.items, 1) as p"
+        ],
+        "fields": {
+          "name": "cut(untag(p.name), 200)",
+          "url": "own('https://HOST/' + escape(p.url_key) + (p.url_suffix ?? ''))",
+          "description": "cut(either(untag(p.short_description.html), untag(p.description.html)), 1500)",
+          "category": "cut(untag(last(ordered(p.categories ?? [], 'level')).name), 100)",
+          "image": "p.image.url",
+          "currency": "p.price_range.minimum_price.final_price.currency",
+          "variants": "len(p.variants ?? []) > 0 ? map(take(filter(p.variants ?? [], .product != nil), 100), let v = #; ({id: v.product.sku, name: cut(clean(join(map(v.attributes, .label), ' / ')), 120), price: priced(v.product.price_range.minimum_price.final_price.value), list_price: (num(v.product.price_range.minimum_price.regular_price.value) ?? 0) > (num(v.product.price_range.minimum_price.final_price.value) ?? 0) ? priced(v.product.price_range.minimum_price.regular_price.value) : '', available: v.product.stock_status == 'IN_STOCK'})) : [({id: p.sku, name: '', price: priced(p.price_range.minimum_price.final_price.value), list_price: (num(p.price_range.minimum_price.regular_price.value) ?? 0) > (num(p.price_range.minimum_price.final_price.value) ?? 0) ? priced(p.price_range.minimum_price.regular_price.value) : '', available: p.stock_status == 'IN_STOCK'})]",
+          "attributes": "map(take(p.configurable_options ?? [], 20), ({name: cut(untag(.label), 80), value: cut(join(map(.values ?? [], untag(.label)), ' | '), 1500)}))"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "request": {
+          "url": "https://HOST/graphql",
+          "body": {
+            "query": "{'{ categories { items { children { id name url_path url_suffix children { id name url_path url_suffix } } } } }'}",
+            "variables": {}
+          }
+        },
+        "let": [
+          {
+            "as": "answered",
+            "value": "len(root.data.categories.items)"
+          }
+        ],
+        "each": [
+          "root.data.categories.items as top",
+          "top.children as c",
+          "concat([{node: c}], map(c.children ?? [], ({node: #, up: c}))) as k"
+        ],
+        "fields": {
+          "id": "decimal(k.node.id)",
+          "name": "cut(untag(k.node.name), 100)",
+          "parent": "cut(untag(k.up.name), 100)",
+          "url": "own('https://HOST/' + k.node.url_path + (k.node.url_suffix ?? ''))"
+        }
+      }
+    ],
+    "goods": [
+      {
+        "request": {
+          "url": "https://HOST/graphql",
+          "body": {
+            "query": "{'query ($id: String!) { products(filter: { category_id: { eq: $id } }, pageSize: 40) { items { name url_key url_suffix stock_status short_description { html } small_image { url } price_range { minimum_price { final_price { value currency } regular_price { value } } } } } }'}",
+            "variables": {
+              "id": "{positive(category)}"
+            }
+          }
+        },
+        "let": [
+          {
+            "as": "answered",
+            "value": "len(root.data.products.items)"
+          }
+        ],
+        "each": [
+          "root.data.products.items as p"
+        ],
+        "fields": {
+          "title": "cut(untag(p.name), 200)",
+          "url": "own('https://HOST/' + escape(p.url_key) + (p.url_suffix ?? ''))",
+          "price": "priced(p.price_range.minimum_price.final_price.value)",
+          "currency": "p.price_range.minimum_price.final_price.currency",
+          "description": "cut(untag(p.short_description.html), 300)",
+          "image": "p.small_image.url",
+          "available": "p.stock_status == 'IN_STOCK'"
+        }
+      }
+    ]
+  }
+}

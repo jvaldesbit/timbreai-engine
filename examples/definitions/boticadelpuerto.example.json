@@ -1,0 +1,53 @@
+{
+  "site": "boticadelpuerto.example",
+  "name": "Botica del Puerto",
+  "category": "pharmacy",
+  "serves": ["lima", "trujillo"],
+  "country": "PE",
+  "currency": "PEN",
+  "example": "protector solar",
+  "sells": "protector solar jabón vitaminas",
+  "home": "https://boticadelpuerto.example/",
+  "note": "A made-up chain of pharmacies of Peru: its shop is read by its platform, and only its branches and its shifts are written here.",
+  "inputs": {
+    "check_branch_stock": { "city": { "example": "Trujillo" } },
+    "find_pharmacies_on_duty": { "city": { "example": "Trujillo" } }
+  },
+  "reads": {
+    "branch_stock": [
+      {
+        "request": { "url": "https://boticadelpuerto.example/api/locales?producto={key(variant)}" },
+        "each": ["root.locales as l"],
+        "fields": {
+          "id": "l.id",
+          "branch": "l.nombre",
+          "city": "l.ciudad",
+          "area": "l.distrito",
+          "address": "l.direccion",
+          "phone": "l.telefono",
+          "hours": "l.horario",
+          "units": "l.stock"
+        }
+      }
+    ],
+    "duty_shifts": [
+      {
+        "request": { "url": "https://boticadelpuerto.example/api/turnos?fecha={day}" },
+        "each": ["root.turnos as t"],
+        "fields": {
+          "name": "t.botica",
+          "city": "t.ciudad",
+          "address": "t.direccion",
+          "phone": "t.telefono",
+          "day": "day",
+          "opens": "t.abre",
+          "closes": "t.cierra",
+          "source_url": "=https://boticadelpuerto.example/turnos"
+        }
+      }
+    ]
+  },
+  "tries": {
+    "check_branch_stock": [{ "product": "https://boticadelpuerto.example/product/jabon/", "city": "Trujillo", "variant": "7" }]
+  }
+}
