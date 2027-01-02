@@ -1,0 +1,1354 @@
+{
+  "kind": "health",
+  "rank": 1,
+  "guide": "These tools read what a clinic, a laboratory or a directory of professionals shows to any visitor. They book and cancel nothing: give the person booking_url, and they write their data there. Never ask for, and never send, anything of the patient: no name, document, date of birth, phone, symptoms, diagnosis, medicines, or number of insurance. To know if a plan is accepted, read plans and let the person compare. Give no medical advice: do not say which specialty, exam or treatment someone needs, nor what a result means. If it sounds like an emergency, tell them to call the emergency number of where they are.",
+  "reads": {
+    "care_options": {
+      "fields": [
+        "id",
+        "name",
+        "kind",
+        "specialties",
+        "about",
+        "languages",
+        "venue",
+        "city",
+        "area",
+        "address",
+        "phone",
+        "in_person",
+        "video",
+        "price",
+        "price_note",
+        "free_of_charge",
+        "plans",
+        "url",
+        "booking_url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "specialty",
+        "city",
+        "query"
+      ]
+    },
+    "care_service": {
+      "fields": [
+        "id",
+        "name",
+        "kind",
+        "specialties",
+        "description",
+        "languages",
+        "duration",
+        "preparation",
+        "documents",
+        "results",
+        "venue",
+        "venue_id",
+        "city",
+        "area",
+        "address",
+        "phone",
+        "in_person",
+        "video",
+        "price",
+        "price_note",
+        "free_of_charge",
+        "plans",
+        "url",
+        "booking_url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "service"
+      ]
+    },
+    "care_slots": {
+      "fields": [
+        "day",
+        "clock",
+        "until",
+        "professional",
+        "venue",
+        "in_person",
+        "video",
+        "price",
+        "free_of_charge",
+        "left",
+        "free",
+        "url"
+      ],
+      "need": [
+        "day"
+      ],
+      "given": [
+        "service",
+        "id",
+        "venue_id",
+        "from",
+        "until"
+      ]
+    }
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "no_personal_data": "This looks like a phone, an email, a date of birth or the number of a document: nothing of the patient goes here. Write only what the input asks for.",
+        "which_mode": "Choose in_person or video, or leave it empty for both.",
+        "no_options": "Nothing came out: try another name for the specialty or the service, fewer words, another city or another site; do not guess.",
+        "not_there": "The site shows nothing of that in {place}.",
+        "options_elsewhere": "It has some in: {join(take(elsewhere, 20), ', ')}",
+        "none_named": "The site has others there, but none with that specialty and those words: try the names it uses, or without one of them.",
+        "specialties_there": "Its specialties: {join(take(specialties, 30), ', ')}",
+        "none_by_mode": "There are some, but the site does not offer them that way: try without mode.",
+        "options_now": "As the site publishes them now, without any judgment of which one the person needs. What is null, the site does not say. Nothing is booked: the person books on booking_url.",
+        "see_service": "For what one of them needs, such as its preparation and documents, use get_health_service with its url.",
+        "see_slots": "For its free times, use get_appointment_slots with its url.",
+        "no_slots_here": "This site does not publish its free times: the person sees them on booking_url.",
+        "no_price": "The site gives no price for the ones without price: say so, and do not suppose that they are free.",
+        "price_apart": "A price is the one that the site publishes; what the person pays with a plan can be another: they confirm it with the site.",
+        "no_plans": "The site does not say which insurers or plans the ones without plans accept: say so, and do not suppose that they accept one.",
+        "no_mode": "The site does not say if the ones without in_person and video are in person or by video.",
+        "more_options": "These are {len(shown)} of {len(found)}: give specialty, city or query to see others.",
+        "not_a_service": "Use the url of a professional or a service of this site, as search_health_services returns it.",
+        "no_service": "The site has nothing there: use search_health_services.",
+        "service_now": "As the site publishes it now. Nothing is booked: the person books on booking_url.",
+        "as_published": "Give the preparation as the site writes it, without adding, changing or explaining it: the person asks the site or their professional any question about it.",
+        "no_preparation": "The site does not say a preparation here: that does not mean that there is none. The person should ask the site before going.",
+        "no_documents": "The site does not say here which documents to bring: say so.",
+        "only_to_bring": "documents are for the person to bring or give to the site: do not ask for them.",
+        "day_passed": "That day has passed.",
+        "ends_later": "The last day cannot go before the first one.",
+        "too_many_days": "Ask for 31 days at most.",
+        "choose_venue": "Choose one of these: {join(take(uniq(map(rows, .venue)), 40), ', ')}.",
+        "slots_now": "Free times as the site shows them now, at the local time of the venue; others can take them at any moment. Nothing is held: the person books on the url of the one they choose, or on booking_url.",
+        "already_past": "Some of the ones of today may have passed: leave those out.",
+        "none_free": "The site shows no free time between {from} and {until}: that does not mean that there is none later or by phone. Try other days, or let the person look on booking_url.",
+        "free_elsewhere": "It has free times in: {join(take(other_venues, 20), ', ')}",
+        "no_hours": "The ones without time are days with room, and the site does not say at what time.",
+        "no_slot_price": "The site gives no price for the ones without price: get_health_service may have it. Do not guess it.",
+        "more_slots": "These are {len(shown)} of {len(found)}; days says how many each day has: ask for fewer days to see the others."
+      }
+    },
+    "es": {
+      "guide": "Estas herramientas leen lo que una clínica, un laboratorio o un directorio de profesionales muestra a cualquier visitante. No piden ni cancelan citas: dale a la persona booking_url, y allí escribe ella sus datos. Nunca pidas ni envíes nada del paciente: ni nombre, documento, fecha de nacimiento, teléfono, síntomas, diagnóstico, medicinas ni número de seguro. Para saber si aceptan un plan, lee plans y deja que la persona compare. No des consejos médicos: no digas qué especialidad, examen o tratamiento necesita alguien, ni qué significa un resultado. Si parece una emergencia, dile que llame al número de emergencias del lugar donde está.",
+      "say": {
+        "no_personal_data": "Esto parece un teléfono, un correo, una fecha de nacimiento o el número de un documento: aquí no va nada del paciente. Escribe solo lo que pide el campo.",
+        "which_mode": "Elige in_person o video, o déjalo vacío para ver ambos.",
+        "no_options": "No salió nada: prueba otro nombre de la especialidad o del servicio, menos palabras, otra ciudad u otro sitio; no adivines.",
+        "not_there": "El sitio no muestra nada de eso en {place}.",
+        "options_elsewhere": "Tiene en: {join(take(elsewhere, 20), ', ')}",
+        "none_named": "El sitio tiene otros allí, pero ninguno con esa especialidad y esas palabras: prueba con los nombres que usa, o sin alguna de ellas.",
+        "specialties_there": "Sus especialidades: {join(take(specialties, 30), ', ')}",
+        "none_by_mode": "Hay algunos, pero el sitio no los ofrece de esa forma: prueba sin mode.",
+        "options_now": "Como los publica el sitio ahora, sin ningún juicio sobre cuál necesita la persona. Lo que es null, el sitio no lo dice. No se reserva nada: la persona pide la cita en booking_url.",
+        "see_service": "Para saber qué necesita uno de ellos, como su preparación y sus documentos, usa get_health_service con su url.",
+        "see_slots": "Para ver sus horas libres, usa get_appointment_slots con su url.",
+        "no_slots_here": "Este sitio no publica sus horas libres: la persona las ve en booking_url.",
+        "no_price": "El sitio no da el precio de los que no tienen price: dilo, y no supongas que son gratis.",
+        "price_apart": "El precio es el que publica el sitio; lo que la persona paga con un plan puede ser otro: lo confirma con el sitio.",
+        "no_plans": "El sitio no dice qué aseguradoras o planes aceptan los que no tienen plans: dilo, y no supongas que aceptan alguno.",
+        "no_mode": "El sitio no dice si los que no tienen in_person ni video son presenciales o por video.",
+        "more_options": "Estos son {len(shown)} de {len(found)}: da specialty, city o query para ver otros.",
+        "not_a_service": "Usa la url de un profesional o servicio de este sitio, como la devuelve search_health_services.",
+        "no_service": "El sitio no tiene nada allí: usa search_health_services.",
+        "service_now": "Como lo publica el sitio ahora. No se reserva nada: la persona pide la cita en booking_url.",
+        "as_published": "Da la preparación como la escribe el sitio, sin agregar, cambiar ni explicar nada: la persona le pregunta cualquier duda al sitio o a su profesional.",
+        "no_preparation": "El sitio no dice aquí una preparación: eso no significa que no haya. La persona debería preguntarle al sitio antes de ir.",
+        "no_documents": "El sitio no dice aquí qué documentos llevar: dilo.",
+        "only_to_bring": "documents son para que la persona los lleve o se los dé al sitio: no los pidas.",
+        "day_passed": "Ese día ya pasó.",
+        "ends_later": "El último día no puede ir antes del primero.",
+        "too_many_days": "Pide 31 días como máximo.",
+        "choose_venue": "Elige una de estas: {join(take(uniq(map(rows, .venue)), 40), ', ')}.",
+        "slots_now": "Horas libres como las muestra el sitio ahora, en la hora local de la sede; otros pueden tomarlas en cualquier momento. No hay nada apartado: la persona pide la cita en la url de la que elija, o en booking_url.",
+        "already_past": "Algunas de las de hoy pueden haber pasado: no las des.",
+        "none_free": "El sitio no muestra horas libres entre {from} y {until}: eso no significa que no haya más adelante o por teléfono. Prueba otros días, o deja que la persona mire en booking_url.",
+        "free_elsewhere": "Tiene horas libres en: {join(take(other_venues, 20), ', ')}",
+        "no_hours": "Las que no tienen time son días con cupo, y el sitio no dice a qué hora.",
+        "no_slot_price": "El sitio no da el precio de las que no tienen price: puede estar en get_health_service. No lo adivines.",
+        "more_slots": "Estas son {len(shown)} de {len(found)}; days dice cuántas tiene cada día: pide menos días para ver las demás."
+      }
+    },
+    "pt": {
+      "guide": "Estas ferramentas leem o que uma clínica, um laboratório ou um diretório de profissionais mostra a qualquer visitante. Não marcam nem cancelam nada: dê à pessoa booking_url, e lá ela escreve os seus dados. Nunca peça nem envie nada do paciente: nem nome, documento, data de nascimento, telefone, sintomas, diagnóstico, remédios ou número do seguro. Para saber se aceitam um plano, leia plans e deixe a pessoa comparar. Não dê conselhos médicos: não diga de qual especialidade, exame ou tratamento alguém precisa, nem o que um resultado significa. Se parecer uma emergência, diga para ligar para o número de emergência do lugar onde está.",
+      "say": {
+        "no_personal_data": "Isto parece um telefone, um e-mail, uma data de nascimento ou o número de um documento: aqui não vai nada do paciente. Escreva só o que o campo pede.",
+        "which_mode": "Escolha in_person ou video, ou deixe vazio para ver ambos.",
+        "no_options": "Não apareceu nada: tente outro nome da especialidade ou do serviço, menos palavras, outra cidade ou outro site; não adivinhe.",
+        "not_there": "O site não mostra nada disso em {place}.",
+        "options_elsewhere": "Tem em: {join(take(elsewhere, 20), ', ')}",
+        "none_named": "O site tem outros lá, mas nenhum com essa especialidade e essas palavras: tente com os nomes que ele usa, ou sem uma delas.",
+        "specialties_there": "Suas especialidades: {join(take(specialties, 30), ', ')}",
+        "none_by_mode": "Há alguns, mas o site não os oferece dessa forma: tente sem mode.",
+        "options_now": "Como o site os publica agora, sem nenhum juízo sobre qual a pessoa precisa. O que é null, o site não diz. Nada é reservado: a pessoa marca em booking_url.",
+        "see_service": "Para saber o que um deles exige, como o preparo e os documentos, use get_health_service com a url dele.",
+        "see_slots": "Para ver os horários livres, use get_appointment_slots com a url dele.",
+        "no_slots_here": "Este site não publica seus horários livres: a pessoa os vê em booking_url.",
+        "no_price": "O site não dá o preço dos que não têm price: diga isso, e não suponha que são grátis.",
+        "price_apart": "O preço é o que o site publica; o que a pessoa paga com um plano pode ser outro: ela confirma com o site.",
+        "no_plans": "O site não diz quais seguradoras ou planos aceitam os que não têm plans: diga isso, e não suponha que aceitam algum.",
+        "no_mode": "O site não diz se os que não têm in_person nem video são presenciais ou por vídeo.",
+        "more_options": "Estes são {len(shown)} de {len(found)}: dê specialty, city ou query para ver outros.",
+        "not_a_service": "Use a url de um profissional ou serviço deste site, como search_health_services a devolve.",
+        "no_service": "O site não tem nada lá: use search_health_services.",
+        "service_now": "Como o site o publica agora. Nada é reservado: a pessoa marca em booking_url.",
+        "as_published": "Dê o preparo como o site o escreve, sem acrescentar, mudar nem explicar nada: a pessoa tira qualquer dúvida com o site ou com seu profissional.",
+        "no_preparation": "O site não diz aqui um preparo: isso não significa que não haja. A pessoa deveria perguntar ao site antes de ir.",
+        "no_documents": "O site não diz aqui quais documentos levar: diga isso.",
+        "only_to_bring": "documents são para a pessoa levar ou dar ao site: não os peça.",
+        "day_passed": "Esse dia já passou.",
+        "ends_later": "O último dia não pode vir antes do primeiro.",
+        "too_many_days": "Peça no máximo 31 dias.",
+        "choose_venue": "Escolha uma destas: {join(take(uniq(map(rows, .venue)), 40), ', ')}.",
+        "slots_now": "Horários livres como o site os mostra agora, na hora local da unidade; outros podem ocupá-los a qualquer momento. Nada fica guardado: a pessoa marca na url do que escolher, ou em booking_url.",
+        "already_past": "Alguns dos de hoje podem já ter passado: deixe-os de fora.",
+        "none_free": "O site não mostra horários livres entre {from} e {until}: isso não significa que não haja mais adiante ou por telefone. Tente outros dias, ou deixe a pessoa olhar em booking_url.",
+        "free_elsewhere": "Tem horários livres em: {join(take(other_venues, 20), ', ')}",
+        "no_hours": "Os que não têm time são dias com vaga, e o site não diz a que hora.",
+        "no_slot_price": "O site não dá o preço dos que não têm price: pode estar em get_health_service. Não o adivinhe.",
+        "more_slots": "Estes são {len(shown)} de {len(found)}; days diz quantos cada dia tem: peça menos dias para ver os outros."
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_health_services",
+      "title": "Search professionals and health services",
+      "description": "Doctors, dentists, other professionals, services and exams that a health site publishes, by specialty or service, city and words: languages, venues with their address, whether they attend in person or by video, the price and the insurers or plans when the site gives them, and the link to book. It books nothing. It takes nothing of the patient: never send a name, a document, symptoms, a diagnosis or data of an insurance.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "specialty",
+          "label": "Specialty or service",
+          "type": "text",
+          "required": false,
+          "description": "A specialty, a service or an exam, as the site calls it, in its language. The person says which: never write symptoms or a diagnosis. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "city",
+          "label": "City",
+          "type": "text",
+          "required": false,
+          "description": "A city, as the site writes it. Without it, every city of the site",
+          "options": []
+        },
+        {
+          "name": "query",
+          "label": "Words",
+          "type": "text",
+          "required": false,
+          "description": "Part of the name of a professional, a venue or an area, or a language they speak. Nothing of the patient",
+          "options": []
+        },
+        {
+          "name": "mode",
+          "label": "In person or by video",
+          "type": "select",
+          "required": false,
+          "description": "in_person or video. Without it, both",
+          "options": [
+            {
+              "value": "in_person",
+              "label": "in person"
+            },
+            {
+              "value": "video",
+              "label": "by video"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "mode": {
+          "as": "option",
+          "say": "which_mode"
+        }
+      },
+      "output": [
+        {
+          "name": "specialty",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "options",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "specialties",
+              "type": "list"
+            },
+            {
+              "name": "languages",
+              "type": "list"
+            },
+            {
+              "name": "venues",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "venue",
+                  "type": "text"
+                },
+                {
+                  "name": "city",
+                  "type": "text"
+                },
+                {
+                  "name": "area",
+                  "type": "text"
+                },
+                {
+                  "name": "address",
+                  "type": "text"
+                },
+                {
+                  "name": "phone",
+                  "type": "text"
+                },
+                {
+                  "name": "in_person",
+                  "type": "boolean"
+                },
+                {
+                  "name": "video",
+                  "type": "boolean"
+                },
+                {
+                  "name": "price",
+                  "type": "text"
+                },
+                {
+                  "name": "price_note",
+                  "type": "text"
+                },
+                {
+                  "name": "free_of_charge",
+                  "type": "boolean"
+                },
+                {
+                  "name": "plans",
+                  "type": "list"
+                },
+                {
+                  "name": "booking_url",
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "name": "venues_found",
+              "type": "number"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "booking_url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "options_found",
+          "type": "number"
+        },
+        {
+          "name": "site_url",
+          "type": "text"
+        }
+      ],
+      "tries": "[{}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "specialty",
+              "when": "found(asked.specialty, '@|(\\\\p{Nd}[\\\\s.,/_-]*){6}') != nil",
+              "say": "no_personal_data"
+            },
+            {
+              "ask": "city",
+              "when": "found(asked.city, '@|(\\\\p{Nd}[\\\\s.,/_-]*){6}') != nil",
+              "say": "no_personal_data"
+            },
+            {
+              "ask": "query",
+              "when": "found(asked.query, '@|(\\\\p{Nd}[\\\\s.,/_-]*){6}') != nil",
+              "say": "no_personal_data"
+            },
+            {
+              "as": "place",
+              "let": "either(asked.city, site.city)"
+            },
+            {
+              "as": "listed",
+              "read": "care_options",
+              "with": {
+                "specialty": "asked.specialty",
+                "city": "place",
+                "query": "asked.query"
+              }
+            },
+            {
+              "as": "exact",
+              "let": "filter(listed, place == '' || fold(either(.city, place)) == fold(place))"
+            },
+            {
+              "as": "here",
+              "let": "len(exact) > 0 ? exact : filter(listed, mentions(.city, place))"
+            },
+            {
+              "as": "elsewhere",
+              "let": "len(here) > 0 ? [] : uniq(map(listed, .city))"
+            },
+            {
+              "as": "named",
+              "let": "filter(here, let o = #; let t = texts(o.name, o.kind, o.about, join((type(o.specialties) == 'string' ? [o.specialties] : len(o.specialties ?? []) == 0 ? nil : o.specialties) ?? [], ' ')); let every = texts(t, o.venue, o.area, join((type(o.languages) == 'string' ? [o.languages] : len(o.languages ?? []) == 0 ? nil : o.languages) ?? [], ' ')); mentionsAll(t, asked.specialty) && mentionsAll(every, asked.query))"
+            },
+            {
+              "as": "specialties",
+              "let": "len(named) > 0 ? [] : uniq(flatten(map(here, (type(.specialties) == 'string' ? [.specialties] : len(.specialties ?? []) == 0 ? nil : .specialties) ?? [])))"
+            },
+            {
+              "as": "fitting",
+              "let": "filter(named, asked.mode == nil || (asked.mode.value == 'video' ? .video : .in_person) != false)"
+            },
+            {
+              "as": "found",
+              "let": "groups(fitting, 'url', 'name', 'kind')"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 30)"
+            },
+            {
+              "as": "places",
+              "let": "flatten(map(shown, .items))"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(listed) == 0",
+              "say": "no_options"
+            },
+            {
+              "when": "len(listed) > 0 && len(here) == 0",
+              "say": "not_there"
+            },
+            {
+              "when": "len(elsewhere) > 0",
+              "say": "options_elsewhere"
+            },
+            {
+              "when": "len(here) > 0 && len(named) == 0",
+              "say": "none_named"
+            },
+            {
+              "when": "len(specialties) > 0",
+              "say": "specialties_there"
+            },
+            {
+              "when": "len(named) > 0 && len(fitting) == 0",
+              "say": "none_by_mode"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "options_now"
+            },
+            {
+              "when": "has.care_service && any(shown, .url != nil)",
+              "say": "see_service"
+            },
+            {
+              "when": "has.care_slots && any(shown, .url != nil)",
+              "say": "see_slots"
+            },
+            {
+              "when": "len(shown) > 0 && !has.care_slots",
+              "say": "no_slots_here"
+            },
+            {
+              "when": "any(places, priced(.price) != '')",
+              "say": "price_apart"
+            },
+            {
+              "when": "any(places, .free_of_charge != true && priced(.price) == '')",
+              "say": "no_price"
+            },
+            {
+              "when": "any(places, (type(.plans) == 'string' ? [.plans] : len(.plans ?? []) == 0 ? nil : .plans) == nil)",
+              "say": "no_plans"
+            },
+            {
+              "when": "any(places, .in_person == nil && .video == nil)",
+              "say": "no_mode"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_options"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "specialty": "asked.specialty == '' ? nil : asked.specialty",
+            "city": "place == '' ? nil : place",
+            "currency": "site.currency",
+            "options": "map(shown, let x = #; let r = x.items[0]; {name: r.name, kind: r.kind, specialties: (type(r.specialties) == 'string' ? [r.specialties] : len(r.specialties ?? []) == 0 ? nil : r.specialties), languages: (type(r.languages) == 'string' ? [r.languages] : len(r.languages ?? []) == 0 ? nil : r.languages), venues: map(take(x.items, 20), let v = #; {venue: v.venue, city: v.city, area: v.area, address: v.address, phone: v.phone, in_person: v.in_person, video: v.video, price: plain(num(priced(v.price)), site.currency), price_note: v.price_note, free_of_charge: v.free_of_charge == true ? true : nil, plans: (type(v.plans) == 'string' ? [v.plans] : len(v.plans ?? []) == 0 ? nil : v.plans), booking_url: v.booking_url}), venues_found: len(x.items), url: r.url, booking_url: either(r.booking_url, r.url, site.home)})",
+            "options_found": "len(found)",
+            "site_url": "site.home"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Search professionals and health services",
+          "text": "By specialty or service, city and name, with venue, price and plans as the site publishes them. It books nothing and asks for no data of yours.",
+          "job": "Search health services",
+          "fields": {
+            "specialty": "Specialty or service",
+            "city": "City",
+            "query": "Words",
+            "mode": "In person or by video"
+          },
+          "help": {
+            "specialty": "Such as pediatrics or blood test. Optional",
+            "city": "Optional: every city without it",
+            "query": "Name of a professional or a venue, or a language. Nothing about you. Optional",
+            "mode": "Optional: both without it"
+          },
+          "words": {
+            "in_person": "in person",
+            "video": "by video",
+            "free": "Free",
+            "more": "more venues"
+          }
+        },
+        "es": {
+          "title": "Buscar profesionales y servicios de salud",
+          "text": "Por especialidad o servicio, ciudad y nombre, con sede, precio y planes como los publica el sitio. No pide la cita ni te pide datos.",
+          "job": "Buscar servicios de salud",
+          "fields": {
+            "specialty": "Especialidad o servicio",
+            "city": "Ciudad",
+            "query": "Palabras",
+            "mode": "Presencial o por video"
+          },
+          "help": {
+            "specialty": "Como pediatría o examen de sangre. Es opcional",
+            "city": "Es opcional: sin ella, todas las ciudades",
+            "query": "Nombre de un profesional o de una sede, o un idioma. Nada sobre ti. Es opcional",
+            "mode": "Es opcional: sin él, ambos"
+          },
+          "words": {
+            "in_person": "presencial",
+            "video": "por video",
+            "free": "Gratis",
+            "more": "sedes más"
+          },
+          "description": "Médicos, odontólogos, otros profesionales, servicios y exámenes que publica un sitio de salud, por especialidad o servicio, ciudad y palabras: idiomas, sedes con su dirección, si atienden en persona o por video, el precio y las aseguradoras o planes cuando el sitio los da, y el enlace para pedir la cita. No reserva nada. No recibe nada del paciente: nunca envíes un nombre, un documento, síntomas, un diagnóstico ni datos de un seguro.",
+          "inputs": {
+            "specialty": "Una especialidad, un servicio o un examen, como lo llama el sitio, en su idioma. La persona dice cuál: nunca escribas síntomas ni un diagnóstico. Sin ella, todos",
+            "city": "Una ciudad, como la escribe el sitio. Sin ella, todas las del sitio",
+            "query": "Parte del nombre de un profesional, de una sede o de una zona, o un idioma que hablen. Nada del paciente",
+            "mode": "in_person, presencial, o video. Sin él, ambos"
+          }
+        },
+        "pt": {
+          "title": "Buscar profissionais e serviços de saúde",
+          "text": "Por especialidade ou serviço, cidade e nome, com unidade, preço e planos como o site os publica. Não marca a consulta nem pede dados seus.",
+          "job": "Buscar serviços de saúde",
+          "fields": {
+            "specialty": "Especialidade ou serviço",
+            "city": "Cidade",
+            "query": "Palavras",
+            "mode": "Presencial ou por vídeo"
+          },
+          "help": {
+            "specialty": "Como pediatria ou exame de sangue. Opcional",
+            "city": "Opcional: sem ela, todas as cidades",
+            "query": "Nome de um profissional ou de uma unidade, ou um idioma. Nada sobre você. Opcional",
+            "mode": "Opcional: sem ele, ambos"
+          },
+          "words": {
+            "in_person": "presencial",
+            "video": "por vídeo",
+            "free": "Grátis",
+            "more": "unidades a mais"
+          },
+          "description": "Médicos, dentistas, outros profissionais, serviços e exames que um site de saúde publica, por especialidade ou serviço, cidade e palavras: idiomas, unidades com seu endereço, se atendem em pessoa ou por vídeo, o preço e as seguradoras ou planos quando o site os dá, e o link para marcar. Não reserva nada. Não recebe nada do paciente: nunca envie um nome, um documento, sintomas, um diagnóstico nem dados de um seguro.",
+          "inputs": {
+            "specialty": "Uma especialidade, um serviço ou um exame, como o site o chama, no idioma dele. A pessoa diz qual: nunca escreva sintomas nem um diagnóstico. Sem ela, todos",
+            "city": "Uma cidade, como o site a escreve. Sem ela, todas as do site",
+            "query": "Parte do nome de um profissional, de uma unidade ou de uma área, ou um idioma que falem. Nada do paciente",
+            "mode": "in_person, presencial, ou video. Sem ele, ambos"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.options",
+          "title": "x.name",
+          "detail": "join([join(x.specialties ?? [], ', '), x.venues[0].venue, x.venues[0].address, x.venues[0].city, x.venues[0].in_person == true ? words.in_person : '', x.venues[0].video == true ? words.video : '', x.venues_found > 1 ? '+ ' + string(x.venues_found - 1) + ' ' + words.more : ''], ' · ')",
+          "side": "x.venues[0].free_of_charge == true ? words.free : money(x.venues[0].price, data.currency)",
+          "href": "x.booking_url"
+        }
+      ]
+    },
+    {
+      "name": "get_health_service",
+      "title": "Get a professional or health service",
+      "description": "One professional, service or exam of a health site, as it is published: what it is, the preparation it needs, the documents to bring, how long it takes, the venues with their price, the insurers or plans accepted, and the link to book. It books nothing and gives no medical advice. It takes nothing of the patient: never send a name, a document, symptoms, a diagnosis or data of an insurance.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "service",
+          "label": "Address of the service",
+          "type": "text",
+          "required": true,
+          "description": "The url of a professional, a service or an exam, as search_health_services returns it",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "specialties",
+          "type": "list"
+        },
+        {
+          "name": "languages",
+          "type": "list"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "duration",
+          "type": "text"
+        },
+        {
+          "name": "preparation",
+          "type": "list"
+        },
+        {
+          "name": "documents",
+          "type": "list"
+        },
+        {
+          "name": "results",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "venues",
+          "type": "list",
+          "fields": [
+            {
+              "name": "venue",
+              "type": "text"
+            },
+            {
+              "name": "city",
+              "type": "text"
+            },
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "phone",
+              "type": "text"
+            },
+            {
+              "name": "in_person",
+              "type": "boolean"
+            },
+            {
+              "name": "video",
+              "type": "boolean"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "price_note",
+              "type": "text"
+            },
+            {
+              "name": "free_of_charge",
+              "type": "boolean"
+            },
+            {
+              "name": "plans",
+              "type": "list"
+            },
+            {
+              "name": "booking_url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "venues_found",
+          "type": "number"
+        },
+        {
+          "name": "booking_url",
+          "type": "text"
+        }
+      ],
+      "tries": "map(take(filter(answers.search_health_services.options ?? [], (.url ?? '') != ''), 4), {{service: .url}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "service",
+              "when": "!within(asked.service, site.site) || !(asked.service contains '/')",
+              "say": "not_a_service"
+            },
+            {
+              "as": "rows",
+              "read": "care_service",
+              "with": {
+                "service": "asked.service"
+              }
+            },
+            {
+              "ask": "service",
+              "when": "len(rows) == 0",
+              "say": "no_service"
+            },
+            {
+              "as": "one",
+              "let": "rows[0]"
+            }
+          ],
+          "message": [
+            {
+              "say": "service_now"
+            },
+            {
+              "when": "(type(one.preparation) == 'string' ? [one.preparation] : len(one.preparation ?? []) == 0 ? nil : one.preparation) != nil",
+              "say": "as_published"
+            },
+            {
+              "when": "(type(one.preparation) == 'string' ? [one.preparation] : len(one.preparation ?? []) == 0 ? nil : one.preparation) == nil",
+              "say": "no_preparation"
+            },
+            {
+              "when": "(type(one.documents) == 'string' ? [one.documents] : len(one.documents ?? []) == 0 ? nil : one.documents) != nil",
+              "say": "only_to_bring"
+            },
+            {
+              "when": "(type(one.documents) == 'string' ? [one.documents] : len(one.documents ?? []) == 0 ? nil : one.documents) == nil",
+              "say": "no_documents"
+            },
+            {
+              "when": "has.care_slots",
+              "say": "see_slots"
+            },
+            {
+              "when": "!has.care_slots",
+              "say": "no_slots_here"
+            },
+            {
+              "when": "any(rows, priced(.price) != '')",
+              "say": "price_apart"
+            },
+            {
+              "when": "any(rows, .free_of_charge != true && priced(.price) == '')",
+              "say": "no_price"
+            },
+            {
+              "when": "any(rows, (type(.plans) == 'string' ? [.plans] : len(.plans ?? []) == 0 ? nil : .plans) == nil)",
+              "say": "no_plans"
+            },
+            {
+              "when": "any(rows, .in_person == nil && .video == nil)",
+              "say": "no_mode"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "name": "one.name",
+            "kind": "one.kind",
+            "specialties": "(type(one.specialties) == 'string' ? [one.specialties] : len(one.specialties ?? []) == 0 ? nil : one.specialties)",
+            "languages": "(type(one.languages) == 'string' ? [one.languages] : len(one.languages ?? []) == 0 ? nil : one.languages)",
+            "description": "one.description",
+            "duration": "one.duration",
+            "preparation": "(type(one.preparation) == 'string' ? [one.preparation] : len(one.preparation ?? []) == 0 ? nil : one.preparation)",
+            "documents": "(type(one.documents) == 'string' ? [one.documents] : len(one.documents ?? []) == 0 ? nil : one.documents)",
+            "results": "one.results",
+            "currency": "site.currency",
+            "venues": "map(take(rows, 40), let v = #; {venue: v.venue, city: v.city, area: v.area, address: v.address, phone: v.phone, in_person: v.in_person, video: v.video, price: plain(num(priced(v.price)), site.currency), price_note: v.price_note, free_of_charge: v.free_of_charge == true ? true : nil, plans: (type(v.plans) == 'string' ? [v.plans] : len(v.plans ?? []) == 0 ? nil : v.plans), booking_url: v.booking_url})",
+            "venues_found": "len(rows)",
+            "booking_url": "either(one.booking_url, one.url, asked.service)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See a health service",
+          "text": "What it needs: preparation, documents, duration, price and venues, as the site publishes them. It books nothing and gives no medical advice.",
+          "job": "See a health service",
+          "fields": {
+            "service": "Address of the service"
+          },
+          "help": {
+            "service": "The one that “Search professionals and health services” returns"
+          },
+          "words": {
+            "preparation": "Preparation",
+            "documents": "Documents to bring",
+            "duration": "Duration",
+            "free": "Free",
+            "page": "Book on the page of the site"
+          }
+        },
+        "es": {
+          "title": "Ver un servicio de salud",
+          "text": "Lo que necesita: preparación, documentos, duración, precio y sedes, como los publica el sitio. No pide la cita ni da consejos médicos.",
+          "job": "Ver un servicio de salud",
+          "fields": {
+            "service": "Dirección web del servicio"
+          },
+          "help": {
+            "service": "La que devuelve «Buscar profesionales y servicios de salud»"
+          },
+          "words": {
+            "preparation": "Preparación",
+            "documents": "Documentos para llevar",
+            "duration": "Duración",
+            "free": "Gratis",
+            "page": "Pedir la cita en la página del sitio"
+          },
+          "description": "Un profesional, servicio o examen de un sitio de salud, como está publicado: qué es, la preparación que necesita, los documentos para llevar, cuánto dura, las sedes con su precio, las aseguradoras o planes que aceptan, y el enlace para pedir la cita. No reserva nada ni da consejos médicos. No recibe nada del paciente: nunca envíes un nombre, un documento, síntomas, un diagnóstico ni datos de un seguro.",
+          "inputs": {
+            "service": "La url de un profesional, un servicio o un examen, como la devuelve search_health_services"
+          }
+        },
+        "pt": {
+          "title": "Ver um serviço de saúde",
+          "text": "O que ele exige: preparo, documentos, duração, preço e unidades, como o site os publica. Não marca a consulta nem dá conselhos médicos.",
+          "job": "Ver um serviço de saúde",
+          "fields": {
+            "service": "Endereço web do serviço"
+          },
+          "help": {
+            "service": "O que “Buscar profissionais e serviços de saúde” devolve"
+          },
+          "words": {
+            "preparation": "Preparo",
+            "documents": "Documentos para levar",
+            "duration": "Duração",
+            "free": "Grátis",
+            "page": "Marcar na página do site"
+          },
+          "description": "Um profissional, serviço ou exame de um site de saúde, como está publicado: o que é, o preparo que exige, os documentos para levar, quanto dura, as unidades com seu preço, as seguradoras ou planos que aceitam, e o link para marcar. Não reserva nada nem dá conselhos médicos. Não recebe nada do paciente: nunca envie um nome, um documento, sintomas, um diagnóstico nem dados de um seguro.",
+          "inputs": {
+            "service": "A url de um profissional, um serviço ou um exame, como search_health_services a devolve"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.preparation == nil ? '' : words.preparation",
+          "detail": "join(data.preparation ?? [], ' · ')"
+        },
+        {
+          "title": "data.documents == nil ? '' : words.documents",
+          "detail": "join(data.documents ?? [], ' · ')"
+        },
+        {
+          "title": "data.duration == nil ? '' : words.duration",
+          "detail": "data.duration"
+        },
+        {
+          "each": "data.venues",
+          "title": "x.venue ?? data.name",
+          "detail": "join([x.address, x.area, x.city, x.phone, join(x.plans ?? [], ', '), x.price_note], ' · ')",
+          "side": "x.free_of_charge == true ? words.free : money(x.price, data.currency)",
+          "href": "x.booking_url"
+        },
+        {
+          "title": "words.page",
+          "detail": "data.name",
+          "href": "data.booking_url"
+        }
+      ]
+    },
+    {
+      "name": "get_appointment_slots",
+      "title": "Get free appointment times",
+      "description": "The free times of a professional, a service or an exam that a health site shows to any visitor without signing in, by day and venue, and the link to book. It holds, books and cancels nothing. It takes nothing of the patient: never send a name, a document, symptoms, a diagnosis or data of an insurance.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "service",
+          "label": "Address of the service",
+          "type": "text",
+          "required": true,
+          "description": "The url of a professional, a service or an exam, as search_health_services returns it",
+          "options": []
+        },
+        {
+          "name": "venue",
+          "label": "Venue",
+          "type": "text",
+          "required": false,
+          "description": "A venue, as the site names it. Without it, all of them, or the tool says which ones there are",
+          "options": []
+        },
+        {
+          "name": "from_date",
+          "label": "From",
+          "type": "text",
+          "required": false,
+          "description": "First day, as 2026-12-31. Without it, today",
+          "options": []
+        },
+        {
+          "name": "to_date",
+          "label": "To",
+          "type": "text",
+          "required": false,
+          "description": "Last day, as 2027-01-02, up to 31 days in all. For one day, the same as from_date. Without it, a week",
+          "options": []
+        },
+        {
+          "name": "mode",
+          "label": "In person or by video",
+          "type": "select",
+          "required": false,
+          "description": "in_person or video. Without it, both",
+          "options": [
+            {
+              "value": "in_person",
+              "label": "in person"
+            },
+            {
+              "value": "video",
+              "label": "by video"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "from_date": {
+          "as": "date"
+        },
+        "to_date": {
+          "as": "date"
+        },
+        "mode": {
+          "as": "option",
+          "say": "which_mode"
+        }
+      },
+      "output": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "from_date",
+          "type": "text"
+        },
+        {
+          "name": "to_date",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "days",
+          "type": "list",
+          "fields": [
+            {
+              "name": "date",
+              "type": "text"
+            },
+            {
+              "name": "slots",
+              "type": "number"
+            }
+          ]
+        },
+        {
+          "name": "slots",
+          "type": "list",
+          "fields": [
+            {
+              "name": "date",
+              "type": "text"
+            },
+            {
+              "name": "time",
+              "type": "text"
+            },
+            {
+              "name": "until",
+              "type": "text"
+            },
+            {
+              "name": "professional",
+              "type": "text"
+            },
+            {
+              "name": "venue",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "in_person",
+              "type": "boolean"
+            },
+            {
+              "name": "video",
+              "type": "boolean"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "free_of_charge",
+              "type": "boolean"
+            },
+            {
+              "name": "places_left",
+              "type": "number"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "slots_found",
+          "type": "number"
+        },
+        {
+          "name": "booking_url",
+          "type": "text"
+        }
+      ],
+      "tries": "map(take(filter(answers.search_health_services.options ?? [], (.url ?? '') != ''), 4), {{service: .url}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "service",
+              "when": "!within(asked.service, site.site) || !(asked.service contains '/')",
+              "say": "not_a_service"
+            },
+            {
+              "ask": "venue",
+              "when": "found(asked.venue, '@|(\\\\p{Nd}[\\\\s.,/_-]*){6}') != nil",
+              "say": "no_personal_data"
+            },
+            {
+              "as": "from",
+              "let": "either(asked.from_date, today)"
+            },
+            {
+              "ask": "from_date",
+              "when": "from < today",
+              "say": "day_passed"
+            },
+            {
+              "as": "until",
+              "let": "either(asked.to_date, (date(from) + duration('144h')).Format('2006-01-02'))"
+            },
+            {
+              "ask": "to_date",
+              "when": "until < from",
+              "say": "ends_later"
+            },
+            {
+              "ask": "to_date",
+              "when": "date(until) - date(from) > duration('720h')",
+              "say": "too_many_days"
+            },
+            {
+              "as": "read",
+              "read": "care_service",
+              "optional": true,
+              "with": {
+                "service": "asked.service"
+              }
+            },
+            {
+              "ask": "service",
+              "when": "read != nil && len(read) == 0",
+              "say": "no_service"
+            },
+            {
+              "as": "rows",
+              "let": "filter(read ?? [], .venue != nil)"
+            },
+            {
+              "as": "exact",
+              "let": "filter(rows, fold(.venue) == fold(asked.venue))"
+            },
+            {
+              "as": "chosen",
+              "let": "asked.venue == '' ? rows : len(exact) > 0 ? exact : filter(rows, mentionsAll(.venue, asked.venue))"
+            },
+            {
+              "ask": "venue",
+              "when": "len(rows) > 0 && len(chosen) == 0 || len(uniq(map(chosen, .venue_id))) > 1",
+              "say": "choose_venue"
+            },
+            {
+              "as": "one",
+              "let": "first(chosen) ?? first(read ?? [])"
+            },
+            {
+              "as": "listed",
+              "read": "care_slots",
+              "with": {
+                "service": "asked.service",
+                "id": "one.id",
+                "venue_id": "one.venue_id",
+                "from": "from",
+                "until": "until"
+              }
+            },
+            {
+              "as": "open",
+              "let": "filter(listed, .day >= from && .day <= until && .free != false && num(.left) != 0 && (asked.mode == nil || (asked.mode.value == 'video' ? .video : .in_person) != false))"
+            },
+            {
+              "as": "placed",
+              "let": "asked.venue == '' ? open : filter(open, let s = #; s.venue == nil || any(chosen, fold(.venue) == fold(s.venue)) || len(chosen) == 0 && mentionsAll(s.venue, asked.venue))"
+            },
+            {
+              "as": "other_venues",
+              "let": "len(placed) > 0 ? [] : uniq(map(open, .venue))"
+            },
+            {
+              "as": "found",
+              "let": "ordered(map(placed, let s = #; {row: s, day: s.day, at: clock(s.clock) ?? 1440}), 'day', 'at')"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 60)"
+            },
+            {
+              "as": "addresses",
+              "let": "index(filter(rows, .address != nil), 'venue')"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(found) == 0",
+              "say": "none_free"
+            },
+            {
+              "when": "len(other_venues) > 0",
+              "say": "free_elsewhere"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "slots_now"
+            },
+            {
+              "when": "any(shown, .day == today)",
+              "say": "already_past"
+            },
+            {
+              "when": "any(shown, .row.clock == nil)",
+              "say": "no_hours"
+            },
+            {
+              "when": "any(shown, .row.free_of_charge != true && priced(.row.price) == '')",
+              "say": "no_slot_price"
+            },
+            {
+              "when": "asked.mode != nil && any(shown, .row.in_person == nil && .row.video == nil)",
+              "say": "no_mode"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_slots"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "name": "one.name",
+            "from_date": "from",
+            "to_date": "until",
+            "currency": "site.currency",
+            "days": "map(groups(found, 'day'), {{date: .day, slots: len(.items)}})",
+            "slots": "map(shown, let s = .row; let venue = s.venue ?? (len(chosen) == 1 ? one.venue : nil); {date: s.day, time: s.clock == nil ? nil : either(ampm(s.clock), s.clock), until: s.until == nil ? nil : either(ampm(s.until), s.until), professional: s.professional, venue: venue, address: venue == nil ? nil : addresses[venue].address, in_person: s.in_person, video: s.video, price: plain(num(priced(s.price)), site.currency), free_of_charge: s.free_of_charge == true ? true : nil, places_left: num(s.left), url: s.url})",
+            "slots_found": "len(found)",
+            "booking_url": "either(one.booking_url, one.url, asked.service)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See free appointment times",
+          "text": "The days and times that the site shows as free. It books nothing: you choose and book on the page of the site.",
+          "job": "See free times",
+          "fields": {
+            "service": "Address of the service",
+            "venue": "Venue",
+            "from_date": "From",
+            "to_date": "To",
+            "mode": "In person or by video"
+          },
+          "help": {
+            "service": "The one that “Search professionals and health services” returns",
+            "venue": "Optional",
+            "from_date": "As 2026-12-31. Optional: today without it",
+            "to_date": "As 2027-01-02, up to 31 days. Optional: a week without it",
+            "mode": "Optional: both without it"
+          },
+          "words": {
+            "in_person": "in person",
+            "video": "by video",
+            "free": "Free",
+            "page": "Book on the page of the site"
+          }
+        },
+        "es": {
+          "title": "Ver horas libres para una cita",
+          "text": "Los días y las horas que el sitio muestra libres. No reserva nada: eliges y pides la cita en la página del sitio.",
+          "job": "Ver horas libres",
+          "fields": {
+            "service": "Dirección web del servicio",
+            "venue": "Sede",
+            "from_date": "Desde",
+            "to_date": "Hasta",
+            "mode": "Presencial o por video"
+          },
+          "help": {
+            "service": "La que devuelve «Buscar profesionales y servicios de salud»",
+            "venue": "Es opcional",
+            "from_date": "Como 2026-12-31. Es opcional: sin ella, hoy",
+            "to_date": "Como 2027-01-02, hasta 31 días. Es opcional: sin ella, una semana",
+            "mode": "Es opcional: sin él, ambos"
+          },
+          "words": {
+            "in_person": "presencial",
+            "video": "por video",
+            "free": "Gratis",
+            "page": "Pedir la cita en la página del sitio"
+          },
+          "description": "Las horas libres de un profesional, un servicio o un examen que un sitio de salud muestra a cualquier visitante sin iniciar sesión, por día y sede, y el enlace para pedir la cita. No aparta, reserva ni cancela nada. No recibe nada del paciente: nunca envíes un nombre, un documento, síntomas, un diagnóstico ni datos de un seguro.",
+          "inputs": {
+            "service": "La url de un profesional, un servicio o un examen, como la devuelve search_health_services",
+            "venue": "Una sede, como la nombra el sitio. Sin ella, todas, o la herramienta dice cuáles hay",
+            "from_date": "Primer día, como 2026-12-31. Sin ella, hoy",
+            "to_date": "Último día, como 2027-01-02, hasta 31 días en total. Para un solo día, el mismo de from_date. Sin ella, una semana",
+            "mode": "in_person, presencial, o video. Sin él, ambos"
+          }
+        },
+        "pt": {
+          "title": "Ver horários livres para consulta",
+          "text": "Os dias e horários que o site mostra livres. Não reserva nada: você escolhe e marca na página do site.",
+          "job": "Ver horários livres",
+          "fields": {
+            "service": "Endereço web do serviço",
+            "venue": "Unidade",
+            "from_date": "De",
+            "to_date": "Até",
+            "mode": "Presencial ou por vídeo"
+          },
+          "help": {
+            "service": "O que “Buscar profissionais e serviços de saúde” devolve",
+            "venue": "Opcional",
+            "from_date": "Como 2026-12-31. Opcional: sem ela, hoje",
+            "to_date": "Como 2027-01-02, até 31 dias. Opcional: sem ela, uma semana",
+            "mode": "Opcional: sem ele, ambos"
+          },
+          "words": {
+            "in_person": "presencial",
+            "video": "por vídeo",
+            "free": "Grátis",
+            "page": "Marcar na página do site"
+          },
+          "description": "Os horários livres de um profissional, um serviço ou um exame que um site de saúde mostra a qualquer visitante sem entrar em uma conta, por dia e unidade, e o link para marcar. Não guarda, reserva nem cancela nada. Não recebe nada do paciente: nunca envie um nome, um documento, sintomas, um diagnóstico nem dados de um seguro.",
+          "inputs": {
+            "service": "A url de um profissional, um serviço ou um exame, como search_health_services a devolve",
+            "venue": "Uma unidade, como o site a nomeia. Sem ela, todas, ou a ferramenta diz quais há",
+            "from_date": "Primeiro dia, como 2026-12-31. Sem ela, hoje",
+            "to_date": "Último dia, como 2027-01-02, até 31 dias no total. Para um só dia, o mesmo de from_date. Sem ela, uma semana",
+            "mode": "in_person, presencial, ou video. Sem ele, ambos"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.slots",
+          "title": "texts(x.date, x.time)",
+          "detail": "join([x.professional, x.venue, x.address, x.in_person == true ? words.in_person : '', x.video == true ? words.video : ''], ' · ')",
+          "side": "x.free_of_charge == true ? words.free : money(x.price, data.currency)",
+          "href": "x.url"
+        },
+        {
+          "title": "words.page",
+          "detail": "data.name",
+          "href": "data.booking_url"
+        }
+      ]
+    }
+  ]
+}

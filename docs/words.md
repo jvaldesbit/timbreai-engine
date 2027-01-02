@@ -29,6 +29,7 @@ data and the engine will not know: add its words before you let an agent send fo
     "problem": ["ongeldig", " fout "]
   },
   "search": {"says": ["zoek"], "names": ["zoeken"], "not": ["postcode"]},
+  "paging": {"next": ["^volgende$", "volgende pagina"], "previous": [" vorige "], "more": ["meer laden", "toon meer"]},
   "shop": {"try": ["zwart", "water", "koffie", "boek"], "skip": ["winkelwagen", "klantenservice"]},
   "data": {"fields": {"title": ["naam", "omschrijving"], "price": ["prijs"]}},
   "menu": ["afdrukken", "delen"],
@@ -48,6 +49,7 @@ Only `language` is required. It has no country: `pt`, `zh-Hant`. A name that is 
 | `form.mail` | An email address |
 | `form.thanks`, `form.problem` | What a page says when it took the form, and when it did not. If it says both, it did not |
 | `search.says`, `search.names`, `search.not` | What a search box says, the whole name of its input, and what a box for something else says |
+| `paging.next`, `paging.previous`, `paging.more` | What goes to the next page of a list says, what goes back to the one before, and what adds more to the list. Write a word that can start something else whole, as `^weiter$` |
 | `shop.try` | At least two things that many shops sell, for one that says nothing of what it has |
 | `shop.skip` | Whole words of a shop that are not something it sells |
 | `data.fields` | Whole names of each field, best first: `title`, `description`, `price`, `other_price`, `link`, `image`, `currency`, `available`, `brand`, `category`, `place`, `address`, `area`, `hours`, `phone`, `date` |
@@ -60,7 +62,7 @@ Only `language` is required. It has no country: `pt`, `zh-Hant`. A name that is 
 ## How a word is found
 
 - Capitals, accents and the marks between words do not matter: write `codigo postal` or `código postal`.
-- The words of `form`, `search`, `data.not_results`, `data.has_price` and `data.old_price` are found **anywhere** in the text, also inside another word.
+- The words of `form`, `search`, `paging`, `data.not_results`, `data.has_price` and `data.old_price` are found **anywhere** in the text, also inside another word.
   A space at an end means that the word starts or ends there: `" pin "` is not in *shipping*.
 - `^` at the start and `$` at the end mean that the text starts or ends there.
 - A word of several parts is also found glued, as code writes it: `credit card` is in `creditCard` and `credit_card`.

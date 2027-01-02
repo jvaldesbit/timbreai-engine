@@ -27,6 +27,11 @@
     "names": ["busca", "buscar", "pesquisa", "pesquisar", "procura", "procurar"],
     "not": ["cidade", "endereco", "bairro", "morada", " cep "]
   },
+  "paging": {
+    "next": ["^proxima$", "^proximo$", "^proximos$", "proxima pagina", "^seguinte$", "^seguintes$", "pagina seguinte"],
+    "previous": [" anterior ", " anteriores "],
+    "more": ["carregar mais", "mostrar mais", "exibir mais", "^ver mais$", "ver mais resultados", "ver mais produtos", "^mais resultados$"]
+  },
   "shop": {
     "try": ["preto", "agua", "cafe", "livro"],
     "skip": [

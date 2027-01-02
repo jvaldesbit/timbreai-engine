@@ -27,6 +27,11 @@
     "names": ["suche", "suchen", "suchbegriff", "suchwort", "suchtext", "stichwort"],
     "not": ["stadt", "adresse", "strasse", " plz ", "postleitzahl", "ortschaft", "wohnort"]
   },
+  "paging": {
+    "next": ["^weiter$", "^nachste$", "^naechste$", "nachste seite", "naechste seite", "nachsten seite", "naechsten seite"],
+    "previous": ["^zuruck$", "^zurueck$", " vorherige ", " vorige "],
+    "more": ["mehr laden", "mehr anzeigen", "weitere laden", "weitere anzeigen", "mehr produkte laden", "mehr produkte anzeigen", "weitere produkte laden", "weitere produkte anzeigen", "mehr ergebnisse", "weitere ergebnisse"]
+  },
   "shop": {
     "try": ["schwarz", "wasser", "kaffee", "buch"],
     "skip": [

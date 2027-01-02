@@ -207,6 +207,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
+| `health` | `search_health_services`, `get_health_service`, `get_appointment_slots`: professionals, exams and free times. Nothing of a patient |
 | `records` | `find_records`, for any list or table |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,

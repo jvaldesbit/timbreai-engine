@@ -173,6 +173,35 @@ Tres lecturas del archivo de herramientas `events`. [Un ejemplo](../examples/def
   tener precio: cuando es gratis, escribe `free_entry`.
 - **`sold_out`** es `true` o `false`, y nada cuando el sitio no lo dice. En `event_tickets`, `left` es cuántas quedan.
 
+### Citas de salud
+
+Tres lecturas del archivo de herramientas `health`, para clínicas, laboratorios, odontólogos y directorios de profesionales.
+[Un ejemplo](../examples/definitions/clinicadelceibo.example.json) las tiene todas.
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `care_options` | `specialty`, `city` y `query` | `name` | `search_health_services` |
+| `care_service` | `service` (su dirección) | `name` | `get_health_service` |
+| `care_slots` | `service`, el `id` y el `venue_id` de la fila de `care_service`, `from` y `until` | `day` | `get_appointment_slots` |
+
+- **Solo lo que ve cualquier visitante, y nada de un paciente.** Ninguna lectura recibe un nombre, un documento, síntomas ni un número de seguro, y ningún
+  campo es para eso. Cuando un sitio pide algo así antes de mostrar sus horas libres, no escribas `care_slots`: las herramientas lo dicen y dan el enlace para pedir la cita.
+- **Una fila es una sede.** En `care_options` y en `care_service`, un profesional que atiende en dos sedes son dos filas con el mismo `name`, `kind` y
+  `url`, cada una con su `venue`, `price` y `plans`, y las herramientas las juntan.
+- **`specialty`, `city` y `query` pueden venir vacías**, y una dirección no acepta un valor vacío: escribe una petición con `"when": "specialty != ''"` y otra con
+  `"when": "specialty == ''"`. La herramienta vuelve a mirar las tres, así que también sirve una lista de todo. Busca `specialty` en `name`, `kind`,
+  `about` y `specialties`, y `query` también en `venue`, `area` y `languages`. Cuando el sitio ya filtra por especialidad y sus filas no la
+  dicen, escribe `"specialties": "specialty"`. Una fila sin `city` se toma como de la ciudad pedida.
+- **`in_person` y `video`** son `true` o `false`, y nada cuando el sitio no lo dice. `specialties`, `languages`, `plans`, `preparation` y
+  `documents` son un texto o una lista de textos, como los escribe el sitio. `plans` son las aseguradoras o planes que acepta, y `documents` los que hay que llevar.
+- **`price`** es un número, como `amount(x.price)`, en la moneda del sitio, y `price_note` lo que el sitio dice de él. Un precio de 0 es no tener
+  precio: cuando es gratis, escribe `free_of_charge`.
+- **`venue_id`** es solo para un sitio que muestra sus horas libres sede por sede: con más de una, la herramienta pregunta la sede. Sin él, una petición
+  trae las de todas las sedes, y cada fila dice su `venue`.
+- **`day` y `clock`** de una hora libre son los de la sede: de `2026-12-31T08:30:00-05:00` toma `before(x, 'T')` y `cut(after(x, 'T'), 5)`. Una fila
+  con `free` en `false`, o con 0 en `left`, está tomada y no sale. Una fila sin `clock` es un día con cupo.
+- **`booking_url`** es donde la persona pide la cita. Sin él, es la `url` de la fila.
+
 ### Planes móviles y chips (SIM)
 
 Dos lecturas del archivo de herramientas `mobile`. [Un ejemplo](../examples/definitions/ondaclara.example.json) tiene ambas.
@@ -241,6 +270,10 @@ atiende una, y `site.default_city`.
   `filter(rows, .free)`. Un dato que falta da vacío, no un error.
 - **Un texto con expresiones adentro**, si empieza por `=`: `=https://site.example/p/{key(m.slug)}`. En una dirección,
   si falta un valor no hay enlace, y ningún valor puede cambiar a dónde va la consulta.
+- **La ruta completa de una dirección.** Un hueco llena un solo tramo de la dirección, así que su valor no lleva `/`. El que se
+  escribe justo después del dominio, sin `/` en medio, recibe una dirección del sitio y pone ahí su ruta completa, con cualquier
+  cantidad de tramos y con la barra final si la tiene: `https://site.example{product}`. Deja por fuera los parámetros de esa
+  dirección. Una dirección de otro dominio o de un subdominio, la página de inicio o una ruta con `..` cuentan como un valor que falta.
 - Las funciones del motor están en [`mapping/functions.go`](../mapping/functions.go): textos (`texts`, `slug`,
   `before`, `after`, `mentions`, `singular`, `escape`), fechas y horas (`day`, `hour`, `msday`, `nearday`), filtros de
   seguridad (`key`, `uuid`, `positive`, `phone`), páginas (`cells`, `foundAll`) y números (`num`, `amount`, `plain`, `minor`, `currency`, `money`).

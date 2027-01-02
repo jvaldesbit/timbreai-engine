@@ -51,52 +51,19 @@
     ],
     "product": [
       {
-        "request": {},
-        "also": [
-          {
-            "as": "one",
-            "when": "len(split(pathof(product), '/')) == 2",
-            "request": {
-              "url": "https://HOST/{escape(unescape(split(pathof(product), '/')[1]))}",
-              "format": "html",
-              "marks": [
-                "price = .product-prices [content], .js-product-prices [content]",
-                "pick = select[data-product-attribute], input[data-product-attribute]",
-                "tag = meta[property], meta[name=\"description\"], [data-product^=\"{\"], select[data-product-attribute] option, input[data-product-attribute], [id^=\"label_\"], #add-to-cart-or-refresh [data-button-action=\"add-to-cart\"]"
-              ]
-            }
-          },
-          {
-            "as": "two",
-            "when": "len(split(pathof(product), '/')) == 3",
-            "request": {
-              "url": "https://HOST/{escape(unescape(split(pathof(product), '/')[1]))}/{escape(unescape(split(pathof(product), '/')[2]))}",
-              "format": "html",
-              "marks": [
-                "price = .product-prices [content], .js-product-prices [content]",
-                "pick = select[data-product-attribute], input[data-product-attribute]",
-                "tag = meta[property], meta[name=\"description\"], [data-product^=\"{\"], select[data-product-attribute] option, input[data-product-attribute], [id^=\"label_\"], #add-to-cart-or-refresh [data-button-action=\"add-to-cart\"]"
-              ]
-            }
-          },
-          {
-            "as": "three",
-            "when": "len(split(pathof(product), '/')) == 4",
-            "request": {
-              "url": "https://HOST/{escape(unescape(split(pathof(product), '/')[1]))}/{escape(unescape(split(pathof(product), '/')[2]))}/{escape(unescape(split(pathof(product), '/')[3]))}",
-              "format": "html",
-              "marks": [
-                "price = .product-prices [content], .js-product-prices [content]",
-                "pick = select[data-product-attribute], input[data-product-attribute]",
-                "tag = meta[property], meta[name=\"description\"], [data-product^=\"{\"], select[data-product-attribute] option, input[data-product-attribute], [id^=\"label_\"], #add-to-cart-or-refresh [data-button-action=\"add-to-cart\"]"
-              ]
-            }
-          }
-        ],
+        "request": {
+          "url": "https://HOST{product}",
+          "format": "html",
+          "marks": [
+            "price = .product-prices [content], .js-product-prices [content]",
+            "pick = select[data-product-attribute], input[data-product-attribute]",
+            "tag = meta[property], meta[name=\"description\"], [data-product^=\"{\"], select[data-product-attribute] option, input[data-product-attribute], [id^=\"label_\"], #add-to-cart-or-refresh [data-button-action=\"add-to-cart\"]"
+          ]
+        },
         "let": [
           {
             "as": "page",
-            "value": "(one ?? two ?? three).rows ?? []"
+            "value": "root.rows"
           },
           {
             "as": "d",

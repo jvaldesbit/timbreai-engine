@@ -173,6 +173,35 @@ Three reads of the toolset `events`. [An example](../examples/definitions/entrad
   free, write `free_entry`.
 - **`sold_out`** is `true` or `false`, and nothing when the site does not say. In `event_tickets`, `left` is how many are left.
 
+### Health appointments
+
+Three reads of the toolset `health`, for clinics, laboratories, dentists and directories of professionals.
+[An example](../examples/definitions/clinicadelceibo.example.json) has all of them.
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `care_options` | `specialty`, `city` and `query` | `name` | `search_health_services` |
+| `care_service` | `service` (its address) | `name` | `get_health_service` |
+| `care_slots` | `service`, the `id` and `venue_id` of the `care_service` row, `from` and `until` | `day` | `get_appointment_slots` |
+
+- **Only what any visitor sees, and nothing of a patient.** No read is given a name, a document, symptoms or an insurance number, and no field is
+  for them. When a site asks for any of that before it shows its free times, leave `care_slots` out: the tools say so and give the link to book.
+- **A row is one venue.** In `care_options` and in `care_service`, a professional who attends in two venues is two rows with the same `name`, `kind` and
+  `url`, each with its `venue`, `price` and `plans`, and the tools put them together.
+- **`specialty`, `city` and `query` can be empty**, and an address takes no empty value: write one request with `"when": "specialty != ''"` and another with
+  `"when": "specialty == ''"`. The tool looks at the three again, so a list of everything works too. It finds `specialty` in `name`, `kind`,
+  `about` and `specialties`, and `query` also in `venue`, `area` and `languages`. When the site already filters by specialty and its rows do not
+  say it, write `"specialties": "specialty"`. A row without `city` is taken as of the one asked for.
+- **`in_person` and `video`** are `true` or `false`, and nothing when the site does not say. `specialties`, `languages`, `plans`, `preparation` and
+  `documents` are a text or a list of texts, as the site writes them. `plans` are the insurers or plans it accepts, and `documents` the ones to bring.
+- **`price`** is a number, such as `amount(x.price)`, in the currency of the site, and `price_note` what the site says of it. A price of 0 is no
+  price: when it is free, write `free_of_charge`.
+- **`venue_id`** is only for a site that shows its free times venue by venue: with more than one, the tool asks for the venue. Without it, one request
+  brings the ones of all the venues, and each row says its `venue`.
+- **`day` and `clock`** of a free time are the ones of the venue: of `2026-12-31T08:30:00-05:00` take `before(x, 'T')` and `cut(after(x, 'T'), 5)`. A row
+  with `free` in `false`, or with 0 in `left`, is taken and does not come. A row without `clock` is a day with room.
+- **`booking_url`** is where the person books. Without it, it is the `url` of the row.
+
 ### Mobile plans and SIM cards
 
 Two reads of the toolset `mobile`. [An example](../examples/definitions/ondaclara.example.json) has both.
@@ -241,6 +270,10 @@ and `site.default_city`.
   `filter(rows, .free)`. A missing value gives empty, not an error.
 - **A text with expressions inside**, when it starts with `=`: `=https://site.example/p/{key(m.slug)}`. In an address,
   a missing value means no link, and no value can change where the request goes.
+- **The whole path of an address.** A hole fills one piece of an address, so its value has no `/`. The one written right after
+  the host, with no `/` between them, takes an address of the site and puts its whole path there, of any depth and with its final
+  slash if it has one: `https://site.example{product}`. It leaves out the query of that address. An address of another host or of
+  a subdomain, the home page, or a path with `..` counts as a missing value.
 - The engine's own functions are in [`mapping/functions.go`](../mapping/functions.go): texts (`texts`, `slug`,
   `before`, `after`, `mentions`, `singular`, `escape`), dates and hours (`day`, `hour`, `msday`, `nearday`), safety
   filters (`key`, `uuid`, `positive`, `phone`), pages (`cells`, `foundAll`) and numbers (`num`, `amount`, `plain`, `minor`, `currency`, `money`).
