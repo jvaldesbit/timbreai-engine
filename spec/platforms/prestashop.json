@@ -105,7 +105,7 @@
           "category": "cut(untag(d.category_name), 100)",
           "image": "first(filter(page, .tag.attr.property == 'og:image')).tag.attr.content",
           "currency": "code",
-          "variants": "let before_now = plain(priced(d.price_without_reduction), code); [{id: either(priced(d.id_product_attribute), decimal(d.id_product)), name: cut(untag(join(map(chosen, .name), ' / ')), 160), price: price ?? '', list_price: price != nil && (num(d.price_tax_exc) != num(d.price_amount) || num(d.rate) == 0) && (num(before_now) ?? 0) > (num(price) ?? 0) ? before_now : '', available: d.availability != nil ? d.availability in ['available', 'in_stock', 'last_remaining_items'] : button != nil && button.attr.disabled == nil}]",
+          "variants": "let before_now = plain(priced(d.price_without_reduction), code); [{id: either(priced(d.id_product_attribute), decimal(d.id_product)), name: cut(untag(join(map(chosen, .name), ' / ')), 160), price: price ?? '', list_price: price != nil && (num(d.price_tax_exc) != num(d.price_amount) || num(d.rate) == 0) && (num(before_now) ?? 0) > (num(price) ?? 0) ? before_now : '', available: (d.availability ?? '') != '' ? d.availability in ['available', 'in_stock', 'last_remaining_items'] : button == nil ? nil : button.attr.disabled == nil}]",
           "attributes": "take(concat(map(groups(options, 'group'), let g = #; ({name: cut(untag(first(filter(chosen, decimal(.id_attribute_group) == g.group)).group), 80), value: cut(join(uniq(map(g.items, .value)), ' | '), 1500)})), map(groups(type(d.features) == 'array' ? d.features : [], 'name'), ({name: cut(untag(.name), 80), value: cut(join(map(.items, untag(.value)), ' | '), 1500)}))), 30)"
         }
       }

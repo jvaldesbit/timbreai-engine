@@ -144,7 +144,7 @@
           },
           {
             "as": "available",
-            "value": "offer.availability != nil ? offer.availability contains 'InStock' : stock matches '^[0-9]+$' ? num(stock) > 0 : lower(stock) matches '^(in ?stock|available|en stock|(hay )?existencias|disponible|disponibilidad inmediata|em estoque|dispon[ií]vel|disponibile|auf lager|sofort lieferbar|verfügbar|op voorraad|dostępny|na skład|skladem|na sklade|[iî]n stoc|raktáron|stokta|(есть )?в наличии|(є )?в наявності|有现货|有貨|現貨|在庫あり)'"
+            "value": "(offer.availability ?? '') matches '(^|/)InStock$' ? true : (offer.availability ?? '') matches '(^|/)(OutOfStock|SoldOut|Discontinued)$' ? false : (stock ?? '') == '' ? nil : stock matches '^[0-9]+$' ? num(stock) > 0 : lower(stock) matches '(^|[^\\\\pL])((out of|no|not in) ?stock|sold ?out|unavailable|not available|agotad|sin (stock|existencias)|no (hay|disponible)|esgotad|sem estoque|fora de estoque|indispon|esaurit|non disponib|épuisé|rupture|ausverkauft|vergriffen|nicht (auf lager|verfügbar|lieferbar|vorrätig)|uitverkocht|niet (op voorraad|leverbaar|beschikbaar)|niedostępn|brak|vyprod|vypred|není skladem|nie je na sklade|epuizat|elfogyott|nincs raktáron|tükendi|stokta yok|нет в наличии|немає в наявності)|缺货|缺貨|无货|無貨|在庫なし|在庫切れ|売り切れ|品切れ' ? false : lower(stock) matches '^(in ?stock|available|en stock|(hay )?existencias|disponible|disponibilidad inmediata|em estoque|dispon[ií]vel|disponibile|auf lager|sofort lieferbar|verfügbar|op voorraad|dostępny|na skład|skladem|na sklade|[iî]n stoc|raktáron|stokta|(есть )?в наличии|(є )?в наявності|有现货|有貨|現貨|在庫あり)' ? true : nil"
           }
         ],
         "each": [

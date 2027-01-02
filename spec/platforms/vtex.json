@@ -39,7 +39,7 @@
         },
         "each": [
           "root as p",
-          "[filter(map(filter(p.items, len(.sellers) > 0), let i = #; first(filter(i.sellers, .sellerDefault == true && .commertialOffer.AvailableQuantity > 0)) ?? first(filter(i.sellers, .commertialOffer.AvailableQuantity > 0)) ?? first(i.sellers)), .commertialOffer.AvailableQuantity > 0)] as v"
+          "[filter(map(filter(p.items, len(.sellers) > 0), let i = #; first(filter(i.sellers, .sellerDefault == true && (.commertialOffer.AvailableQuantity ?? 0) > 0)) ?? first(filter(i.sellers, (.commertialOffer.AvailableQuantity ?? 0) > 0)) ?? first(i.sellers)), (.commertialOffer.AvailableQuantity ?? 0) > 0)] as v"
         ],
         "fields": {
           "title": "cut(clean(p.productName), 200)",
@@ -48,7 +48,7 @@
           "currency": "currency()",
           "description": "cut(clean(p.brand), 80)",
           "image": "first(filter(map(p.items, first(.images).imageUrl), # != nil))",
-          "available": "len(v) > 0"
+          "available": "len(v) > 0 ? true : any(p.items, any(.sellers, .commertialOffer.AvailableQuantity != nil)) ? false : nil"
         }
       }
     ],
@@ -68,7 +68,7 @@
           "category": "join(split(trim(first(p.categories), '/'), '/'), ' / ')",
           "image": "first(filter(map(p.items, first(.images).imageUrl), # != nil))",
           "currency": "currency()",
-          "variants": "map(take(filter(p.items, len(.sellers) > 0), 40), let i = #; let s = first(filter(i.sellers, .sellerDefault == true && .commertialOffer.AvailableQuantity > 0)) ?? first(filter(i.sellers, .commertialOffer.AvailableQuantity > 0)) ?? first(i.sellers); let who = cut(clean(s.sellerName), 120); {id: i.itemId, name: cut(clean(i.name), 120), price: priced(s.commertialOffer.Price), list_price: (s.commertialOffer.ListPrice ?? 0) > s.commertialOffer.Price ? priced(s.commertialOffer.ListPrice) : '', available: s.commertialOffer.AvailableQuantity > 0, seller: s.sellerId, seller_name: s.sellerId == '1' || who == s.sellerId || who matches '^[0-9]*$' ? '' : who})",
+          "variants": "map(take(filter(p.items, len(.sellers) > 0), 40), let i = #; let s = first(filter(i.sellers, .sellerDefault == true && (.commertialOffer.AvailableQuantity ?? 0) > 0)) ?? first(filter(i.sellers, (.commertialOffer.AvailableQuantity ?? 0) > 0)) ?? first(i.sellers); let who = cut(clean(s.sellerName), 120); {id: i.itemId, name: cut(clean(i.name), 120), price: priced(s.commertialOffer.Price), list_price: (s.commertialOffer.ListPrice ?? 0) > s.commertialOffer.Price ? priced(s.commertialOffer.ListPrice) : '', available: s.commertialOffer.AvailableQuantity == nil ? nil : s.commertialOffer.AvailableQuantity > 0, seller: s.sellerId, seller_name: s.sellerId == '1' || who == s.sellerId || who matches '^[0-9]*$' ? '' : who})",
           "attributes": "take(filter(map(filter(p.allSpecifications ?? [], !(lower(#) contains 'img')), ({name: cut(clean(#), 80), value: cut(untag(join(p[#], ', ')), 200)})), .value != '' && !(.value startsWith '/') && !(.value startsWith 'http')), 20)"
         }
       }
