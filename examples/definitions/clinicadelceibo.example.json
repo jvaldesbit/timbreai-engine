@@ -1,0 +1,103 @@
+{
+  "site": "clinicadelceibo.example",
+  "name": "Clínica del Ceibo",
+  "category": "health",
+  "country": "AR",
+  "currency": "ARS",
+  "home": "https://clinicadelceibo.example/",
+  "note": "A made-up clinic of Argentina, with its own laboratory.",
+  "inputs": {
+    "search_health_services": {
+      "specialty": { "example": "pediatría" },
+      "city": { "example": "Rosario" }
+    }
+  },
+  "reads": {
+    "care_options": [
+      {
+        "request": { "url": "https://clinicadelceibo.example/api/profesionales" },
+        "each": ["root.profesionales as p", "p.sedes as s"],
+        "fields": {
+          "id": "string(p.id)",
+          "name": "p.nombre",
+          "kind": "'Profesional'",
+          "specialties": "p.especialidades",
+          "languages": "p.idiomas",
+          "venue": "s.nombre",
+          "city": "s.ciudad",
+          "address": "s.direccion",
+          "in_person": "s.presencial",
+          "video": "s.video",
+          "price": "amount(p.consulta)",
+          "price_note": "p.consulta == nil ? nil : 'Particular, sin cobertura'",
+          "plans": "p.coberturas",
+          "url": "=https://clinicadelceibo.example/profesional/{key(p.slug)}",
+          "booking_url": "=https://clinicadelceibo.example/turnos/{key(p.slug)}"
+        }
+      },
+      {
+        "request": { "url": "https://clinicadelceibo.example/api/estudios" },
+        "each": ["root.estudios as e", "e.sedes as s"],
+        "fields": {
+          "id": "string(e.id)",
+          "name": "e.nombre",
+          "kind": "'Estudio'",
+          "specialties": "e.area",
+          "venue": "s.nombre",
+          "city": "s.ciudad",
+          "address": "s.direccion",
+          "in_person": "true",
+          "video": "false",
+          "price": "amount(e.precio)",
+          "plans": "e.coberturas",
+          "url": "=https://clinicadelceibo.example/estudio/{key(e.slug)}",
+          "booking_url": "=https://clinicadelceibo.example/turnos/{key(e.slug)}"
+        }
+      }
+    ],
+    "care_service": [
+      {
+        "request": { "url": "https://clinicadelceibo.example/api/ficha/{key(found(pathof(service), '^/(profesional|estudio)/([a-z0-9-]+)$')[2])}" },
+        "absent": true,
+        "each": ["root.sedes as s"],
+        "fields": {
+          "id": "string(root.id)",
+          "name": "root.nombre",
+          "kind": "root.tipo",
+          "specialties": "root.especialidades",
+          "description": "root.resena",
+          "languages": "root.idiomas",
+          "duration": "root.minutos == nil ? nil : string(root.minutos) + ' min'",
+          "preparation": "root.preparacion",
+          "documents": "root.llevar",
+          "results": "root.resultados",
+          "venue": "s.nombre",
+          "city": "s.ciudad",
+          "address": "s.direccion",
+          "phone": "s.telefono",
+          "in_person": "s.presencial",
+          "video": "s.video",
+          "price": "amount(root.precio)",
+          "plans": "root.coberturas",
+          "url": "=https://clinicadelceibo.example/ficha/{key(root.slug)}",
+          "booking_url": "=https://clinicadelceibo.example/turnos/{key(root.slug)}"
+        }
+      }
+    ],
+    "care_slots": [
+      {
+        "request": { "url": "https://clinicadelceibo.example/api/turnos/{id}?desde={from}&hasta={until}" },
+        "each": ["root.turnos as t"],
+        "where": ["t.libre"],
+        "fields": {
+          "day": "before(t.inicio, 'T')",
+          "clock": "cut(after(t.inicio, 'T'), 5)",
+          "until": "cut(after(t.fin, 'T'), 5)",
+          "venue": "t.sede",
+          "in_person": "!t.video",
+          "video": "t.video"
+        }
+      }
+    ]
+  }
+}

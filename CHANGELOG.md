@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New toolset `health`: `search_health_services` finds professionals, services and exams by specialty, city and words, `get_health_service` reads what one needs, and `get_appointment_slots` its free times. It books nothing and takes nothing of a patient ([#60](https://github.com/jvaldesbit/timbreai-engine/issues/60)).
+
 ## 0.12.0 — 2027-01-02
 
 - New platform: **OpenCart**, read by its pages, without a key: search, and products with their options, price and currency ([#50](https://github.com/jvaldesbit/timbreai-engine/issues/50)).
