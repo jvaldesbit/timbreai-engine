@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.9.2 — 2027-01-02
+
 - Docs: platforms (technology, how a site is read) and toolsets (industry, what an agent can do there) are explained apart, and each has its issue template.
 - **Fixed:** learning a site with a browser could miss the call that gives its anonymous session, and end in "the search made no request we
   could read". It happened when the browser told the cookies of that answer before the request itself.
