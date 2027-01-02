@@ -208,7 +208,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `wholesale` | `get_wholesale_prices` |
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
 | `health` | `search_health_services`, `get_health_service`, `get_appointment_slots`: professionals, exams and free times. Nothing of a patient |
-| `records` | `find_records`, for any list or table |
+| `records` | `find_records`, for any list or table, and `browse_records`, for one the site itself searches, filters and pages |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,
 **Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (1.7 and later), **Jumpseller**, **BigCommerce**, **OpenCart**, **Shopware** (6), **Wix Stores**, **Odoo** (16 to 19) and **Squarespace** (products and shop pages, without search). The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
