@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	engine "github.com/jvaldesbit/timbreai-engine"
+	"github.com/jvaldesbit/timbreai-engine/detect"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -134,6 +135,11 @@ func TestWebflowIsAShopOnlyWithItsMarks(t *testing.T) {
 	e, _ = webflowEngine(t, webflowPlain)
 	if tools, err := e.Tools(t.Context(), "shop.test"); err == nil {
 		t.Errorf("a site without a shop was taken for one: %+v", tools)
+	}
+	for page, shop := range map[string]bool{webflowHome: true, webflowPlain: false} {
+		if got := detect.Page(nil, []byte(page), nil); len(got) != 1 || got[0].ID != "webflow" || !got[0].Supported || got[0].Readable != shop {
+			t.Errorf("a shop %v: %+v", shop, got)
+		}
 	}
 }
 

@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- Changed: `detect`, `timbre detect` and `timbre scan` tell a site made with a system from a shop of it that the engine reads. `Readable` is now true only when the page has one of the `signs` of the platform file's `learn`, as for the learner, and the new `Supported` is what `Readable` was: the engine has a file for the system ([#114](https://github.com/jvaldesbit/timbreai-engine/issues/114)).
+
 ## 0.14.0 — 2027-01-02
 
 To move from 0.13: `Available` of a `spec.Variant` is now a `*bool`. Write `new(true)` where you wrote `true`, read it with a nil check, and treat nil as "the page does not tell", not as sold out.

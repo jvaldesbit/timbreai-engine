@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/jvaldesbit/timbreai-engine/detect"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -47,6 +48,18 @@ func TestTheFlagsOfAProgram(t *testing.T) {
 	for _, args := range [][]string{{"-cities", cities, "-country", "MX"}, {"-cities", "nowhere.json"}, {"-units", "stones"}, {"-default-city", "atlantis"}, {"-rules", filepath.Join(dir, "none")}, {"-agent", "a\nb"}, {"-rules", cities}} {
 		if _, _, err := flags(args...); err == nil {
 			t.Error("it took", args)
+		}
+	}
+}
+
+func TestWhatIsSaidOfASystem(t *testing.T) {
+	for want, m := range map[string]detect.Match{
+		"Sys [cms]": {Name: "Sys", Kind: "cms"},
+		"Sys [cms]  (made with it, but this page shows no shop that the engine reads)": {Name: "Sys", Kind: "cms", Supported: true},
+		"Sys [cms]  (readable without a definition)":                                   {Name: "Sys", Kind: "cms", Supported: true, Readable: true},
+	} {
+		if got := built(m); got != want {
+			t.Error(got)
 		}
 	}
 }
