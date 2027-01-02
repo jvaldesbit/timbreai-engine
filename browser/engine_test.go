@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/chromedp"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
@@ -219,6 +220,55 @@ const i=app.firstChild;i.addEventListener('keydown',e=>{if(e.key==='Enter')fetch
 	}
 	if !slices.ContainsFunc(o.Sample, func(i spec.ResultItem) bool { return i.Price == "45000" }) {
 		t.Error(o.Sample)
+	}
+}
+
+// The browser may tell the cookies of an answer before the request that got it: the session is found all the same.
+func TestSessionIsFoundInAnyOrder(t *testing.T) {
+	const site = "https://shop.test"
+	sent := func(id network.RequestID, path string) any {
+		return &network.EventRequestWillBeSent{RequestID: id, Type: network.ResourceTypeFetch, Request: &network.Request{Method: "GET", URL: site + path}}
+	}
+	moved := func(id network.RequestID, path string) any {
+		e := sent(id, path).(*network.EventRequestWillBeSent)
+		e.RedirectResponse = &network.Response{Status: 302}
+		return e
+	}
+	headers := func(id network.RequestID, names ...string) any {
+		e := &network.EventResponseReceivedExtraInfo{RequestID: id, Headers: network.Headers{}}
+		for _, n := range names {
+			e.Headers[n] = "x"
+		}
+		return e
+	}
+	end := func(id network.RequestID) any { return &network.EventLoadingFinished{RequestID: id} }
+	for name, c := range map[string]struct {
+		events []any
+		want   string // the call that gave the session
+	}{
+		"request first":          {[]any{sent("1", "/session"), headers("1", "set-cookie"), end("1")}, "/session"},
+		"cookies first":          {[]any{headers("1", "Set-Cookie"), sent("1", "/session"), end("1")}, "/session"},
+		"cookies of a redirect":  {[]any{sent("1", "/start"), headers("1"), headers("1", "set-cookie"), moved("1", "/session"), end("1")}, "/session"},
+		"all of it first":        {[]any{headers("1"), sent("1", "/start"), headers("1", "set-cookie"), moved("1", "/session"), end("1")}, "/session"},
+		"no cookies":             {[]any{headers("1", "date"), sent("1", "/session"), end("1")}, ""},
+		"cookies of another one": {[]any{headers("2", "set-cookie"), sent("1", "/session"), end("1")}, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w := &watcher{open: map[network.RequestID]*seen{}, early: map[network.RequestID]bool{}, probe: "morral"}
+			for _, e := range c.events {
+				w.on(e)
+			}
+			got := w.openings(&seen{step: Step{URL: site + "/api/search"}, order: 100})
+			if c.want == "" {
+				if len(got) != 1 {
+					t.Error(got)
+				}
+				return
+			}
+			if len(got) != 2 || len(got[1]) != 1 || got[1][0].URL != site+c.want {
+				t.Error(got)
+			}
+		})
 	}
 }
 

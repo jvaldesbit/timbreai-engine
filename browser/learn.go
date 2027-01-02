@@ -75,7 +75,8 @@ type seen struct {
 	kind    network.ResourceType
 	status  int64
 	items   []spec.ResultItem
-	cookies bool
+	cookies bool // its answer set some
+	told    bool // the headers of its answer came
 	order   int
 	moved   bool // answered with a redirect
 	note    string
@@ -107,7 +108,7 @@ func (l *Learner) Learn(ctx context.Context, site string, words []string) (Outco
 	defer context.AfterFunc(ctx, stop)()
 
 	script := boxes(l.words())
-	w := &watcher{tab: tab, script: script, site: host, reading: readingOf(l.Settings), open: map[network.RequestID]*seen{}, found: make(chan struct{}, 1)}
+	w := &watcher{tab: tab, script: script, site: host, reading: readingOf(l.Settings), open: map[network.RequestID]*seen{}, early: map[network.RequestID]bool{}, found: make(chan struct{}, 1)}
 	if err := chromedp.Listen(tab, w.on); err != nil {
 		return out, err
 	}
@@ -274,10 +275,13 @@ type watcher struct {
 	script string // finds the search box
 	mu     sync.Mutex
 	open   map[network.RequestID]*seen
-	done   []*seen
-	all    []*seen
-	probe  string
-	site   string // its host
+	// early has the headers that came before their request was announced, and whether they set cookies: the two events come
+	// from different processes of the browser, in any order.
+	early map[network.RequestID]bool
+	done  []*seen
+	all   []*seen
+	probe string
+	site  string // its host
 	// encoding is the one in which the page of the search box sends its words, when it is not UTF-8.
 	encoding string
 	declared bool // the header of the page says its encoding
@@ -321,13 +325,23 @@ func (w *watcher) on(ev any) {
 		if old := w.open[e.RequestID]; old != nil && e.RedirectResponse != nil {
 			old.moved = true
 		}
+		if cookies, ok := w.early[e.RequestID]; ok {
+			s.cookies, s.told = cookies, true
+			delete(w.early, e.RequestID)
+		}
 		w.open[e.RequestID] = s
 		w.all = append(w.all, s)
 	case *network.EventResponseReceivedExtraInfo:
-		if s := w.open[e.RequestID]; s != nil {
-			for k := range e.Headers {
-				s.cookies = s.cookies || strings.EqualFold(k, "set-cookie")
-			}
+		cookies := false
+		for k := range e.Headers {
+			cookies = cookies || strings.EqualFold(k, "set-cookie")
+		}
+		s := w.open[e.RequestID]
+		if s == nil || s.told { // of a request, or of the next step of a redirect, still to be announced
+			w.early[e.RequestID] = w.early[e.RequestID] || cookies
+		}
+		if s != nil {
+			s.cookies, s.told = s.cookies || cookies, true
 		}
 	case *network.EventResponseReceived:
 		if s := w.open[e.RequestID]; s != nil {
