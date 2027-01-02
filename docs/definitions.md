@@ -213,6 +213,10 @@ and `site.default_city`.
   `filter(rows, .free)`. A missing value gives empty, not an error.
 - **A text with expressions inside**, when it starts with `=`: `=https://site.example/p/{key(m.slug)}`. In an address,
   a missing value means no link, and no value can change where the request goes.
+- **The whole path of an address.** A hole fills one piece of an address, so its value has no `/`. The one written right after
+  the host, with no `/` between them, takes an address of the site and puts its whole path there, of any depth and with its final
+  slash if it has one: `https://site.example{product}`. It leaves out the query of that address. An address of another host or of
+  a subdomain, the home page, or a path with `..` counts as a missing value.
 - The engine's own functions are in [`mapping/functions.go`](../mapping/functions.go): texts (`texts`, `slug`,
   `before`, `after`, `mentions`, `singular`, `escape`), dates and hours (`day`, `hour`, `msday`, `nearday`), safety
   filters (`key`, `uuid`, `positive`, `phone`), pages (`cells`, `foundAll`) and numbers (`num`, `amount`, `plain`, `minor`, `currency`, `money`).
