@@ -4,6 +4,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- PrestaShop shops, from version 1.7, are read without a definition: `search_site`, and `get_product` with the combination that its address opens (#10).
 - New toolset `pharmacy`, next to `shop`: `check_branch_stock`, for any shop with branches, and `find_pharmacies_on_duty` ([#11](https://github.com/jvaldesbit/timbreai-engine/issues/11)).
 - New platform file: Adobe Commerce (Magento), read through the `/graphql` that it opens to any visitor: search, products with their variants, and categories.
 - New toolset `hotels`: `search_stays` finds places to stay by place and dates, and `get_stay` reads one with its rooms, rates and terms. It books nothing.

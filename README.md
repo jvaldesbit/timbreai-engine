@@ -55,7 +55,7 @@ scale either. The engine sits in between:
 - **A site is data.** One JSON file per site, interpreted — never executed.
 - **Tools are data.** A toolset says what `track_shipment` asks, which steps it follows and what it returns. A site
   gets a tool when it can answer the reads that tool needs.
-- **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce or Tiendanube shop.
+- **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce, Tiendanube or PrestaShop shop.
 - **Read only.** The engine signs in nowhere, buys nothing and sends nothing.
 
 A platform is technology, how a site is read; a toolset is an industry, what an agent can do there. A pharmacy on VTEX uses one of
@@ -206,8 +206,8 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
 | `records` | `find_records`, for any list or table |
 
-Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce** and
-**Tiendanube / Nuvemshop**. The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
+Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,
+**Tiendanube / Nuvemshop** and **PrestaShop** (1.7 and later). The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
 the platform allows it.
 
 Page formats a definition can read: JSON, data embedded in a page (`script`, `state`, `next`), structured data (`jsonld`,
