@@ -1,0 +1,1211 @@
+{
+  "kind": "jobs",
+  "rank": 1,
+  "guide": "These tools read the offers of job boards. They apply to nothing and contact nobody: give the person apply_url, or the url of the offer. Never ask for, and never send, a résumé, a name, a phone, an email, an age or anything else of the person. Do not look for the phone, the email or the name of who published an offer.",
+  "reads": {
+    "job_offers": {
+      "fields": [
+        "title",
+        "about",
+        "words",
+        "company",
+        "private_employer",
+        "city",
+        "region",
+        "country",
+        "mode",
+        "contract",
+        "hours",
+        "salary_from",
+        "salary_to",
+        "salary_period",
+        "currency",
+        "salary_note",
+        "posted",
+        "closes",
+        "available",
+        "url"
+      ],
+      "need": [
+        "title",
+        "url"
+      ],
+      "given": [
+        "query",
+        "place",
+        "mode",
+        "contract",
+        "min_salary",
+        "salary_period",
+        "posted_since",
+        "sort",
+        "page"
+      ],
+      "unique": "url"
+    },
+    "job_offer": {
+      "fields": [
+        "title",
+        "about",
+        "company",
+        "private_employer",
+        "city",
+        "region",
+        "country",
+        "mode",
+        "contract",
+        "hours",
+        "salary_from",
+        "salary_to",
+        "salary_period",
+        "currency",
+        "salary_note",
+        "posted",
+        "closes",
+        "available",
+        "url",
+        "description",
+        "requirements",
+        "benefits",
+        "experience",
+        "openings",
+        "how_to_apply",
+        "apply_url"
+      ],
+      "need": [
+        "title",
+        "url"
+      ],
+      "given": [
+        "job"
+      ]
+    }
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "no_contacts": "This looks like a phone, an email or a link: write only what the input asks for. For years, prices and sizes there are inputs of their own.",
+        "no_listings": "The site gave no listings: try fewer filters, other words or another site; do not guess.",
+        "last_page": "The site has nothing on page {page}: the ones before are all there is.",
+        "none_fit": "The site gave {rows_read} listings on this page, but none that it shows with all that was asked: ask for less, or try the next page.",
+        "places_there": "The places it names: {join(take(places, 40), ', ')}.",
+        "listings_now": "Listings as the site publishes them now. Nothing is sent to anyone: the person applies on the url of the one they choose.",
+        "unknowns": "What is null, the site does not say: tell it as unknown, never as zero, free, included or not needed.",
+        "may_fit": "The ones in may_fit could fit too, but the site does not say of them what is in missing: tell them apart from the others.",
+        "currencies": "Some amounts are in another currency: say the currency of each one, and do not compare them as they are.",
+        "order_here": "They are in that order among the listings of this page, as the site gave them.",
+        "more_here": "These are {len(shown)} of the {len(found)} of this page that fit: give more filters to see the others.",
+        "next_page": "The site can have more: ask for page {page + 1}, where page takes it.",
+        "taken_out": "Phones, emails, links or the name of a private advertiser were taken out of the texts: do not look for them. The person contacts from the page of the listing.",
+        "listing_now": "The listing as the site publishes it now. Nothing is sent to anyone: the person applies on apply_url.",
+        "not_said": "The site does not say here: {join(unsaid, ', ')}.",
+        "gone": "The site says that it is no longer available: say so first.",
+        "which_mode": "Choose remote, hybrid or on_site.",
+        "which_period": "Choose hour, day, week, month or year.",
+        "which_sort": "Choose newest or highest_salary.",
+        "need_period": "Say what the salary is for: hour, day, week, month or year.",
+        "contracts_there": "The contracts and hours it names: {join(take(contracts, 30), ', ')}.",
+        "no_salary": "The ones without a salary do not publish it: say so, and do not guess one.",
+        "no_period": "Some salaries come without their period: say that the site does not tell it.",
+        "periods": "Not all the salaries are for the same period: say salary_period next to each one, and do not compare them as they are.",
+        "see_one": "For the requirements and how to apply, use get_job with its url.",
+        "not_one": "Use the url of an offer of this site, as search_jobs returns it.",
+        "no_one": "The site has no offer there: use search_jobs."
+      }
+    },
+    "es": {
+      "guide": "Estas herramientas leen las ofertas de los sitios de empleo. No se postulan a nada ni contactan a nadie: da a la persona apply_url, o la url de la oferta. Nunca pidas ni envíes una hoja de vida, un nombre, un teléfono, un correo, una edad ni nada más de la persona. No busques el teléfono, el correo ni el nombre de quien publicó una oferta.",
+      "say": {
+        "no_contacts": "Esto parece un teléfono, un correo o un enlace: escribe solo lo que pide la entrada. Para años, precios y tamaños hay entradas propias.",
+        "no_listings": "El sitio no dio anuncios: prueba con menos filtros, otras palabras u otro sitio; no adivines.",
+        "last_page": "El sitio no tiene nada en la página {page}: las anteriores son todo lo que hay.",
+        "none_fit": "El sitio dio {rows_read} anuncios en esta página, pero ninguno que muestre con todo lo pedido: pide menos, o prueba la página siguiente.",
+        "places_there": "Los lugares que nombra: {join(take(places, 40), ', ')}.",
+        "listings_now": "Anuncios como los publica el sitio ahora. No se envía nada a nadie: la persona se postula en la url del que elija.",
+        "unknowns": "Lo que está en null no lo dice el sitio: dilo como desconocido, nunca como cero, gratis, incluido o innecesario.",
+        "may_fit": "Los de may_fit también podrían servir, pero el sitio no dice de ellos lo que está en missing: preséntalos aparte de los demás.",
+        "currencies": "Algunos montos están en otra moneda: di la moneda de cada uno, y no los compares tal cual.",
+        "order_here": "Están en ese orden entre los anuncios de esta página, como los dio el sitio.",
+        "more_here": "Estos son {len(shown)} de los {len(found)} de esta página que sirven: da más filtros para ver los demás.",
+        "next_page": "El sitio puede tener más: pide la página {page + 1}, donde page la reciba.",
+        "taken_out": "Se quitaron de los textos teléfonos, correos, enlaces o el nombre de un anunciante particular: no los busques. La persona contacta desde la página del anuncio.",
+        "listing_now": "El anuncio como lo publica el sitio ahora. No se envía nada a nadie: la persona se postula en apply_url.",
+        "not_said": "El sitio no dice aquí: {join(unsaid, ', ')}.",
+        "gone": "El sitio dice que ya no está disponible: dilo primero.",
+        "which_mode": "Elige remote (remoto), hybrid (híbrido) u on_site (presencial).",
+        "which_period": "Elige hour (hora), day (día), week (semana), month (mes) o year (año).",
+        "which_sort": "Elige newest (más recientes) o highest_salary (mayor salario).",
+        "need_period": "Di a qué corresponde el salario: hour (hora), day (día), week (semana), month (mes) o year (año).",
+        "contracts_there": "Los contratos y jornadas que nombra: {join(take(contracts, 30), ', ')}.",
+        "no_salary": "Las que no tienen salario no lo publican: dilo, y no adivines uno.",
+        "no_period": "Algunos salarios vienen sin su período: di que el sitio no lo cuenta.",
+        "periods": "No todos los salarios son del mismo período: di salary_period junto a cada uno, y no los compares tal cual.",
+        "see_one": "Para ver los requisitos y cómo postularse, usa get_job con su url.",
+        "not_one": "Usa la url de una oferta de este sitio, como la devuelve search_jobs.",
+        "no_one": "El sitio no tiene una oferta ahí: usa search_jobs."
+      }
+    },
+    "pt": {
+      "guide": "Estas ferramentas leem as vagas dos sites de emprego. Não se candidatam a nada nem contatam ninguém: dê à pessoa apply_url, ou a url da vaga. Nunca peça nem envie um currículo, um nome, um telefone, um e-mail, uma idade nem nada mais da pessoa. Não procure o telefone, o e-mail nem o nome de quem publicou uma vaga.",
+      "say": {
+        "no_contacts": "Isto parece um telefone, um e-mail ou um link: escreva só o que a entrada pede. Para anos, preços e tamanhos há entradas próprias.",
+        "no_listings": "O site não deu anúncios: tente com menos filtros, outras palavras ou outro site; não adivinhe.",
+        "last_page": "O site não tem nada na página {page}: as anteriores são tudo o que há.",
+        "none_fit": "O site deu {rows_read} anúncios nesta página, mas nenhum que mostre com tudo o que foi pedido: peça menos, ou tente a página seguinte.",
+        "places_there": "Os lugares que cita: {join(take(places, 40), ', ')}.",
+        "listings_now": "Anúncios como o site os publica agora. Nada é enviado a ninguém: a pessoa se candidata na url do que escolher.",
+        "unknowns": "O que está em null o site não diz: informe como desconhecido, nunca como zero, grátis, incluído ou desnecessário.",
+        "may_fit": "Os de may_fit também podem servir, mas o site não diz deles o que está em missing: apresente-os separados dos outros.",
+        "currencies": "Alguns valores estão em outra moeda: diga a moeda de cada um, e não os compare como estão.",
+        "order_here": "Estão nessa ordem entre os anúncios desta página, como o site os deu.",
+        "more_here": "Estes são {len(shown)} dos {len(found)} desta página que servem: informe mais filtros para ver os outros.",
+        "next_page": "O site pode ter mais: peça a página {page + 1}, onde page a receber.",
+        "taken_out": "Foram tirados dos textos telefones, e-mails, links ou o nome de um anunciante particular: não os procure. A pessoa entra em contato pela página do anúncio.",
+        "listing_now": "O anúncio como o site o publica agora. Nada é enviado a ninguém: a pessoa se candidata em apply_url.",
+        "not_said": "O site não diz aqui: {join(unsaid, ', ')}.",
+        "gone": "O site diz que já não está disponível: diga isso primeiro.",
+        "which_mode": "Escolha remote (remoto), hybrid (híbrido) ou on_site (presencial).",
+        "which_period": "Escolha hour (hora), day (dia), week (semana), month (mês) ou year (ano).",
+        "which_sort": "Escolha newest (mais recentes) ou highest_salary (maior salário).",
+        "need_period": "Diga a que corresponde o salário: hour (hora), day (dia), week (semana), month (mês) ou year (ano).",
+        "contracts_there": "Os contratos e jornadas que cita: {join(take(contracts, 30), ', ')}.",
+        "no_salary": "As que não têm salário não o publicam: diga isso, e não adivinhe um.",
+        "no_period": "Alguns salários vêm sem o período: diga que o site não conta.",
+        "periods": "Nem todos os salários são do mesmo período: diga salary_period junto a cada um, e não os compare como estão.",
+        "see_one": "Para ver os requisitos e como se candidatar, use get_job com a url dela.",
+        "not_one": "Use a url de uma vaga deste site, como search_jobs a devolve.",
+        "no_one": "O site não tem uma vaga ali: use search_jobs."
+      }
+    }
+  },
+  "blocks": {
+    "contacts": [
+      {
+        "as": "figure",
+        "let": "`\\p{Nd}+(?:[.,]\\p{Nd}+)*`"
+      },
+      {
+        "as": "reach",
+        "let": "`[^\\s@]+ ?@ ?[^\\s@]+\\.[^\\s@]+|[^\\s@]*@[^\\s@]+|[^\\s@]+ ?[(\\[] ?(?:at|arroba|em) ?[)\\]] ?[^\\s@]+|(?i:https?://|www\\.|mailto:|tel:)\\S+|[\\p{L}\\p{N}.-]+\\.(?:me|com|link|app|chat)/\\S+|(?:\\p{Sc} ?)?[+(]*\\p{Nd}(?:[\\s()./·–_*-]{0,3}\\p{Nd}){6,}(?: ?\\p{Sc})?`"
+      },
+      {
+        "as": "fine",
+        "let": "`^(?:(?:19|20)\\p{Nd}{2}[-/.][01]?\\p{Nd}[-/.][0-3]?\\p{Nd}|[0-3]?\\p{Nd}[-/.][0-3]?\\p{Nd}[-/.](?:19|20)\\p{Nd}{2}|(?:19|20)\\p{Nd}{2} ?[-–/] ?(?:19|20)\\p{Nd}{2}|\\p{Sc} ?\\p{Nd}{1,3}(?:\\.\\p{Nd}{3})+|\\p{Nd}{1,3}(?:\\.\\p{Nd}{3})+ ?\\p{Sc}|(?:\\p{Nd}{1,4} )?\\p{Nd}\\.\\p{Nd}(?: \\p{Nd}{1,4}){0,2}|(?:19|20)\\p{Nd}{2} \\p{Nd}{1,3}\\.\\p{Nd}{3})$`"
+      },
+      {
+        "as": "figures",
+        "let": "['salary_from', 'salary_to']"
+      }
+    ],
+    "clean": [
+      {
+        "as": "said",
+        "let": "map(rows, let r = #; let who = r.private_employer != true ? '' : texts(r.company); let parts = map(foundAll(who, `[\\p{L}\\p{M}]{3,}`), fold(#[0])); let known = map(foundAll(join(map(filter(map(figures, r[#]), type(#) in ['int', 'float'] || found(#, reach) == nil), #), ' '), figure), replace(replace(#[0], '.', ''), ',', '')); fromPairs(concat([['row', r]], map(concat(plain_texts, lists), let k = #; let out = filter(map(type(r[k]) == 'array' ? r[k] : [r[k]], let t = texts(#); let a = reduce(filter(map(foundAll(t, reach), #[0]), found(#, fine) == nil && (found(#, `[@\\p{L}]`) != nil || !all(foundAll(#, figure), replace(replace(#[0], '.', ''), ',', '') in known))), replace(#acc, #, ' '), t); let b = who == '' ? a : replace(a, who, ' '); len(parts) == 0 ? texts(b) : join(filter(split(b, ' '), none(foundAll(#, `[\\p{L}\\p{M}]+`), fold(#[0]) in parts)), ' ')), # != ''); [k, len(out) == 0 ? nil : k in lists ? out : join(out, ', ')]))))"
+      },
+      {
+        "as": "taken",
+        "let": "any(said, let s = #; any(concat(plain_texts, lists), let k = #; let v = s.row[k]; k != 'company' && texts(type(v) == 'array' ? join(map(v, texts(#)), ', ') : v) != texts(type(s[k]) == 'array' ? join(s[k], ', ') : s[k])))"
+      }
+    ],
+    "facts": [
+      {
+        "as": "facts",
+        "let": "map(rows, let x = #; let least = num(priced(x.salary_from)); let most = num(priced(x.salary_to)); {row: x, code: upper(either(x.currency, site.currency)), least: least, most: most, money: most ?? least, pay: most ?? least, period: x.salary_period, mode: x.mode in ['remote', 'hybrid', 'on_site'] ? x.mode : nil, day: found(x.posted, `^\\d{4}-\\d{2}-\\d{2}$`) == nil ? nil : x.posted, places: filter([x.city, x.region, x.country], (# ?? '') != '')})"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "search_jobs",
+      "title": "Search jobs",
+      "description": "Offers of a job board, by role, place, remote or on site, contract, salary and date. Each with its company, place, contract, salary range and its period when the site publishes them, date and link. It applies to nothing and contacts nobody, and never gives a phone, an email or the name of a private person.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "query",
+          "label": "Role or words",
+          "type": "text",
+          "required": false,
+          "description": "The role, a skill or a company, in the language of the site. Nothing about the person who looks for work",
+          "options": []
+        },
+        {
+          "name": "place",
+          "label": "Place",
+          "type": "text",
+          "required": false,
+          "description": "A city, a neighborhood or a region, as the site writes it. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "mode",
+          "label": "Where the work is done",
+          "type": "select",
+          "required": false,
+          "description": "remote, hybrid or on_site. Without it, all of them",
+          "options": [
+            {
+              "value": "remote",
+              "label": "remote"
+            },
+            {
+              "value": "hybrid",
+              "label": "hybrid"
+            },
+            {
+              "value": "on_site",
+              "label": "on site"
+            }
+          ]
+        },
+        {
+          "name": "contract",
+          "label": "Contract or hours",
+          "type": "text",
+          "required": false,
+          "description": "The kind of contract or of hours, as the site calls it, such as permanent or part time",
+          "options": []
+        },
+        {
+          "name": "min_salary",
+          "label": "Lowest salary",
+          "type": "number",
+          "required": false,
+          "description": "The least they want to earn, in the currency of the site, for each salary_period",
+          "options": []
+        },
+        {
+          "name": "salary_period",
+          "label": "Salary per",
+          "type": "select",
+          "required": false,
+          "description": "hour, day, week, month or year: what min_salary is for. Only salaries published for that period are compared",
+          "options": [
+            {
+              "value": "hour",
+              "label": "hour"
+            },
+            {
+              "value": "day",
+              "label": "day"
+            },
+            {
+              "value": "week",
+              "label": "week"
+            },
+            {
+              "value": "month",
+              "label": "month"
+            },
+            {
+              "value": "year",
+              "label": "year"
+            }
+          ]
+        },
+        {
+          "name": "posted_days",
+          "label": "Posted in the last days",
+          "type": "number",
+          "required": false,
+          "description": "Only the ones posted in this many days, such as 7",
+          "options": []
+        },
+        {
+          "name": "sort",
+          "label": "Order",
+          "type": "select",
+          "required": false,
+          "description": "newest, or highest_salary, which needs salary_period. Without it, the order of the site",
+          "options": [
+            {
+              "value": "newest",
+              "label": "newest"
+            },
+            {
+              "value": "highest_salary",
+              "label": "highest salary"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "label": "Page",
+          "type": "number",
+          "required": false,
+          "description": "Which page of the results of the site, from 1",
+          "options": []
+        }
+      ],
+      "rules": {
+        "mode": {
+          "as": "option",
+          "say": "which_mode"
+        },
+        "min_salary": {
+          "as": "number",
+          "least": 0.01
+        },
+        "salary_period": {
+          "as": "option",
+          "say": "which_period"
+        },
+        "posted_days": {
+          "as": "number",
+          "least": 1,
+          "most": 365,
+          "whole": true
+        },
+        "sort": {
+          "as": "option",
+          "say": "which_sort"
+        },
+        "page": {
+          "as": "number",
+          "least": 1,
+          "most": 1000,
+          "default": 1,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "min_salary",
+          "type": "number"
+        },
+        {
+          "name": "salary_period",
+          "type": "text"
+        },
+        {
+          "name": "page",
+          "type": "number"
+        },
+        {
+          "name": "listings",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "company",
+              "type": "text"
+            },
+            {
+              "name": "city",
+              "type": "text"
+            },
+            {
+              "name": "region",
+              "type": "text"
+            },
+            {
+              "name": "country",
+              "type": "text"
+            },
+            {
+              "name": "mode",
+              "type": "text"
+            },
+            {
+              "name": "contract",
+              "type": "text"
+            },
+            {
+              "name": "hours",
+              "type": "text"
+            },
+            {
+              "name": "salary_from",
+              "type": "text"
+            },
+            {
+              "name": "salary_to",
+              "type": "text"
+            },
+            {
+              "name": "salary_period",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "salary_note",
+              "type": "text"
+            },
+            {
+              "name": "posted",
+              "type": "text"
+            },
+            {
+              "name": "closes",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "listings_found",
+          "type": "number"
+        },
+        {
+          "name": "may_fit",
+          "type": "list",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "missing",
+              "type": "list"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "[{}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "contacts"
+            },
+            {
+              "ask": "query",
+              "when": "any(foundAll(asked.query, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "place",
+              "when": "any(foundAll(asked.place, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "contract",
+              "when": "any(foundAll(asked.contract, reach), found(#[0], fine) == nil)",
+              "say": "no_contacts"
+            },
+            {
+              "ask": "salary_period",
+              "when": "(asked.min_salary > 0 || asked.sort.value == 'highest_salary') && asked.salary_period == nil",
+              "say": "need_period"
+            },
+            {
+              "as": "page",
+              "let": "asked.page"
+            },
+            {
+              "as": "since",
+              "let": "asked.posted_days == 0 ? '' : (date(today) - duration(decimal(asked.posted_days * 24) + 'h')).Format('2006-01-02')"
+            },
+            {
+              "as": "sort",
+              "let": "texts(asked.sort.value)"
+            },
+            {
+              "as": "rows",
+              "read": "job_offers",
+              "with": {
+                "query": "asked.query",
+                "place": "asked.place",
+                "mode": "texts(asked.mode.value)",
+                "contract": "asked.contract",
+                "min_salary": "asked.min_salary",
+                "salary_period": "texts(asked.salary_period.value)",
+                "posted_since": "since",
+                "sort": "sort",
+                "page": "page"
+              }
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "exact",
+              "let": "asked.place != '' && any(facts, any(.places, fold(#) == fold(asked.place)))"
+            },
+            {
+              "as": "still",
+              "let": "filter(facts, .row.available != false)"
+            },
+            {
+              "as": "by_words",
+              "let": "map(still, let f = #; let x = f.row; [{name: 'query', ok: asked.query == '' || mentionsAll(texts(x.title, x.about, x.words, x.company, x.contract), asked.query)}, {name: 'place', ok: let fit = (asked.place == '' ? true : len(f.places) == 0 ? nil : exact ? any(f.places, fold(#) == fold(asked.place)) : mentionsAll(join(f.places, ' '), asked.place)); fit == false && f.mode == 'remote' ? nil : fit}, {name: 'contract', ok: asked.contract == '' ? true : texts(x.contract, x.hours) == '' ? nil : mentionsAll(texts(type(x.contract) == 'array' ? join(x.contract, ' ') : x.contract, type(x.hours) == 'array' ? join(x.hours, ' ') : x.hours), asked.contract)}])"
+            },
+            {
+              "as": "by_rules",
+              "let": "map(still, let f = #; let x = f.row; [{name: 'mode', ok: asked.mode == nil ? true : f.mode == nil ? nil : f.mode == asked.mode.value}, {name: 'min_salary', ok: asked.min_salary == 0 ? true : f.pay == nil || f.code != site.currency || f.period != asked.salary_period.value ? nil : f.pay >= asked.min_salary}, {name: 'posted_days', ok: since == '' ? true : f.day == nil ? nil : f.day >= since}])"
+            },
+            {
+              "as": "judged",
+              "let": "map(still, let f = #; {fact: f, fits: concat(by_words[#index], by_rules[#index])})"
+            },
+            {
+              "as": "found",
+              "let": "ordered(map(filter(judged, all(.fits, .ok == true)), let f = .fact; {fact: f, by: sort == 'newest' ? (f.day == nil ? 0 : -num(replace(f.day, '-', ''))) : sort == 'highest_salary' ? ((f.pay == nil || f.code != site.currency || f.period != asked.salary_period.value ? nil : -f.pay) ?? 0) : 0}), 'by')"
+            },
+            {
+              "as": "unsure",
+              "let": "filter(judged, none(.fits, .ok == false) && any(.fits, .ok == nil))"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 50)"
+            },
+            {
+              "as": "places",
+              "let": "len(found) > 0 || asked.place == '' ? [] : filter(uniq(flatten(map(facts, .places))), found(#, reach) == nil)"
+            },
+            {
+              "as": "contracts",
+              "let": "len(found) > 0 || asked.contract == '' ? [] : filter(uniq(flatten(map(facts, [.row.contract, .row.hours]))), found(#, reach) == nil)"
+            },
+            {
+              "as": "lists",
+              "let": "[]"
+            },
+            {
+              "as": "rows_read",
+              "let": "len(rows)"
+            },
+            {
+              "as": "rows",
+              "let": "map(shown, .fact.row)"
+            },
+            {
+              "as": "plain_texts",
+              "let": "['title', 'company', 'city', 'region', 'country', 'contract', 'hours', 'salary_period', 'salary_note']"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "took",
+              "let": "taken"
+            },
+            {
+              "as": "cards",
+              "let": "map(shown, let f = .fact; let x = f.row; let s = said[#index]; {title: s.title, company: x.private_employer == true ? nil : s.company, city: s.city, region: s.region, country: s.country, mode: f.mode, contract: s.contract, hours: s.hours, salary_from: plain(f.least, f.code), salary_to: plain(f.most, f.code), salary_period: s.salary_period, currency: f.code, salary_note: s.salary_note, posted: f.day, closes: found(x.closes, `^\\d{4}-\\d{2}-\\d{2}$`) == nil ? nil : x.closes, url: x.url})"
+            },
+            {
+              "as": "rows",
+              "let": "map(take(unsure, 10), .fact.row)"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "may_fit",
+              "let": "map(said, let s = #; {title: s.title, missing: map(filter(unsure[#index].fits, .ok == nil), .name), url: s.row.url})"
+            },
+            {
+              "as": "lot",
+              "let": "map(shown, .fact)"
+            }
+          ],
+          "message": [
+            {
+              "when": "rows_read == 0 && page == 1",
+              "say": "no_listings"
+            },
+            {
+              "when": "rows_read == 0 && page > 1",
+              "say": "last_page"
+            },
+            {
+              "when": "rows_read > 0 && len(found) == 0",
+              "say": "none_fit"
+            },
+            {
+              "when": "len(places) > 0",
+              "say": "places_there"
+            },
+            {
+              "when": "len(contracts) > 0",
+              "say": "contracts_there"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "listings_now"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "unknowns"
+            },
+            {
+              "when": "any(lot, .money == nil)",
+              "say": "no_salary"
+            },
+            {
+              "when": "any(lot, .money != nil && .period == nil)",
+              "say": "no_period"
+            },
+            {
+              "when": "len(uniq(map(filter(lot, .money != nil), .period))) > 1",
+              "say": "periods"
+            },
+            {
+              "when": "any(lot, .money != nil && .code != site.currency)",
+              "say": "currencies"
+            },
+            {
+              "when": "len(may_fit) > 0",
+              "say": "may_fit"
+            },
+            {
+              "when": "took || taken",
+              "say": "taken_out"
+            },
+            {
+              "when": "sort != '' && len(shown) > 1",
+              "say": "order_here"
+            },
+            {
+              "when": "has.job_offer && len(shown) > 0",
+              "say": "see_one"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_here"
+            },
+            {
+              "when": "rows_read > 0",
+              "say": "next_page"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "page": "page",
+            "listings": "cards",
+            "listings_found": "len(found)",
+            "may_fit": "len(may_fit) == 0 ? nil : may_fit",
+            "min_salary": "asked.min_salary == 0 ? nil : asked.min_salary",
+            "salary_period": "asked.salary_period.value"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Search jobs",
+          "text": "Offers by role, place, contract and salary. It applies to nothing: you apply on the page of the site.",
+          "job": "Search jobs",
+          "fields": {
+            "query": "Role or words",
+            "place": "Place",
+            "mode": "Where the work is done",
+            "contract": "Contract or hours",
+            "min_salary": "Lowest salary",
+            "salary_period": "Salary per",
+            "posted_days": "Posted in the last days",
+            "sort": "Order",
+            "page": "Page"
+          },
+          "help": {
+            "query": "Role, skill or company. Optional",
+            "place": "City, neighborhood or region. Optional",
+            "mode": "Remote, hybrid or on site. Optional",
+            "contract": "As the site calls it. Optional",
+            "min_salary": "In the currency of the site. Optional",
+            "salary_period": "Hour, day, week, month or year",
+            "posted_days": "Such as 7. Optional",
+            "sort": "Newest or highest salary. Optional",
+            "page": "1 is the first. Optional"
+          },
+          "words": {
+            "remote": "remote",
+            "hybrid": "hybrid",
+            "on_site": "on site",
+            "hour": "an hour",
+            "day": "a day",
+            "week": "a week",
+            "month": "a month",
+            "year": "a year",
+            "posted": "posted",
+            "may_fit": "May fit: the site does not say all that was asked"
+          }
+        },
+        "es": {
+          "title": "Buscar empleos",
+          "text": "Ofertas por cargo, lugar, contrato y salario. No se postula a nada: te postulas en la página del sitio.",
+          "job": "Buscar empleos",
+          "fields": {
+            "query": "Cargo o palabras",
+            "place": "Lugar",
+            "mode": "Dónde se trabaja",
+            "contract": "Contrato o jornada",
+            "min_salary": "Salario mínimo",
+            "salary_period": "Salario por",
+            "posted_days": "Publicado en los últimos días",
+            "sort": "Orden",
+            "page": "Página"
+          },
+          "help": {
+            "query": "Cargo, habilidad o empresa. Es opcional",
+            "place": "Ciudad, barrio o región. Es opcional",
+            "mode": "Remoto, híbrido o presencial. Es opcional",
+            "contract": "Como lo llama el sitio. Es opcional",
+            "min_salary": "En la moneda del sitio. Es opcional",
+            "salary_period": "Hora, día, semana, mes o año",
+            "posted_days": "Como 7. Es opcional",
+            "sort": "Más recientes o mayor salario. Es opcional",
+            "page": "1 es la primera. Es opcional"
+          },
+          "description": "Ofertas de un sitio de empleo, por cargo, lugar, remoto o presencial, contrato, salario y fecha. Cada una con su empresa, lugar, contrato, rango de salario y su período cuando el sitio los publica, fecha y enlace. No se postula a nada ni contacta a nadie, y nunca da un teléfono, un correo ni el nombre de un particular.",
+          "inputs": {
+            "query": "El cargo, una habilidad o una empresa, en el idioma del sitio. Nada de la persona que busca trabajo",
+            "place": "Una ciudad, un barrio o una región, como la escribe el sitio. Sin él, todos",
+            "mode": "remote (remoto), hybrid (híbrido) u on_site (presencial). Sin él, todos",
+            "contract": "El tipo de contrato o de jornada, como lo llama el sitio, como indefinido o medio tiempo",
+            "min_salary": "Lo mínimo que quieren ganar, en la moneda del sitio, por cada salary_period",
+            "salary_period": "hour (hora), day (día), week (semana), month (mes) o year (año): a qué corresponde min_salary. Solo se comparan los salarios publicados para ese período",
+            "posted_days": "Solo los publicados en estos días, como 7",
+            "sort": "newest (más recientes), o highest_salary (mayor salario), que necesita salary_period. Sin él, el orden del sitio",
+            "page": "Qué página de los resultados del sitio, desde 1"
+          },
+          "words": {
+            "remote": "remoto",
+            "hybrid": "híbrido",
+            "on_site": "presencial",
+            "hour": "por hora",
+            "day": "por día",
+            "week": "por semana",
+            "month": "al mes",
+            "year": "al año",
+            "posted": "publicado",
+            "may_fit": "Podría servir: el sitio no dice todo lo pedido"
+          }
+        },
+        "pt": {
+          "title": "Buscar vagas",
+          "text": "Vagas por cargo, lugar, contrato e salário. Não se candidata a nada: você se candidata na página do site.",
+          "job": "Buscar vagas",
+          "fields": {
+            "query": "Cargo ou palavras",
+            "place": "Lugar",
+            "mode": "Onde se trabalha",
+            "contract": "Contrato ou jornada",
+            "min_salary": "Salário mínimo",
+            "salary_period": "Salário por",
+            "posted_days": "Publicado nos últimos dias",
+            "sort": "Ordem",
+            "page": "Página"
+          },
+          "help": {
+            "query": "Cargo, habilidade ou empresa. Opcional",
+            "place": "Cidade, bairro ou região. Opcional",
+            "mode": "Remoto, híbrido ou presencial. Opcional",
+            "contract": "Como o site chama. Opcional",
+            "min_salary": "Na moeda do site. Opcional",
+            "salary_period": "Hora, dia, semana, mês ou ano",
+            "posted_days": "Como 7. Opcional",
+            "sort": "Mais recentes ou maior salário. Opcional",
+            "page": "1 é a primeira. Opcional"
+          },
+          "description": "Vagas de um site de emprego, por cargo, lugar, remoto ou presencial, contrato, salário e data. Cada uma com empresa, lugar, contrato, faixa salarial e seu período quando o site os publica, data e link. Não se candidata a nada nem contata ninguém, e nunca dá um telefone, um e-mail nem o nome de um particular.",
+          "inputs": {
+            "query": "O cargo, uma habilidade ou uma empresa, no idioma do site. Nada da pessoa que procura trabalho",
+            "place": "Uma cidade, um bairro ou uma região, como o site escreve. Sem ele, todos",
+            "mode": "remote (remoto), hybrid (híbrido) ou on_site (presencial). Sem ele, todos",
+            "contract": "O tipo de contrato ou de jornada, como o site chama, como efetivo ou meio período",
+            "min_salary": "O mínimo que querem ganhar, na moeda do site, por cada salary_period",
+            "salary_period": "hour (hora), day (dia), week (semana), month (mês) ou year (ano): a que corresponde min_salary. Só se comparam os salários publicados para esse período",
+            "posted_days": "Só os publicados nestes dias, como 7",
+            "sort": "newest (mais recentes), ou highest_salary (maior salário), que precisa de salary_period. Sem ele, a ordem do site",
+            "page": "Qual página dos resultados do site, a partir de 1"
+          },
+          "words": {
+            "remote": "remoto",
+            "hybrid": "híbrido",
+            "on_site": "presencial",
+            "hour": "por hora",
+            "day": "por dia",
+            "week": "por semana",
+            "month": "por mês",
+            "year": "por ano",
+            "posted": "publicado",
+            "may_fit": "Pode servir: o site não diz tudo o que foi pedido"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.listings",
+          "title": "x.title",
+          "detail": "join([x.company, x.city ?? x.region ?? x.country, x.mode == nil ? '' : words[x.mode], x.contract, x.hours, x.posted == nil ? '' : words.posted + ' ' + x.posted], ' · ')",
+          "side": "texts(x.salary_from == nil ? '' : money(x.salary_from, x.currency), x.salary_from != nil && x.salary_to != nil && x.salary_to != x.salary_from ? '–' : '', x.salary_to == nil || x.salary_to == x.salary_from ? '' : money(x.salary_to, x.currency), x.salary_period == nil || (x.salary_from ?? x.salary_to) == nil ? '' : words[x.salary_period] ?? x.salary_period)",
+          "href": "x.url"
+        },
+        {
+          "each": "data.may_fit",
+          "title": "x.title",
+          "detail": "words.may_fit",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "get_job",
+      "title": "Get a job offer",
+      "description": "One job offer with all that the site publishes: role, company, place, contract, hours, salary and its period, requirements, benefits, dates, how to apply, and the link where the person applies. It applies to nothing and contacts nobody, and never gives a phone, an email or the name of a private person.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "job",
+          "label": "Address of the offer",
+          "type": "text",
+          "required": true,
+          "description": "The url of an offer, as search_jobs returns it",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "company",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "region",
+          "type": "text"
+        },
+        {
+          "name": "country",
+          "type": "text"
+        },
+        {
+          "name": "mode",
+          "type": "text"
+        },
+        {
+          "name": "contract",
+          "type": "text"
+        },
+        {
+          "name": "hours",
+          "type": "text"
+        },
+        {
+          "name": "salary_from",
+          "type": "text"
+        },
+        {
+          "name": "salary_to",
+          "type": "text"
+        },
+        {
+          "name": "salary_period",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "salary_note",
+          "type": "text"
+        },
+        {
+          "name": "posted",
+          "type": "text"
+        },
+        {
+          "name": "closes",
+          "type": "text"
+        },
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "experience",
+          "type": "text"
+        },
+        {
+          "name": "how_to_apply",
+          "type": "text"
+        },
+        {
+          "name": "requirements",
+          "type": "list"
+        },
+        {
+          "name": "benefits",
+          "type": "list"
+        },
+        {
+          "name": "openings",
+          "type": "number"
+        },
+        {
+          "name": "apply_url",
+          "type": "text"
+        }
+      ],
+      "tries": "map(take(answers.search_jobs.listings ?? [], 4), {{job: .url}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "job",
+              "when": "asked.job == '' || !(asked.job contains '/') || !within(asked.job, site.site)",
+              "say": "not_one"
+            },
+            {
+              "use": "contacts"
+            },
+            {
+              "as": "read",
+              "read": "job_offer",
+              "with": {
+                "job": "asked.job"
+              }
+            },
+            {
+              "as": "named",
+              "let": "filter(read, .url == asked.job)"
+            },
+            {
+              "as": "rows",
+              "let": "len(named) > 0 ? take(named, 1) : len(read) == 1 ? read : []"
+            },
+            {
+              "ask": "job",
+              "when": "len(rows) == 0",
+              "say": "no_one"
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "shown",
+              "let": "map(facts, {{fact: #}})"
+            },
+            {
+              "as": "lists",
+              "let": "['requirements', 'benefits']"
+            },
+            {
+              "as": "plain_texts",
+              "let": "['title', 'company', 'city', 'region', 'country', 'contract', 'hours', 'salary_period', 'salary_note', 'description', 'experience', 'how_to_apply']"
+            },
+            {
+              "use": "clean"
+            },
+            {
+              "as": "cards",
+              "let": "map(shown, let f = .fact; let x = f.row; let s = said[#index]; {title: s.title, company: x.private_employer == true ? nil : s.company, city: s.city, region: s.region, country: s.country, mode: f.mode, contract: s.contract, hours: s.hours, salary_from: plain(f.least, f.code), salary_to: plain(f.most, f.code), salary_period: s.salary_period, currency: f.code, salary_note: s.salary_note, posted: f.day, closes: found(x.closes, `^\\d{4}-\\d{2}-\\d{2}$`) == nil ? nil : x.closes, url: x.url})"
+            },
+            {
+              "as": "card",
+              "let": "cards[0]"
+            },
+            {
+              "as": "one",
+              "let": "said[0]"
+            },
+            {
+              "as": "lot",
+              "let": "facts"
+            },
+            {
+              "as": "unsaid",
+              "let": "filter(['company', 'city', 'mode', 'contract', 'hours', 'salary_period', 'posted', 'closes', 'requirements'], let k = #; card[k] == nil && one[k] == nil && one.row[k] == nil)"
+            }
+          ],
+          "message": [
+            {
+              "when": "one.row.available == false",
+              "say": "gone"
+            },
+            {
+              "say": "listing_now"
+            },
+            {
+              "say": "unknowns"
+            },
+            {
+              "when": "len(unsaid) > 0",
+              "say": "not_said"
+            },
+            {
+              "when": "any(lot, .money == nil)",
+              "say": "no_salary"
+            },
+            {
+              "when": "any(lot, .money != nil && .period == nil)",
+              "say": "no_period"
+            },
+            {
+              "when": "taken",
+              "say": "taken_out"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "title": "card.title",
+            "company": "card.company",
+            "city": "card.city",
+            "region": "card.region",
+            "country": "card.country",
+            "mode": "card.mode",
+            "contract": "card.contract",
+            "hours": "card.hours",
+            "salary_from": "card.salary_from",
+            "salary_to": "card.salary_to",
+            "salary_period": "card.salary_period",
+            "currency": "card.currency",
+            "salary_note": "card.salary_note",
+            "posted": "card.posted",
+            "closes": "card.closes",
+            "url": "card.url",
+            "description": "one.description",
+            "experience": "one.experience",
+            "how_to_apply": "one.how_to_apply",
+            "requirements": "one.requirements",
+            "benefits": "one.benefits",
+            "openings": "num(one.row.openings)",
+            "apply_url": "either(one.row.apply_url, one.row.url)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Get a job offer",
+          "text": "One offer with its requirements, salary and how to apply. You apply on the page of the site.",
+          "job": "See a job",
+          "fields": {
+            "job": "Address of the offer"
+          },
+          "help": {
+            "job": "The one that “Search jobs” returns"
+          },
+          "words": {
+            "remote": "remote",
+            "hybrid": "hybrid",
+            "on_site": "on site",
+            "hour": "an hour",
+            "day": "a day",
+            "week": "a week",
+            "month": "a month",
+            "year": "a year",
+            "posted": "posted",
+            "may_fit": "May fit: the site does not say all that was asked",
+            "how_to_apply": "How to apply",
+            "contact": "Apply on the page of the site"
+          }
+        },
+        "es": {
+          "title": "Ver una oferta de empleo",
+          "text": "Una oferta con sus requisitos, salario y cómo postularse. Te postulas en la página del sitio.",
+          "job": "Ver una oferta",
+          "fields": {
+            "job": "Dirección de la oferta"
+          },
+          "help": {
+            "job": "La que devuelve «Buscar empleos»"
+          },
+          "description": "Una oferta de empleo con todo lo que publica el sitio: cargo, empresa, lugar, contrato, jornada, salario y su período, requisitos, beneficios, fechas, cómo postularse, y el enlace donde la persona se postula. No se postula a nada ni contacta a nadie, y nunca da un teléfono, un correo ni el nombre de un particular.",
+          "inputs": {
+            "job": "La url de una oferta, como la devuelve search_jobs"
+          },
+          "words": {
+            "remote": "remoto",
+            "hybrid": "híbrido",
+            "on_site": "presencial",
+            "hour": "por hora",
+            "day": "por día",
+            "week": "por semana",
+            "month": "al mes",
+            "year": "al año",
+            "posted": "publicado",
+            "may_fit": "Podría servir: el sitio no dice todo lo pedido",
+            "how_to_apply": "Cómo postularse",
+            "contact": "Postularse en la página del sitio"
+          }
+        },
+        "pt": {
+          "title": "Ver uma vaga",
+          "text": "Uma vaga com requisitos, salário e como se candidatar. Você se candidata na página do site.",
+          "job": "Ver uma vaga",
+          "fields": {
+            "job": "Endereço da vaga"
+          },
+          "help": {
+            "job": "O que «Buscar vagas» devolve"
+          },
+          "description": "Uma vaga com tudo o que o site publica: cargo, empresa, lugar, contrato, jornada, salário e seu período, requisitos, benefícios, datas, como se candidatar, e o link onde a pessoa se candidata. Não se candidata a nada nem contata ninguém, e nunca dá um telefone, um e-mail nem o nome de um particular.",
+          "inputs": {
+            "job": "A url de uma vaga, como search_jobs a devolve"
+          },
+          "words": {
+            "remote": "remoto",
+            "hybrid": "híbrido",
+            "on_site": "presencial",
+            "hour": "por hora",
+            "day": "por dia",
+            "week": "por semana",
+            "month": "por mês",
+            "year": "por ano",
+            "posted": "publicado",
+            "may_fit": "Pode servir: o site não diz tudo o que foi pedido",
+            "how_to_apply": "Como se candidatar",
+            "contact": "Candidatar-se na página do site"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.title",
+          "detail": "join([data.company, data.city ?? data.region ?? data.country, data.mode == nil ? '' : words[data.mode], data.contract, data.hours, data.posted == nil ? '' : words.posted + ' ' + data.posted], ' · ')",
+          "side": "texts(data.salary_from == nil ? '' : money(data.salary_from, data.currency), data.salary_from != nil && data.salary_to != nil && data.salary_to != data.salary_from ? '–' : '', data.salary_to == nil || data.salary_to == data.salary_from ? '' : money(data.salary_to, data.currency), data.salary_period == nil || (data.salary_from ?? data.salary_to) == nil ? '' : words[data.salary_period] ?? data.salary_period)",
+          "href": "data.url"
+        },
+        {
+          "each": "data.requirements ?? []",
+          "title": "x"
+        },
+        {
+          "each": "data.benefits ?? []",
+          "title": "x"
+        },
+        {
+          "title": "data.how_to_apply == nil ? '' : words.how_to_apply",
+          "detail": "data.how_to_apply ?? ''"
+        },
+        {
+          "title": "words.contact",
+          "detail": "data.title",
+          "href": "data.apply_url"
+        }
+      ]
+    }
+  ]
+}

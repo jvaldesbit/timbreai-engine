@@ -1,0 +1,97 @@
+{
+  "site": "empleosdelaribera.example",
+  "name": "Empleos de la Ribera",
+  "category": "services",
+  "country": "CL",
+  "currency": "CLP",
+  "home": "https://empleosdelaribera.example/",
+  "note": "A made-up job board of Chile.",
+  "inputs": {
+    "search_jobs": {
+      "query": {
+        "example": "enfermera"
+      },
+      "place": {
+        "example": "Valdivia"
+      },
+      "salary_period": {
+        "default": "month"
+      },
+      "contract": {
+        "options": [
+          {
+            "value": "Indefinido",
+            "label": "Indefinido"
+          },
+          {
+            "value": "Plazo fijo",
+            "label": "Plazo fijo"
+          }
+        ]
+      }
+    }
+  },
+  "reads": {
+    "job_offers": [
+      {
+        "request": {
+          "url": "https://empleosdelaribera.example/api/ofertas?q={either(escape(query), '-')}&lugar={either(escape(place), '-')}&pagina={page}"
+        },
+        "each": [
+          "root.ofertas as o"
+        ],
+        "fields": {
+          "title": "o.cargo",
+          "company": "o.empresa",
+          "private_employer": "o.particular",
+          "city": "o.comuna",
+          "region": "o.region",
+          "mode": "{'Remoto': 'remote', 'Híbrido': 'hybrid', 'Presencial': 'on_site'}[o.modalidad]",
+          "contract": "o.contrato",
+          "hours": "o.jornada",
+          "salary_from": "amount(o.sueldo_desde)",
+          "salary_to": "amount(o.sueldo_hasta)",
+          "salary_period": "o.sueldo_desde == nil && o.sueldo_hasta == nil ? nil : 'month'",
+          "salary_note": "o.sueldo_nota",
+          "posted": "o.publicada",
+          "closes": "o.cierra",
+          "url": "=https://empleosdelaribera.example/oferta/{key(o.slug)}",
+          "words": "query"
+        }
+      }
+    ],
+    "job_offer": [
+      {
+        "request": {
+          "url": "https://empleosdelaribera.example/api/oferta/{key(after(pathof(job), '/oferta/'))}"
+        },
+        "absent": true,
+        "each": [
+          "[root] as o"
+        ],
+        "fields": {
+          "title": "o.cargo",
+          "company": "o.empresa",
+          "private_employer": "o.particular",
+          "city": "o.comuna",
+          "region": "o.region",
+          "mode": "{'Remoto': 'remote', 'Híbrido': 'hybrid', 'Presencial': 'on_site'}[o.modalidad]",
+          "contract": "o.contrato",
+          "hours": "o.jornada",
+          "salary_from": "amount(o.sueldo_desde)",
+          "salary_to": "amount(o.sueldo_hasta)",
+          "salary_period": "o.sueldo_desde == nil && o.sueldo_hasta == nil ? nil : 'month'",
+          "salary_note": "o.sueldo_nota",
+          "posted": "o.publicada",
+          "closes": "o.cierra",
+          "url": "=https://empleosdelaribera.example/oferta/{key(o.slug)}",
+          "description": "untag(o.descripcion)",
+          "requirements": "o.requisitos",
+          "benefits": "o.beneficios",
+          "openings": "o.vacantes",
+          "apply_url": "=https://empleosdelaribera.example/oferta/{key(o.slug)}/postular"
+        }
+      }
+    ]
+  }
+}

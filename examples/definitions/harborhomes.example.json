@@ -1,0 +1,105 @@
+{
+  "site": "harborhomes.example",
+  "name": "Harbor Homes",
+  "category": "home",
+  "country": "US",
+  "currency": "USD",
+  "home": "https://harborhomes.example/",
+  "note": "A made-up site of homes of the United States.",
+  "inputs": {
+    "search_homes": {
+      "place": {
+        "example": "Lakeview"
+      },
+      "min_area": {
+        "unit": "ft2"
+      },
+      "max_area": {
+        "unit": "ft2"
+      },
+      "min_price": {
+        "example": "150000"
+      },
+      "max_price": {
+        "example": "400000"
+      }
+    }
+  },
+  "reads": {
+    "home_listings": [
+      {
+        "request": {
+          "url": "https://harborhomes.example/api/{deal == 'rent' ? 'rentals' : 'sales'}?near={either(escape(place), 'any')}&sqft={min_area}&beds={min_bedrooms}&top={max_price}&page={page}"
+        },
+        "each": [
+          "root.listings as h"
+        ],
+        "fields": {
+          "title": "h.headline",
+          "kind": "h.type",
+          "price": "amount(h.price)",
+          "price_on_request": "h.price == 'Call for price' ? true : nil",
+          "price_includes": "h.included",
+          "fees": "amount(h.hoa)",
+          "fees_period": "h.hoa == nil ? nil : 'month'",
+          "area": "amount(h.sqft)",
+          "area_unit": "'ft2'",
+          "land_area": "amount(h.acres)",
+          "land_area_unit": "h.acres == nil ? nil : 'acre'",
+          "bedrooms": "h.beds",
+          "bathrooms": "h.baths",
+          "parking": "h.garage",
+          "district": "h.neighborhood",
+          "city": "h.city",
+          "region": "h.state",
+          "posted": "day(h.listed_at)",
+          "seller_kind": "{'Owner': 'private', 'Broker': 'agency', 'Builder': 'developer'}[h.listed_by]",
+          "seller": "h.contact_name",
+          "url": "=https://harborhomes.example/listing/{key(h.id)}",
+          "deal": "deal",
+          "price_period": "deal == 'rent' ? 'month' : nil"
+        }
+      }
+    ],
+    "home_listing": [
+      {
+        "request": {
+          "url": "https://harborhomes.example/api/listing/{key(after(pathof(home), '/listing/'))}"
+        },
+        "absent": true,
+        "each": [
+          "[root] as h"
+        ],
+        "fields": {
+          "title": "h.headline",
+          "kind": "h.type",
+          "price": "amount(h.price)",
+          "price_on_request": "h.price == 'Call for price' ? true : nil",
+          "price_includes": "h.included",
+          "fees": "amount(h.hoa)",
+          "fees_period": "h.hoa == nil ? nil : 'month'",
+          "area": "amount(h.sqft)",
+          "area_unit": "'ft2'",
+          "land_area": "amount(h.acres)",
+          "land_area_unit": "h.acres == nil ? nil : 'acre'",
+          "bedrooms": "h.beds",
+          "bathrooms": "h.baths",
+          "parking": "h.garage",
+          "district": "h.neighborhood",
+          "city": "h.city",
+          "region": "h.state",
+          "posted": "day(h.listed_at)",
+          "seller_kind": "{'Owner': 'private', 'Broker': 'agency', 'Builder': 'developer'}[h.listed_by]",
+          "seller": "h.contact_name",
+          "url": "=https://harborhomes.example/listing/{key(h.id)}",
+          "deal": "h.status == 'For rent' ? 'rent' : 'sale'",
+          "price_period": "h.status == 'For rent' ? 'month' : nil",
+          "description": "untag(h.remarks)",
+          "features": "h.features",
+          "year_built": "h.built",
+          "contact_url": "=https://harborhomes.example/listing/{key(h.id)}/contact"
+        }
+      }
+    ]
+  }
+}

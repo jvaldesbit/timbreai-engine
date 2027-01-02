@@ -102,7 +102,7 @@ What an agent can do on a site, whatever it is built with.
 | Health appointments | `health`: only what is public, and nothing of a patient | ✅ |
 | Events and tickets | `events` | ✅ |
 | Banks and insurance | `finance`: only what is published, without advice and with nothing of a person | ✅ |
-| Other search engines | jobs, real estate, cars | planned |
+| Jobs, real estate and vehicles | `jobs`, `homes`, `vehicles`: they apply to nothing and contact nobody | ✅ |
 
 **Pharmacies and supermarkets are not missing.** They are shops, and `shop` already works for them as for any other shop.
 What is planned is only what makes them different:

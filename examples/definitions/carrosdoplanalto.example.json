@@ -1,0 +1,93 @@
+{
+  "site": "carrosdoplanalto.example",
+  "name": "Carros do Planalto",
+  "category": "vehicles",
+  "country": "BR",
+  "currency": "BRL",
+  "home": "https://carrosdoplanalto.example/",
+  "note": "A made-up site of used cars of Brazil.",
+  "inputs": {
+    "search_vehicles": {
+      "place": {
+        "example": "Goiânia"
+      },
+      "max_price": {
+        "example": "80000"
+      },
+      "page": {
+        "most": 1
+      }
+    }
+  },
+  "reads": {
+    "vehicle_listings": [
+      {
+        "request": {
+          "url": "https://carrosdoplanalto.example/api/anuncios.json"
+        },
+        "each": [
+          "root.anuncios as c"
+        ],
+        "fields": {
+          "title": "c.titulo",
+          "kind": "c.categoria",
+          "make": "c.marca",
+          "model": "c.modelo",
+          "version": "c.versao",
+          "year": "c.ano",
+          "distance": "amount(c.km)",
+          "distance_unit": "'km'",
+          "fuel": "c.combustivel",
+          "gearbox": "{'Manual': 'manual', 'Automático': 'automatic'}[c.cambio]",
+          "condition": "c.zero_km == true ? 'new' : c.zero_km == false ? 'used' : nil",
+          "price": "amount(c.preco)",
+          "price_on_request": "c.preco == 'Sob consulta' ? true : nil",
+          "city": "c.cidade",
+          "region": "c.estado",
+          "posted": "c.publicado",
+          "seller_kind": "c.loja == nil ? 'private' : 'dealer'",
+          "seller": "c.loja ?? c.anunciante",
+          "url": "=https://carrosdoplanalto.example/anuncio/{key(c.slug)}"
+        }
+      }
+    ],
+    "vehicle_listing": [
+      {
+        "request": {
+          "url": "https://carrosdoplanalto.example/api/anuncio/{key(after(pathof(vehicle), '/anuncio/'))}"
+        },
+        "absent": true,
+        "each": [
+          "[root] as c"
+        ],
+        "fields": {
+          "title": "c.titulo",
+          "kind": "c.categoria",
+          "make": "c.marca",
+          "model": "c.modelo",
+          "version": "c.versao",
+          "year": "c.ano",
+          "distance": "amount(c.km)",
+          "distance_unit": "'km'",
+          "fuel": "c.combustivel",
+          "gearbox": "{'Manual': 'manual', 'Automático': 'automatic'}[c.cambio]",
+          "condition": "c.zero_km == true ? 'new' : c.zero_km == false ? 'used' : nil",
+          "price": "amount(c.preco)",
+          "price_on_request": "c.preco == 'Sob consulta' ? true : nil",
+          "city": "c.cidade",
+          "region": "c.estado",
+          "posted": "c.publicado",
+          "seller_kind": "c.loja == nil ? 'private' : 'dealer'",
+          "seller": "c.loja ?? c.anunciante",
+          "url": "=https://carrosdoplanalto.example/anuncio/{key(c.slug)}",
+          "description": "untag(c.descricao)",
+          "features": "c.opcionais",
+          "color": "c.cor",
+          "doors": "c.portas",
+          "engine": "c.motor",
+          "owners": "c.donos"
+        }
+      }
+    ]
+  }
+}

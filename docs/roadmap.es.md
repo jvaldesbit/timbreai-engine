@@ -104,7 +104,7 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Citas de salud | `health`: solo lo que es público, y nada de un paciente | ✅ |
 | Eventos y boletas | `events` | ✅ |
 | Bancos y seguros | `finance`: solo lo que está publicado, sin consejos y sin nada de una persona | ✅ |
-| Otros buscadores | empleo, vivienda, carros | planeado |
+| Empleo, vivienda y vehículos | `jobs`, `homes`, `vehicles`: no se postulan a nada ni contactan a nadie | ✅ |
 
 **Las farmacias y los supermercados no faltan.** Son tiendas, y `shop` ya les sirve como a cualquier otra tienda.
 Lo planeado es solo lo que los hace distintos:

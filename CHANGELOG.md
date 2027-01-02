@@ -11,6 +11,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
   products are read with the default client. Answers with data keep 2 MiB, and all that is kept in memory has a limit in bytes
   ([#101](https://github.com/jvaldesbit/timbreai-engine/issues/101)).
 - New platform: **Squarespace**, read by its pages, without a key: products with their variants, price, currency and stock, and the products of a shop page. It has no search by words, and a platform without a search that can be read no longer offers `search_site`. For it, `state` also reads a dotted name without `window`, as `App.data = {…}` ([#54](https://github.com/jvaldesbit/timbreai-engine/issues/54)).
+- New toolsets `jobs`, `homes` and `vehicles`, for the sites that list things posted by many: `search_jobs`, `search_homes` and `search_vehicles` filter and sort, and `get_job`, `get_home` and `get_vehicle` read one listing with its link. They apply to nothing, contact nobody and give no phone, email or name of a private advertiser. Areas have units: `m2`, `ft2`, `ha` and `acre` ([#63](https://github.com/jvaldesbit/timbreai-engine/issues/63)).
 
 ## 0.13.0 — 2027-01-02
 

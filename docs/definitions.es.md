@@ -269,6 +269,41 @@ Tres lecturas del archivo de herramientas `finance`, para bancos, prestamistas, 
   `"when": "amount > 0 && months > 0"`, y da sus límites en [`inputs`](#datos-de-entrada).
 - `description`, `conditions`, `fine_print` y `terms_url` son de `finance_product`.
 
+### Empleos, inmuebles y vehículos
+
+Tres archivos de herramientas para los sitios que anuncian cosas publicadas por muchos: `jobs`, `homes` y `vehicles`. Ejemplos: [un sitio de empleo](../examples/definitions/empleosdelaribera.example.json),
+[inmuebles](../examples/definitions/harborhomes.example.json) y [vehículos](../examples/definitions/carrosdoplanalto.example.json).
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `job_offers` | `query`, `place`, `mode`, `contract`, `min_salary`, `salary_period`, `posted_since`, `sort`, `page` | `title` y `url` | `search_jobs` |
+| `job_offer` | `job` (su dirección) | `title` y `url` | `get_job` |
+| `home_listings` | `deal`, `kind`, `place`, `query`, `min_price`, `max_price`, `price_period`, `min_area`, `max_area`, `min_rooms`, `min_bedrooms`, `min_bathrooms`, `seller_kind`, `posted_since`, `sort`, `page` | `title` y `url` | `search_homes` |
+| `home_listing` | `home` (su dirección) | `title` y `url` | `get_home` |
+| `vehicle_listings` | `make`, `model`, `kind`, `place`, `query`, `condition`, `min_year`, `max_year`, `min_price`, `max_price`, `max_distance`, `fuel`, `gearbox`, `seller_kind`, `posted_since`, `sort`, `page` | `title` y `url` | `search_vehicles` |
+| `vehicle_listing` | `vehicle` (su dirección) | `title` y `url` | `get_vehicle` |
+
+- **¿Estos, `shop` o `records`?** Publican muchas personas o empresas, y la persona se postula o contacta: uno de estos. Un solo vendedor ofrece lo suyo
+  con un precio, y quizá un carrito: `shop`, también para un concesionario. Filas que no son nada de esto, como un registro o una tabla de tarifas: `records`. Las noches en un
+  alojamiento son `hotels`.
+- **No se nombra a nadie ni se llega a ninguna persona.** No hay campo para un teléfono, un correo, el nombre de un contacto ni una placa: una definición que traiga uno se rechaza. Escribe `seller`
+  como lo da el sitio, y `seller_kind`: el nombre solo se responde si es `agency`, `developer` o `dealer`, y si no, también se quita de los textos. En un empleo,
+  `company` es quien contrata; escribe `"private_employer": "true"` cuando es una persona. Los teléfonos, correos y enlaces dentro de cualquier texto se quitan, y la respuesta lo dice.
+  Un nombre que solo está dentro de un texto no se puede reconocer: si el sitio lo tiene aparte, escríbelo en `seller`; si no, piensa en dejar `description` por fuera.
+- **Lo que recibe puede venir vacío**: un texto es entonces `''` y un número `0`. Una dirección no acepta un valor vacío: escribe `{either(escape(place), 'all')}`, o una petición con
+  `"when": "place != ''"` y otra con `"when": "place == ''"`. `posted_since` es una fecha, como `2026-12-31`.
+- **La herramienta filtra y ordena otra vez** la página que dio el sitio. Lo que no dice algo de lo pedido viene aparte, en `may_fit`, con lo que falta. Busca `query`
+  en el título, en lo que dicen otros campos cortos, y en `about` y `words`, que no se muestran: cuando el sitio ya busca, escribe `"words": "query"`, o sus resultados quedarían por fuera.
+- **`page`** empieza en 1. Cuando el sitio da todo de una vez, dilo en [`inputs`](#datos-de-entrada): `"page": { "most": 1 }`.
+- **Las unidades son las del sitio.** `area_unit` y `land_area_unit` son `m2`, `ft2`, `ha` o `acre`, y `distance_unit` es `km` o `mi`: escríbelas en cada fila. La respuesta muestra cada
+  cifra como está, con su unidad; para compararla con lo pedido, la herramienta convierte, y lo dice. Cuando el sitio no cuenta en `m2` o `km`, dilo también en `inputs`: `"min_area": { "unit": "ft2" }`.
+- **Los montos** son números, como `amount(x.price)`, en `currency` o en la moneda del sitio. Un 0 no es un precio; cuando se da a quien pregunta, escribe `"price_on_request": "true"`. `salary_period` y
+  `price_period` son `hour`, `day`, `week`, `month` o `year`. Un salario de otro período, o un monto en otra moneda, nunca se compara; un arriendo, solo cuando se pide con `price_period`.
+- **Valores con nombre fijo.** `mode`: `remote`, `hybrid` u `on_site`. `deal`: `sale` o `rent`. `seller_kind`: `private`, `agency` o `developer` en un inmueble, `private` o `dealer` en un vehículo. `condition`:
+  `new` o `used`. `gearbox`: `manual` o `automatic`. Cualquier otra cosa es desconocida. `kind`, `contract` y `fuel` son las palabras del sitio: da su lista en `options`.
+- **`posted`** y `closes` son fechas, como `2026-12-31`. `available` en `false` deja un anuncio por fuera de la búsqueda.
+- **`apply_url`** de un empleo y **`contact_url`** de los otros son direcciones del sitio. Sin ellas, es `url`.
+
 ## Datos de entrada
 
 Un archivo de herramientas sirve a los sitios de todos los países, así que no sabe a qué ciudades va una transportadora, cuánto
@@ -291,7 +326,7 @@ puede pesar un paquete ni qué busca la gente allá. Lo dice la definición, por
 | `least`, `most` | Los límites de un número |
 | `default` | Lo que toma si nadie lo dice. El dato deja de ser obligatorio |
 | `example` | Algo que tenga sentido allá. Los agentes lo ven junto al dato |
-| `unit` | La unidad en que cuenta el sitio: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km` o `mi` |
+| `unit` | La unidad en que cuenta el sitio: `g`, `kg`, `oz`, `lb`, `cm`, `m`, `in`, `ft`, `km`, `mi`, y para un área `m2`, `ft2`, `ha` o `acre` |
 
 `least`, `most` y `default` van en esa unidad, y un monto en la moneda del sitio. La gente escribe en las unidades del motor, `kg` o
 `lb`, y las lecturas siempre reciben el número en la del sitio.
