@@ -4,6 +4,7 @@
 //	timbre check ./definitions/*.json
 //	timbre try   ./definitions/example.com.json
 //	timbre scan  -o draft.json https://www.example.com/list
+//	timbre scan  -browser https://www.example.com/list
 //
 // They take flags that say who asks and from where, before the files: -country, -language, -timezone, -agent,
 // -ucp-profile, -categories, -cities, -default-city, -units and -search-hosts; and -rules, for your own toolsets and platforms.
@@ -122,12 +123,17 @@ func main() {
 		out := f.String("o", "", "file to write the draft in; it must not exist")
 		use := f.Int("use", 0, "number of the rows to write the draft from, as they are listed; without it, the best ones")
 		whole := f.Bool("json", false, "print everything as JSON")
+		visit := f.Bool("browser", false, "open the page in a browser, use it a few times as a visitor would, and write the draft from what it asks for: takes up to two minutes. The browser is the Chrome or Chromium of this machine, or the one in BROWSER_PATH")
 		more := signatures(f)
 		e := start(f)
 		if f.NArg() != 1 {
 			usage()
 		}
-		if err := scanPage(e, detect.For(e.Rules(), *more...), f.Arg(0), *out, *use, *whole); err != nil {
+		look := arriving
+		if *visit {
+			look = exploring
+		}
+		if err := scanPage(e, look, detect.For(e.Rules(), *more...), f.Arg(0), *out, *use, *whole); err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %v\n", f.Arg(0), err)
 			os.Exit(1)
 		}
@@ -336,7 +342,7 @@ func reason(err error) string {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] [-shops shop.example,...] | detect [-agent NAME] [-signatures FILE] SITE... | scan [-signatures FILE] [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
+	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] [-shops shop.example,...] | detect [-agent NAME] [-signatures FILE] SITE... | scan [-browser] [-signatures FILE] [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
 	fmt.Fprintln(os.Stderr, "all but version take -country, -language, -timezone, -agent, -ucp-profile, -categories, -cities, -default-city, -units, -search-hosts and -rules")
 	os.Exit(2)
 }

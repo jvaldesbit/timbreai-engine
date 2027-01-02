@@ -5,19 +5,28 @@
     "records": {
       "fields": ["title", "url", "image", "summary", "date", "details"],
       "need": ["title"]
+    },
+    "listed": {
+      "fields": ["title", "url", "image", "summary", "date", "details"],
+      "need": ["title"],
+      "given": ["query", "page", "choice", "date"]
     }
   },
   "texts": {
     "en": {
       "say": {
         "no_rows": "None of the {len(all)} rows has those words: ask with fewer, or without query.",
-        "more_rows": "These are 50 of {len(found)}: use query to see the others."
+        "more_rows": "These are 50 of {len(found)}: use query to see the others.",
+        "no_listed": "Nothing came for that. This site may not take all that was written: leave out what has no example and no options, or ask for an earlier page.",
+        "more_listed": "These are 100 of the {len(all)} rows of this page."
       }
     },
     "es": {
       "say": {
         "no_rows": "Ninguna de las {len(all)} filas tiene esas palabras: pregunta con menos, o sin query.",
-        "more_rows": "Estas son 50 de {len(found)}: usa query para ver las demás."
+        "more_rows": "Estas son 50 de {len(found)}: usa query para ver las demás.",
+        "no_listed": "No llegó nada para eso. Puede que este sitio no reciba todo lo que se escribió: quita lo que no tiene ejemplo ni opciones, o pide una página anterior.",
+        "more_listed": "Estas son 100 de las {len(all)} filas de esta página."
       }
     }
   },
@@ -101,6 +110,139 @@
           "job": "Look in a list",
           "fields": {"query": "Words"},
           "help": {"query": "Only the rows that have all of them. Optional"}
+        }
+      },
+      "show": [
+        {
+          "each": "data.records",
+          "title": "x.title",
+          "detail": "join(map(take(x.details, 6), .name + ': ' + .value), ' · ')",
+          "side": "x.date",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "browse_records",
+      "title": "Ask a site for its list",
+      "description": "The rows that the own list of this site answers, a page at a time, each with its title and its details by name. The site does the search and the filter. Each site takes only some of the inputs: the ones with an example or with options.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "query",
+          "label": "Words to look for",
+          "type": "text",
+          "required": false,
+          "description": "Words that the site searches for. Leave it empty if it has no example",
+          "options": []
+        },
+        {
+          "name": "page",
+          "label": "Page",
+          "type": "number",
+          "required": false,
+          "description": "Which page of the list, from 1. Only 1 if it has no example",
+          "options": []
+        },
+        {
+          "name": "choice",
+          "label": "Choice",
+          "type": "text",
+          "required": false,
+          "description": "One of the options of the list of the site. Leave it empty if it has none",
+          "options": []
+        },
+        {
+          "name": "date",
+          "label": "Day",
+          "type": "text",
+          "required": false,
+          "description": "The day that the site is asked for, as 2026-12-31. Leave it empty if it has no example",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "records",
+          "type": "list",
+          "fields": [
+            {"name": "title", "type": "text"},
+            {"name": "url", "type": "text"},
+            {"name": "image", "type": "text"},
+            {"name": "summary", "type": "text"},
+            {"name": "date", "type": "text"},
+            {
+              "name": "details",
+              "type": "list",
+              "fields": [
+                {"name": "name", "type": "text"},
+                {"name": "value", "type": "text"}
+              ]
+            }
+          ]
+        },
+        {"name": "page", "type": "number"}
+      ],
+      "rules": {
+        "page": {"as": "number", "least": 1, "most": 10000, "default": 1, "whole": true},
+        "date": {"as": "date"}
+      },
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "rows",
+              "read": "listed",
+              "with": {"query": "asked.query", "page": "asked.page", "choice": "asked.choice", "date": "asked.date"}
+            },
+            {
+              "as": "all",
+              "let": "map(rows, let r = #; {title: r.title, url: r.url, image: r.image, summary: r.summary, date: r.date, details: filter(map(r.details ?? [], ({name: .name, value: texts(.value)})), .value != '')})"
+            }
+          ],
+          "message": [
+            {"when": "len(all) == 0", "say": "no_listed"},
+            {"when": "len(all) > 100", "say": "more_listed"},
+            {"say": "{site.note}"}
+          ],
+          "return": {
+            "records": "take(all, 100)",
+            "page": "asked.page"
+          }
+        }
+      ],
+      "texts": {
+        "es": {
+          "title": "Pedirle una lista al sitio",
+          "text": "Las filas que la propia lista del sitio da para unas palabras, una página, una opción o un día.",
+          "job": "Pedir una lista",
+          "fields": {"query": "Palabras", "page": "Página", "choice": "Opción", "date": "Día"},
+          "help": {
+            "query": "Lo que busca el sitio. Es opcional",
+            "page": "1 es la primera",
+            "choice": "Una de las que ofrece la lista del sitio. Es opcional",
+            "date": "Como 2026-12-31. Es opcional"
+          },
+          "description": "Las filas que responde la propia lista de este sitio, de a una página, cada una con su título y sus datos por nombre. El sitio hace la búsqueda y el filtro. Cada sitio recibe solo algunas de las entradas: las que tienen un ejemplo u opciones.",
+          "inputs": {
+            "query": "Palabras que busca el sitio. Déjalo vacío si no tiene ejemplo",
+            "page": "Qué página de la lista, desde 1. Solo 1 si no tiene ejemplo",
+            "choice": "Una de las opciones de la lista del sitio. Déjalo vacío si no tiene opciones",
+            "date": "El día que se le pide al sitio, como 2026-12-31. Déjalo vacío si no tiene ejemplo"
+          }
+        },
+        "en": {
+          "title": "Ask a site for its list",
+          "text": "The rows that the own list of the site gives for some words, a page, a choice or a day.",
+          "job": "Ask for a list",
+          "fields": {"query": "Words", "page": "Page", "choice": "Choice", "date": "Day"},
+          "help": {
+            "query": "What the site searches for. Optional",
+            "page": "1 is the first",
+            "choice": "One of the ones that the list of the site offers. Optional",
+            "date": "As 2026-12-31. Optional"
+          }
         }
       },
       "show": [
