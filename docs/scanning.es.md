@@ -23,7 +23,8 @@ motor, y el borrador se escribe para él. Las categorías son las de ese motor. 
 mil, salvo que la moneda del país tenga tres decimales.
 
 También dice con qué está hecha la página, y si eso se puede leer sin una definición: con tus plataformas en `-rules` y tus
-[firmas](extending.es.md#una-plataforma-nueva-tecnología) en `-signatures`, también para ellas.
+[firmas](extending.es.md#una-plataforma-nueva-tecnología) en `-signatures`, también para ellas. Una página hecha con un sistema que el motor lee, y que no muestra una tienda, se
+distingue. Las señas son las de una página de inicio, así que otra página de la misma tienda puede no mostrarlas.
 
 ## Qué encuentra
 
