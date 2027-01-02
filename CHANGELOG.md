@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New example: a definition for a made-up site with an open API, with pages, a filter, one record, and the units and the currency that the site says, explained [step by step](docs/open-api.md) ([#2](https://github.com/jvaldesbit/timbreai-engine/issues/2)).
+
 ## 0.14.0 — 2027-01-02
 
 To move from 0.13: `Available` of a `spec.Variant` is now a `*bool`. Write `new(true)` where you wrote `true`, read it with a nil check, and treat nil as "the page does not tell", not as sold out.

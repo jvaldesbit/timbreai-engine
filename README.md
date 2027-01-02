@@ -121,6 +121,8 @@ func main() {
 
 Because the site can answer `tracking`, it gets `track_shipment`. Nobody wrote that tool for this site.
 
+For a list with pages, a filter and a record of each thing, see [a site with an open API, step by step](docs/open-api.md).
+
 ## Serve it to agents (Poppy, MCP, OpenAPI and UCP)
 
 **Poppy** is how a personal agent finds you: it looks for `/.well-known/poppy.json` on your domain and learns where
@@ -256,6 +258,7 @@ does not get around blocks or CAPTCHAs, and it will not be made to.
 ## Documentation
 
 - [Writing definitions](docs/definitions.md)
+- [A site with an open API, step by step](docs/open-api.md)
 - [Scanning a page nobody described](docs/scanning.md)
 - [Extending the engine](docs/extending.md)
 - [Words of each language](docs/words.md)

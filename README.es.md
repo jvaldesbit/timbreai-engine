@@ -121,6 +121,8 @@ func main() {
 
 Como el sitio puede responder `tracking`, recibe `track_shipment`. Nadie escribió esa herramienta para este sitio.
 
+Para una lista con páginas, un filtro y el registro de cada cosa, mira [un sitio con una API abierta, paso a paso](docs/open-api.es.md).
+
 ## Servirlo a los agentes (Poppy, MCP, OpenAPI y UCP)
 
 **Poppy** es como un agente personal te encuentra: busca `/.well-known/poppy.json` en tu dominio y ahí lee dónde
@@ -259,6 +261,7 @@ detiene y lo dice. No evade bloqueos ni CAPTCHAs, y no se va a modificar para ha
 ## Documentación
 
 - [Escribir definiciones](docs/definitions.es.md)
+- [Un sitio con una API abierta, paso a paso](docs/open-api.es.md)
 - [Escanear una página que nadie describió](docs/scanning.es.md)
 - [Extender el motor](docs/extending.es.md)
 - [Palabras de cada idioma](docs/words.es.md)

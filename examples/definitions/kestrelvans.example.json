@@ -1,0 +1,84 @@
+{
+  "site": "kestrelvans.example",
+  "name": "Kestrel Vans",
+  "category": "vehicles",
+  "country": "GB",
+  "home": "https://kestrelvans.example/",
+  "note": "A made-up site of used vans, with an open API.",
+  "inputs": {
+    "search_vehicles": {
+      "make": { "example": "Heron" },
+      "max_price": { "example": "15000" },
+      "max_distance": { "unit": "mi" }
+    }
+  },
+  "reads": {
+    "vehicle_listings": [
+      {
+        "when": "make == ''",
+        "request": { "url": "https://kestrelvans.example/v1/vans?offset={(page - 1) * 20}&limit=20" },
+        "each": ["root.vans as v"],
+        "fields": {
+          "title": "texts(v.make, v.model)",
+          "make": "v.make",
+          "model": "v.model",
+          "year": "v.year",
+          "distance": "v.mileage",
+          "distance_unit": "root.meta.distance_unit",
+          "price": "minor(v.price_minor, root.meta.currency)",
+          "currency": "root.meta.currency",
+          "posted": "day(v.listed_at)",
+          "url": "=https://kestrelvans.example/vans/{key(v.id)}"
+        }
+      },
+      {
+        "when": "make != ''",
+        "request": { "url": "https://kestrelvans.example/v1/vans?make={escape(make)}&offset={(page - 1) * 20}&limit=20" },
+        "each": ["root.vans as v"],
+        "fields": {
+          "title": "texts(v.make, v.model)",
+          "make": "v.make",
+          "model": "v.model",
+          "year": "v.year",
+          "distance": "v.mileage",
+          "distance_unit": "root.meta.distance_unit",
+          "price": "minor(v.price_minor, root.meta.currency)",
+          "currency": "root.meta.currency",
+          "posted": "day(v.listed_at)",
+          "url": "=https://kestrelvans.example/vans/{key(v.id)}"
+        }
+      }
+    ],
+    "vehicle_listing": [
+      {
+        "request": { "url": "https://kestrelvans.example/v1/vans/{key(after(pathof(vehicle), '/vans/'))}" },
+        "absent": true,
+        "also": [
+          {
+            "as": "dealer",
+            "optional": true,
+            "request": { "url": "https://kestrelvans.example/v1/dealers/{key(root.van.dealer_id)}" }
+          }
+        ],
+        "each": ["[root.van] as v"],
+        "fields": {
+          "title": "texts(v.make, v.model)",
+          "make": "v.make",
+          "model": "v.model",
+          "year": "v.year",
+          "distance": "v.mileage",
+          "distance_unit": "root.meta.distance_unit",
+          "price": "minor(v.price_minor, root.meta.currency)",
+          "currency": "root.meta.currency",
+          "posted": "day(v.listed_at)",
+          "description": "v.description",
+          "features": "v.features",
+          "seller_kind": "dealer.name == nil ? nil : 'dealer'",
+          "seller": "dealer.name",
+          "city": "dealer.town",
+          "url": "=https://kestrelvans.example/vans/{key(v.id)}"
+        }
+      }
+    ]
+  }
+}
