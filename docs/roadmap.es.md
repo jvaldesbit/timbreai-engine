@@ -67,7 +67,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | VTEX | ✅ | ✅ |
 | WooCommerce | ✅ | ✅ |
 | Tiendanube / Nuvemshop | ✅ | ✅ |
-| Adobe Commerce (Magento) | ✅ | siguiente |
+| Adobe Commerce (Magento) | ✅ | ✅ por su GraphQL |
 | PrestaShop | ✅ | siguiente |
 | Jumpseller | ✅ | planeado |
 | BigCommerce | ✅ | planeado |
@@ -90,12 +90,12 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Cines | `cinema` | ✅ |
 | Entidades públicas y trámites | `procedures` | ✅ |
 | Viajes | `trips` | ✅ |
+| Hoteles y alojamiento | `hotels` | ✅ |
 | Sedes y oficinas | `places` | ✅ |
 | Talleres de carros | `workshops` | ✅ |
 | Precios mayoristas | `wholesale` | ✅ |
 | Cualquier lista o tabla, sin importar el tema | `records` | ✅ |
 | Planes móviles y chips (SIM) | planes, cobertura, precios | planeado |
-| Hoteles y alojamiento | disponibilidad y precio por fecha | planeado |
 | Restaurantes | `restaurants`, con `places` para las sedes y los horarios | ✅ |
 | Citas de salud | especialidades, turnos libres | planeado |
 | Eventos y boletas | fechas, lugares, precios | planeado |

@@ -181,7 +181,7 @@ $ timbre detect www.alguna-tienda.com
 www.alguna-tienda.com: Shopify [commerce]  (readable without a definition)
 ```
 
-Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) y lee cuatro. Las
+Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) y lee cinco. Las
 plataformas, las industrias y los países crecen como datos, así que cada uno es un archivo JSON que alguien puede
 aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue y dónde se necesita ayuda.
 
@@ -198,6 +198,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `cinema` (cine) | `list_movies`, `get_showtimes`, `quote_tickets`, `get_free_seats` |
 | `procedures` (trámites) | `list_procedures`, `get_procedure`, `prepare_appointment` |
 | `trips` (viajes) | `search_trips` |
+| `hotels` (hoteles) | `search_stays`, `get_stay` |
 | `places` (sedes) | `find_offices` |
 | `pharmacy` (farmacias) | `check_branch_stock`, para cualquier tienda con sedes, y `find_pharmacies_on_duty` |
 | `workshops` (talleres) | `quote_car_service` |

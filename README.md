@@ -182,7 +182,7 @@ www.some-shop.com: Shopify [commerce]  (readable without a definition)
 ```
 
 It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) and reads
-four. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
+five. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
 [roadmap](docs/roadmap.md) says what is done, what is next and where help is wanted.
 
 For a page nobody described, `timbre scan` finds the data in it (embedded JSON, JSON-LD, microdata, tables) and writes a
@@ -198,6 +198,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `cinema` | `list_movies`, `get_showtimes`, `quote_tickets`, `get_free_seats` |
 | `procedures` | `list_procedures`, `get_procedure`, `prepare_appointment` |
 | `trips` | `search_trips` |
+| `hotels` | `search_stays`, `get_stay` |
 | `places` | `find_offices` |
 | `pharmacy` | `check_branch_stock`, for any shop with branches, and `find_pharmacies_on_duty` |
 | `workshops` | `quote_car_service` |
