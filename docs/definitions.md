@@ -124,6 +124,30 @@ Two reads of the toolset `pharmacy`. [An example](../examples/definitions/botica
 - **`opens` and `closes`** are hours as people write them. A `closes` before `opens` is of the next day, the same hour in both is 24 hours, and
   `24:00` is midnight. Without one of them, the pharmacy is shown as on duty that day, without saying that it is open.
 
+### Prices by store and delivery windows
+
+Two reads of the toolset `grocery`, for supermarkets and for any other shop whose prices or deliveries change by store or area.
+[An example](../examples/definitions/mercadoarrayan.example.json) has both, on a shop of a platform. For which stores of a city have a
+product, write [`branch_stock`](#stock-by-branch-and-pharmacies-on-duty).
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `store_prices` | `product` (its address), `variant` (an id of `get_product`, or empty), `store` and `area` | nothing by name, but a price, `available` or `units` in some row | `check_store_price` |
+| `delivery_windows` | `area`, `store`, `way` (`delivery`, `pickup` or empty for both) and `day` | `way`, and one of `day`, `days` and `from` | `get_delivery_windows` |
+
+- **`store`** is the `id` that the read `places` gives to the store the person named, or its name there when it has no `id`. Without `places`, it is
+  what the person wrote. It is empty when they gave only an area.
+- **`area`** is a postal code, a neighborhood or a city, as the person wrote it: a text, without `.value` or `.label`. Without it and without a
+  store, it is the usual city of the site. It is empty when they gave only a store. Nobody is asked for a full address.
+- **A row without `store`, `store_id` or `area`** is taken as of the one asked for. When the site answers with several, write them: the tool leaves
+  out the others. When its request already takes the area, leave `area` out of the row, or a postal code would not match a name.
+- **`price`**, `list_price`, `cost` and `minimum` (the smallest order) are numbers, such as `amount(x.price)`, in `currency` or in the currency of the
+  site. `per` is what the price is for, when it is not one unit: `kg`.
+- **`cost`** is `0` only when the site says that it is free. Without it, the tool says that the site does not give it.
+- **`day`** is the date of a window, as `2026-12-31`. The read gets the day asked for, or today; rows of any other day, or already past, are left out. For a
+  schedule that is the same every week, write `days` instead, as the site says it: `Monday to Friday`.
+- **`available`** is `false` for a window that is full, or for a product that cannot be bought in that store.
+
 ## Inputs
 
 A toolset is for the sites of every country, so it does not know which cities a carrier goes to, how much a parcel can weigh
