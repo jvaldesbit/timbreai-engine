@@ -8,6 +8,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
   before it. Jumpseller is now read by its entrance, also its categories, and by its pages where there is none
   ([#80](https://github.com/jvaldesbit/timbreai-engine/issues/80)).
 - New toolset `grocery`, next to `shop`: `check_store_price`, what a product costs in one store or area, and `get_delivery_windows`, when an order is delivered or picked up and for how much ([#57](https://github.com/jvaldesbit/timbreai-engine/issues/57)).
+- New platform: **Shopware** 6, read by the pages of its storefront, without a key: search, and products with the variant that their address opens, its options, price and currency ([#51](https://github.com/jvaldesbit/timbreai-engine/issues/51)).
 
 ## 0.11.0 — 2027-01-02
 

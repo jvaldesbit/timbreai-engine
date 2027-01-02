@@ -68,10 +68,11 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | Adobe Commerce (Magento) | ✅ | ✅ through its GraphQL |
 | PrestaShop | ✅ | ✅ version 1.7 and later; one combination at a time |
 | Jumpseller | ✅ | ✅ through its public MCP entrance; without it, search and products by its pages, in the themes that mark them like the official ones |
+| Shopware | ✅ | ✅ version 6, in the shops that keep its own storefront; one variant at a time |
 | BigCommerce | ✅ | planned |
 | Salesforce Commerce Cloud | ✅ | planned |
 | SAP Commerce | ✅ | planned |
-| Mercado Shops, Ecwid, OpenCart, Shopware, Odoo | ✅ | planned |
+| Mercado Shops, Ecwid, OpenCart, Odoo | ✅ | planned |
 | Wix, Squarespace, Webflow | ✅ | planned |
 | VTEX FastStore and other headless shops | not yet | planned |
 
