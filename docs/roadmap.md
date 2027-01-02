@@ -43,7 +43,7 @@ They combine. A pharmacy on VTEX is the platform `vtex` with the toolset `shop`:
 A site can have both: a shop on a platform with a file adds its branches with
 [a definition](definitions.md#a-shop-with-reads-of-its-own), and has the tools of the two.
 
-A draft is a definition that a person still has to review. Today the fourteen platform files serve the toolset `shop` and no other.
+A draft is a definition that a person still has to review. Today the fifteen platform files serve the toolset `shop` and no other.
 
 Which one do I need?
 
@@ -75,7 +75,8 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | Odoo | ✅ | ✅ search and products, in versions 16 to 19; every variant in 19, and the one shown in the others, whose pages do not say whether there is any: its `available` comes empty |
 | Salesforce Commerce Cloud | ✅ | planned |
 | SAP Commerce | ✅ | planned |
-| Mercado Shops, Ecwid | ✅ | planned |
+| Mercado Shops | ✅ | planned |
+| Ecwid | ✅ | ✅ its Instant Sites, on `company.site` or a domain of their own: products with their options, price and stock, the categories that the site shows first, and the first products of each one. No search by words: their `robots.txt` closes it to programs. A store that scripts draw inside another site is recognized and not read |
 | Squarespace | ✅ | ✅ products with their variants, and the products of a shop page, by its address, in the themes that mark them like versions 7.0 (Brine) and 7.1. No search by words: its `robots.txt` closes it to programs |
 | Webflow Ecommerce | ✅ with any other Webflow site: `detect` does not tell its shops apart | ✅ products with their options and the price of their default variant, the products of any page that lists them, and the categories that the home page links. The prices of the other variants are not in the page. No search by words: where a site has one, it gives no prices |
 | VTEX FastStore and other headless shops | not yet | planned |
@@ -102,7 +103,7 @@ What an agent can do on a site, whatever it is built with.
 | Health appointments | `health`: only what is public, and nothing of a patient | ✅ |
 | Events and tickets | `events` | ✅ |
 | Banks and insurance | `finance`: only what is published, without advice and with nothing of a person | ✅ |
-| Other search engines | jobs, real estate, cars | planned |
+| Jobs, real estate and vehicles | `jobs`, `homes`, `vehicles`: they apply to nothing and contact nobody | ✅ |
 
 **Pharmacies and supermarkets are not missing.** They are shops, and `shop` already works for them as for any other shop.
 What is planned is only what makes them different:
@@ -171,7 +172,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   `القاهرة`. `Muenchen` does not find `München` either.
 - **Seven languages.** In a page in another one, the engine does not know which fields of a form ask for personal data, nor
   which button pays. [Add its words](words.md) before you let an agent send forms there.
-- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads fourteen of them, and the ones you [add](extending.md#a-new-platform-technology).
+- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads fifteen of them, and the ones you [add](extending.md#a-new-platform-technology).
 - **Carts are code.** The ones of VTEX, Shopify and WooCommerce, and the stores and deliveries of VTEX, are Go. A platform added as data
   has search, products and what else its file reads, without a cart.
 - **Tiendanube has search and products only.** Categories and carts are missing, a search gives the first page of results,

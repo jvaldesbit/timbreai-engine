@@ -44,7 +44,7 @@ Se combinan. Una farmacia en VTEX es la plataforma `vtex` con las herramientas `
 Un sitio puede tener las dos cosas: una tienda en una plataforma con archivo suma sus sedes con
 [una definición](definitions.es.md#una-tienda-con-lecturas-propias), y tiene las herramientas de ambas.
 
-Un borrador es una definición que una persona todavía tiene que revisar. Hoy los catorce archivos de plataforma sirven a las
+Un borrador es una definición que una persona todavía tiene que revisar. Hoy los quince archivos de plataforma sirven a las
 herramientas `shop` y a ninguna otra.
 
 ¿Cuál necesito?
@@ -77,7 +77,8 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen si hay: su `available` viene vacío |
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | planeado |
-| Mercado Shops, Ecwid | ✅ | planeado |
+| Mercado Shops | ✅ | planeado |
+| Ecwid | ✅ | ✅ sus Instant Sites, en `company.site` o en un dominio propio: productos con sus opciones, precio y existencias, las categorías que el sitio muestra primero, y los primeros productos de cada una. Sin búsqueda por palabras: su `robots.txt` la cierra a los programas. Una tienda que los scripts dibujan dentro de otro sitio se reconoce y no se lee |
 | Squarespace | ✅ | ✅ productos con sus variantes, y los productos de una página de tienda, por su dirección, en los temas que los marcan como las versiones 7.0 (Brine) y 7.1. Sin búsqueda por palabras: su `robots.txt` la cierra a los programas |
 | Webflow Ecommerce | ✅ junto con cualquier otro sitio de Webflow: `detect` no distingue sus tiendas | ✅ productos con sus opciones y el precio de su variante predeterminada, los productos de cualquier página que los liste, y las categorías que enlaza la portada. Los precios de las otras variantes no están en la página. Sin búsqueda por palabras: donde el sitio la tiene, no da precios |
 | VTEX FastStore y otras tiendas «headless» | todavía no | planeado |
@@ -104,7 +105,7 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Citas de salud | `health`: solo lo que es público, y nada de un paciente | ✅ |
 | Eventos y boletas | `events` | ✅ |
 | Bancos y seguros | `finance`: solo lo que está publicado, sin consejos y sin nada de una persona | ✅ |
-| Otros buscadores | empleo, vivienda, carros | planeado |
+| Empleo, vivienda y vehículos | `jobs`, `homes`, `vehicles`: no se postulan a nada ni contactan a nadie | ✅ |
 
 **Las farmacias y los supermercados no faltan.** Son tiendas, y `shop` ya les sirve como a cualquier otra tienda.
 Lo planeado es solo lo que los hace distintos:
@@ -173,7 +174,7 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
   `القاهرة`. Tampoco `Muenchen` encuentra `München`.
 - **Siete idiomas.** En una página en otro, el motor no sabe qué campos de un formulario piden datos personales, ni qué botón
   paga. [Agrega sus palabras](words.es.md) antes de dejar que un agente envíe formularios allí.
-- **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee catorce, y las que tú [agregues](extending.es.md#una-plataforma-nueva-tecnología).
+- **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee quince, y las que tú [agregues](extending.es.md#una-plataforma-nueva-tecnología).
 - **Los carritos son código.** Los de VTEX, Shopify y WooCommerce, y las sedes y los envíos de VTEX, son Go. Una plataforma agregada como
   datos tiene búsqueda, productos y lo demás que lea su archivo, sin carrito.
 - **Tiendanube solo tiene búsqueda y productos.** Faltan las categorías y el carrito, una búsqueda da la primera página de
