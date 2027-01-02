@@ -140,8 +140,8 @@ or 429 it stops at once, with `ErrRefused` and what it found until then.
 
 It does not see:
 
-- A next page that is known only by a word in another language, such as a button *Siguiente* without a number, `rel="next"` or a `next`
-  in its code. It looks for the number of the page, for what code calls it, and goes down to the end of the page.
+- A next page that is known only by a word of a language without a file in [`spec/words`](words.md). It looks for `rel="next"`, for
+  the number of the page, for the words of all the languages it has, such as *Siguiente* or *Weiter*, and goes down to the end of the page.
 - Lists to choose from that are not a `select` or radio buttons, and calendars that are not an `input` of dates.
 - Values that the page writes in another way than its answer: `2027-01-02` as *January 2*.
 

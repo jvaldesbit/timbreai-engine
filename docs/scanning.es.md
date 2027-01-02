@@ -141,8 +141,8 @@ detiene de inmediato, con `ErrRefused` y lo que encontró hasta ahí.
 
 No ve:
 
-- Una página siguiente que solo se reconoce por una palabra en otro idioma, como un botón *Siguiente* sin número, sin `rel="next"` y sin
-  un `next` en su código. Busca el número de la página, cómo la llama el código, y baja hasta el final de la página.
+- Una página siguiente que solo se reconoce por una palabra de un idioma sin archivo en [`spec/words`](words.es.md). Busca `rel="next"`,
+  el número de la página y las palabras de todos los idiomas que tiene, como *Siguiente* o *Weiter*, y baja hasta el final de la página.
 - Las listas para escoger que no son un `select` ni botones de opción, y los calendarios que no son un `input` de fechas.
 - Los valores que la página escribe distinto que su respuesta: `2027-01-02` como *2 de enero*.
 

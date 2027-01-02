@@ -200,12 +200,14 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `trips` | `search_trips` |
 | `hotels` | `search_stays`, `get_stay` |
 | `events` | `search_events`, `get_event`: concerts, theater, sports and talks. Movies are in `cinema` |
+| `mobile` | `list_mobile_plans`, `get_mobile_plan`: postpaid, prepaid, eSIM and travel plans. Phones are in `shop` |
 | `places` | `find_offices` |
 | `pharmacy` | `check_branch_stock`, for any shop with branches, and `find_pharmacies_on_duty` |
 | `grocery` | `check_store_price` and `get_delivery_windows`, for any shop whose prices or deliveries change by store or area |
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
+| `health` | `search_health_services`, `get_health_service`, `get_appointment_slots`: professionals, exams and free times. Nothing of a patient |
 | `records` | `find_records`, for any list or table |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,

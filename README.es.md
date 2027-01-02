@@ -200,12 +200,14 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `trips` (viajes) | `search_trips` |
 | `hotels` (hoteles) | `search_stays`, `get_stay` |
 | `events` (eventos) | `search_events`, `get_event`: conciertos, teatro, deportes y charlas. Las películas están en `cinema` |
+| `mobile` (telefonía móvil) | `list_mobile_plans`, `get_mobile_plan`: planes pospago, prepago, eSIM y de viaje. Los teléfonos están en `shop` |
 | `places` (sedes) | `find_offices` |
 | `pharmacy` (farmacias) | `check_branch_stock`, para cualquier tienda con sedes, y `find_pharmacies_on_duty` |
 | `grocery` (supermercados) | `check_store_price` y `get_delivery_windows`, para cualquier tienda cuyos precios o entregas cambian por tienda o zona |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 | `restaurants` (restaurantes) | `get_menu`, `check_table_booking`; sus sedes y horarios son `find_offices` |
+| `health` (salud) | `search_health_services`, `get_health_service`, `get_appointment_slots`: profesionales, exámenes y horas libres. Nada de un paciente |
 | `records` (registros) | `find_records`, para cualquier lista o tabla |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce**,

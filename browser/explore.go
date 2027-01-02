@@ -705,7 +705,7 @@ func (x *explorer) pages(ctx context.Context, more func() bool) error {
 		how := ""
 		a := act{kind: KindPage, control: nextControl, did: "went to the next page"}
 		did, calls, err := x.try(ctx, a, func() (ok bool, err error) {
-			how, err = script[string](x, pressNext, n)
+			how, err = script[string](x, nextPage(x.words), n)
 			return how != "", err
 		})
 		if err != nil {
@@ -1069,13 +1069,24 @@ const on=e=>shown(e)&&!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&!/(
 const stays=e=>{const a=e.closest('a');if(!a||!a.getAttribute('href'))return true;return (a.protocol==='javascript:'||/^https?:$/.test(a.protocol)&&a.host===location.host)&&!a.hasAttribute('download')&&/^(|_self)$/.test(a.target)};
 `
 
-// pressNext finds what goes to a page by the number of it, which is the same in every language, or by what code calls it.
-const pressNext = `(n=>{` + canPress + `
+// nextPage is the script that goes to the page n of a list. It finds what does so by the number of it, which is the same in
+// every language, or by the words of the vocabulary: in what it says, or in what code calls it.
+func nextPage(v *spec.Vocabulary) string {
+	next, previous, more := v.PagingWords()
+	raw, _ := json.Marshal(map[string][]string{"next": next, "previous": previous, "more": more}) // a map of texts can always be written
+	return `(n=>{const lists=` + string(raw) + `;` + canPress + says + pressNext
+}
+
+// What code calls a control can name both ways, as prev-next does: what it says to the visitor decides. A control that is
+// repeated, such as the one of each card to see more of it, is not for the whole list.
+const pressNext = `for(const k in lists)lists[k]=lists[k].map(word);
 const text=e=>(e.textContent||'').replace(/\s+/g,' ').trim();
 const all=[...document.querySelectorAll('a,button,[role=button]')].filter(e=>on(e)&&stays(e)&&!e.closest('[class*=carousel i],[class*=slide i],[class*=swiper i],[class*=slick i],[class*=calendar i]'));
 const beside=e=>{for(let p=e.parentElement,i=0;p&&i<3;p=p.parentElement,i++)if([...p.querySelectorAll('a,button,span,li,[role=button]')].some(o=>o!==e&&!o.contains(e)&&(text(o)===String(n-1)||text(o)===String(n+1))))return true;return false};
-const named=(e,re)=>[e.getAttribute('aria-label'),e.title,e.id,e.getAttribute('class'),e.getAttribute('data-testid'),text(e).length<40?text(e):''].some(s=>re.test((s||'').replace(/([a-z])([A-Z])/g,'$1 $2')));
-const e=all.find(e=>e.matches('a[rel~=next]'))||all.find(e=>text(e)===String(n)&&beside(e))||all.find(e=>named(e,/(^|[^a-z])next([^a-z]|$)/i))||all.find(e=>named(e,/(load|show|view|see)[-_ ]?more/i))||all.find(e=>/^(›|»|→|>|>>)$/.test(text(e)));
+const told=e=>[e.getAttribute('aria-label'),e.title,text(e).length<40?text(e):''],code=e=>[e.id,e.getAttribute('class'),e.getAttribute('data-testid')];
+const has=(list,l)=>l.some(s=>says(list,s)),named=(e,list)=>has(list,told(e))||has(list,code(e))&&!has(lists.previous,told(e));
+const once=e=>!text(e)||all.filter(o=>text(o)===text(e)).length<3;
+const e=all.find(e=>e.matches('a[rel~=next]'))||all.find(e=>text(e)===String(n)&&beside(e))||all.find(e=>named(e,lists.next))||all.find(e=>named(e,lists.more)&&once(e))||all.find(e=>/^(›|»|→|>|>>)$/.test(text(e)));
 if(!e)return '';setTimeout(()=>e.click(),0);return text(e)||'next'})`
 
 const goDown = `(()=>{const d=document.scrollingElement||document.documentElement;if(d.scrollHeight<=innerHeight+50)return false;scrollTo(0,d.scrollHeight);return true})`
