@@ -5,6 +5,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 ## Unreleased
 
 - **VTEX FastStore** shops are read as VTEX: `detect` knows the mark of their pages, and `get_product` takes their links, which end in the id of a variant ([#56](https://github.com/jvaldesbit/timbreai-engine/issues/56)).
+- Fixed: on BigCommerce, Ecwid, Jumpseller, Magento, OpenCart, PrestaShop, Shopify, Squarespace, Tiendanube, VTEX and Wix, `available` comes empty when the shop does not say whether there is any, and `false` only when it says so. In OpenCart, a text such as `2-3 Days` is neither ([#115](https://github.com/jvaldesbit/timbreai-engine/issues/115)).
 - Changed: `detect`, `timbre detect` and `timbre scan` tell a site made with a system from a shop of it that the engine reads. `Readable` is now true only when the page has one of the `signs` of the platform file's `learn`, as for the learner, and the new `Supported` is what `Readable` was: the engine has a file for the system ([#114](https://github.com/jvaldesbit/timbreai-engine/issues/114)).
 
 ## 0.14.0 — 2027-01-02

@@ -42,7 +42,7 @@
           "currency": "p.price_range.minimum_price.final_price.currency",
           "description": "cut(untag(p.short_description.html), 300)",
           "image": "p.small_image.url",
-          "available": "p.stock_status == 'IN_STOCK'"
+          "available": "p.stock_status == nil ? nil : p.stock_status == 'IN_STOCK'"
         }
       }
     ],
@@ -74,7 +74,7 @@
           "category": "cut(untag(last(ordered(p.categories ?? [], 'level')).name), 100)",
           "image": "p.image.url",
           "currency": "p.price_range.minimum_price.final_price.currency",
-          "variants": "len(p.variants ?? []) > 0 ? map(take(filter(p.variants ?? [], .product != nil), 100), let v = #; ({id: v.product.sku, name: cut(clean(join(map(v.attributes, .label), ' / ')), 120), price: priced(v.product.price_range.minimum_price.final_price.value), list_price: (num(v.product.price_range.minimum_price.regular_price.value) ?? 0) > (num(v.product.price_range.minimum_price.final_price.value) ?? 0) ? priced(v.product.price_range.minimum_price.regular_price.value) : '', available: v.product.stock_status == 'IN_STOCK'})) : [({id: p.sku, name: '', price: priced(p.price_range.minimum_price.final_price.value), list_price: (num(p.price_range.minimum_price.regular_price.value) ?? 0) > (num(p.price_range.minimum_price.final_price.value) ?? 0) ? priced(p.price_range.minimum_price.regular_price.value) : '', available: p.stock_status == 'IN_STOCK'})]",
+          "variants": "len(p.variants ?? []) > 0 ? map(take(filter(p.variants ?? [], .product != nil), 100), let v = #; ({id: v.product.sku, name: cut(clean(join(map(v.attributes, .label), ' / ')), 120), price: priced(v.product.price_range.minimum_price.final_price.value), list_price: (num(v.product.price_range.minimum_price.regular_price.value) ?? 0) > (num(v.product.price_range.minimum_price.final_price.value) ?? 0) ? priced(v.product.price_range.minimum_price.regular_price.value) : '', available: v.product.stock_status == nil ? nil : v.product.stock_status == 'IN_STOCK'})) : [({id: p.sku, name: '', price: priced(p.price_range.minimum_price.final_price.value), list_price: (num(p.price_range.minimum_price.regular_price.value) ?? 0) > (num(p.price_range.minimum_price.final_price.value) ?? 0) ? priced(p.price_range.minimum_price.regular_price.value) : '', available: p.stock_status == nil ? nil : p.stock_status == 'IN_STOCK'})]",
           "attributes": "map(take(p.configurable_options ?? [], 20), ({name: cut(untag(.label), 80), value: cut(join(map(.values ?? [], untag(.label)), ' | '), 1500)}))"
         }
       }
@@ -134,7 +134,7 @@
           "currency": "p.price_range.minimum_price.final_price.currency",
           "description": "cut(untag(p.short_description.html), 300)",
           "image": "p.small_image.url",
-          "available": "p.stock_status == 'IN_STOCK'"
+          "available": "p.stock_status == nil ? nil : p.stock_status == 'IN_STOCK'"
         }
       }
     ]
