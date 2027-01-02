@@ -1,0 +1,1037 @@
+{
+  "kind": "events",
+  "rank": 1,
+  "guide": "These tools are for concerts, theater, sports, talks and the like. To buy, give the person buy_url or url: they choose the seats and pay there, so do not ask for a card or personal data.",
+  "reads": {
+    "event_dates": {
+      "fields": [
+        "name",
+        "kind",
+        "about",
+        "day",
+        "clock",
+        "last_day",
+        "venue",
+        "city",
+        "area",
+        "address",
+        "price_from",
+        "price_to",
+        "free_entry",
+        "status",
+        "sold_out",
+        "url"
+      ],
+      "need": [
+        "name",
+        "day"
+      ],
+      "given": [
+        "city",
+        "from",
+        "until",
+        "query"
+      ]
+    },
+    "event": {
+      "fields": [
+        "id",
+        "date_id",
+        "name",
+        "kind",
+        "description",
+        "ages",
+        "organizer",
+        "day",
+        "clock",
+        "last_day",
+        "venue",
+        "city",
+        "area",
+        "address",
+        "price_from",
+        "price_to",
+        "free_entry",
+        "fees",
+        "status",
+        "sold_out",
+        "url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "event"
+      ]
+    },
+    "event_tickets": {
+      "fields": [
+        "name",
+        "kind",
+        "day",
+        "clock",
+        "price",
+        "fee",
+        "total",
+        "fees",
+        "free_entry",
+        "left",
+        "sold_out",
+        "url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "event",
+        "id",
+        "date_id",
+        "day",
+        "clock"
+      ]
+    }
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "day_passed": "That day has passed.",
+        "ends_later": "The last day cannot go before the first one.",
+        "no_events": "No events came out between {from} and {until}: try other days, fewer words, another city or another site; do not guess.",
+        "not_there": "The site shows no events in {place} on those days.",
+        "events_elsewhere": "It has some in: {join(take(elsewhere, 20), ', ')}",
+        "none_named": "There are events on those days, but none with those words: try without query, or with others.",
+        "kinds_there": "The site calls them: {join(take(kinds, 20), ', ')}",
+        "movies_apart": "Movies with showtimes are not here: use list_movies.",
+        "events_now": "Events as the site shows them now, the closest first, at the local time of each venue. Prices are for each ticket, and fees may be added to them. Nothing is held: the person chooses and pays on url.",
+        "see_event": "For the sections, prices and fees of one of them, use get_event with its url.",
+        "no_price": "The site gives no price here for the ones without price_from or price_to: say so, and do not suppose that they are free.",
+        "more_events": "These are {len(shown)} of {len(found)}: give query, city or fewer days to see others.",
+        "not_an_event": "Use the url of an event on this site, as search_events returns it.",
+        "no_event": "The site has no event there: use search_events.",
+        "not_that_day": "It is not given on that day. Its days: {join(uniq(map(take(coming, 40), .row.last_day == nil || .row.last_day == .row.day ? .row.day : .row.day + ' – ' + .row.last_day)), ', ')}",
+        "not_that_time": "It is not given at that time. Its times: {join(uniq(map(that_day, either(ampm(.row.clock), .row.clock))), ', ')}",
+        "is_over": "All the dates that the site gives have passed.",
+        "no_dates": "The site does not say its date yet: say so instead of guessing it.",
+        "says_of_it": "The site says of it: {one.status}.",
+        "tickets_now": "Tickets as the site shows them now, the cheapest first and the sold out ones last; they change as others buy. price is for each ticket, fee is what the site adds to it, and total is both. Nothing is held: the person chooses seats and pays on buy_url.",
+        "no_tickets": "This site does not publish its sections and their prices: the person sees them on buy_url.",
+        "tickets_failed": "The tickets could not be read now: try again later, or let the person see them on buy_url.",
+        "none_listed": "The site lists no tickets for that date: that does not mean that it is sold out. The person can look on buy_url.",
+        "all_out": "The site shows it as sold out.",
+        "other_dates": "This is about the one in date and time; it is given {len(coming)} times: for another, give its date, and its time if that day has several.",
+        "no_ticket_price": "The site gives no price for the ones without price or total: say so instead of guessing it.",
+        "no_fees": "The site does not say here if fees are added to the ones without total: say so, and do not give price as the final one.",
+        "more_tickets": "These are {len(shown)} of {len(costs)}."
+      }
+    },
+    "es": {
+      "guide": "Estas herramientas son para conciertos, teatro, deportes, charlas y similares. Para comprar, da a la persona buy_url o url: allí elige las sillas y paga, así que no pidas una tarjeta ni datos personales.",
+      "say": {
+        "day_passed": "Ese día ya pasó.",
+        "ends_later": "El último día no puede ir antes del primero.",
+        "no_events": "No salieron eventos entre {from} y {until}: prueba otros días, menos palabras, otra ciudad u otro sitio; no adivines.",
+        "not_there": "El sitio no muestra eventos en {place} en esos días.",
+        "events_elsewhere": "Tiene en: {join(take(elsewhere, 20), ', ')}",
+        "none_named": "Hay eventos en esos días, pero ninguno con esas palabras: prueba sin query, o con otras.",
+        "kinds_there": "El sitio los llama: {join(take(kinds, 20), ', ')}",
+        "movies_apart": "Las películas en cartelera no están aquí: usa list_movies.",
+        "events_now": "Eventos como los muestra el sitio ahora, primero los más próximos, en la hora local de cada lugar. Los precios son por boleta, y se les pueden sumar cargos. No hay nada apartado: la persona elige y paga en url.",
+        "see_event": "Para ver las localidades, los precios y los cargos de uno, usa get_event con su url.",
+        "no_price": "El sitio no da aquí el precio de los que no tienen price_from ni price_to: dilo, y no supongas que son gratis.",
+        "more_events": "Estos son {len(shown)} de {len(found)}: da query, city o menos días para ver otros.",
+        "not_an_event": "Usa la url de un evento de este sitio, como la devuelve search_events.",
+        "no_event": "El sitio no tiene un evento ahí: usa search_events.",
+        "not_that_day": "No se presenta ese día. Sus días: {join(uniq(map(take(coming, 40), .row.last_day == nil || .row.last_day == .row.day ? .row.day : .row.day + ' – ' + .row.last_day)), ', ')}",
+        "not_that_time": "No se presenta a esa hora. Sus horas: {join(uniq(map(that_day, either(ampm(.row.clock), .row.clock))), ', ')}",
+        "is_over": "Todas las fechas que da el sitio ya pasaron.",
+        "no_dates": "El sitio todavía no dice su fecha: dilo en vez de adivinarla.",
+        "says_of_it": "El sitio dice de él: {one.status}.",
+        "tickets_now": "Boletas como las muestra el sitio ahora, primero las más baratas y al final las agotadas; cambian a medida que otros compran. price es por boleta, fee es lo que el sitio le suma, y total es ambos. No hay nada apartado: la persona elige las sillas y paga en buy_url.",
+        "no_tickets": "Este sitio no publica sus localidades y precios: la persona los ve en buy_url.",
+        "tickets_failed": "No se pudieron leer las boletas ahora: intenta más tarde, o que la persona las vea en buy_url.",
+        "none_listed": "El sitio no muestra boletas para esa fecha: eso no quiere decir que esté agotado. La persona puede mirar en buy_url.",
+        "all_out": "El sitio lo muestra agotado.",
+        "other_dates": "Esto es de la función de date y time; se presenta {len(coming)} veces: para otra, da su date, y su time si ese día hay varias.",
+        "no_ticket_price": "El sitio no da el precio de las que no tienen price ni total: dilo en vez de adivinarlo.",
+        "no_fees": "El sitio no dice aquí si se suman cargos a las que no tienen total: dilo, y no des price como el precio final.",
+        "more_tickets": "Estas son {len(shown)} de {len(costs)}."
+      }
+    },
+    "pt": {
+      "guide": "Estas ferramentas são para shows, teatro, esportes, palestras e afins. Para comprar, dê à pessoa buy_url ou url: ali ela escolhe os lugares e paga, então não peça cartão nem dados pessoais.",
+      "say": {
+        "day_passed": "Esse dia já passou.",
+        "ends_later": "O último dia não pode vir antes do primeiro.",
+        "no_events": "Não apareceram eventos entre {from} e {until}: tente outros dias, menos palavras, outra cidade ou outro site; não adivinhe.",
+        "not_there": "O site não mostra eventos em {place} nesses dias.",
+        "events_elsewhere": "Tem em: {join(take(elsewhere, 20), ', ')}",
+        "none_named": "Há eventos nesses dias, mas nenhum com essas palavras: tente sem query, ou com outras.",
+        "kinds_there": "O site os chama de: {join(take(kinds, 20), ', ')}",
+        "movies_apart": "Os filmes em cartaz não estão aqui: use list_movies.",
+        "events_now": "Eventos como o site os mostra agora, primeiro os mais próximos, no horário local de cada lugar. Os preços são por ingresso, e taxas podem ser somadas. Nada está reservado: a pessoa escolhe e paga em url.",
+        "see_event": "Para ver os setores, preços e taxas de um deles, use get_event com a url dele.",
+        "no_price": "O site não dá aqui o preço dos que não têm price_from nem price_to: diga isso, e não suponha que são grátis.",
+        "more_events": "Estes são {len(shown)} de {len(found)}: informe query, city ou menos dias para ver outros.",
+        "not_an_event": "Use a url de um evento deste site, como search_events a devolve.",
+        "no_event": "O site não tem um evento aí: use search_events.",
+        "not_that_day": "Não acontece nesse dia. Seus dias: {join(uniq(map(take(coming, 40), .row.last_day == nil || .row.last_day == .row.day ? .row.day : .row.day + ' – ' + .row.last_day)), ', ')}",
+        "not_that_time": "Não acontece nesse horário. Seus horários: {join(uniq(map(that_day, either(ampm(.row.clock), .row.clock))), ', ')}",
+        "is_over": "Todas as datas que o site dá já passaram.",
+        "no_dates": "O site ainda não diz a data: diga isso em vez de adivinhar.",
+        "says_of_it": "O site diz sobre ele: {one.status}.",
+        "tickets_now": "Ingressos como o site os mostra agora, primeiro os mais baratos e por último os esgotados; mudam conforme outros compram. price é por ingresso, fee é o que o site soma, e total são os dois. Nada está reservado: a pessoa escolhe os lugares e paga em buy_url.",
+        "no_tickets": "Este site não publica seus setores e preços: a pessoa os vê em buy_url.",
+        "tickets_failed": "Não foi possível ler os ingressos agora: tente mais tarde, ou que a pessoa os veja em buy_url.",
+        "none_listed": "O site não mostra ingressos para essa data: isso não quer dizer que esteja esgotado. A pessoa pode olhar em buy_url.",
+        "all_out": "O site o mostra como esgotado.",
+        "other_dates": "Isto é da sessão de date e time; acontece {len(coming)} vezes: para outra, informe date, e time se nesse dia houver várias.",
+        "no_ticket_price": "O site não dá o preço dos que não têm price nem total: diga isso em vez de adivinhar.",
+        "no_fees": "O site não diz aqui se há taxas a somar nos que não têm total: avise, e não informe price como o preço final.",
+        "more_tickets": "Estes são {len(shown)} de {len(costs)}."
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_events",
+      "title": "Search events",
+      "description": "Concerts, theater, sports, talks and other events of a site, by city, days and words, each with its dates and times, the venue and the range of prices when the site gives them. It holds, books and pays nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "query",
+          "label": "Words",
+          "type": "text",
+          "required": false,
+          "description": "Part of its name, of who performs, of its kind or of its venue, in the language of the site. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "city",
+          "label": "City",
+          "type": "text",
+          "required": false,
+          "description": "A city, as the site writes it. Without it, every city of the site",
+          "options": []
+        },
+        {
+          "name": "from_date",
+          "label": "From",
+          "type": "text",
+          "required": false,
+          "description": "First day, as 2026-12-31. Without it, today",
+          "options": []
+        },
+        {
+          "name": "to_date",
+          "label": "To",
+          "type": "text",
+          "required": false,
+          "description": "Last day, as 2027-01-02. For one day, the same as from_date. Without it, a year after from_date",
+          "options": []
+        }
+      ],
+      "rules": {
+        "from_date": {
+          "as": "date"
+        },
+        "to_date": {
+          "as": "date"
+        }
+      },
+      "output": [
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "from_date",
+          "type": "text"
+        },
+        {
+          "name": "to_date",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "events",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "dates",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "date",
+                  "type": "text"
+                },
+                {
+                  "name": "last_date",
+                  "type": "text"
+                },
+                {
+                  "name": "time",
+                  "type": "text"
+                },
+                {
+                  "name": "status",
+                  "type": "text"
+                },
+                {
+                  "name": "sold_out",
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "name": "dates_found",
+              "type": "number"
+            },
+            {
+              "name": "venue",
+              "type": "text"
+            },
+            {
+              "name": "city",
+              "type": "text"
+            },
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "price_from",
+              "type": "text"
+            },
+            {
+              "name": "price_to",
+              "type": "text"
+            },
+            {
+              "name": "free_entry",
+              "type": "boolean"
+            },
+            {
+              "name": "sold_out",
+              "type": "boolean"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "[{}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "from",
+              "let": "either(asked.from_date, today)"
+            },
+            {
+              "ask": "from_date",
+              "when": "from < today",
+              "say": "day_passed"
+            },
+            {
+              "as": "until",
+              "let": "either(asked.to_date, (date(from) + duration('8760h')).Format('2006-01-02'))"
+            },
+            {
+              "ask": "to_date",
+              "when": "until < from",
+              "say": "ends_later"
+            },
+            {
+              "as": "place",
+              "let": "either(asked.city, site.city)"
+            },
+            {
+              "as": "listed",
+              "read": "event_dates",
+              "with": {
+                "city": "place",
+                "from": "from",
+                "until": "until",
+                "query": "asked.query"
+              }
+            },
+            {
+              "as": "dated",
+              "let": "filter(listed, .day <= until && either(.last_day, .day) >= from)"
+            },
+            {
+              "as": "exact",
+              "let": "filter(dated, asked.city == '' || fold(either(.city, place)) == fold(place))"
+            },
+            {
+              "as": "here",
+              "let": "len(exact) > 0 ? exact : filter(dated, mentions(.city, place))"
+            },
+            {
+              "as": "elsewhere",
+              "let": "len(here) > 0 ? [] : uniq(map(dated, .city))"
+            },
+            {
+              "as": "named",
+              "let": "filter(here, let t = texts(.name, .kind, .about, .venue, .area); mentions('', asked.query) ? mentionsAll(t, asked.query) : mentions(t, asked.query))"
+            },
+            {
+              "as": "kinds",
+              "let": "len(named) > 0 ? [] : uniq(map(here, .kind))"
+            },
+            {
+              "as": "timed",
+              "let": "map(named, let e = #; {row: e, url: e.url, name: e.name, venue: e.venue, city: e.city, day: e.day < from ? from : e.day, at: clock(e.clock) ?? 1440})"
+            },
+            {
+              "as": "found",
+              "let": "groups(ordered(timed, 'day', 'at'), 'url', 'name', 'venue', 'city')"
+            },
+            {
+              "as": "shown",
+              "let": "map(take(found, 30), let rows = map(.items, .row); {row: rows[0], rows: rows, dates: map(groups(rows, 'day', 'clock'), .items[0]), lows: map(filter(rows, priced(.price_from) != ''), num(.price_from)), highs: map(filter(rows, priced(.price_to) != ''), num(.price_to)), free: all(rows, .free_entry == true)})"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(dated) == 0",
+              "say": "no_events"
+            },
+            {
+              "when": "len(dated) > 0 && len(here) == 0",
+              "say": "not_there"
+            },
+            {
+              "when": "len(elsewhere) > 0",
+              "say": "events_elsewhere"
+            },
+            {
+              "when": "len(here) > 0 && len(named) == 0",
+              "say": "none_named"
+            },
+            {
+              "when": "len(kinds) > 0",
+              "say": "kinds_there"
+            },
+            {
+              "when": "len(shown) == 0 && has.movies",
+              "say": "movies_apart"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "events_now"
+            },
+            {
+              "when": "has.event && any(shown, .row.url != nil)",
+              "say": "see_event"
+            },
+            {
+              "when": "any(shown, !.free && len(.lows) + len(.highs) == 0)",
+              "say": "no_price"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_events"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "city": "place == '' ? nil : place",
+            "from_date": "from",
+            "to_date": "until",
+            "currency": "site.currency",
+            "events": "map(shown, let x = #; {name: x.row.name, kind: x.row.kind, dates: map(take(x.dates, 12), {{date: .day, last_date: .last_day == .day ? nil : .last_day, time: .clock == nil ? nil : either(ampm(.clock), .clock), status: .status, sold_out: .sold_out}}), dates_found: len(x.dates), venue: x.row.venue, city: x.row.city ?? (place == '' ? nil : place), area: x.row.area, address: x.row.address, price_from: len(x.lows) == 0 ? nil : plain(min(x.lows), site.currency), price_to: len(x.highs) == 0 || len(x.highs) < len(x.lows) ? nil : plain(max(x.highs), site.currency), free_entry: x.free ? true : nil, sold_out: all(x.rows, .sold_out == true) ? true : any(x.rows, .sold_out == false) ? false : nil, url: x.row.url})"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Search events",
+          "text": "Concerts, theater, sports, talks and more, with date, venue and prices. It books nothing: you choose and pay on the page of the site.",
+          "job": "Search events",
+          "fields": {
+            "query": "Words",
+            "city": "City",
+            "from_date": "From",
+            "to_date": "To"
+          },
+          "help": {
+            "query": "A name, an artist, a kind or a venue. Optional",
+            "city": "Optional: every city without it",
+            "from_date": "As 2026-12-31. Optional: today without it",
+            "to_date": "As 2027-01-02. Optional: a year later without it"
+          },
+          "words": {
+            "out": "sold out",
+            "free": "Free",
+            "from": "From",
+            "up_to": "Up to",
+            "until": "until"
+          }
+        },
+        "es": {
+          "title": "Buscar eventos",
+          "text": "Conciertos, teatro, deportes, charlas y más, con fecha, lugar y precios. No reserva: eliges y pagas en la página del sitio.",
+          "job": "Buscar eventos",
+          "fields": {
+            "query": "Palabras",
+            "city": "Ciudad",
+            "from_date": "Desde",
+            "to_date": "Hasta"
+          },
+          "help": {
+            "query": "Un nombre, un artista, un tipo o un lugar. Es opcional",
+            "city": "Es opcional: sin ella, todas las ciudades",
+            "from_date": "Como 2026-12-31. Es opcional: sin ella, hoy",
+            "to_date": "Como 2027-01-02. Es opcional: sin ella, un año después"
+          },
+          "words": {
+            "out": "agotado",
+            "free": "Gratis",
+            "from": "Desde",
+            "up_to": "Hasta",
+            "until": "hasta"
+          },
+          "description": "Conciertos, teatro, deportes, charlas y otros eventos de un sitio, por ciudad, días y palabras, cada uno con sus fechas y horas, el lugar y el rango de precios cuando el sitio los da. No aparta, reserva ni paga nada.",
+          "inputs": {
+            "query": "Parte de su nombre, de quien se presenta, de su tipo o del lugar, en el idioma del sitio. Sin ella, todos",
+            "city": "Una ciudad, como la escribe el sitio. Sin ella, todas las del sitio",
+            "from_date": "Primer día, como 2026-12-31. Sin ella, hoy",
+            "to_date": "Último día, como 2027-01-02. Para un solo día, el mismo de from_date. Sin ella, un año después de from_date"
+          }
+        },
+        "pt": {
+          "title": "Buscar eventos",
+          "text": "Shows, teatro, esportes, palestras e mais, com data, local e preços. Não reserva: você escolhe e paga na página do site.",
+          "job": "Buscar eventos",
+          "fields": {
+            "query": "Palavras",
+            "city": "Cidade",
+            "from_date": "De",
+            "to_date": "Até"
+          },
+          "help": {
+            "query": "Um nome, um artista, um tipo ou um local. Opcional",
+            "city": "Opcional: sem ela, todas as cidades",
+            "from_date": "Como 2026-12-31. Opcional: sem ela, hoje",
+            "to_date": "Como 2027-01-02. Opcional: sem ela, um ano depois"
+          },
+          "words": {
+            "out": "esgotado",
+            "free": "Grátis",
+            "from": "A partir de",
+            "up_to": "Até",
+            "until": "até"
+          },
+          "description": "Shows, teatro, esportes, palestras e outros eventos de um site, por cidade, dias e palavras, cada um com suas datas e horários, o local e a faixa de preços quando o site os dá. Não segura, reserva nem paga nada.",
+          "inputs": {
+            "query": "Parte do nome, de quem se apresenta, do tipo ou do local, no idioma do site. Sem ela, todos",
+            "city": "Uma cidade, como o site a escreve. Sem ela, todas as do site",
+            "from_date": "Primeiro dia, como 2026-12-31. Sem ela, hoje",
+            "to_date": "Último dia, como 2027-01-02. Para um só dia, o mesmo de from_date. Sem ela, um ano depois de from_date"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.events",
+          "title": "x.name",
+          "detail": "join([x.kind, x.dates[0].date, x.dates[0].last_date == nil ? '' : words.until + ' ' + x.dates[0].last_date, x.dates[0].time, x.venue, x.city, x.sold_out == true ? words.out : ''], ' · ')",
+          "side": "x.free_entry == true ? words.free : x.price_from == nil ? (x.price_to == nil ? '' : words.up_to + ' ' + money(x.price_to, data.currency)) : x.price_to == nil ? words.from + ' ' + money(x.price_from, data.currency) : x.price_to == x.price_from ? money(x.price_from, data.currency) : money(x.price_from, data.currency) + ' – ' + money(x.price_to, data.currency)",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "get_event",
+      "title": "Get an event",
+      "description": "One event: its dates, the venue with its address and, for one date, the sections or kinds of ticket with their price, the fees as the site publishes them, what is sold out, and the link where the person chooses seats and pays. It holds, books and pays nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "event",
+          "label": "Address of the event",
+          "type": "text",
+          "required": true,
+          "description": "The url of an event, as search_events returns it",
+          "options": []
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text",
+          "required": false,
+          "description": "The day to see tickets for, as 2026-12-31. Without it, the next date that is not sold out",
+          "options": []
+        },
+        {
+          "name": "time",
+          "label": "Time",
+          "type": "text",
+          "required": false,
+          "description": "When it is given more than once that day, such as 8:00 PM or 20:00",
+          "options": []
+        }
+      ],
+      "rules": {
+        "date": {
+          "as": "date"
+        },
+        "time": {
+          "as": "clock"
+        }
+      },
+      "output": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "ages",
+          "type": "text"
+        },
+        {
+          "name": "organizer",
+          "type": "text"
+        },
+        {
+          "name": "venue",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "area",
+          "type": "text"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "date",
+          "type": "text"
+        },
+        {
+          "name": "time",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "sold_out",
+          "type": "boolean"
+        },
+        {
+          "name": "free_entry",
+          "type": "boolean"
+        },
+        {
+          "name": "price_from",
+          "type": "text"
+        },
+        {
+          "name": "price_to",
+          "type": "text"
+        },
+        {
+          "name": "fees",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "dates",
+          "type": "list",
+          "fields": [
+            {
+              "name": "date",
+              "type": "text"
+            },
+            {
+              "name": "last_date",
+              "type": "text"
+            },
+            {
+              "name": "time",
+              "type": "text"
+            },
+            {
+              "name": "venue",
+              "type": "text"
+            },
+            {
+              "name": "city",
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "type": "text"
+            },
+            {
+              "name": "sold_out",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "tickets",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "fee",
+              "type": "text"
+            },
+            {
+              "name": "total",
+              "type": "text"
+            },
+            {
+              "name": "fees",
+              "type": "text"
+            },
+            {
+              "name": "free_entry",
+              "type": "boolean"
+            },
+            {
+              "name": "left",
+              "type": "number"
+            },
+            {
+              "name": "sold_out",
+              "type": "boolean"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "buy_url",
+          "type": "text"
+        }
+      ],
+      "tries": "map(take(filter(answers.search_events.events ?? [], (.url ?? '') != ''), 4), {{event: .url}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "event",
+              "when": "!within(asked.event, site.site) || !(asked.event contains '/')",
+              "say": "not_an_event"
+            },
+            {
+              "ask": "date",
+              "when": "asked.date != '' && asked.date < today",
+              "say": "day_passed"
+            },
+            {
+              "as": "rows",
+              "read": "event",
+              "with": {
+                "event": "asked.event"
+              }
+            },
+            {
+              "ask": "event",
+              "when": "len(rows) == 0",
+              "say": "no_event"
+            },
+            {
+              "as": "undated",
+              "let": "filter(rows, (.day ?? '') == '')"
+            },
+            {
+              "as": "coming",
+              "let": "ordered(map(filter(rows, (.day ?? '') != '' && either(.last_day, .day) >= today), let e = #; {row: e, day: e.day < today ? today : e.day, at: clock(e.clock) ?? 1440}), 'day', 'at')"
+            },
+            {
+              "as": "that_day",
+              "let": "asked.date == '' ? coming : filter(coming, .row.day <= asked.date && either(.row.last_day, .row.day) >= asked.date)"
+            },
+            {
+              "ask": "date",
+              "when": "len(coming) > 0 && len(that_day) == 0",
+              "say": "not_that_day"
+            },
+            {
+              "as": "fitting",
+              "let": "asked.time == nil ? that_day : filter(that_day, clock(.row.clock) == asked.time)"
+            },
+            {
+              "ask": "time",
+              "when": "len(that_day) > 0 && len(fitting) == 0",
+              "say": "not_that_time"
+            },
+            {
+              "as": "pick",
+              "let": "first(filter(fitting, .row.sold_out != true)) ?? first(fitting)"
+            },
+            {
+              "as": "one",
+              "let": "pick.row ?? first(undated) ?? first(rows)"
+            },
+            {
+              "as": "over",
+              "let": "len(coming) + len(undated) == 0"
+            },
+            {
+              "as": "day",
+              "let": "pick == nil ? '' : either(asked.date, pick.day)"
+            },
+            {
+              "as": "listed",
+              "read": "event_tickets",
+              "optional": true,
+              "when": "!over",
+              "with": {
+                "event": "asked.event",
+                "id": "one.id",
+                "date_id": "one.date_id",
+                "day": "day",
+                "clock": "one.clock"
+              }
+            },
+            {
+              "as": "mine",
+              "let": "filter(listed ?? [], either(.day, day) == day && (clock(.clock) ?? clock(one.clock)) == clock(one.clock))"
+            },
+            {
+              "as": "costs",
+              "let": "map(mine, let t = #; let price = num(priced(t.price)); let fee = num(t.fee); let total = num(priced(t.total)) ?? (price == nil || fee == nil ? nil : price + fee); let out = t.sold_out ?? (num(t.left) == nil ? nil : num(t.left) == 0); {row: t, price: price, fee: fee, total: total, out: out, last: out == true ? 1 : 0, cost: t.free_entry == true ? 0 : total ?? price ?? 1000000000000})"
+            },
+            {
+              "as": "shown",
+              "let": "take(ordered(costs, 'last', 'cost'), 60)"
+            },
+            {
+              "as": "out",
+              "let": "len(costs) > 0 && all(costs, .out == true) ? true : one.sold_out ?? (any(costs, .out == false) ? false : nil)"
+            }
+          ],
+          "message": [
+            {
+              "when": "over",
+              "say": "is_over"
+            },
+            {
+              "when": "!over && len(coming) == 0",
+              "say": "no_dates"
+            },
+            {
+              "when": "!over && (one.status ?? '') != ''",
+              "say": "says_of_it"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "tickets_now"
+            },
+            {
+              "when": "!over && !has.event_tickets",
+              "say": "no_tickets"
+            },
+            {
+              "when": "!over && has.event_tickets && listed == nil",
+              "say": "tickets_failed"
+            },
+            {
+              "when": "listed != nil && len(shown) == 0",
+              "say": "none_listed"
+            },
+            {
+              "when": "!over && out == true",
+              "say": "all_out"
+            },
+            {
+              "when": "len(coming) > 1",
+              "say": "other_dates"
+            },
+            {
+              "when": "one.free_entry != true && any(shown, .row.free_entry != true && .price == nil && .total == nil)",
+              "say": "no_ticket_price"
+            },
+            {
+              "when": "(one.fees ?? '') == '' && any(shown, .price != nil && .total == nil && (.row.fees ?? '') == '')",
+              "say": "no_fees"
+            },
+            {
+              "when": "len(costs) > len(shown)",
+              "say": "more_tickets"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "name": "one.name",
+            "kind": "one.kind",
+            "description": "one.description",
+            "ages": "one.ages",
+            "organizer": "one.organizer",
+            "venue": "one.venue",
+            "city": "one.city",
+            "area": "one.area",
+            "address": "one.address",
+            "status": "one.status",
+            "fees": "one.fees",
+            "date": "day == '' ? nil : day",
+            "time": "pick == nil || one.clock == nil ? nil : either(ampm(one.clock), one.clock)",
+            "sold_out": "over ? nil : out",
+            "free_entry": "one.free_entry == true ? true : nil",
+            "price_from": "plain(num(priced(one.price_from)), site.currency)",
+            "price_to": "plain(num(priced(one.price_to)), site.currency)",
+            "currency": "site.currency",
+            "dates": "map(take(coming, 60), let e = .row; {date: e.day, last_date: e.last_day == e.day ? nil : e.last_day, time: e.clock == nil ? nil : either(ampm(e.clock), e.clock), venue: e.venue, city: e.city, status: e.status, sold_out: e.sold_out})",
+            "tickets": "listed == nil ? nil : map(shown, let x = #; {name: x.row.name, kind: x.row.kind, price: plain(x.price, site.currency), fee: plain(x.fee, site.currency), total: plain(x.total, site.currency), fees: x.row.fees, free_entry: x.row.free_entry == true ? true : nil, left: num(x.row.left), sold_out: x.out, url: x.row.url})",
+            "buy_url": "over ? nil : either(one.url, asked.event)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See an event",
+          "text": "Its dates, the venue and the tickets with their prices. It books nothing: you choose seats and pay on the page of the site.",
+          "job": "See an event",
+          "fields": {
+            "event": "Address of the event",
+            "date": "Date",
+            "time": "Time"
+          },
+          "help": {
+            "event": "The one that “Search events” returns",
+            "date": "As 2026-12-31. Optional: the next date without it",
+            "time": "Such as 8:00 PM or 20:00. Optional"
+          },
+          "words": {
+            "out": "sold out",
+            "free": "Free",
+            "fee": "with fees of",
+            "page": "Choose seats and pay on the page of the site"
+          }
+        },
+        "es": {
+          "title": "Ver un evento",
+          "text": "Sus fechas, el lugar y las boletas con sus precios. No reserva: eliges las sillas y pagas en la página del sitio.",
+          "job": "Ver un evento",
+          "fields": {
+            "event": "Dirección web del evento",
+            "date": "Fecha",
+            "time": "Hora"
+          },
+          "help": {
+            "event": "La que devuelve «Buscar eventos»",
+            "date": "Como 2026-12-31. Es opcional: sin ella, la próxima fecha",
+            "time": "Como 8:00 PM o 20:00. Es opcional"
+          },
+          "words": {
+            "out": "agotado",
+            "free": "Gratis",
+            "fee": "con cargos de",
+            "page": "Elegir sillas y pagar en la página del sitio"
+          },
+          "description": "Un evento: sus fechas, el lugar con su dirección y, para una fecha, las localidades o tipos de boleta con su precio, los cargos como los publica el sitio, lo que está agotado, y el enlace donde la persona elige las sillas y paga. No aparta, reserva ni paga nada.",
+          "inputs": {
+            "event": "La url de un evento, como la devuelve search_events",
+            "date": "El día del que se quieren ver boletas, como 2026-12-31. Sin ella, la próxima fecha que no está agotada",
+            "time": "Cuando se presenta más de una vez ese día, como 8:00 PM o 20:00"
+          }
+        },
+        "pt": {
+          "title": "Ver um evento",
+          "text": "Suas datas, o local e os ingressos com seus preços. Não reserva: você escolhe os lugares e paga na página do site.",
+          "job": "Ver um evento",
+          "fields": {
+            "event": "Endereço do evento",
+            "date": "Data",
+            "time": "Horário"
+          },
+          "help": {
+            "event": "O que “Buscar eventos” devolve",
+            "date": "Como 2026-12-31. Opcional: sem ela, a próxima data",
+            "time": "Como 8:00 PM ou 20:00. Opcional"
+          },
+          "words": {
+            "out": "esgotado",
+            "free": "Grátis",
+            "fee": "com taxas de",
+            "page": "Escolher lugares e pagar na página do site"
+          },
+          "description": "Um evento: suas datas, o local com o endereço e, para uma data, os setores ou tipos de ingresso com o preço, as taxas como o site as publica, o que está esgotado, e o link onde a pessoa escolhe os lugares e paga. Não segura, reserva nem paga nada.",
+          "inputs": {
+            "event": "A url de um evento, como search_events a devolve",
+            "date": "O dia para ver ingressos, como 2026-12-31. Sem ela, a próxima data que não está esgotada",
+            "time": "Quando há mais de uma sessão nesse dia, como 8:00 PM ou 20:00"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.date ?? ''",
+          "detail": "join([data.time, data.venue, data.address, data.city, data.status, data.sold_out == true ? words.out : ''], ' · ')"
+        },
+        {
+          "each": "data.tickets ?? []",
+          "title": "texts(x.name, x.kind == nil ? '' : '(' + x.kind + ')')",
+          "detail": "join([x.total == nil || x.fee == nil ? '' : words.fee + ' ' + money(x.fee, data.currency), x.fees ?? data.fees, x.sold_out == true ? words.out : ''], ' · ')",
+          "side": "x.free_entry == true ? words.free : money(x.total ?? x.price, data.currency)",
+          "href": "x.url"
+        },
+        {
+          "title": "data.buy_url == nil ? '' : words.page",
+          "detail": "data.name",
+          "href": "data.buy_url"
+        }
+      ]
+    }
+  ]
+}

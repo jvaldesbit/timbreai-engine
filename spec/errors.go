@@ -10,6 +10,8 @@ type Error struct {
 	Code    string
 	Message string
 	Fields  map[string]string
+	// Wait says that the site asked for fewer visits, so its data is not looked for in another part of it: see Read.Fallback.
+	Wait bool
 
 	// What the engine says in them, to say it again in another language, and what it wrote. A program can write its own words
 	// in Message and Fields: they are different from what was written, and stay.

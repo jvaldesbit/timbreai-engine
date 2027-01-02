@@ -29,6 +29,9 @@ func (w world) Ask(ctx context.Context, r mapping.Request) ([]byte, error) {
 	}
 	if r.Body != nil {
 		q.Method, q.Body, q.Headers["Content-Type"] = http.MethodPost, r.Body, "application/json"
+		if !r.Page {
+			q.Headers["Accept"] = "application/json, text/event-stream" // an entrance that speaks MCP over HTTP refuses who does not take both
+		}
 	}
 	return w.g.askFor(ctx, q, r.Keep)
 }
