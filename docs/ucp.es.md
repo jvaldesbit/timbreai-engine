@@ -175,6 +175,9 @@ idempotencia y quién puede ver qué les toca a tus operaciones.
 
 Las respuestas se revisan en las pruebas con los [esquemas que publica el protocolo](https://github.com/Universal-Commerce-Protocol/ucp/tree/v2026-08-25/source/schemas).
 
+**Puede faltar la disponibilidad.** Cuando una tienda no dice si hay, la variante viene sin `availability`, y en `get_product` y
+`lookup_catalog` lo avisa el mensaje `availability_not_told`.
+
 **Una moneda puede ser una suposición** en una tienda VTEX sin definición: no la dice cuando muestra un producto, y el motor toma la de
 su país. Si sirves tiendas de varios países, escribe una definición con su `currency`. Mira los
 [límites conocidos](roadmap.es.md#límites-conocidos-hoy).

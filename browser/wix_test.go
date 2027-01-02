@@ -104,7 +104,6 @@ func wixEngine(t *testing.T) (*engine.Engine, *[]string) {
 			fmt.Fprint(w, page)
 		}
 	})
-	web.Max = 2 * fetch.MaxBody // many of these pages are longer than what a client reads on its own
 	l := New("", "")
 	l.learner.Fetch = web
 	e, err := engine.New(engine.WithSender(web), engine.WithLearner(l), engine.WithSettings(spec.Settings{Country: "US"}))
@@ -175,17 +174,17 @@ func TestWixProduct(t *testing.T) {
 	for at, want := range map[string]spec.Product{
 		"/product-page/mug?from=search": {Name: "Blue & mug", URL: "https://shop.test/product-page/mug", Brand: "Invented", Description: `Made by "hand" with care & time`, Category: "Kitchen",
 			Image: "https://static.wixstatic.com/media/mug.jpg/v1/fit/w_500,h_500,q_90/file.jpg", Currency: "USD",
-			Variants:   []spec.Variant{{ID: "v-1", Name: "Blue / Small", Price: "40", Available: true}, {ID: "v-2", Name: "Red / Small", Price: "37.5", ListPrice: "50"}},
+			Variants:   []spec.Variant{{ID: "v-1", Name: "Blue / Small", Price: "40", Available: new(true)}, {ID: "v-2", Name: "Red / Small", Price: "37.5", ListPrice: "50", Available: new(false)}},
 			Attributes: []spec.Attribute{{Name: "Color", Value: "Blue | Red"}, {Name: "Size", Value: "Small"}, {Name: "Care", Value: "Wash by hand"}, {Name: "Origin", Value: `Made by "hand" with care & time`}}},
 		"/collar": {Name: "Collar", URL: "https://shop.test/collar", Description: "Soft", Currency: "JPY",
-			Variants: []spec.Variant{{ID: "p-2", Price: "2350"}}, Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}}},
+			Variants: []spec.Variant{{ID: "p-2", Price: "2350", Available: new(false)}}, Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}}},
 		"/product-page/long": {Name: "Collar", URL: "https://shop.test/product-page/long", Description: "Soft", Currency: "JPY",
-			Variants: []spec.Variant{{ID: "p-2", Price: "2350"}}, Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}}},
+			Variants: []spec.Variant{{ID: "p-2", Price: "2350", Available: new(false)}}, Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}}},
 		// Without that data, what the page tells search engines: its price, and no options.
 		"/es/product-page/lamp": {Name: "Lamp", URL: "https://shop.test/es/product-page/lamp", Brand: "Invented", Description: "It lights", Image: "https://static.wixstatic.com/media/lamp.jpg",
-			Currency: "EUR", Variants: []spec.Variant{{ID: "L-1", Price: "40", Available: true}}, Attributes: []spec.Attribute{}},
+			Currency: "EUR", Variants: []spec.Variant{{ID: "L-1", Price: "40", Available: new(true)}}, Attributes: []spec.Attribute{}},
 		"/product-page/old": {Name: "Lamp", URL: "https://shop.test/product-page/old", Brand: "Invented", Description: "It lights", Image: "https://static.wixstatic.com/media/lamp.jpg",
-			Currency: "EUR", Variants: []spec.Variant{{ID: "L-1", Price: "40"}}, Attributes: []spec.Attribute{}},
+			Currency: "EUR", Variants: []spec.Variant{{ID: "L-1", Price: "40", Available: new(false)}}, Attributes: []spec.Attribute{}},
 	} {
 		e, asked := wixEngine(t)
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})

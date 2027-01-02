@@ -174,14 +174,14 @@ func TestBigCommerceSearch(t *testing.T) {
 func TestBigCommerceProduct(t *testing.T) {
 	for at, want := range map[string]spec.Product{
 		"/linen-shirt/?utm_source=x": {Name: "Linen shirt", URL: "https://shop.test/linen-shirt/", Brand: "Loom", Description: "Cool & light", Image: "https://cdn.example/big.jpg", Currency: "USD",
-			Variants:   []spec.Variant{{ID: "77", Price: "1250.5", ListPrice: "1500", Available: true}},
+			Variants:   []spec.Variant{{ID: "77", Price: "1250.5", ListPrice: "1500", Available: new(true)}},
 			Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}, {Name: "Sleeve", Value: "Short"}, {Name: "Color", Value: "Sea & sand"}}},
 		"/shirts/wool/": {Name: "Wool", URL: "https://shop.test/shirts/wool/", Brand: "Loom", Description: "Cool & light", Image: "https://cdn.example/big.jpg", Currency: "CAD",
-			Variants: []spec.Variant{{Price: "11"}}, Attributes: []spec.Attribute{}},
+			Variants: []spec.Variant{{Price: "11", Available: new(false)}}, Attributes: []spec.Attribute{}},
 		"/hat.html": {Name: "Hat", URL: "https://shop.test/hat.html", Brand: "Felt", Description: "Warm", Image: "https://cdn.example/79.jpg", Currency: "JPY",
-			Variants: []spec.Variant{{Price: "1980"}}, Attributes: []spec.Attribute{}},
+			Variants: []spec.Variant{{Price: "1980", Available: new(false)}}, Attributes: []spec.Attribute{}},
 		"/a/b/gone/": {Name: "Gone", URL: "https://shop.test/a/b/gone/", Brand: "Loom", Description: "Cool & light", Image: "https://cdn.example/big.jpg", Currency: "USD",
-			Variants: []spec.Variant{{Price: "5"}}, Attributes: []spec.Attribute{}},
+			Variants: []spec.Variant{{Price: "5", Available: new(false)}}, Attributes: []spec.Attribute{}},
 	} {
 		e, _ := bigcommerceEngine(t)
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})

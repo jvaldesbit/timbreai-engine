@@ -84,6 +84,7 @@ is set by its toolset.
 | `when` | The request is only made when this holds |
 | `request` | `url` and, for a POST, `body`. The answer is called `root`. Without it, the rows come from what the tool was given, such as the link of a tracking page |
 | `request.format` | `json` by default; `script`, `state` and `next` take data embedded in the page, and `key` says which; `jsonld` and `microdata` take what the page describes with schema.org; `tables` takes its tables; `html` with `marks` takes what each CSS selector picks; `lines` takes the text of the page, line by line |
+| `request.max_mib` | For a page that can have more than 2 MiB, which is what the engine reads of any answer: how many, from 3 to 8. Only with a `format` that reads a page; an answer with data keeps 2 MiB. Reading a page takes about eleven times its size in memory, so declare it only where it is needed |
 | `request.watch` | For pages that only show their data in a browser: the page is opened as any visitor and its requests are listened to. Needs `engine.WithWatcher` |
 | `absent` | `true` when a missing page means "there is none", such as a route a carrier does not cover |
 | `fallback` | `true` for another way to the rows of the read before it: it is only asked when that one fails or its rows lack what they need. No rows is an answer. A site that answers 429 is not asked again |
@@ -106,6 +107,11 @@ is set by its toolset.
 | `tables` | | Each table: `title`, `columns` and `rows`. A row has `of` (its cells by column: `y.of['City']`), `cells` and `links`, by position |
 
 [`timbre scan`](scanning.md) tells which of these a page has.
+
+### When the page does not say whether there is any
+
+`available`, of a product in a list or of each one of the `variants`, is `true`, `false` or `nil`. Leave it `nil` when the page does not say
+it: `x.stock == nil ? nil : x.stock > 0`. The tools then give `null` and say that it is not known, and a cart takes it only when nothing else is in stock.
 
 ### Stock by branch and pharmacies on duty
 
@@ -229,6 +235,39 @@ Two reads of the toolset `mobile`. [An example](../examples/definitions/ondaclar
 - **Leave out what the site does not say.** The tools tell it as unknown, and a plan that lacks what was asked for comes apart, by its name.
 - **`conditions`**, a list, and `fine_print` and `terms_url` are of `plan`. `buy_url` and `port_url`, to bring a number, are addresses of the site or a fixed one; without
   `buy_url` it is `url`.
+
+### Banks and insurance
+
+Three reads of the toolset `finance`, for banks, lenders, fintechs and insurers. [An example](../examples/definitions/bancocaracola.example.json) has all of them.
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `finance_products` | `kind` and `query` | `name` | `list_financial_products` |
+| `finance_product` | `product` (its address) | `name` | `get_financial_product` |
+| `loan_examples` | `product`, `amount` and `months` | `payment` | `get_loan_example` |
+
+- **Only what is published to any visitor, without advice and with nothing of a person.** No read is given an income, a document, an age, a health
+  condition, a score or an account number. When a page or a simulator asks for any of that, leave it out, and never fill it in with an invented value.
+- **A row is one product.** `kind` is `account`, `card`, `loan` (mortgages too), `deposit` (savings too) or `insurance`, and `type` what the site calls it. A row
+  without `kind` is listed, and comes apart, by its name, when one is asked for.
+- **What is given can be empty**: a text is then `''` and a number `0`. An address takes no empty value, so write one request with `"when": "kind != ''"` and
+  another with `"when": "kind == ''"`. The tool filters again, so a list of everything works too. It finds `query` in `name`, `type`, `about` and `coverage`.
+- **`rates`** is a list, as `map(p.rates, {{percent: amount(before(.value, '%')), kind: 'effective', per: 'year', text: .value}})`. Each one has what the site says of:
+  `percent`, and `percent_to` when it is a range; `kind`, which is `nominal`, `effective` or `apr` (the yearly cost with its fees), or the words of the site; `type`, `fixed` or
+  `variable`; `per`, `year`, `month` or `day`; `for`, such as its term or amount; `text`, as the site writes it; `date`, the one it is stated for; and `until`. Write the two dates as `2026-12-31`.
+  Without its `date`, a rate takes the `stated_on` of the row. Do not convert a rate, and do not guess its kind or its period: the tool tells that they are not said, and that
+  rates of different kinds cannot be compared.
+- **`fees`** is a list too, each with `name`, `amount` or `percent`, `currency` when it is another one, `charged` (`once`, `weekly`, `monthly`, `yearly`, `per_use`, or the words of the site)
+  and `note`. The price that an insurer publishes goes here, with its name.
+- **A 0 is no data**, in rates, fees and amounts. When the site says that there is no fee, write `free: true`, and for a rate without interest `no_interest: true`.
+- **`min_amount` and `max_amount`** are numbers, in `currency` or in the one of the site. `terms`, `requirements`, `documents`, `coverage`, `exclusions` and `conditions` are a text or a
+  list of texts, as the site writes them, and `deductible` is a text.
+- **`url` and `apply_url`.** `url` is the source, and the only way to ask for one product: it cannot have 10 digits in a row, which may be the number of a person. `apply_url` is where the
+  person applies or gets a quote; without it, it is `url`. In `finance_product`, a row with the `url` of another product is not taken.
+- **`loan_examples`** is only what the site shows: the example that it publishes (`"source": "'published'"`), or the answer of its public simulator (`'simulator'`). Never work out `payment` or `total` in
+  an expression. Each row says its own `amount`, `months`, `charged`, `total`, `rates` and `includes`, what the payment has in it. A simulator needs both numbers, so ask it with
+  `"when": "amount > 0 && months > 0"`, and give its limits in [`inputs`](#inputs).
+- `description`, `conditions`, `fine_print` and `terms_url` are of `finance_product`.
 
 ### Jobs, homes and vehicles
 

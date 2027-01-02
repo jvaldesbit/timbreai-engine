@@ -1,0 +1,113 @@
+{
+  "site": "bancocaracola.example",
+  "name": "Banco Caracola",
+  "category": "banking",
+  "country": "CO",
+  "currency": "COP",
+  "home": "https://bancocaracola.example/",
+  "note": "A made-up bank of Colombia.",
+  "inputs": {
+    "list_financial_products": {
+      "query": { "example": "hipotecario" }
+    },
+    "get_loan_example": {
+      "amount": { "least": 1000000, "most": 500000000, "example": "20000000" },
+      "months": { "least": 12, "most": 240, "example": "48" }
+    }
+  },
+  "reads": {
+    "finance_products": [
+      {
+        "when": "kind != 'insurance'",
+        "request": { "url": "https://bancocaracola.example/api/productos" },
+        "let": [{ "as": "kinds", "value": "{'Cuentas': 'account', 'Tarjetas': 'card', 'Créditos': 'loan', 'CDT': 'deposit'}" }],
+        "each": ["root.productos as p"],
+        "fields": {
+          "name": "p.nombre",
+          "kind": "kinds[p.linea]",
+          "type": "p.linea",
+          "about": "p.resumen",
+          "rates": "map(p.tasas ?? [], {{percent: amount(before(.valor, '%')), kind: .valor endsWith 'E.A.' ? 'effective' : .valor endsWith 'N.M.V.' ? 'nominal' : nil, per: 'year', type: .modalidad == 'Fija' ? 'fixed' : .modalidad == 'Variable' ? 'variable' : nil, for: .plazo, text: .valor}})",
+          "fees": "map(p.tarifas ?? [], {{name: .concepto, amount: amount(.valor), charged: .cobro == 'Mensual' ? 'monthly' : .cobro, free: .valor == 'Sin costo' ? true : nil}})",
+          "min_amount": "amount(p.monto_minimo)",
+          "max_amount": "amount(p.monto_maximo)",
+          "terms": "p.plazos",
+          "requirements": "p.requisitos",
+          "documents": "p.documentos",
+          "stated_on": "root.vigencia",
+          "url": "=https://bancocaracola.example/productos/{key(p.slug)}",
+          "apply_url": "=https://bancocaracola.example/solicitar/{key(p.slug)}"
+        }
+      },
+      {
+        "when": "kind in ['', 'insurance']",
+        "request": { "url": "https://bancocaracola.example/api/seguros" },
+        "each": ["root.seguros as s"],
+        "fields": {
+          "name": "s.nombre",
+          "kind": "'insurance'",
+          "type": "'Seguros'",
+          "fees": "[{name: 'Prima desde', amount: amount(s.prima_desde), charged: 'monthly'}]",
+          "coverage": "s.cubre",
+          "exclusions": "s.no_cubre",
+          "deductible": "s.deducible",
+          "url": "=https://bancocaracola.example/productos/{key(s.slug)}",
+          "apply_url": "=https://bancocaracola.example/cotizar/{key(s.slug)}"
+        }
+      }
+    ],
+    "finance_product": [
+      {
+        "request": { "url": "https://bancocaracola.example/api/producto/{key(after(pathof(product), '/productos/'))}" },
+        "absent": true,
+        "let": [{ "as": "kinds", "value": "{'Cuentas': 'account', 'Tarjetas': 'card', 'Créditos': 'loan', 'CDT': 'deposit', 'Seguros': 'insurance'}" }],
+        "each": ["[root] as p"],
+        "fields": {
+          "name": "p.nombre",
+          "kind": "kinds[p.linea]",
+          "type": "p.linea",
+          "rates": "map(p.tasas ?? [], {{percent: amount(before(.valor, '%')), kind: .valor endsWith 'E.A.' ? 'effective' : .valor endsWith 'N.M.V.' ? 'nominal' : nil, per: 'year', type: .modalidad == 'Fija' ? 'fixed' : .modalidad == 'Variable' ? 'variable' : nil, for: .plazo, text: .valor}})",
+          "fees": "map(p.tarifas ?? [], {{name: .concepto, amount: amount(.valor), charged: .cobro == 'Mensual' ? 'monthly' : .cobro, free: .valor == 'Sin costo' ? true : nil}})",
+          "min_amount": "amount(p.monto_minimo)",
+          "max_amount": "amount(p.monto_maximo)",
+          "terms": "p.plazos",
+          "requirements": "p.requisitos",
+          "documents": "p.documentos",
+          "coverage": "p.cubre",
+          "exclusions": "p.no_cubre",
+          "deductible": "p.deducible",
+          "stated_on": "p.vigencia",
+          "description": "p.descripcion",
+          "conditions": "p.condiciones",
+          "fine_print": "p.letra_pequena",
+          "terms_url": "=https://bancocaracola.example/reglamentos/{key(p.slug)}",
+          "url": "=https://bancocaracola.example/productos/{key(p.slug)}",
+          "apply_url": "=https://bancocaracola.example/solicitar/{key(p.slug)}"
+        }
+      }
+    ],
+    "loan_examples": [
+      {
+        "when": "amount > 0 && months > 0",
+        "request": { "url": "https://bancocaracola.example/api/simulador/{key(after(pathof(product), '/productos/'))}?monto={amount}&meses={months}" },
+        "absent": true,
+        "each": ["[root] as s"],
+        "fields": {
+          "amount": "s.monto",
+          "months": "s.meses",
+          "payment": "s.cuota",
+          "charged": "'monthly'",
+          "total": "s.total",
+          "rates": "[{percent: amount(before(s.tasa, '%')), kind: 'effective', per: 'year', text: s.tasa}]",
+          "includes": "s.incluye",
+          "date": "s.fecha",
+          "source": "'simulator'",
+          "url": "=https://bancocaracola.example/simulador"
+        }
+      }
+    ]
+  },
+  "tries": {
+    "get_loan_example": [{ "product": "https://bancocaracola.example/productos/libre-inversion", "amount": "20000000", "months": "48" }]
+  }
+}

@@ -84,6 +84,7 @@ lo fija su archivo de herramientas.
 | `when` | La consulta solo se hace si se cumple |
 | `request` | `url` y, si es POST, `body`. La respuesta se llama `root`. Sin ella, las filas salen de lo que la herramienta recibió, como el enlace de una página de rastreo |
 | `request.format` | `json` si no se dice; `script`, `state` y `next` sacan los datos incrustados en la página, y `key` dice cuáles; `jsonld` y `microdata` sacan lo que la página describe con schema.org; `tables` saca sus tablas; `html` con `marks` toma lo que escoge cada selector CSS; `lines` toma el texto de la página, línea por línea |
+| `request.max_mib` | Para una página que puede pasar de 2 MiB, que es lo que el motor lee de cualquier respuesta: cuántos, de 3 a 8. Solo con un `format` que lea una página; una respuesta con datos se queda en 2 MiB. Leer una página ocupa en memoria unas once veces lo que pesa, así que decláralo solo donde haga falta |
 | `request.watch` | Para páginas que solo muestran sus datos en un navegador: se abre como cualquier visitante y se escuchan sus consultas. Necesita `engine.WithWatcher` |
 | `absent` | `true` si una página que no existe significa «no hay», como una ruta que la transportadora no cubre |
 | `fallback` | `true` para otra forma de llegar a las filas de la lectura anterior: solo se consulta si esa falla o a sus filas les falta lo necesario. No tener filas es una respuesta. A un sitio que responde 429 no se le vuelve a preguntar |
@@ -106,6 +107,11 @@ lo fija su archivo de herramientas.
 | `tables` | | Cada tabla: `title`, `columns` y `rows`. Una fila tiene `of` (sus celdas por columna: `y.of['Ciudad']`), `cells` y `links`, por posición |
 
 [`timbre scan`](scanning.es.md) dice cuáles de estos tiene una página.
+
+### Cuando la página no dice si hay
+
+`available`, de un producto de una lista o de cada una de las `variants`, es `true`, `false` o `nil`. Déjalo en `nil` cuando la página no lo
+dice: `x.stock == nil ? nil : x.stock > 0`. Entonces las herramientas responden `null` y avisan que no se sabe, y un carrito solo lo toma cuando no hay nada más disponible.
 
 ### Existencias por sede y farmacias de turno
 
@@ -229,6 +235,39 @@ Dos lecturas del archivo de herramientas `mobile`. [Un ejemplo](../examples/defi
 - **Deja fuera lo que el sitio no dice.** Las herramientas lo cuentan como desconocido, y un plan al que le falta lo que se pidió sale aparte, por su nombre.
 - **`conditions`**, una lista, y `fine_print` y `terms_url` son de `plan`. `buy_url` y `port_url`, para traer un número, son direcciones del sitio o una fija; sin
   `buy_url` es la `url`.
+
+### Bancos y seguros
+
+Tres lecturas del archivo de herramientas `finance`, para bancos, prestamistas, fintechs y aseguradoras. [Un ejemplo](../examples/definitions/bancocaracola.example.json) las tiene todas.
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `finance_products` | `kind` y `query` | `name` | `list_financial_products` |
+| `finance_product` | `product` (su dirección) | `name` | `get_financial_product` |
+| `loan_examples` | `product`, `amount` y `months` | `payment` | `get_loan_example` |
+
+- **Solo lo que se publica para cualquier visitante, sin consejos y sin nada de una persona.** Ninguna lectura recibe un ingreso, un documento, una edad, una condición de
+  salud, un puntaje ni un número de cuenta. Cuando una página o un simulador pide algo así, déjalo fuera, y nunca lo llenes con un valor inventado.
+- **Una fila es un producto.** `kind` es `account` (cuenta), `card` (tarjeta), `loan` (préstamo, también hipotecas), `deposit` (depósito, también ahorro) o `insurance` (seguro), y `type` como lo llama
+  el sitio. Una fila sin `kind` sale en la lista, y va aparte, por su nombre, cuando se pide uno.
+- **Lo que recibe puede venir vacío**: un texto es entonces `''` y un número `0`. Una dirección no acepta un valor vacío, así que escribe una petición con `"when": "kind != ''"` y
+  otra con `"when": "kind == ''"`. La herramienta vuelve a filtrar, así que también sirve una lista de todo. Busca `query` en `name`, `type`, `about` y `coverage`.
+- **`rates`** es una lista, como `map(p.rates, {{percent: amount(before(.value, '%')), kind: 'effective', per: 'year', text: .value}})`. Cada una tiene lo que el sitio dice de:
+  `percent`, y `percent_to` cuando es un rango; `kind`, que es `nominal`, `effective` (efectiva) o `apr` (el costo anual con sus cargos), o las palabras del sitio; `type`, `fixed` (fija) o
+  `variable`; `per`, `year`, `month` o `day`; `for`, como su plazo o su monto; `text`, como la escribe el sitio; `date`, la fecha para la que se informa; y `until`. Escribe las dos fechas como `2026-12-31`.
+  Sin su `date`, una tasa toma el `stated_on` de la fila. No conviertas una tasa, ni adivines su clase o su periodo: la herramienta cuenta que no se dicen, y que
+  las tasas de clases distintas no se pueden comparar.
+- **`fees`** también es una lista, cada uno con `name`, `amount` o `percent`, `currency` cuando es otra, `charged` (`once`, `weekly`, `monthly`, `yearly`, `per_use`, o las palabras del sitio)
+  y `note`. El precio que publica una aseguradora va aquí, con su nombre.
+- **Un 0 es no tener el dato**, en tasas, cargos y montos. Cuando el sitio dice que no hay cargo, escribe `free: true`, y para una tasa sin intereses `no_interest: true`.
+- **`min_amount` y `max_amount`** son números, en `currency` o en la moneda del sitio. `terms`, `requirements`, `documents`, `coverage`, `exclusions` y `conditions` son un texto o una
+  lista de textos, como los escribe el sitio, y `deductible` es un texto.
+- **`url` y `apply_url`.** `url` es la fuente, y la única forma de pedir un producto: no puede tener 10 dígitos seguidos, que pueden ser el número de una persona. `apply_url` es donde la
+  persona lo solicita o lo cotiza; sin él, es la `url`. En `finance_product`, una fila con la `url` de otro producto no se toma.
+- **`loan_examples`** es solo lo que muestra el sitio: el ejemplo que publica (`"source": "'published'"`), o la respuesta de su simulador público (`'simulator'`). Nunca calcules `payment` ni `total` en
+  una expresión. Cada fila dice su propio `amount`, `months`, `charged`, `total`, `rates` e `includes`, lo que lleva la cuota. Un simulador necesita los dos números, así que pregúntale con
+  `"when": "amount > 0 && months > 0"`, y da sus límites en [`inputs`](#datos-de-entrada).
+- `description`, `conditions`, `fine_print` y `terms_url` son de `finance_product`.
 
 ### Empleos, inmuebles y vehículos
 

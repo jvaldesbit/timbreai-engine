@@ -4,6 +4,12 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New toolset `finance`: `list_financial_products` and `get_financial_product` read the accounts, cards, loans, deposits and insurance that a site publishes, with the kind and date of each rate, fees, requirements and coverage, and `get_loan_example` the payment example that the site itself shows. It gives no advice, applies for nothing and takes nothing of a person ([#62](https://github.com/jvaldesbit/timbreai-engine/issues/62)).
+- **Breaking**: `Available` of `spec.Variant` is a `*bool`, as the one of `spec.ResultItem`: nil, `null` in JSON, when the page does not tell. The tools and `ucp` say so
+  instead of a yes, and Odoo 16 to 18 leaves it empty ([#103](https://github.com/jvaldesbit/timbreai-engine/issues/103)).
+- New in platform files and definitions: `max_mib`, for a page that can have more than the 2 MiB that are read of any answer, up to 8. Wix Stores declares it, so its
+  products are read with the default client. Answers with data keep 2 MiB, and all that is kept in memory has a limit in bytes
+  ([#101](https://github.com/jvaldesbit/timbreai-engine/issues/101)).
 - New platform: **Squarespace**, read by its pages, without a key: products with their variants, price, currency and stock, and the products of a shop page. It has no search by words, and a platform without a search that can be read no longer offers `search_site`. For it, `state` also reads a dotted name without `window`, as `App.data = {…}` ([#54](https://github.com/jvaldesbit/timbreai-engine/issues/54)).
 - New toolsets `jobs`, `homes` and `vehicles`, for the sites that list things posted by many: `search_jobs`, `search_homes` and `search_vehicles` filter and sort, and `get_job`, `get_home` and `get_vehicle` read one listing with its link. They apply to nothing, contact nobody and give no phone, email or name of a private advertiser. Areas have units: `m2`, `ft2`, `ha` and `acre` ([#63](https://github.com/jvaldesbit/timbreai-engine/issues/63)).
 

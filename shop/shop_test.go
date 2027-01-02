@@ -63,7 +63,7 @@ func open(s shops) shop.Shop {
 		if name != "table" && name != "chair" {
 			return spec.Product{}, spec.ErrNotFound
 		}
-		return spec.Product{Name: name, Variants: []spec.Variant{{ID: name, Name: "Red", Price: "100", Seller: "1", Available: name == "table"}}}, nil
+		return spec.Product{Name: name, Variants: []spec.Variant{{ID: name, Name: "Red", Price: "100", Seller: "1", Available: new(name == "table")}}}, nil
 	}}
 }
 
@@ -171,7 +171,7 @@ func TestTotalsHaveTheDecimalsOfTheirCurrency(t *testing.T) {
 		{"1.10", "EUR", "DE", "3.3"}, {"1.10", "", "US", "3.3"}, {"0.335", "KWD", "US", "1.005"}, {"0.335", "", "KW", "1.005"}, {"1980", "JPY", "JP", "5940"}, {"82000", "COP", "CO", "246000"}, {"14.90", "BRL", "BR", "44.7"},
 	} {
 		s := shop.Shop{Fetch: shops{}, Settings: spec.Settings{Country: x.country}, Product: func(context.Context, spec.Recipe, string) (spec.Product, error) {
-			return spec.Product{Name: "Cup", Currency: x.currency, Variants: []spec.Variant{{ID: "1", Price: x.price, Available: true}}}, nil
+			return spec.Product{Name: "Cup", Currency: x.currency, Variants: []spec.Variant{{ID: "1", Price: x.price, Available: new(true)}}}, nil
 		}}
 		cart, err := s.Cart(t.Context(), onShopify, []spec.CartItem{{URL: "https://shopify.example/cup", Quantity: 1}, {URL: "https://shopify.example/cup", Quantity: 1}, {URL: "https://shopify.example/cup", Quantity: 1}})
 		if err != nil || cart.Total != x.want || cart.Currency != x.currency {

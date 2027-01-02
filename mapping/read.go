@@ -16,6 +16,7 @@ import (
 	"github.com/andybalholm/cascadia"
 	"golang.org/x/net/html"
 
+	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -37,6 +38,7 @@ type Request struct {
 	Body []byte // a POST when there is one
 	Page bool   // it is for people, not data
 	Keep time.Duration
+	Max  int // bytes that a page may have, when it says that they are more than usual: see fetch.Request
 	// Own is a request for one person, from what Tools.Own added. It is asked once and its answer is not kept. A World
 	// that has no permission of a person must refuse it.
 	Own    bool
@@ -79,6 +81,7 @@ type (
 		own     bool
 		method  string
 		keep    time.Duration
+		max     int
 		read    func([]byte) (any, error)
 		answers string
 		until   string
@@ -122,6 +125,9 @@ func (lang *dialect) compileRequest(site string, r spec.DefinitionRequest, names
 	if as != anybody && (r.Watch != nil || r.Format != "" || r.Keep != 0) {
 		return out, errors.New("inside an account there is no watch, format or keep")
 	}
+	if r.MaxMiB != 0 && (r.MaxMiB <= fetch.MaxBody>>20 || r.MaxMiB > fetch.MaxPage>>20) {
+		return out, fmt.Errorf("max_mib: from %d to %d, and without it %d", fetch.MaxBody>>20+1, fetch.MaxPage>>20, fetch.MaxBody>>20)
+	}
 	if r.URL == "" && r.Body == nil && r.Watch == nil && r.Format == "" {
 		return out, nil
 	}
@@ -142,6 +148,9 @@ func (lang *dialect) compileRequest(site string, r spec.DefinitionRequest, names
 		if out.keep = time.Duration(r.Keep) * time.Second; r.Keep < 5 || out.keep > keep {
 			return out, errors.New("keep: from 5 to 600 seconds")
 		}
+	}
+	if out.max = r.MaxMiB << 20; out.max > 0 && (r.Watch != nil || r.Format == "" || r.Format == "json") {
+		return out, errors.New("max_mib: only for the formats that read a page")
 	}
 	if r.Watch != nil {
 		// A page often receives its data from another host of the same company: we only listen to it.
@@ -223,7 +232,7 @@ func (r request) ask(ctx context.Context, w World, sc Scope) (any, error) {
 	if r.answers != "" {
 		return r.watch(ctx, w, Text(v), sc)
 	}
-	q := Request{URL: Text(v), Page: r.page, Keep: r.keep, Own: r.own, Method: r.method}
+	q := Request{URL: Text(v), Page: r.page, Keep: r.keep, Max: r.max, Own: r.own, Method: r.method}
 	if r.body != nil {
 		if q.Body, err = r.body(sc); err != nil {
 			return nil, spec.ErrActionFailed
@@ -233,12 +242,24 @@ func (r request) ask(ctx context.Context, w World, sc Scope) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if len(raw) > fetch.MaxBody {
+		select {
+		case opening <- struct{}{}:
+			defer func() { <-opening }()
+		case <-ctx.Done():
+			return nil, spec.ErrActionFailed
+		}
+	}
 	out, err := r.read(raw)
 	if err != nil {
 		return nil, spec.ErrActionFailed
 	}
 	return out, nil
 }
+
+// opening is for the pages over fetch.MaxBody: only two are parsed at once in the whole program, because the tree of a page
+// made of nothing but short tags takes forty times what the page weighs. It is not held while a site answers.
+var opening = make(chan struct{}, 2)
 
 func (r request) watch(ctx context.Context, w World, page string, sc Scope) (any, error) {
 	job := spec.PageWatch{Page: page, Answers: r.answers, Until: r.until}
