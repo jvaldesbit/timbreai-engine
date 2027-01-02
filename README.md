@@ -58,6 +58,9 @@ scale either. The engine sits in between:
 - **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce or Tiendanube shop.
 - **Read only.** The engine signs in nowhere, buys nothing and sends nothing.
 
+A platform is technology, how a site is read; a toolset is an industry, what an agent can do there. A pharmacy on VTEX uses one of
+each: see [Two questions, two files](docs/roadmap.md#two-questions-two-files).
+
 ## Install
 
 ```sh

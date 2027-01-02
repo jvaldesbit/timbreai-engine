@@ -17,6 +17,9 @@ El motor tiene tres clases de datos y un intérprete.
                  fetch: HTTP protegido      browser: opcional, para páginas que lo necesitan
 ```
 
+Una plataforma y un archivo de herramientas responden preguntas distintas: cómo se lee un sitio, que es tecnología, y qué puede
+hacer un agente allí, que es una industria. Mira [Dos preguntas, dos archivos](roadmap.es.md#dos-preguntas-dos-archivos).
+
 ## Paquetes
 
 | Paquete | Qué es |

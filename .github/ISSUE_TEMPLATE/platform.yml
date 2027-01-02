@@ -1,0 +1,26 @@
+name: New platform (technology)
+description: A system that many sites are built with, and that the engine should read. For a trade, use "New toolset"
+labels: [platform]
+body:
+  - type: input
+    attributes:
+      label: System
+      description: Its name, for example "PrestaShop".
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How to recognize it
+      description: What every site built with it has, such as a text in the page, a header or the name of a cookie.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What it publishes
+      description: The public addresses or pages that give its data without signing in, and a short piece of an answer.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Example sites
+      description: Only your own, or ones that allow it.
