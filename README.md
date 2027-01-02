@@ -56,6 +56,7 @@ scale either. The engine sits in between:
 - **Tools are data.** A toolset says what `track_shipment` asks, which steps it follows and what it returns. A site
   gets a tool when it can answer the reads that tool needs.
 - **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller or BigCommerce shop.
+- **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller or OpenCart shop.
 - **Read only.** The engine signs in nowhere, buys nothing and sends nothing.
 
 A platform is technology, how a site is read; a toolset is an industry, what an agent can do there. A pharmacy on VTEX uses one of
@@ -182,6 +183,7 @@ www.some-shop.com: Shopify [commerce]  (readable without a definition)
 ```
 
 It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller…) and reads
+It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, OpenCart…) and reads
 eight. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
 [roadmap](docs/roadmap.md) says what is done, what is next and where help is wanted.
 
@@ -210,6 +212,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,
 **Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (1.7 and later), **Jumpseller** and **BigCommerce**. The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
+**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (1.7 and later), **Jumpseller** and **OpenCart**. The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
 the platform allows it.
 
 Page formats a definition can read: JSON, data embedded in a page (`script`, `state`, `next`), structured data (`jsonld`,

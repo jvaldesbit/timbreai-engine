@@ -177,6 +177,7 @@ func TestThePlatformsKnownAtSight(t *testing.T) {
 		"prestashop":  {[]string{"var prestashop ="}, []string{"https://shop.test/index.php?controller=search&s={query}&ajax=1&resultsPerPage=20"}, true},
 		"jumpseller":  {[]string{"files.jumpseller.com/"}, []string{"https://shop.test/search?q={query}"}, true},
 		"bigcommerce": {[]string{"bigcommerce.stencil", "stencilbootstrap("}, []string{"https://shop.test/search.php?search_query={query}"}, true},
+		"opencart":    {[]string{"catalog/view/javascript/", "catalog/view/theme/"}, []string{"https://shop.test/index.php?route=product/search&search={query}"}, true},
 		"tiendanube":  {[]string{"ls.store = {"}, []string{"https://shop.test/search/?q={query}"}, true},
 		"magento":     {[]string{"text/x-magento-init", "data-mage-init", "mage-cache-sessid"}, []string{"https://shop.test/catalogsearch/result/?q={query}"}, false},
 	}

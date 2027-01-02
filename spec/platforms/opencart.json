@@ -1,0 +1,171 @@
+{
+  "name": "opencart",
+  "title": "OpenCart",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "catalog/view/javascript/",
+      "catalog/view/theme/"
+    ],
+    "search": [
+      "https://HOST/index.php?route=product/search&search={query}"
+    ]
+  },
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/index.php?route=product/search&search={escape(query)}",
+          "format": "html",
+          "marks": [
+            "thumb = .product-thumb",
+            "card = .product-layout.product-list .product-thumb, .product-layout.product-grid .product-thumb, .main-products .product-thumb, #product-list .product-thumb",
+            "link = .image a[href]",
+            "part = button.currency-select[name], #form-currency a.dropdown-item[href], .image img[src], h4 a[href], .name a[href], .caption p:not([class]), .description p:not([class]), .price, .price-new, .price-old, .price-tax"
+          ]
+        },
+        "let": [
+          {
+            "as": "coins",
+            "value": "filter(map(filter(root.rows, .card == nil), ({text: .part.text, code: found(.part.attr.name ?? .part.attr.href, '^[A-Z]{3}$')[0]})), .code != nil)"
+          }
+        ],
+        "each": [
+          "groups(filter(root.rows, .card != nil), 'card.text', 'link.attr.href') as g",
+          "[first(filter(g.items, .part.attr.href != nil)).part] as name",
+          "[first(filter(g.items, .part.attr.class matches '(^| )price( |$)')).part.text] as whole",
+          "[first(filter(g.items, .part.attr.class contains 'price-tax')).part.text] as tax",
+          "[first(filter(g.items, .part.attr.class contains 'price-new')).part.text ?? (tax != nil ? before(whole, tax) : whole)] as shown",
+          "[currency(shown) ?? (let sign = without(shown, '[0-9][0-9.,\\\\s]*'); let same = filter(coins, sign != '' && .text startsWith sign + ' '); len(same) == 1 ? same[0].code : nil)] as code"
+        ],
+        "where": [
+          "name != nil"
+        ],
+        "fields": {
+          "title": "cut(clean(name.text), 200)",
+          "url": "own(name.attr.href contains 'product_id=' ? 'https://HOST/index.php?route=product/product&product_id=' + found(name.attr.href, '[?&]product_id=([0-9]+)')[1] : before(name.attr.href, '?'))",
+          "price": "plain(priced(amount(shown)), code)",
+          "currency": "code",
+          "description": "cut(clean(first(filter(g.items, len(.part.attr) == 0)).part.text), 300)",
+          "image": "let photo = first(filter(g.items, .part.attr.src != nil)).part.attr; either(photo.data_src, photo.src)"
+        }
+      }
+    ],
+    "product": [
+      {
+        "request": {
+          "url": "https://HOST/index.php?route=product/product&{found(product, '[?&]product_id=([0-9]+)') != nil ? 'product_id' : '_route_'}={found(product, '[?&]product_id=([0-9]+)') != nil ? found(product, '[?&]product_id=([0-9]+)')[1] : escape(unescape(found(pathof(product), '^/(.*?)/*$')[1]))}",
+          "format": "html",
+          "marks": [
+            "spec = #tab-specification",
+            "title = #content h1",
+            "list = #content h1 ~ ul.list-unstyled",
+            "cell = #tab-specification tbody td:first-child",
+            "line = .breadcrumb a[href], #content h1 ~ ul.list-unstyled > li, #tab-specification tbody td:last-child"
+          ]
+        },
+        "also": [
+          {
+            "as": "rest",
+            "request": {
+              "url": "https://HOST/index.php?route=product/product&{found(product, '[?&]product_id=([0-9]+)') != nil ? 'product_id' : '_route_'}={found(product, '[?&]product_id=([0-9]+)') != nil ? found(product, '[?&]product_id=([0-9]+)')[1] : escape(unescape(found(pathof(product), '^/(.*?)/*$')[1]))}",
+              "format": "html",
+              "marks": [
+                "part = button.currency-select[name], #form-currency a.dropdown-item[href], .thumbnails a[href], .magnific-popup a[href], #content h1 ~ ul.list-unstyled li > a[href], #content h1 ~ ul.list-unstyled h2, #content h1 ~ ul.list-unstyled .price-old, #content h1 ~ ul.list-unstyled [style*=\"line-through\"], #tab-description, #product input[name=\"product_id\"]"
+              ]
+            }
+          },
+          {
+            "as": "form",
+            "request": {
+              "url": "https://HOST/index.php?route=product/product&{found(product, '[?&]product_id=([0-9]+)') != nil ? 'product_id' : '_route_'}={found(product, '[?&]product_id=([0-9]+)') != nil ? found(product, '[?&]product_id=([0-9]+)')[1] : escape(unescape(found(pathof(product), '^/(.*?)/*$')[1]))}",
+              "format": "html",
+              "marks": [
+                "group = #product .form-group, #product .mb-3",
+                "name = .control-label, .form-label",
+                "pick = [id^=\"input-option\"]:not([id^=\"input-option-value\"])",
+                "item = option[value]:not([value=\"\"]), .radio label, .checkbox label, .form-check-label, input[type=\"radio\"], input[type=\"checkbox\"]"
+              ]
+            }
+          },
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/index.php?route=product/product&{found(product, '[?&]product_id=([0-9]+)') != nil ? 'product_id' : '_route_'}={found(product, '[?&]product_id=([0-9]+)') != nil ? found(product, '[?&]product_id=([0-9]+)')[1] : escape(unescape(found(pathof(product), '^/(.*?)/*$')[1]))}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "thing",
+            "value": "first(filter(things ?? [], 'Product' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "offer",
+            "value": "type(thing.offers) == 'array' ? first(thing.offers) : thing.offers"
+          },
+          {
+            "as": "id",
+            "value": "first(filter(rest.rows, .part.attr.name == 'product_id')).part.attr.value"
+          },
+          {
+            "as": "lines",
+            "value": "let told = filter(root.rows, .list != nil && .title != nil); map(filter(told, .list.text == told[0].list.text), .line.text)"
+          },
+          {
+            "as": "stock",
+            "value": "found(last(lines), '^[^::]*[::] *(.*)$')[1]"
+          },
+          {
+            "as": "brand",
+            "value": "first(filter(rest.rows, .part.attr.href != nil && .part.attr.title == nil && .part.attr.class == nil && (let b = ' ' + .part.text; any(lines, # endsWith b)))).part.text"
+          },
+          {
+            "as": "now",
+            "value": "len(lines) > 0 ? first(filter(rest.rows, len(.part.attr) == 0)).part.text : nil"
+          },
+          {
+            "as": "was",
+            "value": "first(filter(rest.rows, .part.attr.class contains 'price-old' || .part.attr.style contains 'line-through')).part.text"
+          },
+          {
+            "as": "code",
+            "value": "(currency(now) ?? (let sign = without(now, '[0-9][0-9.,\\\\s]*'); let same = filter(filter(map(rest.rows, ({text: .part.text, code: found(.part.attr.name ?? .part.attr.href, '^[A-Z]{3}$')[0]})), .code != nil), sign != '' && .text startsWith sign + ' '); len(same) == 1 ? same[0].code : nil)) ?? offer.priceCurrency"
+          },
+          {
+            "as": "options",
+            "value": "map(groups(filter(form.rows, .pick != nil), 'pick.attr.id', 'name.text'), let g = #; ({name: g['name.text'], needed: any(g.items, .group.attr.class matches '(^| )required( |$)'), many: any(g.items, .item.attr.type == 'checkbox'), ids: map(filter(g.items, .item.attr.value != nil), .item.attr.value), values: map(filter(g.items, .item.text != ''), .item.text)}))"
+          },
+          {
+            "as": "one",
+            "value": "len(options) == 1 && options[0].needed && !options[0].many && len(options[0].ids) == len(options[0].values) ? options[0] : nil"
+          },
+          {
+            "as": "available",
+            "value": "offer.availability != nil ? offer.availability contains 'InStock' : stock matches '^[0-9]+$' ? num(stock) > 0 : lower(stock) matches '^(in ?stock|available|en stock|(hay )?existencias|disponible|disponibilidad inmediata|em estoque|dispon[ií]vel|disponibile|auf lager|sofort lieferbar|verfügbar|op voorraad|dostępny|na skład|skladem|na sklade|[iî]n stoc|raktáron|stokta|(есть )?в наличии|(є )?в наявності|有现货|有貨|現貨|在庫あり)'"
+          }
+        ],
+        "each": [
+          "[first(filter(root.rows, .title != nil)).title.text ?? thing.name] as title"
+        ],
+        "where": [
+          "title != nil",
+          "id != nil || thing != nil"
+        ],
+        "fields": {
+          "name": "cut(clean(title), 200)",
+          "url": "own(product contains 'product_id=' ? 'https://HOST/index.php?route=product/product&product_id=' + found(product, '[?&]product_id=([0-9]+)')[1] : 'https://HOST' + pathof(product))",
+          "brand": "cut(clean(brand ?? thing.brand.name), 80)",
+          "description": "cut(either(clean(first(filter(rest.rows, .part.attr.id == 'tab-description')).part.text), untag(thing.description)), 1500)",
+          "category": "let trail = filter(root.rows, .line.attr.href != nil); len(trail) > 2 ? cut(clean(trail[len(trail) - 2].line.text), 100) : ''",
+          "image": "first(filter(rest.rows, .part.attr.href != nil && .part.attr.title != nil)).part.attr.href ?? (type(thing.image) == 'array' ? first(thing.image) : thing.image)",
+          "currency": "code",
+          "variants": "let base = len(lines) > 0 ? amount(now) : num(offer.price); let old = amount(was); one != nil && len(one.values) > 0 ? map(take(one.values, 100), let extra = found(#, '[(]([+-])([^()]*)[)]$'); let more = extra == nil ? 0 : amount(extra[2]) * (extra[1] == '-' ? -1 : 1); ({id: one.ids[#index], name: cut(without(#, '[(][+-][^()]*[)]$'), 120), price: base == nil || more == nil ? '' : plain(priced(base + more), code), list_price: old == nil || more == nil ? '' : plain(priced(old + more), code), available: available})) : [{id: id ?? '', name: '', price: plain(priced(base), code) ?? '', list_price: plain(priced(old), code) ?? '', available: available}]",
+          "attributes": "take(concat(map(filter(options, len(.values) > 0), ({name: cut(clean(.name), 80), value: cut(join(.values, ' | '), 1500)})), map(filter(lines, # matches '[::]' && !(brand != nil && # endsWith ' ' + brand)), let x = found(#, '^([^::]*)[::] *(.*)$'); ({name: cut(x[1], 80), value: cut(x[2], 300)})), map(filter(root.rows, .cell != nil && .title == nil), ({name: cut(clean(.cell.text), 80), value: cut(clean(.line.text), 1500)}))), 30)"
+        }
+      }
+    ]
+  }
+}
