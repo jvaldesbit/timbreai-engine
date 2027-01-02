@@ -29,6 +29,7 @@ type guide struct {
 const (
 	keep     = 10 * time.Minute
 	maxPages = 100
+	maxKept  = maxPages * fetch.MaxBody // bytes of all of them: a few large pages take the place of many
 )
 
 type page struct {
@@ -48,6 +49,7 @@ type Core struct {
 
 	mu    sync.Mutex
 	pages map[string]page
+	held  int    // bytes in pages
 	base  *rules // the ones it was made with
 
 	settings spec.Settings
@@ -287,7 +289,7 @@ func (g *Core) askFor(ctx context.Context, r fetch.Request, keep time.Duration) 
 			return nil, spec.ErrActionFailed
 		}
 	}
-	if len(res.Received()) <= fetch.MaxBody && !failed {
+	if len(res.Received()) <= min(max(r.Max, fetch.MaxBody), fetch.MaxPage) && !failed {
 		g.put(key, body, keep)
 	}
 	return body, nil
@@ -303,8 +305,10 @@ func (g *Core) kept(key string) ([]byte, bool) {
 func (g *Core) put(key string, body []byte, keep time.Duration) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	if len(g.pages) >= maxPages {
+	if len(g.pages) >= maxPages || g.held+len(body) > maxKept {
 		clear(g.pages)
+		g.held = 0
 	}
+	g.held += len(body) - len(g.pages[key].body)
 	g.pages[key] = page{body, time.Now().Add(keep)}
 }
