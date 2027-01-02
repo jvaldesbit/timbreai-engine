@@ -1,0 +1,147 @@
+{
+  "name": "prestashop",
+  "title": "PrestaShop",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "var prestashop ="
+    ],
+    "search": [
+      "https://HOST/index.php?controller=search&s={query}&ajax=1&resultsPerPage=20"
+    ]
+  },
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/index.php?controller=search&s={escape(query)}&ajax=1&resultsPerPage=20"
+        },
+        "also": [
+          {
+            "as": "home",
+            "when": "len(root.products ?? []) > 0 && currency(untag(first(root.products).price)) == nil",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/",
+              "format": "state",
+              "key": "prestashop"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "shown",
+            "value": "untag(root.rendered_products)"
+          }
+        ],
+        "each": [
+          "root.products as p",
+          "[untag(p.price)] as said",
+          "[currency(said) ?? home.currency.iso_code] as code"
+        ],
+        "fields": {
+          "title": "cut(untag(p.name), 200)",
+          "url": "own(before(p.url, '#'))",
+          "price": "said != '' && shown contains said ? plain(priced(p.price_amount), code) : ''",
+          "currency": "code",
+          "description": "cut(untag(p.description_short), 300)",
+          "image": "p.cover.large.url"
+        }
+      }
+    ],
+    "product": [
+      {
+        "request": {},
+        "also": [
+          {
+            "as": "one",
+            "when": "len(split(pathof(product), '/')) == 2",
+            "request": {
+              "url": "https://HOST/{escape(unescape(split(pathof(product), '/')[1]))}",
+              "format": "html",
+              "marks": [
+                "price = .product-prices [content], .js-product-prices [content]",
+                "pick = select[data-product-attribute], input[data-product-attribute]",
+                "tag = meta[property], meta[name=\"description\"], [data-product^=\"{\"], select[data-product-attribute] option, input[data-product-attribute], [id^=\"label_\"], #add-to-cart-or-refresh [data-button-action=\"add-to-cart\"]"
+              ]
+            }
+          },
+          {
+            "as": "two",
+            "when": "len(split(pathof(product), '/')) == 3",
+            "request": {
+              "url": "https://HOST/{escape(unescape(split(pathof(product), '/')[1]))}/{escape(unescape(split(pathof(product), '/')[2]))}",
+              "format": "html",
+              "marks": [
+                "price = .product-prices [content], .js-product-prices [content]",
+                "pick = select[data-product-attribute], input[data-product-attribute]",
+                "tag = meta[property], meta[name=\"description\"], [data-product^=\"{\"], select[data-product-attribute] option, input[data-product-attribute], [id^=\"label_\"], #add-to-cart-or-refresh [data-button-action=\"add-to-cart\"]"
+              ]
+            }
+          },
+          {
+            "as": "three",
+            "when": "len(split(pathof(product), '/')) == 4",
+            "request": {
+              "url": "https://HOST/{escape(unescape(split(pathof(product), '/')[1]))}/{escape(unescape(split(pathof(product), '/')[2]))}/{escape(unescape(split(pathof(product), '/')[3]))}",
+              "format": "html",
+              "marks": [
+                "price = .product-prices [content], .js-product-prices [content]",
+                "pick = select[data-product-attribute], input[data-product-attribute]",
+                "tag = meta[property], meta[name=\"description\"], [data-product^=\"{\"], select[data-product-attribute] option, input[data-product-attribute], [id^=\"label_\"], #add-to-cart-or-refresh [data-button-action=\"add-to-cart\"]"
+              ]
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "page",
+            "value": "(one ?? two ?? three).rows ?? []"
+          },
+          {
+            "as": "d",
+            "value": "fromJSON(first(filter(page, .tag.attr.data_product != nil)).tag.attr.data_product ?? '{}')"
+          },
+          {
+            "as": "chosen",
+            "value": "type(d.attributes) == 'map' ? map(sort(keys(d.attributes)), d.attributes[#]) : []"
+          },
+          {
+            "as": "options",
+            "value": "map(filter(page, .pick != nil && (.tag.attr.data_product_attribute != nil || .tag.attr.value != nil || (.tag.attr.id ?? '') startsWith 'label_')), ({group: .pick.attr.data_product_attribute, value: clean(.tag.attr.data_product_attribute != nil ? .tag.attr.title : .tag.attr.value != nil ? .tag.text : either(after(.tag.text, ' - '), .tag.text))}))"
+          },
+          {
+            "as": "code",
+            "value": "first(filter(page, .tag.attr.property == 'product:price:currency')).tag.attr.content ?? currency(untag(d.price))"
+          },
+          {
+            "as": "price",
+            "value": "plain(priced(first(filter(page, .tag.attr.property == 'product:price:amount')).tag.attr.content ?? first(filter(page, .price != nil)).price.attr.content), code)"
+          },
+          {
+            "as": "button",
+            "value": "first(filter(page, .tag.attr.data_button_action == 'add-to-cart')).tag"
+          }
+        ],
+        "each": [
+          "[d.name ?? first(filter(page, .tag.attr.property == 'og:title')).tag.attr.content] as title"
+        ],
+        "where": [
+          "d.id_product != nil || any(page, .tag.attr.property == 'og:type' && .tag.attr.content == 'product')",
+          "title != nil"
+        ],
+        "fields": {
+          "name": "cut(untag(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(untag(d.manufacturer_name), 100)",
+          "description": "cut(either(untag(d.description_short), untag(d.description), untag(first(filter(page, .tag.attr.name == 'description')).tag.attr.content)), 1500)",
+          "category": "cut(untag(d.category_name), 100)",
+          "image": "first(filter(page, .tag.attr.property == 'og:image')).tag.attr.content",
+          "currency": "code",
+          "variants": "let before_now = plain(priced(d.price_without_reduction), code); [{id: either(priced(d.id_product_attribute), decimal(d.id_product)), name: cut(untag(join(map(chosen, .name), ' / ')), 160), price: price ?? '', list_price: price != nil && (num(d.price_tax_exc) != num(d.price_amount) || num(d.rate) == 0) && (num(before_now) ?? 0) > (num(price) ?? 0) ? before_now : '', available: d.availability != nil ? d.availability in ['available', 'in_stock', 'last_remaining_items'] : button != nil && button.attr.disabled == nil}]",
+          "attributes": "take(concat(map(groups(options, 'group'), let g = #; ({name: cut(untag(first(filter(chosen, decimal(.id_attribute_group) == g.group)).group), 80), value: cut(join(uniq(map(g.items, .value)), ' | '), 1500)})), map(groups(type(d.features) == 'array' ? d.features : [], 'name'), ({name: cut(untag(.name), 80), value: cut(join(map(.items, untag(.value)), ' | '), 1500)}))), 30)"
+        }
+      }
+    ]
+  }
+}

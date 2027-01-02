@@ -68,7 +68,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | WooCommerce | ✅ | ✅ |
 | Tiendanube / Nuvemshop | ✅ | ✅ |
 | Adobe Commerce (Magento) | ✅ | siguiente |
-| PrestaShop | ✅ | siguiente |
+| PrestaShop | ✅ | ✅ desde la versión 1.7; una combinación a la vez |
 | Jumpseller | ✅ | planeado |
 | BigCommerce | ✅ | planeado |
 | Salesforce Commerce Cloud | ✅ | planeado |

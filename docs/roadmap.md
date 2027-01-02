@@ -66,7 +66,7 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | WooCommerce | ✅ | ✅ |
 | Tiendanube / Nuvemshop | ✅ | ✅ |
 | Adobe Commerce (Magento) | ✅ | next |
-| PrestaShop | ✅ | next |
+| PrestaShop | ✅ | ✅ version 1.7 and later; one combination at a time |
 | Jumpseller | ✅ | planned |
 | BigCommerce | ✅ | planned |
 | Salesforce Commerce Cloud | ✅ | planned |
