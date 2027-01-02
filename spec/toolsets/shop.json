@@ -83,6 +83,7 @@
           "other": "{n} categories"
         },
         "use_id": "Use an id from list_categories.",
+        "not_told": "Where available is null, the page does not say whether there is any: it is neither in stock nor sold out. Do not guess.",
         "products": {
           "one": "{n} product",
           "other": "{n} products"
@@ -101,6 +102,7 @@
           "other": "{n} categorías"
         },
         "use_id": "Usa un id de los que devuelve list_categories.",
+        "not_told": "Donde available es null, la página no dice si hay: no está ni disponible ni agotado. No adivines.",
         "products": {
           "one": "{n} producto",
           "other": "{n} productos"
@@ -320,6 +322,10 @@
           "message": [
             {
               "say": "{first(found).name}"
+            },
+            {
+              "when": "any(first(found).variants ?? [], .available == nil)",
+              "say": "not_told"
             }
           ],
           "return": {

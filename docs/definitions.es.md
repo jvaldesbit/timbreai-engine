@@ -107,6 +107,11 @@ lo fija su archivo de herramientas.
 
 [`timbre scan`](scanning.es.md) dice cuáles de estos tiene una página.
 
+### Cuando la página no dice si hay
+
+`available`, de un producto de una lista o de cada una de las `variants`, es `true`, `false` o `nil`. Déjalo en `nil` cuando la página no lo
+dice: `x.stock == nil ? nil : x.stock > 0`. Entonces las herramientas responden `null` y avisan que no se sabe, y un carrito solo lo toma cuando no hay nada más disponible.
+
 ### Existencias por sede y farmacias de turno
 
 Dos lecturas del archivo de herramientas `pharmacy`. [Un ejemplo](../examples/definitions/boticadelpuerto.example.json) tiene ambas.

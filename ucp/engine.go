@@ -268,7 +268,7 @@ func (c *engineCatalog) Product(ctx context.Context, w Wanted) (Product, error) 
 // cart is the link that the shop has for it, if it has one. Without it there is still the page of the product.
 func (c *engineCatalog) cart(ctx context.Context, s shop, w Wanted, p Product) string {
 	v, ok := pick(p.Variants, w.Variant)
-	if !ok || !v.Available {
+	if !ok || v.SoldOut() {
 		return ""
 	}
 	tools, err := c.e.Tools(ctx, s.site)
@@ -287,18 +287,13 @@ func (c *engineCatalog) cart(ctx context.Context, s shop, w Wanted, p Product) s
 	return link
 }
 
-// pick is the variant with an ID, or the first in stock when there is no ID, or else the first.
+// pick is the variant with an ID or, when there is no ID, the one to offer, or else the first.
 func pick(list []spec.Variant, id string) (spec.Variant, bool) {
-	at := slices.IndexFunc(list, func(v spec.Variant) bool {
-		if id != "" {
-			return v.ID == id
-		}
-		return v.Available
-	})
-	if at < 0 && id == "" && len(list) > 0 {
-		at = 0
+	at := slices.IndexFunc(list, func(v spec.Variant) bool { return v.ID == id })
+	if id == "" {
+		at = max(0, spec.FirstToOffer(list))
 	}
-	if at < 0 {
+	if at < 0 || at >= len(list) {
 		return spec.Variant{}, false
 	}
 	return list[at], true

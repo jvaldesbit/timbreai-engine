@@ -121,15 +121,15 @@ func TestSquarespaceProduct(t *testing.T) {
 	const image = "https://static1.squarespace.com/static/mug.jpg?format=1500w"
 	for at, want := range map[string]spec.Product{
 		"/store/p/blue-mug?utm=x": {Name: "Blue & mug", URL: "https://shop.test/store/p/blue-mug", Description: "Made by & hand", Image: image, Currency: "USD",
-			Variants: []spec.Variant{{ID: "v1", Name: "Small / Blue", Price: "1202.5", Available: true}, {ID: "v2", Name: "Large / Blue", Price: "15.5", ListPrice: "20", Available: true},
-				{ID: "v3", Name: "Large / Red", Price: "20"}},
+			Variants: []spec.Variant{{ID: "v1", Name: "Small / Blue", Price: "1202.5", Available: new(true)}, {ID: "v2", Name: "Large / Blue", Price: "15.5", ListPrice: "20", Available: new(true)},
+				{ID: "v3", Name: "Large / Red", Price: "20", Available: new(false)}},
 			Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Large"}, {Name: "Color", Value: "Blue | Red"}}},
-		"/store/plate/": {Name: "Plate", URL: "https://shop.test/store/plate/", Currency: "JPY", Variants: []spec.Variant{{ID: "v4", Price: "3000"}}, Attributes: []spec.Attribute{}},
+		"/store/plate/": {Name: "Plate", URL: "https://shop.test/store/plate/", Currency: "JPY", Variants: []spec.Variant{{ID: "v4", Price: "3000", Available: new(false)}}, Attributes: []spec.Attribute{}},
 		"/store/p/box": {Name: "Tea box", URL: "https://shop.test/store/p/box", Currency: "EUR", // its price is paid each time
-			Variants: []spec.Variant{{ID: "v7", Price: "18", Available: true}}, Attributes: []spec.Attribute{{Name: "Subscription", Value: "yes"}}},
-		"/store/p/pattern": {Name: "Pattern", URL: "https://shop.test/store/p/pattern", Currency: "EUR", Variants: []spec.Variant{{Price: "9.9", Available: true}}, Attributes: []spec.Attribute{}},
+			Variants: []spec.Variant{{ID: "v7", Price: "18", Available: new(true)}}, Attributes: []spec.Attribute{{Name: "Subscription", Value: "yes"}}},
+		"/store/p/pattern": {Name: "Pattern", URL: "https://shop.test/store/p/pattern", Currency: "EUR", Variants: []spec.Variant{{Price: "9.9", Available: new(true)}}, Attributes: []spec.Attribute{}},
 		"/store/p/told": {Name: "Blue & mug", URL: "https://shop.test/store/p/told", Description: "Made by & hand", Image: image, Currency: "USD",
-			Variants: []spec.Variant{{Price: "15.5", Available: true}}, Attributes: []spec.Attribute{}},
+			Variants: []spec.Variant{{Price: "15.5", Available: new(true)}}, Attributes: []spec.Attribute{}},
 	} {
 		e, asked := squarespaceEngine(t)
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})

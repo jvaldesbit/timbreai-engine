@@ -107,6 +107,11 @@ is set by its toolset.
 
 [`timbre scan`](scanning.md) tells which of these a page has.
 
+### When the page does not say whether there is any
+
+`available`, of a product in a list or of each one of the `variants`, is `true`, `false` or `nil`. Leave it `nil` when the page does not say
+it: `x.stock == nil ? nil : x.stock > 0`. The tools then give `null` and say that it is not known, and a cart takes it only when nothing else is in stock.
+
 ### Stock by branch and pharmacies on duty
 
 Two reads of the toolset `pharmacy`. [An example](../examples/definitions/boticadelpuerto.example.json) has both.

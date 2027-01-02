@@ -74,7 +74,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | OpenCart | ✅ | ✅ búsqueda y productos, en el tema por defecto de las versiones 2.3 a 4.1 y en los que los marcan como él |
 | Shopware | ✅ | ✅ versión 6, en las tiendas que conservan su propia vitrina; una variante a la vez |
 | Wix Stores | ✅ | ✅ productos con sus opciones, en un dominio propio; búsqueda solo donde el sitio tiene la app Wix Site Search en `/search`, y a menudo solo sus tres primeros productos. Muchas de sus páginas pasan de los 2 MiB que lee el motor: para esas, dale al motor [un cliente](extending.es.md#tu-propio-cliente-http) con un `Max` mayor |
-| Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen cuándo está agotada |
+| Odoo | ✅ | ✅ búsqueda y productos, en las versiones 16 a 19; todas las variantes en la 19, y la que se muestra en las demás, cuyas páginas no dicen si hay: su `available` viene vacío |
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | planeado |
 | Mercado Shops, Ecwid | ✅ | planeado |
