@@ -44,7 +44,7 @@ Se combinan. Una farmacia en VTEX es la plataforma `vtex` con las herramientas `
 Un sitio puede tener las dos cosas: una tienda en una plataforma con archivo suma sus sedes con
 [una definición](definitions.es.md#una-tienda-con-lecturas-propias), y tiene las herramientas de ambas.
 
-Un borrador es una definición que una persona todavía tiene que revisar. Hoy los siete archivos de plataforma sirven a las
+Un borrador es una definición que una persona todavía tiene que revisar. Hoy los diez archivos de plataforma sirven a las
 herramientas `shop` y a ninguna otra.
 
 ¿Cuál necesito?
@@ -71,9 +71,11 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | PrestaShop | ✅ | ✅ desde la versión 1.7; una combinación a la vez |
 | Jumpseller | ✅ | ✅ por su entrada MCP pública; sin ella, búsqueda y productos por sus páginas, en los temas que los marcan como los oficiales |
 | BigCommerce | ✅ | ✅ productos con sus opciones, en sus temas Stencil; también la búsqueda, donde la tienda deja entrar visitas automáticas |
+| OpenCart | ✅ | ✅ búsqueda y productos, en el tema por defecto de las versiones 2.3 a 4.1 y en los que los marcan como él |
+| Shopware | ✅ | ✅ versión 6, en las tiendas que conservan su propia vitrina; una variante a la vez |
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | planeado |
-| Mercado Shops, Ecwid, OpenCart, Shopware, Odoo | ✅ | planeado |
+| Mercado Shops, Ecwid, Odoo | ✅ | planeado |
 | Wix, Squarespace, Webflow | ✅ | planeado |
 | VTEX FastStore y otras tiendas «headless» | todavía no | planeado |
 
@@ -168,7 +170,7 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
   `القاهرة`. Tampoco `Muenchen` encuentra `München`.
 - **Siete idiomas.** En una página en otro, el motor no sabe qué campos de un formulario piden datos personales, ni qué botón
   paga. [Agrega sus palabras](words.es.md) antes de dejar que un agente envíe formularios allí.
-- **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee siete, y las que tú [agregues](extending.es.md#una-plataforma-nueva-tecnología).
+- **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee diez, y las que tú [agregues](extending.es.md#una-plataforma-nueva-tecnología).
 - **Los carritos son código.** Los de VTEX, Shopify y WooCommerce, y las sedes y los envíos de VTEX, son Go. Una plataforma agregada como
   datos tiene búsqueda, productos y lo demás que lea su archivo, sin carrito.
 - **Tiendanube solo tiene búsqueda y productos.** Faltan las categorías y el carrito, una búsqueda da la primera página de

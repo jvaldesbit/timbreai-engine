@@ -4,6 +4,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform: **OpenCart**, read by its pages, without a key: search, and products with their options, price and currency ([#50](https://github.com/jvaldesbit/timbreai-engine/issues/50)).
 - New platform: **BigCommerce**, read by the pages of its Stencil themes, without a key: products with their options, price and currency, and search where the shop lets automated visits in ([#45](https://github.com/jvaldesbit/timbreai-engine/issues/45)).
 - New toolset `events`: `search_events` finds concerts, theater, sports and talks by city, days and words, and `get_event` reads one with its dates, venue, tickets and fees. It holds and pays nothing ([#61](https://github.com/jvaldesbit/timbreai-engine/issues/61)).
 - Platform files can read public MCP entrances: a request with a body takes JSON or an event stream, and a read can be the `fallback` of the one
@@ -13,6 +14,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 - New in `browser`, steps 2 and 3 of [#68](https://github.com/jvaldesbit/timbreai-engine/issues/68): `Recording.Judge` tells which calls
   bring the data that a visitor sees, and why the others do not. `Learner.Explore` uses the page a few times to find what changes those
   calls: the words of a search, a page, a choice, a date. See [Scanning](docs/scanning.md#what-a-page-asks-for).
+- New platform: **Shopware** 6, read by the pages of its storefront, without a key: search, and products with the variant that their address opens, its options, price and currency ([#51](https://github.com/jvaldesbit/timbreai-engine/issues/51)).
 
 ## 0.11.0 — 2027-01-02
 
