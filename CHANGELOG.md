@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New toolset `pharmacy`, next to `shop`: `check_branch_stock`, for any shop with branches, and `find_pharmacies_on_duty` ([#11](https://github.com/jvaldesbit/timbreai-engine/issues/11)).
+
 ## 0.10.0 — 2027-01-02
 
 - **A new platform needs no Go.** A platform file says in `learn` how the sites of its system are known by their home page and where they

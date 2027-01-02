@@ -1,0 +1,680 @@
+{
+  "kind": "pharmacy",
+  "rank": 1,
+  "guide": "These tools say where a product is and which pharmacies are on duty. Do not ask for prescriptions, symptoms or anything about the health of the person, and do not recommend a medicine or a dose: for that, they ask the pharmacist. For “open now”, give in time the hour it is in that city.",
+  "reads": {
+    "branch_stock": {
+      "fields": [
+        "id",
+        "branch",
+        "city",
+        "area",
+        "address",
+        "phone",
+        "hours",
+        "available",
+        "units",
+        "lat",
+        "lng",
+        "url"
+      ],
+      "need": [
+        "branch"
+      ],
+      "given": [
+        "product",
+        "variant",
+        "city"
+      ],
+      "unique": "id"
+    },
+    "duty_shifts": {
+      "fields": [
+        "name",
+        "city",
+        "area",
+        "address",
+        "phone",
+        "day",
+        "opens",
+        "closes",
+        "lat",
+        "lng",
+        "url",
+        "source_url"
+      ],
+      "need": [
+        "name",
+        "day"
+      ],
+      "given": [
+        "city",
+        "day"
+      ]
+    }
+  },
+  "blocks": {
+    "place": [
+      {
+        "as": "place",
+        "let": "either(asked.city, site.default_city)"
+      },
+      {
+        "ask": "city",
+        "when": "place == ''",
+        "say": "which_city"
+      }
+    ],
+    "in_city": [
+      {
+        "as": "exact",
+        "let": "filter(rows, fold(.city ?? place) == fold(place))"
+      },
+      {
+        "as": "here",
+        "let": "len(exact) > 0 ? exact : filter(rows, mentions(.city, place))"
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "not_here": "It must be the address of a product of this site.",
+        "no_product": "This site has no product at that address: search for it again.",
+        "which_city": "Say in which city.",
+        "choose_variant": "Give in variant the id of one of these: {join(map(take(variants, 40), texts(.id, '=', .name)), '; ')}",
+        "stock_now": "Branches that have it, as the site shows them now. It reserves nothing, and the stock can run out before the person arrives: suggest calling first.",
+        "none_has_it": "No branch in {place} is shown with it.",
+        "other_branches": "The site shows it in branches of: {join(take(elsewhere, 20), ', ')}",
+        "no_branches": "The site lists no branch in {place}.",
+        "unconfirmed": "The site does not say if the ones in unconfirmed have it: do not guess.",
+        "more_branches": "These are 30 of {len(having)}.",
+        "day_passed": "That day has passed.",
+        "duty": "Pharmacies on duty as the site publishes them, in the local time of the city. A shift can change: suggest calling before going.",
+        "give_time": "They are all the ones of the day: to know which are open at an hour, or now, give it in time.",
+        "none_on_duty": "The site names no pharmacy on duty in {place} for that day: that does not mean that there is none.",
+        "none_then": "There are pharmacies on duty in {place} that day, but none at that hour: without time, all of them come with their hours.",
+        "duty_elsewhere": "It has the ones on duty in: {join(take(elsewhere, 20), ', ')}",
+        "no_hours": "The ones without opens are on duty that day, but the site does not say at what hours: do not say that they are open.",
+        "no_eve": "The shifts of the night before could not be read: one that began then and is not over can be missing.",
+        "more_duty": "These are 40 of {len(open) + len(unsaid)}: give time to see fewer."
+      }
+    },
+    "es": {
+      "guide": "Estas herramientas dicen dónde hay un producto y qué farmacias están de turno. No pidas fórmulas médicas, síntomas ni nada de la salud de la persona, y no recomiendes un medicamento ni una dosis: eso se pregunta al farmacéutico. Para «abierta ahora», da en time la hora que es en esa ciudad.",
+      "say": {
+        "not_here": "Debe ser la dirección de un producto de este sitio.",
+        "no_product": "Este sitio no tiene un producto en esa dirección: búscalo de nuevo.",
+        "which_city": "Di en qué ciudad.",
+        "choose_variant": "Da en variant el id de una de estas: {join(map(take(variants, 40), texts(.id, '=', .name)), '; ')}",
+        "stock_now": "Sedes que lo tienen, como las muestra el sitio ahora. No reserva nada, y puede agotarse antes de que la persona llegue: sugiere llamar primero.",
+        "none_has_it": "Ninguna sede de {place} aparece con él.",
+        "other_branches": "El sitio lo muestra en sedes de: {join(take(elsewhere, 20), ', ')}",
+        "no_branches": "El sitio no muestra sedes en {place}.",
+        "unconfirmed": "El sitio no dice si las de unconfirmed lo tienen: no adivines.",
+        "more_branches": "Estas son 30 de {len(having)}.",
+        "day_passed": "Ese día ya pasó.",
+        "duty": "Farmacias de turno como las publica el sitio, en la hora local de la ciudad. Un turno puede cambiar: sugiere llamar antes de ir.",
+        "give_time": "Son todas las del día: para saber cuáles abren a una hora, o ahora, dala en time.",
+        "none_on_duty": "El sitio no nombra farmacias de turno en {place} para ese día: eso no quiere decir que no haya.",
+        "none_then": "Ese día hay farmacias de turno en {place}, pero ninguna a esa hora: sin time salen todas con su horario.",
+        "duty_elsewhere": "Tiene las de turno en: {join(take(elsewhere, 20), ', ')}",
+        "no_hours": "Las que no tienen opens están de turno ese día, pero el sitio no dice a qué horas: no digas que están abiertas.",
+        "no_eve": "No se pudieron leer los turnos de la noche anterior: puede faltar uno que empezó entonces y no ha terminado.",
+        "more_duty": "Estas son 40 de {len(open) + len(unsaid)}: da time para ver menos."
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "check_branch_stock",
+      "title": "Check stock by branch",
+      "description": "Which branches of a city have one product in stock now, with address, phone and units when the site gives them. It reserves nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "product",
+          "label": "Address of the product",
+          "type": "text",
+          "required": true,
+          "description": "The url of a product, as the other tools return it",
+          "options": []
+        },
+        {
+          "name": "city",
+          "label": "City",
+          "type": "text",
+          "required": false,
+          "description": "A city, as the site writes it. Without it, the usual one of the site, if there is one",
+          "options": []
+        },
+        {
+          "name": "variant",
+          "label": "Variant",
+          "type": "text",
+          "required": false,
+          "description": "The id of one of the variants of get_product. Needed when there are several",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "product",
+          "type": "text"
+        },
+        {
+          "name": "variant",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "branches",
+          "type": "list",
+          "fields": [
+            {
+              "name": "branch",
+              "type": "text"
+            },
+            {
+              "name": "city",
+              "type": "text"
+            },
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "phone",
+              "type": "text"
+            },
+            {
+              "name": "hours",
+              "type": "text"
+            },
+            {
+              "name": "units",
+              "type": "number"
+            },
+            {
+              "name": "coordinates",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "without",
+          "type": "list"
+        },
+        {
+          "name": "unconfirmed",
+          "type": "list"
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "product",
+              "when": "!within(asked.product, site.site)",
+              "say": "not_here"
+            },
+            {
+              "use": "place"
+            },
+            {
+              "as": "found",
+              "read": "product",
+              "with": {
+                "product": "asked.product"
+              },
+              "optional": true
+            },
+            {
+              "ask": "product",
+              "when": "found != nil && len(found) == 0",
+              "say": "no_product"
+            },
+            {
+              "as": "variants",
+              "let": "first(found ?? []).variants ?? []"
+            },
+            {
+              "as": "chosen",
+              "let": "asked.variant == '' ? (len(variants) == 1 ? variants[0] : nil) : find(variants, texts(.id) == asked.variant)"
+            },
+            {
+              "ask": "variant",
+              "when": "len(variants) > 0 && chosen == nil",
+              "say": "choose_variant"
+            },
+            {
+              "as": "rows",
+              "read": "branch_stock",
+              "with": {
+                "product": "asked.product",
+                "variant": "texts(chosen.id ?? asked.variant)",
+                "city": "place"
+              }
+            },
+            {
+              "use": "in_city"
+            },
+            {
+              "ask": "-",
+              "when": "len(rows) > 0 && all(rows, .available == nil && .units == nil)"
+            },
+            {
+              "as": "near",
+              "let": "map(here, {{row: #, has: .available ?? (.units == nil ? nil : num(.units) > 0)}})"
+            },
+            {
+              "as": "having",
+              "let": "map(filter(near, .has == true), .row)"
+            },
+            {
+              "as": "elsewhere",
+              "let": "len(having) > 0 ? [] : uniq(map(filter(rows, .available ?? (num(.units ?? 0) > 0)), .city))"
+            },
+            {
+              "as": "unsaid",
+              "let": "filter(near, .has == nil)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(having) > 0",
+              "say": "stock_now"
+            },
+            {
+              "when": "len(having) > 30",
+              "say": "more_branches"
+            },
+            {
+              "when": "len(near) == 0",
+              "say": "no_branches"
+            },
+            {
+              "when": "len(near) > 0 && len(having) == 0",
+              "say": "none_has_it"
+            },
+            {
+              "when": "len(elsewhere) > 0",
+              "say": "other_branches"
+            },
+            {
+              "when": "len(unsaid) > 0",
+              "say": "unconfirmed"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "product": "first(found ?? []).name",
+            "variant": "chosen.id",
+            "city": "place",
+            "branches": "map(take(having, 30), {{branch: .branch, city: .city ?? place, area: .area, address: .address, phone: .phone, hours: .hours, units: num(.units), coordinates: .lat == nil || .lng == nil ? nil : string(.lat) + ', ' + string(.lng), url: .url}})",
+            "without": "map(take(filter(near, .has == false), 60), .row.branch)",
+            "unconfirmed": "len(unsaid) == 0 ? nil : map(take(unsaid, 60), .row.branch)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See which branches have it",
+          "text": "Which branches of a city have a product now, with address and phone when the site publishes them. It reserves nothing.",
+          "job": "Find it in a branch",
+          "fields": {
+            "product": "Product",
+            "city": "City",
+            "variant": "Option"
+          },
+          "help": {
+            "product": "The address of its page in the shop",
+            "city": "Where to look. Optional when the site has a usual one",
+            "variant": "When it comes in several, such as boxes of 10 or 30. Optional"
+          },
+          "words": {
+            "units": "units",
+            "out": "Without it",
+            "unknown": "Not confirmed"
+          }
+        },
+        "es": {
+          "title": "Ver en qué sedes lo hay",
+          "text": "Qué sedes de una ciudad tienen un producto ahora, con dirección y teléfono cuando el sitio los publica. No reserva nada.",
+          "job": "Buscarlo en una sede",
+          "fields": {
+            "product": "Producto",
+            "city": "Ciudad",
+            "variant": "Opción"
+          },
+          "help": {
+            "product": "La dirección de su página en la tienda",
+            "city": "Dónde buscar. Es opcional cuando el sitio tiene una habitual",
+            "variant": "Cuando viene en varias, como cajas de 10 o de 30. Es opcional"
+          },
+          "words": {
+            "units": "unidades",
+            "out": "Sin existencias",
+            "unknown": "Sin confirmar"
+          },
+          "description": "Qué sedes de una ciudad tienen un producto en existencia ahora, con dirección, teléfono y unidades cuando el sitio los da. No reserva nada.",
+          "inputs": {
+            "product": "La url de un producto, como la devuelven las otras herramientas",
+            "city": "Una ciudad, como la escribe el sitio. Sin ella, la habitual del sitio, si la tiene",
+            "variant": "El id de una de las variants de get_product. Hace falta cuando hay varias"
+          }
+        }
+      },
+      "tries": "let some = take(filter(concat(answers.search_site.items ?? [], answers.browse_category.items ?? []), (.url ?? '') != ''), 3); len(some) == 0 ? [] : concat(map(some, ({product: .url})), map(take(cities, 4), ({product: first(some).url, city: .label})))",
+      "show": [
+        {
+          "each": "data.branches",
+          "title": "x.branch",
+          "detail": "join([x.address, x.area, x.city, x.hours, x.phone], ' · ')",
+          "side": "x.units == nil ? '' : string(x.units) + ' ' + words.units",
+          "href": "x.url"
+        },
+        {
+          "title": "len(data.without) == 0 ? '' : words.out",
+          "detail": "join(data.without, ', ')"
+        },
+        {
+          "title": "data.unconfirmed == nil ? '' : words.unknown",
+          "detail": "join(data.unconfirmed, ', ')"
+        }
+      ]
+    },
+    {
+      "name": "find_pharmacies_on_duty",
+      "title": "Find pharmacies on duty",
+      "description": "Pharmacies on duty in a city on a day, with their hours, address and phone when the site gives them. For the ones open now, give the hour it is there in time. It counts the shifts that began the night before.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "city",
+          "label": "City",
+          "type": "text",
+          "required": false,
+          "description": "A city, as the site writes it. Without it, the usual one of the site, if there is one",
+          "options": []
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text",
+          "required": false,
+          "description": "As 2026-12-31. Without it, today",
+          "options": []
+        },
+        {
+          "name": "time",
+          "label": "Time",
+          "type": "text",
+          "required": false,
+          "description": "Such as 11:30 PM or 23:30, for the ones open at that hour. Without it, all the ones of the day",
+          "options": []
+        }
+      ],
+      "rules": {
+        "date": {
+          "as": "date"
+        },
+        "time": {
+          "as": "clock"
+        }
+      },
+      "output": [
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "date",
+          "type": "text"
+        },
+        {
+          "name": "pharmacies",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "city",
+              "type": "text"
+            },
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "address",
+              "type": "text"
+            },
+            {
+              "name": "phone",
+              "type": "text"
+            },
+            {
+              "name": "day",
+              "type": "text"
+            },
+            {
+              "name": "opens",
+              "type": "text"
+            },
+            {
+              "name": "closes",
+              "type": "text"
+            },
+            {
+              "name": "closes_day",
+              "type": "text"
+            },
+            {
+              "name": "coordinates",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "source_url",
+          "type": "text"
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "use": "place"
+            },
+            {
+              "as": "day",
+              "let": "either(asked.date, today)"
+            },
+            {
+              "ask": "date",
+              "when": "day < today",
+              "say": "day_passed"
+            },
+            {
+              "as": "eve",
+              "let": "(date(day) - duration('24h')).Format('2006-01-02')"
+            },
+            {
+              "as": "later",
+              "let": "(date(day) + duration('24h')).Format('2006-01-02')"
+            },
+            {
+              "as": "of_eve",
+              "read": "duty_shifts",
+              "with": {
+                "city": "place",
+                "day": "eve"
+              },
+              "optional": true
+            },
+            {
+              "as": "of_day",
+              "read": "duty_shifts",
+              "with": {
+                "city": "place",
+                "day": "day"
+              }
+            },
+            {
+              "as": "rows",
+              "let": "concat(filter(of_eve ?? [], .day == eve && .opens != nil), filter(of_day, .day == day))"
+            },
+            {
+              "use": "in_city"
+            },
+            {
+              "as": "elsewhere",
+              "let": "len(here) > 0 ? [] : uniq(map(rows, .city))"
+            },
+            {
+              "as": "timed",
+              "let": "map(here, let s = #; let from = clock(s.opens); let to = string(s.closes) startsWith '24' ? 1440 : clock(s.closes); let at = s.day == day ? 0 : -1440; from == nil || to == nil ? {row: s} : {row: s, from: from + at, until: (to > from ? to : to + 1440) + at})"
+            },
+            {
+              "as": "open",
+              "let": "filter(timed, .from != nil && (asked.time == nil ? .until > 0 : .from <= asked.time && asked.time < .until))"
+            },
+            {
+              "as": "unsaid",
+              "let": "filter(timed, .from == nil && .row.day == day)"
+            },
+            {
+              "as": "shown",
+              "let": "take(concat(open, unsaid), 40)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(here) == 0",
+              "say": "none_on_duty"
+            },
+            {
+              "when": "len(elsewhere) > 0",
+              "say": "duty_elsewhere"
+            },
+            {
+              "when": "len(here) > 0 && len(shown) == 0",
+              "say": "none_then"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "duty"
+            },
+            {
+              "when": "len(shown) > 0 && asked.time == nil",
+              "say": "give_time"
+            },
+            {
+              "when": "len(unsaid) > 0",
+              "say": "no_hours"
+            },
+            {
+              "when": "of_eve == nil",
+              "say": "no_eve"
+            },
+            {
+              "when": "len(open) + len(unsaid) > 40",
+              "say": "more_duty"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "city": "place",
+            "date": "day",
+            "pharmacies": "map(shown, let s = .row; {name: s.name, city: s.city ?? place, area: s.area, address: s.address, phone: s.phone, day: s.day, opens: .from == nil ? nil : either(ampm(s.opens), s.opens), closes: .from == nil ? nil : string(s.closes) startsWith '24' ? ampm('00:00') : either(ampm(s.closes), s.closes), closes_day: .from == nil ? nil : .until >= 1440 ? later : day, coordinates: s.lat == nil || s.lng == nil ? nil : string(s.lat) + ', ' + string(s.lng), url: s.url})",
+            "source_url": "first(of_day).source_url"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "Find pharmacies on duty",
+          "text": "Which pharmacies of a city are on duty on a day, or open at an hour, with address and phone when the site publishes them.",
+          "job": "Pharmacies on duty",
+          "fields": {
+            "city": "City",
+            "date": "Date",
+            "time": "Time"
+          },
+          "help": {
+            "city": "Where to look. Optional when the site has a usual one",
+            "date": "As 2026-12-31. Optional: today without it",
+            "time": "Such as 11:30 PM or 23:30. Optional: the whole day without it"
+          },
+          "words": {
+            "no_hours": "On duty, hours not published",
+            "source": "See it on the site"
+          }
+        },
+        "es": {
+          "title": "Encontrar farmacias de turno",
+          "text": "Qué farmacias de una ciudad están de turno un día, o abiertas a una hora, con dirección y teléfono cuando el sitio los publica.",
+          "job": "Farmacias de turno",
+          "fields": {
+            "city": "Ciudad",
+            "date": "Fecha",
+            "time": "Hora"
+          },
+          "help": {
+            "city": "Dónde buscar. Es opcional cuando el sitio tiene una habitual",
+            "date": "Como 2026-12-31. Es opcional: sin ella, hoy",
+            "time": "Como 11:30 PM o 23:30. Es opcional: sin ella, todo el día"
+          },
+          "words": {
+            "no_hours": "De turno, sin horario publicado",
+            "source": "Verlo en el sitio"
+          },
+          "description": "Farmacias de turno en una ciudad un día, con sus horas, dirección y teléfono cuando el sitio los da. Para las abiertas ahora, da la hora de allá en time. También cuenta los turnos que empezaron la noche anterior.",
+          "inputs": {
+            "city": "Una ciudad, como la escribe el sitio. Sin ella, la habitual del sitio, si la tiene",
+            "date": "Como 2026-12-31. Sin ella, hoy",
+            "time": "Como 11:30 PM o 23:30, para las abiertas a esa hora. Sin ella, todas las del día"
+          }
+        }
+      },
+      "tries": "concat([{}], map(take(cities, 6), ({city: .label})))",
+      "show": [
+        {
+          "each": "data.pharmacies",
+          "title": "x.name",
+          "detail": "join([x.address, x.area, x.city, x.phone], ' · ')",
+          "side": "x.opens == nil ? words.no_hours : x.opens + ' – ' + x.closes",
+          "href": "x.url"
+        },
+        {
+          "title": "data.source_url == nil ? '' : words.source",
+          "href": "data.source_url"
+        }
+      ]
+    }
+  ]
+}

@@ -199,6 +199,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `procedures` (trámites) | `list_procedures`, `get_procedure`, `prepare_appointment` |
 | `trips` (viajes) | `search_trips` |
 | `places` (sedes) | `find_offices` |
+| `pharmacy` (farmacias) | `check_branch_stock`, para cualquier tienda con sedes, y `find_pharmacies_on_duty` |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 | `records` (registros) | `find_records`, para cualquier lista o tabla |
