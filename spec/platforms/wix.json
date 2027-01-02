@@ -1,0 +1,268 @@
+{
+  "name": "wix",
+  "title": "Wix Stores",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "215238eb-22a5-4c36-9e7b-e7c08025e04e",
+      "1380b703-ce81-ff05-f115-39571d94dfcd",
+      "wixstores-client-"
+    ],
+    "search": [
+      "https://HOST/search?q={query}&type=products"
+    ]
+  },
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/search?q={escape(query)}&type=products",
+          "format": "script",
+          "key": "wix-warmup-data"
+        },
+        "let": [
+          {
+            "as": "s",
+            "value": "root.appsWarmupData['1484cb44-49cd-5b39-9681-75188ab429de']"
+          },
+          {
+            "as": "all",
+            "value": "s['search:SearchResponse']"
+          },
+          {
+            "as": "few",
+            "value": "s['search:SamplesResponse'].results"
+          },
+          {
+            "as": "items",
+            "value": "filter(concat(all.documents ?? [], len(all.documents ?? []) > 0 ? [] : flatten(map(few ?? [], .documents ?? []))), .documentType == 'public/stores/products')"
+          }
+        ],
+        "each": [
+          "all == nil && few == nil ? [{}] : items as x"
+        ],
+        "fields": {
+          "title": "cut(untag(x.title), 200)",
+          "url": "own('https://HOST' + x.relativeUrl)",
+          "price": "plain(priced(amount(x.price)), x.currency)",
+          "currency": "x.currency",
+          "description": "cut(untag(x.description), 300)",
+          "image": "x.image.name != nil ? 'https://static.wixstatic.com/media/' + x.image.name : ''",
+          "available": "x.inStock"
+        }
+      }
+    ],
+    "product": [
+      {
+        "when": "len(filter(split(pathof(product), '/'), # != '')) == 1",
+        "request": {
+          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}",
+          "format": "script",
+          "key": "wix-warmup-data"
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "when": "!any(keys(root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}), # startsWith 'productPage_')",
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "shop",
+            "value": "root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}"
+          },
+          {
+            "as": "p",
+            "value": "shop[first(filter(keys(shop), # startsWith 'productPage_')) ?? ''].catalog.product"
+          },
+          {
+            "as": "about",
+            "value": "any(things ?? [], 'ItemList' in #['@type']) ? nil : first(filter(things ?? [], 'Product' in #['@type']))"
+          },
+          {
+            "as": "offers",
+            "value": "about.offers ?? about.Offers"
+          },
+          {
+            "as": "offer",
+            "value": "type(offers) == 'array' ? first(offers) : offers"
+          },
+          {
+            "as": "code",
+            "value": "p.currency ?? offer.priceCurrency"
+          },
+          {
+            "as": "choices",
+            "value": "flatten(map(p.options ?? [], .selections ?? []))"
+          },
+          {
+            "as": "kinds",
+            "value": "filter(p.productItems ?? [], .isVisible != false && len(.optionsSelections ?? []) > 0)"
+          }
+        ],
+        "each": [
+          "[p.name ?? about.name] as title"
+        ],
+        "where": [
+          "title != nil"
+        ],
+        "fields": {
+          "name": "cut(untag(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(untag(p.brand ?? about.brand.name), 80)",
+          "description": "cut((p.description ?? about.description ?? '') startsWith '{\"nodes\"' ? untag(join(map(foundAll(p.description ?? about.description ?? '', '\"text\":(\"(?:[^\"\\\\\\\\]|\\\\\\\\.)*\")'), fromJSON(#[1])), ' ')) : untag(p.description ?? about.description ?? ''), 1500)",
+          "category": "cut(untag(last(p.breadcrumbs ?? []).name), 100)",
+          "image": "p != nil ? first(p.media ?? []).fullUrl : (let photo = type(about.image) == 'array' ? first(about.image) : about.image; photo.contentUrl ?? photo.url ?? photo)",
+          "currency": "code",
+          "variants": "map(len(kinds) > 0 ? take(kinds, 100) : [p ?? {id: about.sku, price: offer.price}], let v = #; let now = num(v.price) ?? 0; let other = num(v.comparePrice) ?? 0; ({id: v.id ?? '', name: cut(untag(join(map(v.optionsSelections ?? [], let pick = #; first(filter(choices, .id == pick)).description), ' / ')), 120), price: plain(priced(other > 0 ? min(now, other) : now), code) ?? '', list_price: other > 0 && other != now ? plain(max(now, other), code) : '', available: p == nil ? (offer.availability ?? offer.Availability ?? '') endsWith 'InStock' : len(kinds) > 0 ? v.inventory.status == 'in_stock' : p.isInStock == true}))",
+          "attributes": "take(concat(map(p.options ?? [], ({name: cut(untag(.title), 80), value: cut(untag(join(map(.selections ?? [], .description), ' | ')), 1500)})), map(filter(p.additionalInfo ?? [], .title != nil), let text = .description ?? ''; ({name: cut(untag(.title), 80), value: cut((text) startsWith '{\"nodes\"' ? untag(join(map(foundAll(text, '\"text\":(\"(?:[^\"\\\\\\\\]|\\\\\\\\.)*\")'), fromJSON(#[1])), ' ')) : untag(text), 1500)}))), 30)"
+        }
+      },
+      {
+        "when": "len(filter(split(pathof(product), '/'), # != '')) == 2",
+        "request": {
+          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
+          "format": "script",
+          "key": "wix-warmup-data"
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "when": "!any(keys(root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}), # startsWith 'productPage_')",
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "shop",
+            "value": "root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}"
+          },
+          {
+            "as": "p",
+            "value": "shop[first(filter(keys(shop), # startsWith 'productPage_')) ?? ''].catalog.product"
+          },
+          {
+            "as": "about",
+            "value": "any(things ?? [], 'ItemList' in #['@type']) ? nil : first(filter(things ?? [], 'Product' in #['@type']))"
+          },
+          {
+            "as": "offers",
+            "value": "about.offers ?? about.Offers"
+          },
+          {
+            "as": "offer",
+            "value": "type(offers) == 'array' ? first(offers) : offers"
+          },
+          {
+            "as": "code",
+            "value": "p.currency ?? offer.priceCurrency"
+          },
+          {
+            "as": "choices",
+            "value": "flatten(map(p.options ?? [], .selections ?? []))"
+          },
+          {
+            "as": "kinds",
+            "value": "filter(p.productItems ?? [], .isVisible != false && len(.optionsSelections ?? []) > 0)"
+          }
+        ],
+        "each": [
+          "[p.name ?? about.name] as title"
+        ],
+        "where": [
+          "title != nil"
+        ],
+        "fields": {
+          "name": "cut(untag(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(untag(p.brand ?? about.brand.name), 80)",
+          "description": "cut((p.description ?? about.description ?? '') startsWith '{\"nodes\"' ? untag(join(map(foundAll(p.description ?? about.description ?? '', '\"text\":(\"(?:[^\"\\\\\\\\]|\\\\\\\\.)*\")'), fromJSON(#[1])), ' ')) : untag(p.description ?? about.description ?? ''), 1500)",
+          "category": "cut(untag(last(p.breadcrumbs ?? []).name), 100)",
+          "image": "p != nil ? first(p.media ?? []).fullUrl : (let photo = type(about.image) == 'array' ? first(about.image) : about.image; photo.contentUrl ?? photo.url ?? photo)",
+          "currency": "code",
+          "variants": "map(len(kinds) > 0 ? take(kinds, 100) : [p ?? {id: about.sku, price: offer.price}], let v = #; let now = num(v.price) ?? 0; let other = num(v.comparePrice) ?? 0; ({id: v.id ?? '', name: cut(untag(join(map(v.optionsSelections ?? [], let pick = #; first(filter(choices, .id == pick)).description), ' / ')), 120), price: plain(priced(other > 0 ? min(now, other) : now), code) ?? '', list_price: other > 0 && other != now ? plain(max(now, other), code) : '', available: p == nil ? (offer.availability ?? offer.Availability ?? '') endsWith 'InStock' : len(kinds) > 0 ? v.inventory.status == 'in_stock' : p.isInStock == true}))",
+          "attributes": "take(concat(map(p.options ?? [], ({name: cut(untag(.title), 80), value: cut(untag(join(map(.selections ?? [], .description), ' | ')), 1500)})), map(filter(p.additionalInfo ?? [], .title != nil), let text = .description ?? ''; ({name: cut(untag(.title), 80), value: cut((text) startsWith '{\"nodes\"' ? untag(join(map(foundAll(text, '\"text\":(\"(?:[^\"\\\\\\\\]|\\\\\\\\.)*\")'), fromJSON(#[1])), ' ')) : untag(text), 1500)}))), 30)"
+        }
+      },
+      {
+        "when": "len(filter(split(pathof(product), '/'), # != '')) == 3",
+        "request": {
+          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
+          "format": "script",
+          "key": "wix-warmup-data"
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "when": "!any(keys(root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}), # startsWith 'productPage_')",
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "shop",
+            "value": "root.appsWarmupData['1380b703-ce81-ff05-f115-39571d94dfcd'] ?? {}"
+          },
+          {
+            "as": "p",
+            "value": "shop[first(filter(keys(shop), # startsWith 'productPage_')) ?? ''].catalog.product"
+          },
+          {
+            "as": "about",
+            "value": "any(things ?? [], 'ItemList' in #['@type']) ? nil : first(filter(things ?? [], 'Product' in #['@type']))"
+          },
+          {
+            "as": "offers",
+            "value": "about.offers ?? about.Offers"
+          },
+          {
+            "as": "offer",
+            "value": "type(offers) == 'array' ? first(offers) : offers"
+          },
+          {
+            "as": "code",
+            "value": "p.currency ?? offer.priceCurrency"
+          },
+          {
+            "as": "choices",
+            "value": "flatten(map(p.options ?? [], .selections ?? []))"
+          },
+          {
+            "as": "kinds",
+            "value": "filter(p.productItems ?? [], .isVisible != false && len(.optionsSelections ?? []) > 0)"
+          }
+        ],
+        "each": [
+          "[p.name ?? about.name] as title"
+        ],
+        "where": [
+          "title != nil"
+        ],
+        "fields": {
+          "name": "cut(untag(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(untag(p.brand ?? about.brand.name), 80)",
+          "description": "cut((p.description ?? about.description ?? '') startsWith '{\"nodes\"' ? untag(join(map(foundAll(p.description ?? about.description ?? '', '\"text\":(\"(?:[^\"\\\\\\\\]|\\\\\\\\.)*\")'), fromJSON(#[1])), ' ')) : untag(p.description ?? about.description ?? ''), 1500)",
+          "category": "cut(untag(last(p.breadcrumbs ?? []).name), 100)",
+          "image": "p != nil ? first(p.media ?? []).fullUrl : (let photo = type(about.image) == 'array' ? first(about.image) : about.image; photo.contentUrl ?? photo.url ?? photo)",
+          "currency": "code",
+          "variants": "map(len(kinds) > 0 ? take(kinds, 100) : [p ?? {id: about.sku, price: offer.price}], let v = #; let now = num(v.price) ?? 0; let other = num(v.comparePrice) ?? 0; ({id: v.id ?? '', name: cut(untag(join(map(v.optionsSelections ?? [], let pick = #; first(filter(choices, .id == pick)).description), ' / ')), 120), price: plain(priced(other > 0 ? min(now, other) : now), code) ?? '', list_price: other > 0 && other != now ? plain(max(now, other), code) : '', available: p == nil ? (offer.availability ?? offer.Availability ?? '') endsWith 'InStock' : len(kinds) > 0 ? v.inventory.status == 'in_stock' : p.isInStock == true}))",
+          "attributes": "take(concat(map(p.options ?? [], ({name: cut(untag(.title), 80), value: cut(untag(join(map(.selections ?? [], .description), ' | ')), 1500)})), map(filter(p.additionalInfo ?? [], .title != nil), let text = .description ?? ''; ({name: cut(untag(.title), 80), value: cut((text) startsWith '{\"nodes\"' ? untag(join(map(foundAll(text, '\"text\":(\"(?:[^\"\\\\\\\\]|\\\\\\\\.)*\")'), fromJSON(#[1])), ' ')) : untag(text), 1500)}))), 30)"
+        }
+      }
+    ]
+  }
+}

@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform: **Wix Stores**, read by the data its pages carry, without a key: products with their options, price and currency, and search where the site has the Wix Site Search app. Pages over 2 MiB need a client with a larger `Max` ([#53](https://github.com/jvaldesbit/timbreai-engine/issues/53)).
+
 ## 0.12.0 — 2027-01-02
 
 - New platform: **OpenCart**, read by its pages, without a key: search, and products with their options, price and currency ([#50](https://github.com/jvaldesbit/timbreai-engine/issues/50)).
