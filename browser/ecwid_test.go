@@ -143,7 +143,7 @@ func TestEcwidProduct(t *testing.T) {
 		"/products/sweater": {Name: "Sweater", URL: "https://shop.test/products/sweater", Brand: "Invented", Description: "Warm", Category: "Clothes", Currency: "EUR",
 			Variants:   []spec.Variant{{ID: "1000002", Name: "Red", Price: "99.9", Available: new(true)}},
 			Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}, {Name: "Size (unavailable)", Value: "XS"}, {Name: "Color", Value: "Red"}}},
-		"/products/plate": {Name: "Plate", URL: "https://shop.test/products/plate", Currency: "JPY", Variants: []spec.Variant{{Price: "3000"}}, Attributes: []spec.Attribute{}}, // without the page of the store
+		"/products/plate": {Name: "Plate", URL: "https://shop.test/products/plate", Currency: "JPY", Variants: []spec.Variant{{Price: "3000", Available: new(false)}}, Attributes: []spec.Attribute{}}, // without the page of the store
 	} {
 		e, asked := ecwidEngine(t, ecwidHome)
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
