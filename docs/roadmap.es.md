@@ -81,8 +81,25 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | Ecwid | ✅ | ✅ sus Instant Sites, en `company.site` o en un dominio propio: productos con sus opciones, precio y existencias, las categorías que el sitio muestra primero, y los primeros productos de cada una. Sin búsqueda por palabras: su `robots.txt` la cierra a los programas. Una tienda que los scripts dibujan dentro de otro sitio se reconoce y no se lee |
 | Squarespace | ✅ | ✅ productos con sus variantes, y los productos de una página de tienda, por su dirección, en los temas que los marcan como las versiones 7.0 (Brine) y 7.1. Sin búsqueda por palabras: su `robots.txt` la cierra a los programas |
 | Webflow Ecommerce | ✅ | ✅ productos con sus opciones y el precio de su variante predeterminada, los productos de cualquier página que los liste, y las categorías que enlaza la portada. Los precios de las otras variantes no están en la página. Sin búsqueda por palabras: donde el sitio la tiene, no da precios |
-| VTEX FastStore y otras tiendas «headless» | todavía no | planeado |
+| VTEX FastStore | ✅ como VTEX | ✅ como VTEX, en las tiendas cuyo propio dominio responde su catálogo; los productos también por los enlaces de sus páginas, que terminan en el id de una variante, menos los traducidos |
+| Tiendas «headless» de otros sistemas | a lo sumo por su framework, como Next.js | no: [qué funciona hoy](#tiendas-headless) |
 
+### Tiendas headless
+
+En una tienda «headless» la vitrina es una aplicación aparte, y el sistema que hay detrás puede ser cualquiera. No hay un archivo para todas, porque
+nada en sus direcciones ni en sus datos es común. Lo que el motor puede hacer hoy:
+
+- **Cuando la vitrina deja pasar la API pública de su sistema**, y su portada tiene una señal de ese sistema, el archivo de plataforma la lee
+  como a cualquier otra tienda. FastStore es ese caso. Su `/api/graphql` no se usa: solo acepta consultas registradas cuando se
+  construye cada tienda, por un hash que cambia con ellas.
+- **Sin definición**, el aprendiz puede encontrar la búsqueda, por un formulario o mirando la página en un navegador, y leer sus resultados
+  de esa llamada, o del JSON-LD, el `__NEXT_DATA__` o los enlaces de la página. Entonces solo hay `search_site`.
+- **Con una definición**, `jsonld` lee los productos que una página describe para los buscadores, y `script` con la clave `__NEXT_DATA__`
+  o `state` los datos que trae para sus propios scripts. [`timbre scan`](scanning.es.md) escribe el primer borrador, y
+  [`timbre scan -browser`](scanning.es.md#un-borrador-desde-un-navegador) encuentra las llamadas de datos que la página hace a su propio dominio.
+
+Lo que no puede: saber qué sistema hay detrás de una vitrina que no lo dice, llamar a una API en otro dominio o que pida una clave, ni llenar un carrito
+ahí. El JSON-LD suele traer un solo precio y no todas las variantes, y lo que hay en `__NEXT_DATA__` cambia cuando la tienda cambia su aplicación.
 
 ## Industrias
 

@@ -1,6 +1,6 @@
 [
   {"id": "shopify", "name": "Shopify", "kind": "commerce", "html": ["cdn.shopify.com", "Shopify.theme", "myshopify.com"], "headers": ["x-shopid", "x-shopify-stage", "x-sorting-hat-shopid"], "cookies": ["_shopify_y", "_shopify_s"]},
-  {"id": "vtex", "name": "VTEX", "kind": "commerce", "html": ["vtexassets.com", "vteximg.com.br", "vtex.render", "__RUNTIME__", "vtex-io"], "headers": ["x-vtex-", "x-powered-by-vtex"], "cookies": ["vtex_session", "vtex_segment", "VtexRCMacIdv7"]},
+  {"id": "vtex", "name": "VTEX", "kind": "commerce", "html": ["vtexassets.com", "vteximg.com.br", "vtex.render", "__RUNTIME__", "vtex-io", "content=\"fast_store\""], "headers": ["x-vtex-", "x-powered-by-vtex"], "cookies": ["vtex_session", "vtex_segment", "VtexRCMacIdv7"]},
   {"id": "woocommerce", "name": "WooCommerce", "kind": "commerce", "html": ["wp-content/plugins/woocommerce", "woocommerce-no-js", "wc-ajax=", "wc_add_to_cart_params"], "cookies": ["woocommerce_"]},
   {"id": "tiendanube", "name": "Tiendanube / Nuvemshop", "kind": "commerce", "html": ["tiendanube.com", "nuvemshop.com.br", "mitiendanube.com", "lojavirtualnuvem.com.br", "LS.store"], "cookies": ["store_session_payload_"]},
   {"id": "magento", "name": "Adobe Commerce (Magento)", "kind": "commerce", "html": ["Magento_Ui", "mage/cookies", "/static/version1", "text/x-magento-init", "Mage.Cookies"], "headers": ["x-magento-"], "cookies": ["mage-cache-", "form_key"]},

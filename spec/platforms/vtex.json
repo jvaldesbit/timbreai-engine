@@ -57,8 +57,17 @@
         "request": {
           "url": "https://HOST/api/catalog_system/pub/products/search/{escape(unescape(before(trim(pathof(product), '/'), '/p')))}/p"
         },
+        "also": [
+          {
+            "as": "named",
+            "when": "len(root) == 0 && before(trim(pathof(product), '/'), '/p') matches '.-[0-9]+$'",
+            "request": {
+              "url": "https://HOST/api/catalog_system/pub/products/search/{escape(replace(unescape(before(trim(pathof(product), '/'), '/p')) + '/', '-' + last(split(before(trim(pathof(product), '/'), '/p'), '-')) + '/', ''))}/p"
+            }
+          }
+        ],
         "each": [
-          "take(root, 1) as p"
+          "take(len(root) > 0 ? root : filter(named ?? [], any(.items, .itemId == last(split(before(trim(pathof(product), '/'), '/p'), '-')))), 1) as p"
         ],
         "fields": {
           "name": "cut(clean(p.productName), 200)",
