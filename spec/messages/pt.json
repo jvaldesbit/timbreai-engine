@@ -324,6 +324,67 @@
         }
       }
     },
+    "restaurants": {
+      "guide": "Um restaurante pode ter get_menu, check_table_booking e find_offices, que tem suas unidades e seus horários. Nenhuma reserva nem pede: dê à pessoa booking_url ou o telefone. Nunca diga que um prato não tem um alérgeno porque o site não o cita.",
+      "say": {
+        "choose_section": "Escolha uma destas: {join(take(names, 60), '; ')}.",
+        "no_sections": "O site não divide o cardápio em seções: deixe vazia, ou use query.",
+        "no_dishes": "Nenhum prato tem essas palavras no nome, na descrição ou nas notas de dieta: pergunte com menos, ou sem query.",
+        "more_dishes": "Estes são 100 de {len(found)}: use section ou query para ver os outros.{len(names) == 0 ? '' : ' Seções: ' + join(take(names, 60), '; ') + '.'}",
+        "no_prices": "O site não publica o preço dos que estão sem ele: diga isso em vez de adivinhar.",
+        "no_allergens": "Onde falta allergens, o site não publica nenhum para esse prato, e isso não quer dizer que ele não tenha: diga isso, e que a pessoa pergunte ao restaurante.",
+        "hours_tool": "Para as unidades e seus horários use find_offices.",
+        "choose_branch": "Escolha uma destas: {join(take(uniq(map(tables, .branch)), 60), '; ')}.",
+        "nothing_booked": "Nada está reservado, e não se perguntou ao site quais mesas estão livres: a pessoa escolhe o dia, a hora e quantas pessoas são, e reserva em booking_url ou por telefone.",
+        "no_booking_way": "Algumas aceitam reservas sem dizer aqui onde: diga isso em vez de adivinhar um link.",
+        "no_bookings": "Onde bookable é false, o restaurante diz que não aceita reservas."
+      },
+      "tools": {
+        "get_menu": {
+          "title": "Ver o cardápio",
+          "text": "Os pratos de um restaurante por seção, com os preços e as notas que ele publica.",
+          "job": "Ver o cardápio",
+          "fields": {
+            "section": "Seção",
+            "query": "Palavras"
+          },
+          "help": {
+            "section": "Como entradas ou sobremesas, do jeito que o restaurante a chama. Opcional",
+            "query": "De um prato, um ingrediente ou uma dieta. Opcional"
+          },
+          "words": {
+            "allergens": "Alérgenos",
+            "unavailable": "Indisponível agora",
+            "page": "Ver o cardápio na página oficial"
+          },
+          "description": "Os pratos de um restaurante por seção, com preço, descrição e, só quando o site os publica, notas de dieta e alérgenos. Não pede nada.",
+          "inputs": {
+            "section": "Uma seção ou um dos cardápios, como o site os chama. Sem ela, todas",
+            "query": "Só os pratos que têm todas estas palavras no nome, na descrição ou nas notas de dieta, no idioma do site. Não busca nos alérgenos"
+          }
+        },
+        "check_table_booking": {
+          "title": "Ver como reservar uma mesa",
+          "text": "Se o restaurante aceita reservas, e onde a pessoa as faz. Não reserva nada.",
+          "job": "Ver como reservar",
+          "fields": {
+            "branch": "Unidade"
+          },
+          "help": {
+            "branch": "Parte do nome. Opcional"
+          },
+          "words": {
+            "book": "Reservar na página oficial",
+            "bookable": "Aceita reservas",
+            "not_bookable": "Não aceita reservas"
+          },
+          "description": "Se dá para reservar uma mesa, em cada unidade, e o link ou o telefone onde a pessoa faz isso. Não reserva nada nem sabe quais mesas estão livres.",
+          "inputs": {
+            "branch": "Parte do nome de uma unidade. Sem ela, todas"
+          }
+        }
+      }
+    },
     "records": {
       "say": {
         "no_rows": "Nenhuma das {len(all)} linhas tem essas palavras: pergunte com menos, ou sem query.",
