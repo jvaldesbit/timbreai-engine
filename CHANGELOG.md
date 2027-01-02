@@ -17,6 +17,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
   bring the data that a visitor sees, and why the others do not. `Learner.Explore` uses the page a few times to find what changes those
   calls: the words of a search, a page, a choice, a date. See [Scanning](docs/scanning.md#what-a-page-asks-for).
 - New platform: **Shopware** 6, read by the pages of its storefront, without a key: search, and products with the variant that their address opens, its options, price and currency ([#51](https://github.com/jvaldesbit/timbreai-engine/issues/51)).
+- PrestaShop, BigCommerce and Shopware read a product whose address has any depth, with one request and without a redirect for its final
+  slash. In a definition, `https://site.example{product}` takes the whole path of an address of the site ([#89](https://github.com/jvaldesbit/timbreai-engine/issues/89)).
 
 ## 0.11.0 — 2027-01-02
 
