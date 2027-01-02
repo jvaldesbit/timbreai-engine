@@ -471,7 +471,7 @@ platform (`"platform": "tiendanube"`). The learner writes it when the page of th
 - When that last kind of file has no `found` read, it writes one address too. Nobody asks it, and its sites have no `search_site`.
 
 Without `learn` no site is known at sight. A file with the name of one that comes with the engine takes the `learn` of that one, unless
-it has its own; `"learn": {}` is none.
+it has its own; `"learn": {}` is none. `detect` goes by the same `signs` to say that a site is readable.
 
 ## What is refused
 
