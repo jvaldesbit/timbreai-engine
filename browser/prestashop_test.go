@@ -171,7 +171,7 @@ func TestPrestaShopProduct(t *testing.T) {
 	attributes := []spec.Attribute{{Name: "Size", Value: "S | M"}, {Name: "Color", Value: "White | Black"}, {Name: "Fabric", Value: "Linen | Cotton"}}
 	chosen := spec.Variant{ID: "21", Name: "S / White", Price: "22.94", ListPrice: "28.68", Available: new(true)}
 	hidden := chosen
-	hidden.Price, hidden.ListPrice, hidden.Available = "", "", new(false)
+	hidden.Price, hidden.ListPrice, hidden.Available = "", "", nil // neither a stock nor a button
 	for at, want := range map[string]struct {
 		v          spec.Variant
 		attributes []spec.Attribute
