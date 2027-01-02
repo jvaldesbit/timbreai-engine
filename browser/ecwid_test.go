@@ -140,6 +140,8 @@ func TestEcwidInsideAnotherSite(t *testing.T) {
 
 func TestEcwidProduct(t *testing.T) {
 	parallel(t)
+	e, asked := ecwidEngine(t, ecwidHome)
+	knows(t, e, asked)
 	for at, want := range map[string]spec.Product{
 		"/Blue-mug-p1000001?utm=x": {Name: "Blue & mug", URL: "https://shop.test/Blue-mug-p1000001", Description: "Made by hand, and cut short nowhere.", Image: "https://images.test/mug.jpg", Currency: "USD",
 			Variants: []spec.Variant{{ID: "1000001", Name: "Medium", Price: "1202.5", Available: new(true)}}, Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Medium"}}},
@@ -148,7 +150,7 @@ func TestEcwidProduct(t *testing.T) {
 			Attributes: []spec.Attribute{{Name: "Size", Value: "S | M"}, {Name: "Size (unavailable)", Value: "XS"}, {Name: "Color", Value: "Red"}}},
 		"/products/plate": {Name: "Plate", URL: "https://shop.test/products/plate", Currency: "JPY", Variants: []spec.Variant{{Price: "3000", Available: new(false)}}, Attributes: []spec.Attribute{}}, // without the page of the store
 	} {
-		e, asked := ecwidEngine(t, ecwidHome)
+		*asked = nil
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
 		if err != nil {
 			t.Error(at, err, *asked)
@@ -157,13 +159,13 @@ func TestEcwidProduct(t *testing.T) {
 		if got := res.Data["product"].(spec.Product); !reflect.DeepEqual(got, want) {
 			t.Errorf("%+v", got)
 		}
-		if len(*asked) != 2 { // its home page, to know it, and the product
+		if len(*asked) != 1 {
 			t.Error("one product is one request:", *asked)
 		}
 	}
 	for at, want := range map[string]*spec.Error{"/about": spec.ErrNotFound, "/products/gone": spec.ErrNotFound, "/products/refused": spec.ErrSiteRefused} {
-		e, asked := ecwidEngine(t, ecwidHome)
-		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) || len(*asked) != 2 {
+		*asked = nil
+		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) || len(*asked) != 1 {
 			t.Error(at, err, *asked)
 		}
 	}

@@ -137,6 +137,8 @@ func TestWixIsOnlyData(t *testing.T) {
 func TestWixSearch(t *testing.T) {
 	parallel(t)
 	yes, no := true, false
+	e, asked := wixEngine(t)
+	knows(t, e, asked)
 	for q, want := range map[string][]spec.ResultItem{
 		// Only the first ones of each kind come with the page, and the ones that are not products are left out.
 		"mug & café": {
@@ -150,7 +152,7 @@ func TestWixSearch(t *testing.T) {
 		},
 		"nothing": {},
 	} {
-		e, asked := wixEngine(t)
+		*asked = nil
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": q})
 		if err != nil {
 			t.Error(q, err, *asked)
@@ -159,12 +161,11 @@ func TestWixSearch(t *testing.T) {
 		if got := res.Data["items"].([]spec.ResultItem); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: %+v", q, got)
 		}
-		if len(*asked) != 2 { // its home page, to know it, and the search
+		if len(*asked) != 1 {
 			t.Error("one search is one request:", *asked)
 		}
 	}
 	// A site without the search app has no such page, and no results is not the same as no answer.
-	e, _ := wixEngine(t)
 	for q, want := range map[string]*spec.Error{"refused": spec.ErrSiteRefused, "missing": spec.ErrNotFound, "broken": spec.ErrActionFailed, "something": spec.ErrActionFailed} {
 		if _, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": q}); !want.Is(err) {
 			t.Error(q, err)
@@ -174,6 +175,8 @@ func TestWixSearch(t *testing.T) {
 
 func TestWixProduct(t *testing.T) {
 	parallel(t)
+	e, asked := wixEngine(t)
+	knows(t, e, asked)
 	for at, want := range map[string]spec.Product{
 		"/product-page/mug?from=search": {Name: "Blue & mug", URL: "https://shop.test/product-page/mug", Brand: "Invented", Description: `Made by "hand" with care & time`, Category: "Kitchen",
 			Image: "https://static.wixstatic.com/media/mug.jpg/v1/fit/w_500,h_500,q_90/file.jpg", Currency: "USD",
@@ -189,7 +192,7 @@ func TestWixProduct(t *testing.T) {
 		"/product-page/old": {Name: "Lamp", URL: "https://shop.test/product-page/old", Brand: "Invented", Description: "It lights", Image: "https://static.wixstatic.com/media/lamp.jpg",
 			Currency: "EUR", Variants: []spec.Variant{{ID: "L-1", Price: "40", Available: new(false)}}, Attributes: []spec.Attribute{}},
 	} {
-		e, asked := wixEngine(t)
+		*asked = nil
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
 		if err != nil {
 			t.Error(at, err, *asked)
@@ -198,12 +201,11 @@ func TestWixProduct(t *testing.T) {
 		if got := res.Data["product"].(spec.Product); !reflect.DeepEqual(got, want) {
 			t.Errorf("%+v", got)
 		}
-		if len(*asked) != 2 {
+		if len(*asked) != 1 {
 			t.Error("one product is one request:", *asked)
 		}
 	}
 	// A product that a page shows besides is not the one of that page.
-	e, _ := wixEngine(t)
 	for at, want := range map[string]*spec.Error{"/about": spec.ErrNotFound, "/category/all": spec.ErrNotFound, "/gone": spec.ErrNotFound, "/refused": spec.ErrSiteRefused} {
 		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) {
 			t.Error(at, err)

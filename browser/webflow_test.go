@@ -146,6 +146,8 @@ func TestWebflowIsAShopOnlyWithItsMarks(t *testing.T) {
 
 func TestWebflowProduct(t *testing.T) {
 	parallel(t)
+	e, asked := webflowEngine(t, webflowHome)
+	knows(t, e, asked)
 	for at, want := range map[string]spec.Product{
 		"/product/blue-mug?utm=x": {Name: "Blue & mug", URL: "https://shop.test/product/blue-mug", Description: "Made by & hand", Image: "https://cdn.prod.website-files.com/s1/mug.jpg", Currency: "USD",
 			Variants:   []spec.Variant{{ID: "sku-mug", Name: "Large / Blue", Price: "1202.5", ListPrice: "1500", Available: new(true)}}, // the others are not in the page
@@ -155,7 +157,7 @@ func TestWebflowProduct(t *testing.T) {
 		"/product/plain": {Name: "Plain thing", URL: "https://shop.test/product/plain", Variants: []spec.Variant{{ID: "sku-plain", Available: new(true)}}, Attributes: []spec.Attribute{}},
 		"/product/shown": {Name: "Shown", URL: "https://shop.test/product/shown", Currency: "USD", Variants: []spec.Variant{{Price: "9"}}, Attributes: []spec.Attribute{}}, // without a form nobody tells whether there is any
 	} {
-		e, asked := webflowEngine(t, webflowHome)
+		*asked = nil
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
 		if err != nil {
 			t.Error(at, err, *asked)
@@ -164,13 +166,13 @@ func TestWebflowProduct(t *testing.T) {
 		if got := res.Data["product"].(spec.Product); !reflect.DeepEqual(got, want) {
 			t.Errorf("%+v", got)
 		}
-		if len(*asked) != 2 { // its home page, to know it, and the product
+		if len(*asked) != 1 {
 			t.Error("one product is one request:", *asked)
 		}
 	}
 	for at, want := range map[string]*spec.Error{"/blog/how": spec.ErrNotFound, "/product/gone": spec.ErrNotFound, "/product/refused": spec.ErrSiteRefused} {
-		e, asked := webflowEngine(t, webflowHome)
-		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) || len(*asked) != 2 {
+		*asked = nil
+		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) || len(*asked) != 1 {
 			t.Error(at, err, *asked)
 		}
 	}

@@ -164,6 +164,8 @@ func TestOpenCartIsOnlyData(t *testing.T) {
 
 func TestOpenCartSearch(t *testing.T) {
 	parallel(t)
+	e, asked := opencartEngine(t)
+	knows(t, e, asked)
 	for q, want := range map[string][]spec.ResultItem{
 		"mug & café": {
 			{Title: "Blue & mug", URL: "https://shop.test/blue-mug", Price: "1202", Currency: "USD", Description: "For coffee..", Image: "https://shop.test/image/cache/mug.jpg"},
@@ -176,7 +178,7 @@ func TestOpenCartSearch(t *testing.T) {
 		"vase":    {{Title: "Vase", URL: "https://shop.test/vase", Price: "12.5", Currency: "EUR", Image: "https://shop.test/image/cache/vase.jpg"}},
 		"nothing": {},
 	} {
-		e, asked := opencartEngine(t)
+		*asked = nil
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": q})
 		if err != nil {
 			t.Error(q, err)
@@ -185,11 +187,10 @@ func TestOpenCartSearch(t *testing.T) {
 		if got := res.Data["items"].([]spec.ResultItem); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: %+v", q, got)
 		}
-		if len(*asked) != 2 { // its home page, to know it, and the search
+		if len(*asked) != 1 {
 			t.Error("one search is one request:", *asked)
 		}
 	}
-	e, _ := opencartEngine(t)
 	if _, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": "refused"}); !spec.ErrSiteRefused.Is(err) {
 		t.Error(err)
 	}
@@ -197,6 +198,8 @@ func TestOpenCartSearch(t *testing.T) {
 
 func TestOpenCartProduct(t *testing.T) {
 	parallel(t)
+	e, asked := opencartEngine(t)
+	knows(t, e, asked)
 	for at, want := range map[string]spec.Product{
 		// What several options add is said, and not combined.
 		"/kitchen/blue-mug/?search=mug": {Name: "Blue & mug", URL: "https://shop.test/kitchen/blue-mug/", Brand: "Invented", Description: "Made by hand with care", Category: "Kitchen",
@@ -214,7 +217,7 @@ func TestOpenCartProduct(t *testing.T) {
 		"/?route=product/product&language=en-gb&product_id=61": {Name: "Shade", URL: "https://shop.test/index.php?route=product/product&product_id=61", Variants: []spec.Variant{{ID: "61", Available: new(false)}},
 			Attributes: []spec.Attribute{{Name: "Product Code", Value: "S-1"}, {Name: "Availability", Value: "Out Of Stock"}}},
 	} {
-		e, asked := opencartEngine(t)
+		*asked = nil
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
 		if err != nil {
 			t.Error(at, err, *asked)
@@ -223,11 +226,10 @@ func TestOpenCartProduct(t *testing.T) {
 		if got := res.Data["product"].(spec.Product); !reflect.DeepEqual(got, want) {
 			t.Errorf("%+v", got)
 		}
-		if len(*asked) != 2 {
+		if len(*asked) != 1 {
 			t.Error("one product is one request:", *asked)
 		}
 	}
-	e, _ := opencartEngine(t)
 	for at, want := range map[string]*spec.Error{"/about": spec.ErrNotFound, "/gone": spec.ErrNotFound, "/refused": spec.ErrSiteRefused} {
 		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) {
 			t.Error(at, err)
