@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -22,6 +23,10 @@ const (
 		"request": {"url": "https://HOST/stallkit/find?text={escape(query)}"},
 		"each": ["root.hits as h"],
 		"fields": {"title": "cut(h.productName, 200)", "url": "own('https://HOST' + h.link)", "price": "priced(h.priceRange.sellingPrice.lowPrice)"}
+	}], "product": [{
+		"request": {"url": "https://HOST/stallkit/item?at={escape(product)}"},
+		"each": ["[root] as p"],
+		"fields": {"name": "p.name", "variants": "[{id: '1', name: '', price: '45000', available: true}]"}
 	}]}
 }`
 	stallkitSignature = `[{"id": "stall-kit", "name": "Stall Kit", "kind": "commerce", "html": ["stallkit.boot"]}]`
@@ -60,7 +65,7 @@ func TestANewPlatformIsOnlyData(t *testing.T) {
 				}
 			})
 			rules := spec.RuleFiles()
-			rules.Platforms = append(rules.Platforms[:len(rules.Platforms):len(rules.Platforms)], platform(t, fmt.Sprintf(stallkit, c.matches)))
+			rules.Platforms = append(slices.Clone(rules.Platforms), platform(t, fmt.Sprintf(stallkit, c.matches)))
 			l := New("", "")
 			l.learner.Fetch = web
 			if _, err := l.Learn(t.Context(), "shop.test"); err == nil {
@@ -87,6 +92,72 @@ func TestANewPlatformIsOnlyData(t *testing.T) {
 			}
 			if got := detect.Page(nil, []byte(stallkitHome), sigs); len(got) != 1 || got[0].Readable {
 				t.Errorf("the engine as it comes does not read it: %+v", got)
+			}
+		})
+	}
+}
+
+// A site on a platform that is only data adds what its definition reads, and both work together.
+func TestANewPlatformWithADefinition(t *testing.T) {
+	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			fmt.Fprint(w, stallkitHome)
+		case "/stallkit/find":
+			reply(w, map[string]any{"hits": find(r.URL.Query().Get("text"))})
+		case "/stallkit/item":
+			reply(w, map[string]any{"name": "Camisa blanca"})
+		case "/branches.json":
+			reply(w, map[string]any{"branches": []any{map[string]any{"name": "North", "street": "1 Main St"}}})
+		default:
+			t.Error("it asked for", r.URL)
+		}
+	})
+	sigs, err := detect.ParseSignatures([]byte(stallkitSignature))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, matches := range map[string]string{"its address tells": `"/stallkit/find"`, "only its page tells": ``} {
+		t.Run(name, func(t *testing.T) {
+			rules := spec.RuleFiles()
+			rules.Platforms = append(slices.Clone(rules.Platforms), platform(t, fmt.Sprintf(stallkit, matches)))
+			l := New("", "")
+			l.learner.Fetch = web
+			e, err := engine.New(engine.WithRules(rules), engine.WithSender(web), engine.WithLearner(l))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := e.AddJSON([]byte(`{"site": "shop.test", "name": "Shop", "category": "home", "example": "camisa", "home": "https://shop.test/", "reads": {
+				"places": [{"request": {"url": "https://shop.test/branches.json"}, "each": ["root.branches as b"], "fields": {"name": "b.name", "address": "b.street"}}]}}`)); err != nil {
+				t.Fatal(err)
+			}
+			tools, err := e.Tools(t.Context(), "shop.test")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var names []string
+			for _, x := range tools {
+				names = append(names, x.Name)
+			}
+			if slices.Sort(names); !slices.Equal(names, []string{"find_offices", spec.ToolProduct, spec.ToolSearch}) {
+				t.Error(names)
+			}
+			for tool, c := range map[string]struct {
+				in   map[string]string
+				want string
+			}{
+				spec.ToolSearch:  {map[string]string{"query": "camisa"}, "Camisa azul manga larga"},
+				spec.ToolProduct: {map[string]string{"product": "https://shop.test/Camisa-blanca/p"}, "Camisa blanca"},
+				"find_offices":   {nil, "1 Main St"},
+			} {
+				res, err := e.Use(t.Context(), "shop.test", tool, c.in)
+				if err != nil || !strings.Contains(fmt.Sprint(res.Data), c.want) {
+					t.Error(tool, res, err)
+				}
+			}
+			got, err := detect.For(e.Rules(), sigs...).Site(t.Context(), web, "shop.test")
+			if err != nil || len(got) != 1 || got[0].ID != "stall-kit" || !got[0].Readable {
+				t.Errorf("%+v %v", got, err)
 			}
 		})
 	}

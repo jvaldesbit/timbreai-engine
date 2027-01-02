@@ -81,10 +81,10 @@ func (c *engineCatalog) shops(ctx context.Context) (out []shop) {
 }
 
 func (c *engineCatalog) searches(ctx context.Context, s spec.CatalogSite) bool {
-	if s.Searches() {
-		return c.e.Learns()
+	if s.Searches() && c.e.Learns() {
+		return true
 	}
-	tools, err := c.e.Tools(ctx, s.Domain) // it has a definition: nobody is asked
+	tools, err := c.e.Tools(ctx, s.Domain) // its definition tells: nobody is asked
 	return err == nil && slices.ContainsFunc(tools, func(t spec.SiteTool) bool { return t.Name == spec.ToolSearch })
 }
 

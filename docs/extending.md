@@ -48,15 +48,17 @@ the folder of `-rules`. To send us a platform, add its file to `spec/platforms` 
 - **Which tools it gives.** A platform file answers reads, and a site gets every tool whose reads it answers. The ones that come
   with the engine only answer reads of `shop`. Yours can answer the ones of another toolset: the engine takes any file that is
   enough for one tool.
-- **How a site gets to it.** By the [recipe](#shops-without-a-definition) of a site without a definition: its search address has
-  a piece of `matches`, or it names the platform. The learner of `browser` writes that recipe for the platforms of the engine that
+- **How a site gets to it.** By the [recipe](#shops-without-a-definition) of a site without a definition, or of one whose definition has
+  an `example`: its search address has a piece of `matches`, or it names the platform. The learner of `browser` writes that recipe for the platforms of the engine that
   uses it, as `learn` says in each file: the `signs` in a home page and the addresses that `search` it. See
   [A platform](definitions.md#a-platform). Without `learn`, only the sites whose search it can learn like any other get there.
 - **What is still code.** The carts, and the stores and deliveries of VTEX, are Go in the package [`shop`](../shop), for VTEX, Shopify
   and WooCommerce only: each one fills a cart in its own way. A new platform gets the tools whose reads it answers, and no cart.
   The learner only learns searches, so a platform whose sites have none needs a learner of yours. And an answer that the
   [expressions](definitions.md) cannot read needs a [function](#a-new-function).
-- **A definition with reads goes first.** The platform file is not used for that site, not even for what the definition leaves out.
+- **A definition adds to it.** A site has the tools of its platform and the ones of its [definition](definitions.md#a-shop-with-reads-of-its-own).
+  When both give the same read, the one of the definition is used, and the platform gives the others. A definition with reads and no
+  `example` is the whole site: nobody learns it, so no platform file is used.
 
 ## A new toolset (industry)
 
@@ -234,6 +236,10 @@ res, err := x.Tools.Run(ctx, signedIn{core.World(), session}, x.Site.Inside(), t
 stays, unless it does not pass: put the ones you trust first. `Core` can also check and try a change of the rules before
 you use it: `CheckRule`, `TryRule`, `RuleSites` and `Rules`. `engine.Searcher` asks a shop with the file of its platform and
 falls back to your `Learner`.
+
+`core.Offers`, `core.ToolsFor` and `core.Use` join what the recipe and the definition of a site say when the recipe has its search. The one
+of `core.Known` has none, and gives the tools of the definition alone. So for a site whose `CatalogSite.Searches()` is true give them the
+recipe you keep, and the one of `core.Known` when you have none. `core.Offers` leaves the search out: that is for `engine.Searcher`.
 
 Each `Core` has its own list of tools: `core.SiteTools()` and `core.Toolsets()`. `spec.SiteTools` and `spec.Toolsets`, deprecated, are a
 list for the whole program that no engine reads or changes. If yours reads them, keep them up to date after `NewCore` and

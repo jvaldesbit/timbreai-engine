@@ -132,15 +132,36 @@ func (g *Core) Cart(ctx context.Context, r spec.Recipe, list []spec.CartItem) (s
 	return g.Shop.Cart(ctx, g.placed(r), list)
 }
 
+// shop is the site of a definition that has reads and also a search to learn, so both its recipe and its definition tell how to
+// read it.
+func (g *Core) shop(name string) (site string, ok bool) {
+	d := g.state.Load().defined[spec.BareDomain(name)]
+	return d.def.Site, d.site != nil && d.def.Example != ""
+}
+
+// reading is how the site of a recipe is read when the recipe says how it searches: what its platform gives and, over it, what
+// its definition does. The site is nil when neither says anything. It also gives the recipe with its place.
+func (g *Core) reading(r spec.Recipe) (*rules, defined, *mapping.Site, spec.Recipe) {
+	now := g.state.Load()
+	var d defined
+	if u, err := url.Parse(r.Site); err == nil {
+		d = now.defined[spec.BareDomain(u.Hostname())]
+	}
+	return now.rules, d, now.rules.joined(d, r), d.placed(r)
+}
+
+// Offers are the names of the tools of a site. With the recipe that Known gives, they are the ones of its definition alone. With one
+// that says how the site searches, they are the ones of its platform and the ones of its definition together, without its
+// search, which is for Searcher.
 func (g *Core) Offers(r spec.Recipe) []string {
 	if x, ok := g.of(r); ok {
 		return slices.Clone(x.names)
 	}
-	now := g.state.Load().rules
-	r = g.placed(r)
-	return now.inOrder(append(now.offers(now.platform(r)), g.Shop.Offers(r)...))
+	now, _, site, r := g.reading(r)
+	return now.inOrder(append(now.offers(site), g.Shop.Offers(r)...))
 }
 
+// Use runs one of the tools that Offers names for the same recipe.
 func (g *Core) Use(ctx context.Context, r spec.Recipe, name string, in map[string]string) (spec.ToolResult, error) {
 	res, err := g.use(ctx, r, name, in)
 	return res, g.explain(ctx, err)
@@ -159,12 +180,14 @@ func (g *Core) explain(ctx context.Context, err error) error {
 func (g *Core) use(ctx context.Context, r spec.Recipe, name string, in map[string]string) (spec.ToolResult, error) {
 	x, ok := g.of(r)
 	if !ok {
-		now := g.state.Load().rules
-		r = g.placed(r)
-		if site := now.platform(r); slices.Contains(now.offers(site), name) {
-			return g.usePlatform(ctx, now, site, name, in)
+		now, _, site, r := g.reading(r)
+		switch {
+		case !slices.Contains(now.offers(site), name):
+			return g.Shop.Use(ctx, r, name, in)
+		case !slices.Contains(now.offers(now.platform(r)), name): // only the definition gives it: its answer is as it says
+			return now.tools.Run(ctx, world{g}, site, name, in, g.Now())
 		}
-		return g.Shop.Use(ctx, r, name, in)
+		return g.usePlatform(ctx, now, site, name, in)
 	}
 	if x.tools[name] == nil {
 		return spec.ToolResult{}, spec.ErrNotFound
@@ -187,16 +210,17 @@ func (g *Core) ToolsFor(ctx context.Context, r spec.Recipe) []spec.SiteTool {
 }
 
 func (g *Core) toolsOf(ctx context.Context, r spec.Recipe, names []string) (out []spec.SiteTool) {
-	now := g.state.Load()
-	var site *mapping.Site
-	if u, err := url.Parse(r.Site); err == nil && r.Search.URL == "" {
-		site = now.defined[spec.BareDomain(u.Hostname())].site
+	now, d, site, _ := g.reading(r)
+	var read []string // the ones that a definition can say something of
+	if d.site != nil {
+		read = now.tools.Offers(site)
 	}
 	for _, t := range g.SiteToolsFor(ctx) {
 		if !slices.Contains(names, t.Name) {
 			continue
 		}
-		if asks := now.rules.tools.Asks(site, t.Name); asks != nil {
+		if slices.Contains(read, t.Name) {
+			asks := now.tools.Asks(site, t.Name)
 			for i, f := range t.Input { // the same ones, in the words of the call
 				asks[i].Label, asks[i].Description = f.Label, f.Description
 			}

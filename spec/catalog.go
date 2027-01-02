@@ -30,7 +30,8 @@ type CatalogSite struct {
 	AccountPage string `json:"account_page"` // where it asks for the password, when the account is read page by page
 }
 
-// Searches is false for a site read with tools of its own, such as a public office.
+// Searches is true for a shop whose search is learned. It can have tools of its own too. It is false for a site read only as its
+// definition says, such as a public office.
 func (s CatalogSite) Searches() bool { return s.Example != "" }
 
 // CatalogCategories are the ones a site can have in any country, in an engine whose Settings have no Categories: it copies

@@ -28,7 +28,7 @@ Un sitio solo ofrece las herramientas cuyas lecturas sabe responder: si define `
 | `serves` | Las ciudades donde el sitio tiene sus sedes o lleva sus cosas, con las claves del motor: `["bogota", "cali"]`. `["everywhere"]` para todo su país. Si falta, nadie lo sabe |
 | `inputs` | Lo que pueden ser los datos de sus herramientas en este sitio. Mira [Datos de entrada](#datos-de-entrada) |
 | `hidden` | `true` lo saca de las listas sin borrarlo |
-| `example` | Una búsqueda que sí da resultados. Obligatoria en una tienda; no va si el sitio tiene lecturas o trámites |
+| `example` | Una búsqueda que sí da resultados. Obligatoria en una tienda sin lecturas. Con `reads` o `procedures`, dice que el sitio es además una tienda cuya búsqueda se aprende: mira [Una tienda con lecturas propias](#una-tienda-con-lecturas-propias). En cualquier otro sitio que los tenga, no va |
 | `sells`, `general` | Palabras de lo que vende; `true` si vende de todo |
 | `color`, `logo` | `#dc0000`; la ruta de su ícono |
 | `home` | Dirección `https` del sitio. Va con `procedures` o con `reads` |
@@ -39,6 +39,40 @@ Un sitio solo ofrece las herramientas cuyas lecturas sabe responder: si define `
 
 **Una tienda** solo necesita `site`, `name`, `category` y `example`. **Una entidad pública** necesita `home` y
 `procedures`, que es la forma corta de escribir las lecturas `procedures`, `procedure_page` y `bookings`.
+
+### Una tienda con lecturas propias
+
+Una tienda en una [plataforma](#una-plataforma) que el motor lee no necesita `reads`. Escribe solo lo que la plataforma no da, como sus
+sedes, y deja `example`:
+
+```json
+{
+  "site": "shop.example",
+  "name": "Shop",
+  "category": "home",
+  "example": "lamp",
+  "home": "https://shop.example/",
+  "reads": {
+    "places": [{
+      "request": { "url": "https://shop.example/branches.json" },
+      "each": ["root.branches as b"],
+      "fields": { "name": "b.name", "address": "b.street" }
+    }]
+  }
+}
+```
+
+Tiene las herramientas de la tienda y `find_offices`.
+
+- **La definición va primero, lectura por lectura.** Cuando las dos dan la misma lectura, como `product`, la de la definición reemplaza la
+  lectura completa de la plataforma: no se mezclan sus consultas ni sus campos. Las lecturas que no nombra son las de la plataforma.
+- Con `found`, la definición dice también cómo busca el sitio, y para eso no se usa lo aprendido.
+- Los carritos, las sedes de `find_stores` y los envíos son de la plataforma. En Shopify y VTEX un carrito se llena con lo que lee
+  `get_product`, así que un `product` tuyo necesita los ids de las variantes de la tienda, y en VTEX el `seller` de cada una.
+- **Necesita un aprendiz**, como cualquier tienda sin lecturas: mira [Tiendas sin definición](extending.es.md#tiendas-sin-definición).
+  `timbre serve` solo tiene uno con `-shops`. Sin aprendiz, o mientras la tienda no se pueda aprender, el sitio tiene solo las herramientas de su definición.
+- Sin `example`, nadie aprende el sitio, y tiene solo las herramientas de sus lecturas.
+- `timbre check` y `timbre try` miran solo las lecturas de la definición: deben alcanzar para una herramienta, y `inputs` y `tries` son para las suyas.
 
 ## Lecturas (`reads`)
 
@@ -179,7 +213,7 @@ ejemplos y los límites a las definiciones. En `tries`, `cities` son las del mot
 ## Una plataforma
 
 [`spec/platforms/{shopify,tiendanube,vtex,woocommerce}.json`](../spec/platforms) dice cómo se leen todas las tiendas hechas con
-el mismo sistema. Una tienda no necesita lecturas propias: se reconoce por la dirección con la que responde su
+el mismo sistema. Una tienda no necesita lecturas propias, y [puede sumar algunas](#una-tienda-con-lecturas-propias): se reconoce por la dirección con la que responde su
 búsqueda (`matches`), y las lecturas escriben `https://HOST/…` donde va el sitio.
 
 Las tiendas Shopify se leen por su entrada oficial para agentes (UCP, `/api/ucp/mcp`), que pregunta quién llama:
@@ -189,7 +223,7 @@ Cuando la dirección de la búsqueda es demasiado común para reconocerla, como 
 nombra la plataforma (`"platform": "tiendanube"`). La escribe quien aprende la tienda, cuando su página dice con qué está
 hecha.
 
-`learn` es como el aprendiz conoce un sitio que nadie describió:
+`learn` es como el aprendiz conoce un sitio sin definición, o con una que tiene `example`:
 
 ```json
 "matches": ["/finder/v1/search"],

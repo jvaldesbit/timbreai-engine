@@ -41,7 +41,8 @@ which is an industry. See [Two questions, two files](roadmap.md#two-questions-tw
 ## How a site gets its tools
 
 1. A toolset declares **reads**: named shapes such as `tracking` with fields `status`, `place`, `date`.
-2. A definition says how its site answers some of those reads.
+2. A definition says how its site answers some of those reads, and a platform file how all the sites of a system do. A shop can have
+   both: then the definition goes first, read by read, and the platform gives the others.
 3. Each tool has one or more **ways**, and each way needs some reads. A site is offered a tool when it can answer every
    read of at least one way.
 

@@ -32,8 +32,10 @@ type Definition struct {
 	// Channel is the sales channel to buy in, for a shop that has several.
 	Channel string `json:"channel,omitempty"`
 
-	General bool          `json:"general,omitempty"`
-	Example string        `json:"example,omitempty"` // a search that works. Empty for a site with tools of its own
+	General bool `json:"general,omitempty"`
+	// Example is a search that works, for a shop whose search is learned. With Reads too, it has the tools of its platform and the
+	// ones that Reads give, which go first. Empty for a site that only has what this definition says.
+	Example string        `json:"example,omitempty"`
 	Sells   string        `json:"sells,omitempty"`
 	Login   []LoginMethod `json:"login,omitempty"`
 	Color   string        `json:"color,omitempty"`

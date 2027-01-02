@@ -49,8 +49,8 @@ la carpeta de `-rules`. Para enviarnos una plataforma, agrega su archivo a `spec
 - **Qué herramientas da.** Un archivo de plataforma responde lecturas, y un sitio recibe cada herramienta cuyas lecturas
   responde. Los que trae el motor solo responden lecturas de `shop`. El tuyo puede responder las de otro archivo de herramientas:
   el motor acepta cualquiera que alcance para una herramienta.
-- **Cómo llega un sitio a ella.** Por la [receta](#tiendas-sin-definición) de un sitio sin definición: la dirección de su
-  búsqueda tiene un trozo de `matches`, o la receta nombra la plataforma. El aprendiz de `browser` escribe esa receta para las
+- **Cómo llega un sitio a ella.** Por la [receta](#tiendas-sin-definición) de un sitio sin definición, o de uno cuya definición tiene
+  `example`: la dirección de su búsqueda tiene un trozo de `matches`, o la receta nombra la plataforma. El aprendiz de `browser` escribe esa receta para las
   plataformas del motor que lo usa, según lo que dice `learn` en cada archivo: las señas (`signs`) en una página de inicio y las
   direcciones que la buscan (`search`). Mira [Una plataforma](definitions.es.md#una-plataforma). Sin `learn`, solo llegan los sitios
   cuya búsqueda puede aprender como la de cualquier otro.
@@ -58,7 +58,9 @@ la carpeta de `-rules`. Para enviarnos una plataforma, agrega su archivo a `spec
   Shopify y WooCommerce: cada una llena un carrito a su manera. Una plataforma nueva recibe las herramientas cuyas lecturas responde, y
   ningún carrito. El aprendiz solo aprende búsquedas, así que una plataforma cuyos sitios no tienen necesita un aprendiz tuyo. Y una
   respuesta que las [expresiones](definitions.es.md) no pueden leer necesita una [función](#una-función-nueva).
-- **Una definición con lecturas va primero.** En ese sitio no se usa el archivo de plataforma, ni siquiera para lo que la definición no dice.
+- **Una definición le suma.** Un sitio tiene las herramientas de su plataforma y las de su [definición](definitions.es.md#una-tienda-con-lecturas-propias).
+  Cuando las dos dan la misma lectura, se usa la de la definición, y la plataforma da las demás. Una definición con lecturas y sin
+  `example` es el sitio completo: nadie lo aprende, así que no se usa ningún archivo de plataforma.
 
 ## Un archivo de herramientas nuevo (industria)
 
@@ -239,6 +241,10 @@ res, err := x.Tools.Run(ctx, signedIn{core.World(), session}, x.Site.Inside(), t
 queda la última, salvo que no pase la revisión: pon primero las que te dan confianza. `Core` también revisa y prueba un
 cambio de las reglas antes de usarlo: `CheckRule`, `TryRule`, `RuleSites` y `Rules`. `engine.Searcher` le pregunta a una
 tienda con el archivo de su plataforma y, si no hay, usa tu `Learner`.
+
+`core.Offers`, `core.ToolsFor` y `core.Use` juntan lo que dicen la receta y la definición de un sitio cuando la receta tiene su búsqueda. La
+de `core.Known` no la tiene, y da solo las herramientas de la definición. Así que, para un sitio cuyo `CatalogSite.Searches()` es
+verdadero, dales la receta que guardas, y la de `core.Known` cuando no tienes ninguna. `core.Offers` deja fuera la búsqueda: esa es para `engine.Searcher`.
 
 Cada `Core` tiene su propia lista de herramientas: `core.SiteTools()` y `core.Toolsets()`. `spec.SiteTools` y
 `spec.Toolsets` son una lista, ya obsoleta, para todo el programa que ningún motor lee ni cambia. Si el tuyo las lee, ponlas al día después

@@ -40,11 +40,15 @@ They combine. A pharmacy on VTEX is the platform `vtex` with the toolset `shop`:
 | Branches and offices (`places`) | no platform file yet | ✅ | a draft for `places` |
 | Cinema (`cinema`) | no platform file yet | ✅ | only as a list: a draft for `records` |
 
+A site can have both: a shop on a platform with a file adds its branches with
+[a definition](definitions.md#a-shop-with-reads-of-its-own), and has the tools of the two.
+
 A draft is a definition that a person still has to review. Today the four platform files serve the toolset `shop` and no other.
 
 Which one do I need?
 
 - **A site on a system the engine reads:** nothing. The engine only needs [a learner](extending.md#shops-without-a-definition).
+- **A site on one of those systems, with something its platform does not give:** [a definition](definitions.md#a-shop-with-reads-of-its-own) with only that.
 - **Another site of a trade it knows:** [a definition](definitions.md), one small file for that site.
 - **A system it does not read yet:** [a platform file](extending.md#a-new-platform-technology).
 - **A trade it does not know yet:** [a toolset](extending.md#a-new-toolset-industry), and a definition for each site.
@@ -125,6 +129,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
 - [x] Learn the search of a shop on a known platform
 - [x] Find the public data of a page on its own: embedded JSON, structured data, tables ([`scan`](scanning.md))
 - [x] Propose a definition for a site, for a person to review
+- [ ] Read what a page asks for after it loads, in a browser, and propose a definition from those calls ([#68](https://github.com/jvaldesbit/timbreai-engine/issues/68))
 - [ ] Notice when a site changed and say what broke
 
 ## Protocols

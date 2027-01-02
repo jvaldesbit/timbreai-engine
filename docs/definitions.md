@@ -28,7 +28,7 @@ A site is offered only the tools whose reads it can answer: if it defines `seats
 | `serves` | The cities where the site has its places or takes its things, by the keys of the engine: `["bogota", "cali"]`. `["everywhere"]` for its whole country. Without it, nobody knows |
 | `inputs` | What the inputs of its tools can be on this site. See [Inputs](#inputs) |
 | `hidden` | `true` keeps it out of lists without removing it |
-| `example` | A search that gives results. Required for a shop; absent when the site has reads or procedures |
+| `example` | A search that gives results. Required for a shop without reads. With `reads` or `procedures`, it says that the site is also a shop whose search is learned: see [A shop with reads of its own](#a-shop-with-reads-of-its-own). Leave it out of any other site with them |
 | `sells`, `general` | Words for what it sells; `true` when it sells a bit of everything |
 | `color`, `logo` | `#dc0000`; a path to its icon |
 | `home` | The site's `https` address. Goes with `procedures` or `reads` |
@@ -39,6 +39,40 @@ A site is offered only the tools whose reads it can answer: if it defines `seats
 
 **A shop** only needs `site`, `name`, `category` and `example`. **A public office** needs `home` and `procedures`,
 which is the short way of writing the reads `procedures`, `procedure_page` and `bookings`.
+
+### A shop with reads of its own
+
+A shop on a [platform](#a-platform) that the engine reads needs no `reads`. Write only what the platform does not give, such as
+its branches, and keep `example`:
+
+```json
+{
+  "site": "shop.example",
+  "name": "Shop",
+  "category": "home",
+  "example": "lamp",
+  "home": "https://shop.example/",
+  "reads": {
+    "places": [{
+      "request": { "url": "https://shop.example/branches.json" },
+      "each": ["root.branches as b"],
+      "fields": { "name": "b.name", "address": "b.street" }
+    }]
+  }
+}
+```
+
+It has the tools of the shop and `find_offices`.
+
+- **The definition goes first, read by read.** When both give the same read, such as `product`, the one of the definition takes the
+  place of the whole read of the platform: their requests and their fields are not mixed. The reads that it does not name are the ones of the platform.
+- With `found`, the definition also says how the site searches, and what was learned is not used for that.
+- Carts, stores and deliveries are of the platform. On Shopify and VTEX a cart is filled with what `get_product` reads, so a `product` of
+  yours needs the ids of the variants of the shop, and on VTEX the `seller` of each one.
+- **It needs a learner**, as any shop without reads: see [Shops without a definition](extending.md#shops-without-a-definition). `timbre serve`
+  only has one with `-shops`. Without a learner, or while the shop cannot be learned, the site has the tools of its definition alone.
+- Without `example`, nobody learns the site, and it has only the tools of its reads.
+- `timbre check` and `timbre try` look at the reads of the definition alone: they must be enough for one tool, and `inputs` and `tries` are for its tools.
 
 ## Reads
 
@@ -177,7 +211,7 @@ limits to the definitions. In `tries`, `cities` are the ones of the engine.
 ## A platform
 
 [`spec/platforms/{shopify,tiendanube,vtex,woocommerce}.json`](../spec/platforms) says how every shop built on the same system is
-read. A shop needs no reads of its own: it is recognised by the address that answers its search (`matches`), and the
+read. A shop needs no reads of its own, and [can add some](#a-shop-with-reads-of-its-own): it is recognised by the address that answers its search (`matches`), and the
 reads write `https://HOST/…` where the site goes.
 
 Shopify shops are read through their official entrance for agents (UCP, `/api/ucp/mcp`), which asks who is calling:
@@ -186,7 +220,7 @@ publish your own UCP profile and put its address in the `AgentProfile` of the [s
 When the address of the search is too common to tell, as `/search/` is, `matches` stays empty and the recipe names the
 platform (`"platform": "tiendanube"`). The learner writes it when the page of the shop says what it is built with.
 
-`learn` is how the learner knows a site that nobody described:
+`learn` is how the learner knows a site with no definition, or with one that has an `example`:
 
 ```json
 "matches": ["/finder/v1/search"],

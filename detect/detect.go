@@ -38,7 +38,8 @@ type Match struct {
 	Name     string   `json:"name"`
 	Kind     string   `json:"kind"`
 	Evidence []string `json:"evidence"`
-	// Readable says that the engine has a platform file for it, so the site needs no definition. The file has the same name.
+	// Readable says that the engine has a platform file for it, so the site needs no definition, though one can add to
+	// it. The file has the same name.
 	Readable bool `json:"readable"`
 }
 
