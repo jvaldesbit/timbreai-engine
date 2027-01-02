@@ -170,6 +170,8 @@ func TestThePlatformsKnownAtSight(t *testing.T) {
 		named         bool
 	}
 	want := map[string]known{
+		"sap_commerce": {[]string{"acc.config", "/_ui/responsive/", "/_ui/desktop/", "occ-backend-base-url", "<cx-storefront"}, []string{"https://shop.test/search?text={query}"}, true},
+
 		"vtex": {[]string{"vtex"}, []string{"https://shop.test/api/io/_v/api/intelligent-search/product_search/?query={query}&count=10&page=1",
 			"https://shop.test/api/catalog_system/pub/products/search?ft={query}&_from=0&_to=9"}, false},
 		"shopify":     {[]string{"cdn.shopify.com"}, []string{"https://shop.test/search/suggest.json?q={query}&resources[type]=product&resources[limit]=10"}, false},

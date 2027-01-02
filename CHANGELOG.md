@@ -4,6 +4,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform: **SAP Commerce**, in part, without a key: search, and products with their variants, price, currency and stock, in the Accelerator and in the Composable Storefront, whose API has to answer on the host of the shop or whose server has to write its pages. `detect` also names the second ([#47](https://github.com/jvaldesbit/timbreai-engine/issues/47)).
 - New platform: **Squarespace**, read by its pages, without a key: products with their variants, price, currency and stock, and the products of a shop page. It has no search by words, and a platform without a search that can be read no longer offers `search_site`. For it, `state` also reads a dotted name without `window`, as `App.data = {…}` ([#54](https://github.com/jvaldesbit/timbreai-engine/issues/54)).
 
 ## 0.13.0 — 2027-01-02
