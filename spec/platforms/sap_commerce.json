@@ -1,0 +1,325 @@
+{
+  "name": "sap_commerce",
+  "title": "SAP Commerce Cloud",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "ACC.config",
+      "/_ui/responsive/",
+      "/_ui/desktop/",
+      "occ-backend-base-url",
+      "<cx-storefront"
+    ],
+    "search": [
+      "https://HOST/search?text={query}"
+    ]
+  },
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/",
+          "format": "html",
+          "marks": [
+            "form = form[action]",
+            "part = input[name=\"text\"], meta[name$=\"-backend-base-url\"], app-root, cx-storefront"
+          ]
+        },
+        "also": [
+          {
+            "as": "sites",
+            "when": "any(root.rows, .part.attr.name != 'text') && (!((first(filter(root.rows, .part.attr.name == 'occ-backend-base-url')).part.attr.content ?? '') matches '^(https?:)?//') || (first(filter(root.rows, .part.attr.name == 'occ-backend-base-url')).part.attr.content ?? '') matches '^https://HOST(/|$)')",
+            "request": {
+              "url": "https://HOST/occ/v2/basesites?fields=baseSites(uid,urlPatterns)"
+            }
+          },
+          {
+            "as": "hits",
+            "when": "sites != nil",
+            "request": {
+              "url": "https://HOST/occ/v2/{(first(filter(sites.baseSites, any(.urlPatterns ?? [], found('https://HOST/', #) != nil))) ?? (len(sites.baseSites) == 1 ? sites.baseSites[0] : nil)).uid}/products/search?query={escape(replace(query, ':', ' '))}&pageSize=20&fields=products(code,name,summary,price(FULL),priceRange(FULL),images(DEFAULT),stock(FULL))"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "media",
+            "value": "let m = first(filter(root.rows, .part.attr.name == 'media-backend-base-url')).part.attr.content; m startsWith 'https://' ? trimSuffix(m, '/') : 'https://HOST'"
+          }
+        ],
+        "each": [
+          "hits == nil ? [{}] : hits.products ?? [] as p"
+        ],
+        "fields": {
+          "title": "cut(untag(p.name), 200)",
+          "url": "own('https://HOST/product/' + escape(p.code) + '/' + escape(replace(without(lower(untag(p.name)), '[^\\\\p{L}\\\\p{N}._-]+'), ' ', '-')))",
+          "price": "plain(priced(p.price.value ?? p.priceRange.minPrice.value), p.price.currencyIso ?? p.priceRange.minPrice.currencyIso)",
+          "currency": "p.price.currencyIso ?? p.priceRange.minPrice.currencyIso",
+          "description": "cut(untag(either(p.summary, p.description)), 300)",
+          "image": "let i = first(filter(p.images ?? [], .imageType == 'PRIMARY' && .format == 'product')) ?? first(p.images ?? []); i.url matches '^/[^/]' ? media + i.url : i.url",
+          "available": "p.stock.stockLevelStatus == nil ? nil : (type(p.stock.stockLevelStatus) == 'map' ? p.stock.stockLevelStatus.code : p.stock.stockLevelStatus) in ['inStock', 'lowStock']"
+        }
+      },
+      {
+        "fallback": true,
+        "request": {
+          "url": "https://HOST/",
+          "format": "html",
+          "marks": [
+            "form = form[action]",
+            "part = input[name=\"text\"], meta[name$=\"-backend-base-url\"], app-root, cx-storefront"
+          ]
+        },
+        "also": [
+          {
+            "as": "robots",
+            "when": "!(any(root.rows, .part.attr.name != 'text'))",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/robots.txt",
+              "format": "html"
+            }
+          },
+          {
+            "as": "hits",
+            "when": "!(any(root.rows, .part.attr.name != 'text')) && !((robots.text ?? '') matches '(?i)disallow: *[^ ]*(/search|[?&*]q=)')",
+            "request": {
+              "url": "https://HOST{trimSuffix(pathof(first(filter(root.rows, .part.attr.name == 'text' && .form.attr.action matches '/search/?([?]|$)')).form.attr.action ?? '/search'), '/') + '/results'}?q={escape(replace(query, ':', ' '))}"
+            }
+          }
+        ],
+        "each": [
+          "type(hits.results) == 'array' ? hits.results : [{}] as p"
+        ],
+        "fields": {
+          "title": "cut(untag(p.name), 200)",
+          "url": "own(p.url startsWith '/' ? 'https://HOST' + p.url : p.url)",
+          "price": "plain(priced(p.price.value ?? p.priceRange.minPrice.value), p.price.currencyIso ?? p.priceRange.minPrice.currencyIso)",
+          "currency": "p.price.currencyIso ?? p.priceRange.minPrice.currencyIso",
+          "description": "cut(untag(either(p.summary, p.description)), 300)",
+          "image": "let i = first(filter(p.images ?? [], .imageType == 'PRIMARY' && .format == 'product')) ?? first(p.images ?? []); i.url matches '^/[^/]' ? 'https://HOST' + i.url : i.url",
+          "available": "p.stock.stockLevelStatus == nil ? nil : (type(p.stock.stockLevelStatus) == 'map' ? p.stock.stockLevelStatus.code : p.stock.stockLevelStatus) in ['inStock', 'lowStock']"
+        }
+      },
+      {
+        "fallback": true,
+        "request": {
+          "url": "https://HOST/",
+          "format": "html",
+          "marks": [
+            "form = form[action]",
+            "part = input[name=\"text\"], meta[name$=\"-backend-base-url\"], app-root, cx-storefront"
+          ]
+        },
+        "also": [
+          {
+            "as": "page",
+            "request": {
+              "url": "https://HOST{any(root.rows, .part.attr.name != 'text') ? '/search/' + escape(query) : trimSuffix(pathof(first(filter(root.rows, .part.attr.name == 'text' && .form.attr.action matches '/search/?([?]|$)')).form.attr.action ?? '/search'), '/')}?text={escape(query)}",
+              "format": "html",
+              "marks": [
+                "card = .product__list--item, .product-item",
+                "part = .search-empty, #currency-selector option[selected], .product__list--item a[href], .product__list--item img, .product__listing--price, .product__listing--description, .product-item a[href], .product-item img, .product-item .price"
+              ]
+            }
+          },
+          {
+            "as": "state",
+            "when": "any(root.rows, .part.attr.name != 'text')",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{'/search/' + escape(query)}?text={escape(query)}",
+              "format": "script",
+              "key": "script[id$=\"-state\"]"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "media",
+            "value": "let m = first(filter(root.rows, .part.attr.name == 'media-backend-base-url')).part.attr.content; m startsWith 'https://' ? trimSuffix(m, '/') : 'https://HOST'"
+          },
+          {
+            "as": "hits",
+            "value": "state['cx-state'].product.search.results"
+          },
+          {
+            "as": "cards",
+            "value": "groups(filter(page.rows ?? [], .card != nil && !(.part.attr.class contains 'search-empty') && .part.attr.selected == nil), 'card.text', 'card.attr.class')"
+          },
+          {
+            "as": "none",
+            "value": "hits.pagination != nil || any(page.rows ?? [], .part.attr.class contains 'search-empty')"
+          }
+        ],
+        "each": [
+          "hits.products ?? (len(cards) > 0 ? cards : none ? [] : [{}]) as g",
+          "[hits == nil ? nil : g] as p",
+          "[first(filter(g.items ?? [], .part.attr.class matches '(^| )(product__listing--price|price)( |$)')).part.text] as shown"
+        ],
+        "fields": {
+          "title": "p != nil ? (cut(untag(p.name), 200)) : (cut(clean(first(filter(g.items ?? [], .part.attr.class matches '(^| )(product__list--name|name)( |$)')).part.text), 200))",
+          "price": "p != nil ? (plain(priced(p.price.value ?? p.priceRange.minPrice.value), p.price.currencyIso ?? p.priceRange.minPrice.currencyIso)) : (plain(priced(amount(before(shown, ' - '))), currency(before(shown, ' - '))))",
+          "currency": "p != nil ? (p.price.currencyIso ?? p.priceRange.minPrice.currencyIso) : (currency(before(shown, ' - ')) ?? (shown != nil ? first(filter(page.rows, .part.attr.selected != nil)).part.attr.value : nil))",
+          "description": "p != nil ? (cut(untag(either(p.summary, p.description)), 300)) : (cut(clean(first(filter(g.items ?? [], .part.attr.class contains 'product__listing--description')).part.text), 300))",
+          "image": "p != nil ? (let i = p.images.PRIMARY; let at = (i.product ?? i.thumbnail ?? i.zoom).url; at matches '^/[^/]' ? media + at : at) : (let i = first(filter(g.items ?? [], .part.attr.src != nil || .part.attr.data_src != nil)).part.attr; let at = either(i.data_src, i.src); at matches '^/[^/]' ? 'https://HOST' + at : at)",
+          "available": "p != nil ? (p.stock.stockLevelStatus == nil ? nil : (type(p.stock.stockLevelStatus) == 'map' ? p.stock.stockLevelStatus.code : p.stock.stockLevelStatus) in ['inStock', 'lowStock']) : (nil)",
+          "url": "own(p != nil ? 'https://HOST/product/' + escape(p.code) + '/' + escape(replace(without(lower(untag(p.name)), '[^\\\\p{L}\\\\p{N}._-]+'), ' ', '-')) : (let at = first(filter(g.items ?? [], .part.attr.href matches '/p/')).part.attr.href; (at startsWith '/' ? 'https://HOST' : '') + before(at, '?')))"
+        }
+      }
+    ],
+    "product": [
+      {
+        "request": {
+          "url": "https://HOST{product}",
+          "format": "html",
+          "marks": [
+            "label = .variant-selector .variant-name, .product-classifications td.attrib",
+            "part = meta[name=\"occ-backend-base-url\"], app-root, cx-storefront, .breadcrumb a[href], .product-details .name, .product-details .name .sku, .product-details .name .code, .product-details .price, td.volume__price-amount, .product-details .description, .image-gallery__image img, #currency-selector option[selected], #pdpAddtoCartInput, #addToCartButton.js-add-to-cart, .js-add-to-cart.outOfStock, input[name=\"productCodePost\"], #Size option[value], #variant option[value], .colorVariant [title], .selectPriority option, .product-classifications td.attrib + td"
+          ]
+        },
+        "also": [
+          {
+            "as": "state",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{product}",
+              "format": "script",
+              "key": "script[id$=\"-state\"]"
+            }
+          },
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{product}",
+              "format": "jsonld"
+            }
+          },
+          {
+            "as": "marked",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{product}",
+              "format": "microdata"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "code",
+            "value": "found(unescape(pathof(product)), '^.*/(?:p|product)/([^/]+)')[1]"
+          },
+          {
+            "as": "known",
+            "value": "let ones = state['cx-state'].product.details.entities ?? {}; code != nil ? ones[code] : first(filter(values(ones), .details.value != nil))"
+          },
+          {
+            "as": "p",
+            "value": "fromPairs(concat(toPairs(known.list.value ?? {}), toPairs(known.default.value ?? {}), toPairs(known.variants.value ?? {}), toPairs(known.attributes.value ?? {}), toPairs(known.details.value ?? {})))"
+          },
+          {
+            "as": "thing",
+            "value": "let ones = filter(concat(things ?? [], marked ?? []), 'Product' in (#['@type'] ?? [])); code != nil || len(ones) == 1 ? first(ones) : nil"
+          },
+          {
+            "as": "offer",
+            "value": "type(thing.offers) == 'array' ? first(thing.offers) : thing.offers"
+          },
+          {
+            "as": "id",
+            "value": "first(filter(root.rows, .part.attr.name == 'productCodePost')).part.attr.value ?? first(filter(root.rows, .part.attr.class matches '(^| )code( |$)')).part.text"
+          },
+          {
+            "as": "title",
+            "value": "let end = first(filter(root.rows, .part.attr.class matches '(^| )code( |$)')).part.text; either(untag(p.name), end == nil ? '' : trimSuffix(trimSuffix(first(filter(root.rows, .part.attr.class matches '(^| )name( |$)')).part.text, end) + '|', ' ' + (first(filter(root.rows, .part.attr.class matches '(^| )sku( |$)')).part.text ?? '') + ' |'), untag(thing.name))"
+          },
+          {
+            "as": "shown",
+            "value": "(first(filter(root.rows, .part.attr.class matches '(^| )price( |$)')) ?? first(filter(root.rows, .part.attr.class matches '(^| )volume__price-amount( |$)'))).part.text"
+          },
+          {
+            "as": "coin",
+            "value": "(p.price.currencyIso ?? p.priceRange.minPrice.currencyIso ?? first(filter(map(concat(p.variantOptions ?? [], first(p.baseOptions ?? []).options ?? []), .priceData.currencyIso), # != nil))) ?? currency(shown) ?? first(filter(root.rows, .part.attr.selected != nil && .part.attr.value matches '^[A-Z]{3}$')).part.attr.value ?? offer.priceCurrency"
+          },
+          {
+            "as": "choices",
+            "value": "filter(map(filter(root.rows, .part.attr.value matches '/p/[^/]+' && .part.text contains ', '), ({code: found(.part.attr.value, '/p/([^/?]+)')[1], said: found(.part.text, '^(.*), (.+?)(?: ([0-9]+))?$')})), .said != nil)"
+          },
+          {
+            "as": "ready",
+            "value": "let most = first(filter(root.rows, .part.attr.data_max != nil)).part.attr.data_max; offer.availability != nil ? offer.availability matches '(InStock|LimitedAvailability|OnlineOnly)$' : any(root.rows, .part.attr.id == 'addToCartButton') || most == 'FORCE_IN_STOCK' || (num(most) ?? 0) > 0 ? true : num(most) != nil || any(root.rows, .part.attr.class contains 'outOfStock') ? false : nil"
+          },
+          {
+            "as": "several",
+            "value": "let of = len(p.variantOptions ?? []) > 0 ? p.variantOptions : first(p.baseOptions ?? []).options ?? []; map(len(of) > 0 ? take(of, 100) : [{code: p.code}], let v = #; let own = v.code == p.code; let s = v.stock.stockLevelStatus ?? (own ? p.stock.stockLevelStatus : nil); ({id: v.code, name: cut(join(uniq(map(filter(v.variantOptionQualifiers ?? [], !(.qualifier in ['rollupProperty', 'thumbnail', 'styleSwatch'])), clean(.value))), ' / '), 120), price: plain(priced(v.priceData.value ?? (own ? p.price.value ?? p.priceRange.minPrice.value : nil)), p.price.currencyIso ?? v.priceData.currencyIso) ?? '', list_price: '', available: s == nil ? nil : (type(s) == 'map' ? s.code : s) in ['inStock', 'lowStock']}))"
+          }
+        ],
+        "each": [
+          "[product] as x"
+        ],
+        "where": [
+          "title != '' || any(root.rows, .part.attr.name == 'occ-backend-base-url' || .part.attr.ng_version != nil || len(.part.attr) == 0)"
+        ],
+        "fields": {
+          "name": "cut(title, 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(untag(p.manufacturer ?? (type(thing.brand) == 'map' ? thing.brand.name : thing.brand)), 80)",
+          "description": "cut(either(untag(p.description), untag(p.summary), first(filter(root.rows, .part.attr.class matches '(^| )description( |$)')).part.text, untag(thing.description)), 1500)",
+          "category": "let trail = filter(root.rows, .part.attr.href != nil); cut(either(untag(last(p.categories ?? []).name), len(trail) > 1 ? last(trail).part.text : ''), 100)",
+          "image": "let i = p.images.PRIMARY; let g = first(filter(root.rows, .part.attr.src != nil || .part.attr.data_src != nil)).part.attr; let t = type(thing.image) == 'array' ? first(thing.image) : thing.image; let at = (i.zoom ?? i.product).url ?? g.data_src ?? g.src ?? (type(t) == 'map' ? t.url : t); at matches '^/[^/]' ? 'https://HOST' + at : at",
+          "currency": "coin",
+          "variants": "p.code != nil ? several : len(choices) > 0 ? map(take(choices, 100), let s = .said; let n = amount(s[2]); let cost = n ?? amount(s[2] + ' ' + s[3]); ({id: .code, name: cut(replace(s[1], ', ', ' / '), 120), price: plain(priced(cost), coin) ?? '', list_price: '', available: .code == code && ready == true ? true : n != nil && s[3] != '' ? num(s[3]) > 0 : .code == code ? ready : nil})) : [{id: id ?? thing.sku ?? code ?? '', name: '', price: plain(priced(amount(shown) ?? num(offer.price ?? offer.lowPrice)), coin) ?? '', list_price: '', available: ready}]",
+          "attributes": "p.code != nil ? (map(take(filter(flatten(map(p.classifications ?? [], .features ?? [])), len(.featureValues ?? []) > 0), 30), ({name: cut(untag(.name), 80), value: cut(texts(join(map(.featureValues, untag(.value)), ' | '), .featureUnit.symbol), 1500)}))) : map(take(filter(groups(filter(root.rows, .label != nil && (.part.attr.title != nil || .part.text != '')), 'label.text'), !any(.items, .part.attr.value matches '/p/' && .part.text contains ', ')), 30), ({name: cut(trimSuffix(.items[0].label.text, ':'), 80), value: cut(join(uniq(map(.items, .part.attr.title ?? .part.text)), ' | '), 1500)}))"
+        }
+      },
+      {
+        "fallback": true,
+        "when": "found(unescape(pathof(product)), '^.*/(?:p|product)/([^/]+)')[1] != nil",
+        "request": {
+          "url": "https://HOST{product}",
+          "format": "html",
+          "marks": [
+            "part = meta[name$=\"-backend-base-url\"], app-root, cx-storefront"
+          ]
+        },
+        "also": [
+          {
+            "as": "sites",
+            "when": "any(root.rows, .part.attr.name != 'text') && (!((first(filter(root.rows, .part.attr.name == 'occ-backend-base-url')).part.attr.content ?? '') matches '^(https?:)?//') || (first(filter(root.rows, .part.attr.name == 'occ-backend-base-url')).part.attr.content ?? '') matches '^https://HOST(/|$)')",
+            "request": {
+              "url": "https://HOST/occ/v2/basesites?fields=baseSites(uid,urlPatterns)"
+            }
+          },
+          {
+            "as": "p",
+            "when": "sites != nil",
+            "request": {
+              "url": "https://HOST/occ/v2/{(first(filter(sites.baseSites, any(.urlPatterns ?? [], found('https://HOST' + pathof(product), #) != nil))) ?? (len(sites.baseSites) == 1 ? sites.baseSites[0] : nil)).uid}/products/{escape(found(unescape(pathof(product)), '^.*/(?:p|product)/([^/]+)')[1])}?fields=code,name,summary,description,manufacturer,price(FULL),priceRange(FULL),stock(FULL),images(FULL),categories(FULL),baseOptions(FULL),variantOptions(FULL),classifications(FULL)"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "media",
+            "value": "let m = first(filter(root.rows, .part.attr.name == 'media-backend-base-url')).part.attr.content; m startsWith 'https://' ? trimSuffix(m, '/') : 'https://HOST'"
+          }
+        ],
+        "each": [
+          "[product] as x"
+        ],
+        "fields": {
+          "name": "cut(untag(p.name), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(untag(p.manufacturer), 80)",
+          "description": "cut(untag(either(p.description, p.summary)), 1500)",
+          "category": "cut(untag(last(p.categories ?? []).name), 100)",
+          "image": "let i = first(filter(p.images ?? [], .imageType == 'PRIMARY' && .format == 'zoom')) ?? first(p.images ?? []); i.url matches '^/[^/]' ? media + i.url : i.url",
+          "currency": "p.price.currencyIso ?? p.priceRange.minPrice.currencyIso ?? first(filter(map(concat(p.variantOptions ?? [], first(p.baseOptions ?? []).options ?? []), .priceData.currencyIso), # != nil))",
+          "variants": "let of = len(p.variantOptions ?? []) > 0 ? p.variantOptions : first(p.baseOptions ?? []).options ?? []; map(len(of) > 0 ? take(of, 100) : [{code: p.code}], let v = #; let own = v.code == p.code; let s = v.stock.stockLevelStatus ?? (own ? p.stock.stockLevelStatus : nil); ({id: v.code, name: cut(join(uniq(map(filter(v.variantOptionQualifiers ?? [], !(.qualifier in ['rollupProperty', 'thumbnail', 'styleSwatch'])), clean(.value))), ' / '), 120), price: plain(priced(v.priceData.value ?? (own ? p.price.value ?? p.priceRange.minPrice.value : nil)), p.price.currencyIso ?? v.priceData.currencyIso) ?? '', list_price: '', available: s == nil ? nil : (type(s) == 'map' ? s.code : s) in ['inStock', 'lowStock']}))",
+          "attributes": "map(take(filter(flatten(map(p.classifications ?? [], .features ?? [])), len(.featureValues ?? []) > 0), 30), ({name: cut(untag(.name), 80), value: cut(texts(join(map(.featureValues, untag(.value)), ' | '), .featureUnit.symbol), 1500)}))"
+        }
+      }
+    ]
+  }
+}

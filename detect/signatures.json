@@ -8,7 +8,7 @@
   {"id": "jumpseller", "name": "Jumpseller", "kind": "commerce", "html": ["jumpseller.com", "assets.jumpseller.com", "Jumpseller."]},
   {"id": "bigcommerce", "name": "BigCommerce", "kind": "commerce", "html": ["cdn11.bigcommerce.com", "bigcommerce.com/s-", "stencil-utils"], "cookies": ["SHOP_SESSION_TOKEN"]},
   {"id": "salesforce-commerce", "name": "Salesforce Commerce Cloud", "kind": "commerce", "html": ["demandware.static", "demandware.store", "dwvar_", "/on/demandware"], "cookies": ["dwsid", "dwanonymous_"]},
-  {"id": "sap-commerce", "name": "SAP Commerce (Hybris)", "kind": "commerce", "html": ["/_ui/responsive", "/_ui/desktop", "ACC.config", "/yacceleratorstorefront"]},
+  {"id": "sap-commerce", "name": "SAP Commerce (Hybris)", "kind": "commerce", "html": ["/_ui/responsive", "/_ui/desktop", "ACC.config", "/yacceleratorstorefront", "occ-backend-base-url", "<cx-storefront"]},
   {"id": "mercadoshops", "name": "Mercado Shops", "kind": "commerce", "html": ["mercadoshops", "http2.mlstatic.com/frontend-assets/mshops"]},
   {"id": "wix", "name": "Wix", "kind": "builder", "html": ["static.wixstatic.com", "static.parastorage.com", "wix-thunderbolt"], "headers": ["x-wix-request-id"]},
   {"id": "squarespace", "name": "Squarespace", "kind": "builder", "html": ["static1.squarespace.com", "Static.SQUARESPACE_CONTEXT", "squarespace-cdn.com"]},
