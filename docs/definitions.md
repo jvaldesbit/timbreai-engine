@@ -99,7 +99,7 @@ is set by its toolset.
 | `format` | `key` | `root` |
 |---|---|---|
 | `script` | The `id` of the `<script>`, or an attribute it has when it has no id: `script[data-list]` | Its JSON |
-| `state` | The variable a script fills: `__STATE__` for `window.__STATE__ = {…}` | Its JSON. Only plain JSON, or `JSON.parse("…")` |
+| `state` | The variable a script fills: `__STATE__` for `window.__STATE__ = {…}`, `App.data` for `App.data = {…}` | Its JSON. Only plain JSON, or `JSON.parse("…")` |
 | `next` | The name of a list in what a Next.js page pushes | That list |
 | `jsonld` | | Each thing the page describes, one by one, also the ones inside a graph or a list. `x['@type']` is always a list of short names: `'Event' in x['@type']` |
 | `microdata` | | The same, from `itemscope` and `itemprop` |
@@ -306,6 +306,7 @@ platform (`"platform": "tiendanube"`). The learner writes it when the page of th
 - `search` are the addresses that answer a search, the best first, with `{query}` where the words go.
 - An address that has a piece of `matches` is tried with a few words first, and has to give results about them that the learner can
   read on its own. One that has none is not tried: the sign is enough, the recipe names the platform and the file reads the answers.
+- When that last kind of file has no `found` read, it writes one address too. Nobody asks it, and its sites have no `search_site`.
 
 Without `learn` no site is known at sight. A file with the name of one that comes with the engine takes the `learn` of that one, unless
 it has its own; `"learn": {}` is none.

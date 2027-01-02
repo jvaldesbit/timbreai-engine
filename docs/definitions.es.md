@@ -99,7 +99,7 @@ lo fija su archivo de herramientas.
 | `format` | `key` | `root` |
 |---|---|---|
 | `script` | El `id` del `<script>`, o un atributo suyo cuando no tiene id: `script[data-list]` | Su JSON |
-| `state` | La variable que llena un script: `__STATE__` para `window.__STATE__ = {…}` | Su JSON. Solo JSON puro, o `JSON.parse("…")` |
+| `state` | La variable que llena un script: `__STATE__` para `window.__STATE__ = {…}`, `App.data` para `App.data = {…}` | Su JSON. Solo JSON puro, o `JSON.parse("…")` |
 | `next` | El nombre de una lista de lo que envía una página de Next.js | Esa lista |
 | `jsonld` | | Cada cosa que la página describe, una por una, también las que están dentro de un grafo o una lista. `x['@type']` siempre es una lista de nombres cortos: `'Event' in x['@type']` |
 | `microdata` | | Lo mismo, a partir de `itemscope` e `itemprop` |
@@ -310,6 +310,8 @@ hecha.
 - Una dirección que tiene un trozo de `matches` se prueba antes con unas palabras, y tiene que dar resultados sobre ellas que el
   aprendiz pueda leer por su cuenta. Una que no lo tiene no se prueba: basta la seña, la receta nombra la plataforma y el archivo lee las
   respuestas.
+- Cuando un archivo de esos últimos no tiene la lectura `found`, también escribe una dirección. Nadie la consulta, y sus sitios no
+  tienen `search_site`.
 
 Sin `learn` ningún sitio se conoce a simple vista. Un archivo con el nombre de uno que trae el motor toma el `learn` de ese, salvo que
 tenga el suyo; `"learn": {}` es ninguno.

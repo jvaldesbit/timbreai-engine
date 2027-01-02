@@ -3,7 +3,7 @@
   {"id": "vtex", "name": "VTEX", "kind": "commerce", "html": ["vtexassets.com", "vteximg.com.br", "vtex.render", "__RUNTIME__", "vtex-io"], "headers": ["x-vtex-", "x-powered-by-vtex"], "cookies": ["vtex_session", "vtex_segment", "VtexRCMacIdv7"]},
   {"id": "woocommerce", "name": "WooCommerce", "kind": "commerce", "html": ["wp-content/plugins/woocommerce", "woocommerce-no-js", "wc-ajax=", "wc_add_to_cart_params"], "cookies": ["woocommerce_"]},
   {"id": "tiendanube", "name": "Tiendanube / Nuvemshop", "kind": "commerce", "html": ["tiendanube.com", "nuvemshop.com.br", "mitiendanube.com", "lojavirtualnuvem.com.br", "LS.store"], "cookies": ["store_session_payload_"]},
-  {"id": "magento", "name": "Adobe Commerce (Magento)", "kind": "commerce", "html": ["Magento_Ui", "mage/cookies", "/static/version", "text/x-magento-init", "Mage.Cookies"], "headers": ["x-magento-"], "cookies": ["mage-cache-", "form_key"]},
+  {"id": "magento", "name": "Adobe Commerce (Magento)", "kind": "commerce", "html": ["Magento_Ui", "mage/cookies", "/static/version1", "text/x-magento-init", "Mage.Cookies"], "headers": ["x-magento-"], "cookies": ["mage-cache-", "form_key"]},
   {"id": "prestashop", "name": "PrestaShop", "kind": "commerce", "html": ["content=\"PrestaShop\"", "var prestashop", "/modules/ps_", "prestashop."], "headers": ["powered-by: prestashop"], "cookies": ["PrestaShop-"]},
   {"id": "jumpseller", "name": "Jumpseller", "kind": "commerce", "html": ["jumpseller.com", "assets.jumpseller.com", "Jumpseller."]},
   {"id": "bigcommerce", "name": "BigCommerce", "kind": "commerce", "html": ["cdn11.bigcommerce.com", "bigcommerce.com/s-", "stencil-utils"], "cookies": ["SHOP_SESSION_TOKEN"]},

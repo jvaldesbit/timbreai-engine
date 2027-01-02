@@ -13,158 +13,100 @@
   "reads": {
     "product": [
       {
-        "when": "len(filter(split(pathof(product), '/'), # != '')) == 2",
         "request": {
-          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}?format=json"
-        },
-        "let": [
-          {
-            "as": "x",
-            "value": "root.item.structuredContent"
-          },
-          {
-            "as": "list",
-            "value": "x.productType != 2 && len(x.variants ?? []) > 0 ? take(x.variants, 100) : [x]"
-          },
-          {
-            "as": "order",
-            "value": "x.variantOptionOrdering ?? []"
-          },
-          {
-            "as": "plan",
-            "value": "x.isSubscribable == true ? x.subscriptionPlan.billingPeriod : nil"
-          }
-        ],
-        "each": [
-          "[root.item] as p"
-        ],
-        "where": [
-          "x.productType != nil"
-        ],
-        "fields": {
-          "name": "cut(untag(p.title), 200)",
-          "url": "own('https://HOST' + p.fullUrl)",
-          "description": "cut(either(untag(p.excerpt), untag(p.body)), 1500)",
-          "image": "p.assetUrl",
-          "currency": "first(list).priceMoney.currency",
-          "variants": "map(list, let v = #; let now = v.onSale == true ? v.salePriceMoney : v.priceMoney; ({id: v.id ?? p.id, name: cut(clean(join(map(order, v.attributes[#]), ' / ')), 120), price: plain(priced(now.value), now.currency) ?? '', list_price: v.onSale == true ? plain(priced(v.priceMoney.value), v.priceMoney.currency) ?? '' : '', available: x.productType in [2, 4] || v.unlimited == true || (num(v.qtyInStock) ?? 0) > 0}))",
-          "attributes": "filter(concat(plan != nil ? [{name: 'Subscription', value: texts('every', decimal(plan.value), lower(plan.unit))}] : [], map(order, let o = #; ({name: cut(clean(o), 80), value: cut(join(uniq(map(list, clean(.attributes[o]))), ' | '), 1500)}))), .value != '')"
-        }
-      },
-      {
-        "when": "len(filter(split(pathof(product), '/'), # != '')) == 2",
-        "fallback": true,
-        "request": {
-          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}",
+          "url": "https://HOST{product}",
           "format": "jsonld"
         },
+        "also": [
+          {
+            "as": "page",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{product}",
+              "format": "state",
+              "key": "Static.SQUARESPACE_CONTEXT"
+            }
+          }
+        ],
         "let": [
+          {
+            "as": "thing",
+            "value": "first(filter(root, 'Product' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "offer",
+            "value": "type(thing.offers) == 'array' ? first(thing.offers) : thing.offers"
+          },
           {
             "as": "site",
             "value": "first(filter(root, 'WebSite' in (#['@type'] ?? []))).name ?? ''"
-          }
-        ],
-        "each": [
-          "take(filter(root, 'Product' in (#['@type'] ?? [])), 1) as p",
-          "[type(p.offers) == 'array' ? first(p.offers) : p.offers] as offer"
-        ],
-        "fields": {
-          "name": "cut(untag(trimSuffix(p.name, ' — ' + site)), 200)",
-          "url": "own('https://HOST' + pathof(product))",
-          "description": "cut(untag(untag(p.description)), 1500)",
-          "image": "replace(type(p.image) == 'array' ? first(p.image) : p.image ?? '', 'http://', 'https://')",
-          "currency": "offer.priceCurrency",
-          "variants": "[{id: '', name: '', price: plain(priced(offer.price ?? offer.lowPrice), offer.priceCurrency) ?? '', list_price: '', available: (offer.availability ?? '') matches '(^|/)InStock$'}]"
-        }
-      },
-      {
-        "when": "len(filter(split(pathof(product), '/'), # != '')) == 3",
-        "request": {
-          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}?format=json"
-        },
-        "let": [
-          {
-            "as": "x",
-            "value": "root.item.structuredContent"
           },
           {
-            "as": "list",
-            "value": "x.productType != 2 && len(x.variants ?? []) > 0 ? take(x.variants, 100) : [x]"
+            "as": "x",
+            "value": "page.product"
           },
           {
             "as": "order",
-            "value": "x.variantOptionOrdering ?? []"
+            "value": "x.variantAttributeNames ?? []"
           },
           {
-            "as": "plan",
-            "value": "x.isSubscribable == true ? x.subscriptionPlan.billingPeriod : nil"
+            "as": "list",
+            "value": "take(x.variants ?? [], 100)"
           }
         ],
         "each": [
-          "[root.item] as p"
+          "[page.item.title ?? untag(trimSuffix(thing.name ?? '', ' — ' + site))] as title"
         ],
         "where": [
-          "x.productType != nil"
+          "x != nil || thing != nil"
         ],
         "fields": {
-          "name": "cut(untag(p.title), 200)",
-          "url": "own('https://HOST' + p.fullUrl)",
-          "description": "cut(either(untag(p.excerpt), untag(p.body)), 1500)",
-          "image": "p.assetUrl",
-          "currency": "first(list).priceMoney.currency",
-          "variants": "map(list, let v = #; let now = v.onSale == true ? v.salePriceMoney : v.priceMoney; ({id: v.id ?? p.id, name: cut(clean(join(map(order, v.attributes[#]), ' / ')), 120), price: plain(priced(now.value), now.currency) ?? '', list_price: v.onSale == true ? plain(priced(v.priceMoney.value), v.priceMoney.currency) ?? '' : '', available: x.productType in [2, 4] || v.unlimited == true || (num(v.qtyInStock) ?? 0) > 0}))",
-          "attributes": "filter(concat(plan != nil ? [{name: 'Subscription', value: texts('every', decimal(plan.value), lower(plan.unit))}] : [], map(order, let o = #; ({name: cut(clean(o), 80), value: cut(join(uniq(map(list, clean(.attributes[o]))), ' | '), 1500)}))), .value != '')"
-        }
-      },
-      {
-        "when": "len(filter(split(pathof(product), '/'), # != '')) == 3",
-        "fallback": true,
-        "request": {
-          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[1]))}/{escape(unescape(filter(split(pathof(product), '/'), # != '')[2]))}",
-          "format": "jsonld"
-        },
-        "let": [
-          {
-            "as": "site",
-            "value": "first(filter(root, 'WebSite' in (#['@type'] ?? []))).name ?? ''"
-          }
-        ],
-        "each": [
-          "take(filter(root, 'Product' in (#['@type'] ?? [])), 1) as p",
-          "[type(p.offers) == 'array' ? first(p.offers) : p.offers] as offer"
-        ],
-        "fields": {
-          "name": "cut(untag(trimSuffix(p.name, ' — ' + site)), 200)",
+          "name": "cut(clean(title), 200)",
           "url": "own('https://HOST' + pathof(product))",
-          "description": "cut(untag(untag(p.description)), 1500)",
-          "image": "replace(type(p.image) == 'array' ? first(p.image) : p.image ?? '', 'http://', 'https://')",
-          "currency": "offer.priceCurrency",
-          "variants": "[{id: '', name: '', price: plain(priced(offer.price ?? offer.lowPrice), offer.priceCurrency) ?? '', list_price: '', available: (offer.availability ?? '') matches '(^|/)InStock$'}]"
+          "description": "cut(untag(untag(thing.description)), 1500)",
+          "image": "replace((type(thing.image) == 'array' ? first(thing.image) : thing.image) ?? '', 'http://', 'https://')",
+          "currency": "first(list).price.currencyCode ?? offer.priceCurrency",
+          "variants": "len(list) > 0 ? map(list, let v = #; let now = v.onSale == true ? v.salePrice : v.price; ({id: v.id ?? '', name: cut(clean(join(map(order, v.attributes[#]), ' / ')), 120), price: plain(priced(now.decimalValue), now.currencyCode) ?? '', list_price: v.onSale == true ? plain(priced(v.price.decimalValue), v.price.currencyCode) ?? '' : '', available: x.productType in [2, 4] || v.stock.unlimited == true || (num(v.stock.quantity) ?? 0) > 0})) : [{id: '', name: '', price: plain(priced(offer.price ?? offer.lowPrice), offer.priceCurrency) ?? '', list_price: '', available: (offer.availability ?? '') matches '(^|/)InStock$'}]",
+          "attributes": "filter(concat(map(order, let o = #; ({name: cut(clean(o), 80), value: cut(join(uniq(map(list, clean(.attributes[o]))), ' | '), 1500)})), [{name: 'Subscription', value: x.subscribable == true ? 'yes' : ''}]), .value != '')"
         }
       }
     ],
     "goods": [
       {
         "request": {
-          "url": "https://HOST/{escape(unescape(category))}?format=json"
+          "url": "https://HOST{category startsWith 'https://' ? category : '/' + category}",
+          "format": "html",
+          "marks": [
+            "card = .ProductList-item[data-item-id], .product-list-item[data-product-id]",
+            "part = a.ProductList-item-link, a.product-list-item-link, .ProductList-title, .product-list-item-title, .product-price, .product-list-item-price, img[data-src]"
+          ]
         },
+        "also": [
+          {
+            "as": "page",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{category startsWith 'https://' ? category : '/' + category}",
+              "format": "state",
+              "key": "Static.SQUARESPACE_CONTEXT"
+            }
+          }
+        ],
         "each": [
-          "root.items as p",
-          "[p.structuredContent] as x",
-          "[x.productType != 2 && len(x.variants ?? []) > 0 ? x.variants : [x]] as list",
-          "[first(ordered(map(list, ({value: num((.onSale == true ? .salePriceMoney : .priceMoney).value), currency: .priceMoney.currency})), 'value'))] as least"
+          "groups(filter(root.rows, .card != nil), 'card.attr.data_item_id', 'card.attr.data_product_id') as g",
+          "[first(filter(g.items, .part.attr.href != nil)).part.attr.href] as link",
+          "[first(filter(g.items, .part.attr.class matches '(^| )(product-price|product-list-item-price)( |$)')).part.text ?? ''] as said"
         ],
         "where": [
-          "x.productType != nil"
+          "link != nil"
         ],
         "fields": {
-          "title": "cut(untag(p.title), 200)",
-          "url": "own('https://HOST' + p.fullUrl)",
-          "price": "plain(priced(least.value), least.currency)",
-          "currency": "least.currency",
-          "description": "cut(untag(p.excerpt), 300)",
-          "image": "p.assetUrl",
-          "available": "x.productType in [2, 4] || any(list, .unlimited == true || (num(.qtyInStock) ?? 0) > 0)"
+          "title": "cut(clean(first(filter(g.items, .part.attr.class matches '(^| )(ProductList-title|product-list-item-title)( |$)')).part.text), 200)",
+          "url": "own('https://HOST' + pathof(link))",
+          "price": "plain(priced(amount(found(said, '[0-9](?:[0-9.,\\'’\\\\s]*[0-9])?')[0])), page.websiteSettings.storeSettings.selectedCurrency)",
+          "currency": "said matches '[0-9]' ? page.websiteSettings.storeSettings.selectedCurrency : nil",
+          "image": "first(filter(g.items, .part.attr.data_src != nil)).part.attr.data_src",
+          "available": "!(g.items[0].card.attr.class matches '(^| )sold-out( |$)')"
         }
       }
     ]

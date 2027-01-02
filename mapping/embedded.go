@@ -150,8 +150,9 @@ type assignment struct {
 	data any
 }
 
-// Data that a script leaves in a variable: window.NAME = {…}, var NAME = […] or NAME = JSON.parse("…").
-var assigns = regexp.MustCompile(`(?:\b(?:window|self|globalThis)(?:\.([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)|\[["']([\w$.:-]+)["']\])|\b(?:var|let|const)\s+([A-Za-z_$][\w$]*))\s*=\s*(JSON\.parse\(\s*)?["{\[]`)
+// Data that a script leaves in a variable: window.NAME = {…}, var NAME = […] or NAME = JSON.parse("…"). A dotted name needs no
+// window when it starts a statement: App.NAME = {…}.
+var assigns = regexp.MustCompile(`(?:\b(?:window|self|globalThis)(?:\.([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)|\[["']([\w$.:-]+)["']\])|\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)|(?:^|[;{}\n])\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+))\s*=\s*(JSON\.parse\(\s*)?["{\[]`)
 
 func assigned(doc *html.Node) (out []assignment) {
 	for n := range doc.Descendants() {
@@ -161,12 +162,15 @@ func assigned(doc *html.Node) (out []assignment) {
 		code := n.FirstChild.Data
 		for _, m := range assigns.FindAllStringSubmatchIndex(code, -1) {
 			name := ""
-			for i := 2; i <= 6; i += 2 {
+			for i := 2; i <= 8; i += 2 {
 				if m[i] >= 0 {
 					name = code[m[i]:m[i+1]]
 				}
 			}
-			inText := m[8] >= 0
+			for _, global := range []string{"window.", "self.", "globalThis."} { // the last form can also have it
+				name = strings.TrimPrefix(name, global)
+			}
+			inText := m[10] >= 0
 			if (code[m[1]-1] == '"') != inText {
 				continue
 			}

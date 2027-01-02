@@ -76,7 +76,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | planeado |
 | Mercado Shops, Ecwid, Odoo | ✅ | planeado |
-| Squarespace | ✅ | ✅ productos con sus variantes, y los productos de una página de tienda, por su dirección. Sin búsqueda por palabras: nada documenta una respuesta con sus resultados. El `robots.txt` de estos sitios pide a los programas no abrir el JSON que lee |
+| Squarespace | ✅ | ✅ productos con sus variantes, y los productos de una página de tienda, por su dirección, en los temas que los marcan como las versiones 7.0 (Brine) y 7.1. Sin búsqueda por palabras: su `robots.txt` la cierra a los programas |
 | Wix, Webflow | ✅ | planeado |
 | VTEX FastStore y otras tiendas «headless» | todavía no | planeado |
 

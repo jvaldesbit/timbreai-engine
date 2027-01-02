@@ -232,6 +232,18 @@ func settled(l Learner, s spec.Settings) Learner {
 	return l
 }
 
+// silent tells that nobody can search a site: it is known by its page alone, so its address of search was never tried, and neither
+// the file of its platform nor its definition reads one.
+func (g *Core) silent(r spec.Recipe) bool {
+	now, _, site, r := g.reading(r)
+	p := now.named(r)
+	if p == nil {
+		return false
+	}
+	_, path, _ := shop.At(r)
+	return !p.Match(path) && (site == nil || !slices.Contains(now.tools.Offers(site), spec.ToolSearch))
+}
+
 // Searcher searches a site the way its platform prefers, and by what was learned otherwise.
 type Searcher struct {
 	Learner
@@ -245,6 +257,9 @@ func (s Searcher) Search(ctx context.Context, host string, r spec.Recipe, word s
 
 func (s Searcher) search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
 	now, d, site, r := s.Core.reading(r)
+	if s.Core.silent(r) {
+		return spec.ActionResult{}, spec.ErrNotFound
+	}
 	own := d.site != nil && slices.Contains(now.tools.Offers(d.site), spec.ToolSearch) // its definition says how it searches
 	if site != nil && (own || r.CheckWith(host, s.Core.settings.SearchHosts) == nil) && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
 		res, err := s.Core.usePlatform(ctx, now, site, spec.ToolSearch, map[string]string{"query": word})

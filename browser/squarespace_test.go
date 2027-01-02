@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -12,67 +13,78 @@ import (
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
-// The pages of an invented shop, as JSON in the shape that the public template compiler of Squarespace reads: money is a decimal in
-// priceMoney, and price is the same by a hundred, whatever the currency.
+// The pages of an invented shop, written like the ones of the system: what its own scripts read, in Static.SQUARESPACE_CONTEXT, and what
+// search engines are told. Money is a decimal with its currency, next to the same amount in its minor unit.
 const (
 	squarespaceHome = `<script data-name="static-context">Static = window.Static || {}; Static.SQUARESPACE_CONTEXT = {"website":{"siteTitle":"Invented"}};</script>` + menu
 
-	squarespaceMug = `{"id": "m1", "title": "Blue &amp; mug", "fullUrl": "/store/p/blue-mug", "assetUrl": "https://images.squarespace-cdn.com/content/mug.jpg",
-		"excerpt": "<p>Made by <b>hand</b></p><p>with care</p>", "body": null, "structuredContent": {"productType": 1, "variantOptionOrdering": ["Size", "Color"], "variants": [
-			{"id": "v1", "sku": "M-S", "price": 120250, "priceMoney": {"currency": "USD", "value": "1202.50"}, "onSale": false, "salePrice": 0, "salePriceMoney": {"currency": "USD", "value": "0.00"},
-				"unlimited": false, "qtyInStock": 3, "attributes": {"Color": "Blue", "Size": "Small"}},
-			{"id": "v2", "sku": "M-L", "price": 2000, "priceMoney": {"currency": "USD", "value": "20.00"}, "onSale": true, "salePrice": 1550, "salePriceMoney": {"currency": "USD", "value": "15.50"},
-				"unlimited": true, "qtyInStock": 0, "attributes": {"Color": "Blue", "Size": "Large"}},
-			{"id": "v3", "sku": "M-R", "price": 2000, "priceMoney": {"currency": "USD", "value": "20.00"}, "onSale": false,
-				"unlimited": false, "qtyInStock": 0, "attributes": {"Color": "Red", "Size": "Large"}}]}}`
-	squarespacePlate = `{"id": "p1", "title": "Plate", "fullUrl": "/store/plate", "body": "<div>For bread</div>", "structuredContent": {"productType": 1, "variantOptionOrdering": [],
-		"variants": [{"id": "v4", "price": 300000, "priceMoney": {"currency": "JPY", "value": "3000"}, "onSale": false, "unlimited": false, "qtyInStock": 0, "attributes": {}}]}}`
-	squarespacePattern = `{"id": "d1", "title": "Pattern", "fullUrl": "/store/p/pattern", "structuredContent": {"productType": 2, "priceMoney": {"currency": "EUR", "value": "9.90"}, "onSale": true,
-		"salePriceMoney": {"currency": "EUR", "value": "5.00"}, "variants": []}}`
-	squarespaceGift = `{"id": "g1", "title": "Gift card", "fullUrl": "/store/p/gift", "structuredContent": {"productType": 4, "variantOptionOrdering": ["Value"], "variants": [
-		{"id": "v5", "priceMoney": {"currency": "EUR", "value": "25.00"}, "attributes": {"Value": "25"}}, {"id": "v6", "priceMoney": {"currency": "EUR", "value": "50.00"}, "attributes": {"Value": "50"}}]}}`
-	squarespaceBox = `{"id": "s1", "title": "Tea box", "fullUrl": "/store/p/box", "structuredContent": {"productType": 1, "isSubscribable": true, "subscriptionPlan": {"billingPeriod": {"value": 2, "unit": "MONTH"}},
-		"variantOptionOrdering": [], "variants": [{"id": "v7", "unlimited": true, "attributes": {}, "priceMoney": {"currency": "USD", "value": "18.00"},
-			"onSale": true, "salePriceMoney": {"currency": "USD", "value": "16.00"}}]}}`
-	squarespacePost = `{"id": "b1", "title": "How we work", "fullUrl": "/blog/how", "body": "<p>Slowly</p>"}`
+	squarespaceSite = `<script type="application/ld+json">{"url":"https://shop.test","name":"Invented","@context":"http://schema.org","@type":"WebSite"}</script>`
 
-	// A page whose JSON is not served still tells search engines what it sells.
-	squarespacePage = `<script type="application/ld+json">{"url": "https://shop.test", "name": "Invented", "@context": "http://schema.org", "@type": "WebSite"}</script>
-		<script type="application/ld+json">{"name": "Tea &amp; towel \u2014 Invented", "image": "http://static1.squarespace.com/static/towel.jpg?format=1500w", "description": "Dries &amp;amp; shines", "brand": "Invented",
-			"offers": {"lowPrice": 12.50, "highPrice": 15.00, "priceCurrency": "GBP", "offerCount": 2, "availability": "InStock", "@type": "AggregateOffer"}, "@context": "http://schema.org", "@type": "Product"}</script>`
+	squarespaceMug = `{"variantAttributeNames":["Size","Color"],"subscribable":false,"productType":1,"variants":[
+		{"id":"v1","sku":"M-S","price":{"currencyCode":"USD","value":120250,"decimalValue":"1202.50","fractionalDigits":2},"salePrice":{"currencyCode":"USD","value":500,"decimalValue":"5.00","fractionalDigits":2},
+			"onSale":false,"stock":{"unlimited":false,"quantity":3},"attributes":{"Color":"Blue","Size":"Small"}},
+		{"id":"v2","sku":"M-L","price":{"currencyCode":"USD","value":2000,"decimalValue":"20.00"},"salePrice":{"currencyCode":"USD","value":1550,"decimalValue":"15.50"},
+			"onSale":true,"stock":{"unlimited":true,"quantity":0},"attributes":{"Color":"Blue","Size":"Large"}},
+		{"id":"v3","sku":"M-R","price":{"currencyCode":"USD","value":2000,"decimalValue":"20.00"},"onSale":false,"stock":{"unlimited":false,"quantity":0},"attributes":{"Color":"Red","Size":"Large"}}]}`
+	squarespaceMugThing = `{"name":"Blue &amp; mug \u2014 Invented","image":"http://static1.squarespace.com/static/mug.jpg?format=1500w","description":"Made by &amp;amp; hand","brand":"Invented",
+		"offers":{"lowPrice":15.50,"highPrice":1202.50,"priceCurrency":"USD","offerCount":3,"availability":"InStock","@type":"AggregateOffer"},"@context":"http://schema.org","@type":"Product"}`
+	squarespacePlate = `{"variantAttributeNames":[],"subscribable":false,"productType":1,"variants":[{"id":"v4","price":{"currencyCode":"JPY","value":3000,"decimalValue":"3000","fractionalDigits":0},
+		"onSale":false,"stock":{"unlimited":false,"quantity":0},"attributes":{}}]}`
+	squarespaceBox = `{"variantAttributeNames":[],"subscribable":true,"productType":1,"variants":[{"id":"v7","price":{"currencyCode":"EUR","value":1800,"decimalValue":"18.00"},
+		"onSale":false,"stock":{"unlimited":true,"quantity":0},"attributes":{}}]}`
+	squarespacePattern      = `{"variantAttributeNames":[],"subscribable":false,"productType":2,"variants":[]}`
+	squarespacePatternThing = `{"name":"Pattern \u2014 Invented","description":"","offers":{"price":9.90,"priceCurrency":"EUR","availability":"InStock","@type":"Offer"},"@type":"Product"}`
+
+	// A shop page of version 7.1 and one of 7.0.
+	squarespaceStore = `<div class="product-list-item tag-clay" data-product-id="a1"><a class="product-list-item-link" href=/store/p/blue-mug aria-label="Blue">
+			<figure class="product-list-item-image"><img data-src="https://images.squarespace-cdn.com/content/mug.jpg" class="grid-item-image grid-image-cover"><img data-src="https://images.squarespace-cdn.com/content/back.jpg"></figure>
+			<section class="product-list-item-meta"><div class="product-list-title-price"><div class="product-list-item-title"> Blue &amp; mug </div><div class="product-list-item-price"> from $1,202.50 </div></div></section></a></div>
+		<div class="product-list-item sold-out" data-product-id="a2"><a class="product-list-item-link" href=/store/p/plate><div class="product-list-item-title">Plate</div><div class="product-list-item-price">$20.00</div>
+			<div class="product-list-item-status"><div class="product-mark sold-out">Sold out</div></div></a></div>
+		<div class="product-list-item" data-product-id="a3"><a class="product-list-item-link" href=/store/p/visit><div class="product-list-item-title">Visit</div><div class="product-list-item-price"></div></a></div>`
+	squarespaceOld = `<div class="ProductList-grid"><div class="ProductList-item hentry on-sale clear" data-item-id="b1"><a href="/old/set" class="ProductList-item-link"></a>
+			<figure><img data-src="https://images.squarespace-cdn.com/content/set.png" class="ProductList-image ProductList-image--primary"></figure>
+			<h1 class="ProductList-title">Gift set</h1><div class="product-price"><span class="visually-hidden">Sale Price:</span>$21.00 <span class="visually-hidden">Original Price:</span><span class="original-price">$24.97</span></div></div>
+		<div class="ProductList-item hentry sold-out clear" data-item-id="b2"><a href="/old/cup" class="ProductList-item-link"></a><h1 class="ProductList-title">Cup</h1><div class="product-price">$8.00</div></div></div>`
 )
+
+// squarespacePage is a page with what it leaves for its scripts.
+func squarespacePage(context, body string) string {
+	return `<script data-name="static-context">Static = window.Static || {}; Static.SQUARESPACE_CONTEXT = {"website":{"siteTitle":"Invented"},
+		"websiteSettings":{"storeSettings":{"selectedCurrency":"USD"}}` + context + `};</script>` + squarespaceSite + body
+}
+
+func squarespaceProduct(title, product, thing string) string {
+	return squarespacePage(`,"item":{"title":"`+title+`","recordType":11},"product":`+product, `<script type="application/ld+json">`+thing+`</script><div class="product-list-item" data-product-id="z"></div>`)
+}
 
 func squarespaceEngine(t *testing.T) (*engine.Engine, *[]string) {
 	t.Helper()
 	asked := &[]string{}
 	_, web := shop(t, func(w http.ResponseWriter, r *http.Request) {
 		*asked = append(*asked, r.URL.RequestURI())
-		if r.URL.Path == "/" {
-			fmt.Fprint(w, squarespaceHome)
-			return
-		}
-		if r.URL.RawQuery == "" && (r.URL.Path == "/store/towel" || r.URL.Path == "/store/p/towel") {
-			fmt.Fprint(w, squarespacePage)
-			return
-		}
 		page, ok := map[string]string{
-			"/store":            `{"collection": {"typeName": "products"}, "items": [` + squarespaceMug + `,` + squarespacePlate + `,` + squarespacePattern + `,` + squarespaceBox + `]}`,
-			"/blog":             `{"collection": {"typeName": "blog"}, "items": [` + squarespacePost + `]}`,
-			"/store/p/blue-mug": `{"item": ` + squarespaceMug + `}`,
-			"/store/plate":      `{"item": ` + squarespacePlate + `}`,
-			"/store/p/pattern":  `{"item": ` + squarespacePattern + `}`,
-			"/store/p/gift":     `{"item": ` + squarespaceGift + `}`,
-			"/store/p/box":      `{"item": ` + squarespaceBox + `}`,
-			"/blog/how":         `{"item": ` + squarespacePost + `}`,
+			"/":                 squarespaceHome,
+			"/store":            squarespacePage("", squarespaceStore),
+			"/store/clay":       squarespacePage("", squarespaceStore),
+			"/old":              squarespacePage("", squarespaceOld),
+			"/blog":             squarespacePage("", `<a href="/blog/how">How we work</a>`),
+			"/blog/how":         squarespacePage(`,"item":{"title":"How we work","recordType":1}`, ""),
+			"/store/p/blue-mug": squarespaceProduct("Blue & mug", squarespaceMug, squarespaceMugThing),
+			"/store/plate/":     squarespaceProduct("Plate", squarespacePlate, `{}`),
+			"/store/p/box":      squarespaceProduct("Tea box", squarespaceBox, `{}`),
+			"/store/p/pattern":  squarespaceProduct("Pattern", squarespacePattern, squarespacePatternThing),
+			"/store/p/told":     squarespaceSite + `<script type="application/ld+json">` + squarespaceMugThing + `</script>`, // without what its scripts read
 		}[r.URL.Path]
-		ok = ok && r.URL.RawQuery == "format=json"
 		switch {
+		case r.URL.RawQuery != "" || strings.HasPrefix(r.URL.Path, "/search") || strings.HasPrefix(r.URL.Path, "/api"):
+			t.Error("its robots.txt closes", r.URL)
 		case r.URL.Path == "/store/refused":
 			w.WriteHeader(http.StatusForbidden)
 		case !ok:
 			w.WriteHeader(http.StatusNotFound)
 		default:
-			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			fmt.Fprint(w, page)
 		}
 	})
@@ -106,24 +118,18 @@ func TestSquarespaceIsOnlyData(t *testing.T) {
 }
 
 func TestSquarespaceProduct(t *testing.T) {
+	const image = "https://static1.squarespace.com/static/mug.jpg?format=1500w"
 	for at, want := range map[string]spec.Product{
-		"/store/p/blue-mug?utm=x": {Name: "Blue & mug", URL: "https://shop.test/store/p/blue-mug", Description: "Made by hand with care", Image: "https://images.squarespace-cdn.com/content/mug.jpg", Currency: "USD",
+		"/store/p/blue-mug?utm=x": {Name: "Blue & mug", URL: "https://shop.test/store/p/blue-mug", Description: "Made by & hand", Image: image, Currency: "USD",
 			Variants: []spec.Variant{{ID: "v1", Name: "Small / Blue", Price: "1202.5", Available: true}, {ID: "v2", Name: "Large / Blue", Price: "15.5", ListPrice: "20", Available: true},
 				{ID: "v3", Name: "Large / Red", Price: "20"}},
 			Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Large"}, {Name: "Color", Value: "Blue | Red"}}},
-		"/store/plate/": {Name: "Plate", URL: "https://shop.test/store/plate", Description: "For bread", Currency: "JPY",
-			Variants: []spec.Variant{{ID: "v4", Price: "3000"}}, Attributes: []spec.Attribute{}},
-		"/store/p/pattern": {Name: "Pattern", URL: "https://shop.test/store/p/pattern", Currency: "EUR",
-			Variants: []spec.Variant{{ID: "d1", Price: "5", ListPrice: "9.9", Available: true}}, Attributes: []spec.Attribute{}},
-		"/store/p/gift": {Name: "Gift card", URL: "https://shop.test/store/p/gift", Currency: "EUR",
-			Variants:   []spec.Variant{{ID: "v5", Name: "25", Price: "25", Available: true}, {ID: "v6", Name: "50", Price: "50", Available: true}},
-			Attributes: []spec.Attribute{{Name: "Value", Value: "25 | 50"}}},
-		"/store/p/box": {Name: "Tea box", URL: "https://shop.test/store/p/box", Currency: "USD", // what is paid each time, and how often
-			Variants: []spec.Variant{{ID: "v7", Price: "16", ListPrice: "18", Available: true}}, Attributes: []spec.Attribute{{Name: "Subscription", Value: "every 2 month"}}},
-		"/store/towel": {Name: "Tea & towel", URL: "https://shop.test/store/towel", Description: "Dries & shines", Image: "https://static1.squarespace.com/static/towel.jpg?format=1500w", Currency: "GBP",
-			Variants: []spec.Variant{{Price: "12.5", Available: true}}, Attributes: []spec.Attribute{}},
-		"/store/p/towel": {Name: "Tea & towel", URL: "https://shop.test/store/p/towel", Description: "Dries & shines", Image: "https://static1.squarespace.com/static/towel.jpg?format=1500w", Currency: "GBP",
-			Variants: []spec.Variant{{Price: "12.5", Available: true}}, Attributes: []spec.Attribute{}},
+		"/store/plate/": {Name: "Plate", URL: "https://shop.test/store/plate/", Currency: "JPY", Variants: []spec.Variant{{ID: "v4", Price: "3000"}}, Attributes: []spec.Attribute{}},
+		"/store/p/box": {Name: "Tea box", URL: "https://shop.test/store/p/box", Currency: "EUR", // its price is paid each time
+			Variants: []spec.Variant{{ID: "v7", Price: "18", Available: true}}, Attributes: []spec.Attribute{{Name: "Subscription", Value: "yes"}}},
+		"/store/p/pattern": {Name: "Pattern", URL: "https://shop.test/store/p/pattern", Currency: "EUR", Variants: []spec.Variant{{Price: "9.9", Available: true}}, Attributes: []spec.Attribute{}},
+		"/store/p/told": {Name: "Blue & mug", URL: "https://shop.test/store/p/told", Description: "Made by & hand", Image: image, Currency: "USD",
+			Variants: []spec.Variant{{Price: "15.5", Available: true}}, Attributes: []spec.Attribute{}},
 	} {
 		e, asked := squarespaceEngine(t)
 		res, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at})
@@ -134,30 +140,34 @@ func TestSquarespaceProduct(t *testing.T) {
 		if got := res.Data["product"].(spec.Product); !reflect.DeepEqual(got, want) {
 			t.Errorf("%+v", got)
 		}
-		if n := 2 + strings.Count(at, "towel"); len(*asked) != n { // its home page, to know it, the product, and its page when there is no JSON
-			t.Error(at, "took", *asked)
+		if len(*asked) != 2 { // its home page, to know it, and the product
+			t.Error("one product is one request:", *asked)
 		}
 	}
-	e, _ := squarespaceEngine(t)
 	for at, want := range map[string]*spec.Error{"/blog/how": spec.ErrNotFound, "/store/gone": spec.ErrNotFound, "/store/refused": spec.ErrSiteRefused} {
-		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) {
-			t.Error(at, err)
+		e, asked := squarespaceEngine(t)
+		if _, err := e.Use(t.Context(), "shop.test", spec.ToolProduct, map[string]string{"product": "https://shop.test" + at}); !want.Is(err) || len(*asked) != 2 {
+			t.Error(at, err, *asked)
 		}
 	}
 }
 
 func TestSquarespaceShopPage(t *testing.T) {
-	e, _ := squarespaceEngine(t)
+	store := []spec.ResultItem{
+		{Title: "Blue & mug", URL: "https://shop.test/store/p/blue-mug", Price: "1202.5", Currency: "USD", Image: "https://images.squarespace-cdn.com/content/mug.jpg", Available: new(true)},
+		{Title: "Plate", URL: "https://shop.test/store/p/plate", Price: "20", Currency: "USD", Available: new(false)},
+		{Title: "Visit", URL: "https://shop.test/store/p/visit", Available: new(true)},
+	}
 	for at, want := range map[string][]spec.ResultItem{
-		"store": {
-			{Title: "Blue & mug", URL: "https://shop.test/store/p/blue-mug", Price: "15.5", Currency: "USD", Description: "Made by hand with care", Image: "https://images.squarespace-cdn.com/content/mug.jpg", Available: new(true)},
-			{Title: "Plate", URL: "https://shop.test/store/plate", Price: "3000", Currency: "JPY", Available: new(false)},
-			{Title: "Pattern", URL: "https://shop.test/store/p/pattern", Price: "5", Currency: "EUR", Available: new(true)},
-			{Title: "Tea box", URL: "https://shop.test/store/p/box", Price: "16", Currency: "USD", Available: new(true)},
+		"store": store, "store/clay": store, "https://shop.test/store": store,
+		"old": {
+			{Title: "Gift set", URL: "https://shop.test/old/set", Price: "21", Currency: "USD", Image: "https://images.squarespace-cdn.com/content/set.png", Available: new(true)},
+			{Title: "Cup", URL: "https://shop.test/old/cup", Price: "8", Currency: "USD", Available: new(false)},
 		},
 		"blog": {},
 	} {
-		res, err := e.Use(t.Context(), "shop.test", "browse_category", map[string]string{"category": at})
+		e, asked := squarespaceEngine(t)
+		res, err := e.Use(t.Context(), "shop.test", spec.ToolBrowse, map[string]string{"category": at})
 		if err != nil {
 			t.Error(at, err)
 			continue
@@ -165,9 +175,30 @@ func TestSquarespaceShopPage(t *testing.T) {
 		if got := res.Data["items"].([]spec.ResultItem); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: %+v", at, got)
 		}
+		if len(*asked) != 2 {
+			t.Error("one shop page is one request:", *asked)
+		}
 	}
-	// Its search is drawn by scripts: nothing is made up of it.
-	if res, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": "mug"}); err == nil {
-		t.Errorf("%+v", res)
+}
+
+// A platform whose file reads no search gives none, and asks the site nothing for it.
+func TestAPlatformWithoutSearch(t *testing.T) {
+	e, asked := squarespaceEngine(t)
+	tools, err := e.Tools(t.Context(), "shop.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, x := range tools {
+		names = append(names, x.Name)
+	}
+	if !slices.Equal(names, []string{spec.ToolProduct, spec.ToolBrowse}) {
+		t.Error(names)
+	}
+	if _, err := e.Use(t.Context(), "shop.test", spec.ToolSearch, map[string]string{"query": "mug"}); !spec.ErrNotFound.Is(err) {
+		t.Error(err)
+	}
+	if len(*asked) != 1 {
+		t.Error("it asked for", *asked)
 	}
 }
