@@ -97,7 +97,7 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Planes móviles y chips (SIM) | planes, cobertura, precios | planeado |
 | Restaurantes | `restaurants`, con `places` para las sedes y los horarios | ✅ |
 | Citas de salud | especialidades, turnos libres | planeado |
-| Eventos y boletas | fechas, lugares, precios | planeado |
+| Eventos y boletas | `events` | ✅ |
 | Bancos y seguros | tasas y productos públicos | planeado |
 | Otros buscadores | empleo, vivienda, carros | planeado |
 

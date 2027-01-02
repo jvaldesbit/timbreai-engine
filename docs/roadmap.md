@@ -95,7 +95,7 @@ What an agent can do on a site, whatever it is built with.
 | Mobile plans and SIM cards | plans, coverage, prices | planned |
 | Restaurants | `restaurants`, with `places` for branches and opening hours | ✅ |
 | Health appointments | specialties, free slots | planned |
-| Events and tickets | dates, places, prices | planned |
+| Events and tickets | `events` | ✅ |
 | Banks and insurance | public rates and products | planned |
 | Other search engines | jobs, real estate, cars | planned |
 

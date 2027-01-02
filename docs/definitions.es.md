@@ -148,6 +148,19 @@ ciudad tienen un producto, escribe [`branch_stock`](#existencias-por-sede-y-farm
 - **`day`** es la fecha de un horario, como `2026-12-31`. La lectura recibe el día pedido, o el de hoy; las filas de cualquier otro día, o ya pasadas, quedan
   fuera. Para un horario que es igual cada semana, escribe `days` en su lugar, como lo dice el sitio: `Lunes a viernes`.
 - **`available`** es `false` en un horario lleno, o en un producto que no se puede comprar en esa tienda.
+### Eventos y boletas
+Tres lecturas del archivo de herramientas `events`. [Un ejemplo](../examples/definitions/entradasdelsur.example.json) las tiene todas.
+| `event_dates` | `city`, `from`, `until` y `query` | `name` y `day` | `search_events` |
+| `event` | `event` (su dirección) | `name` | `get_event` |
+| `event_tickets` | `event`, el `id` y el `date_id` de la fila de `event`, `day` y `clock` | `name` | las localidades y los precios de `get_event`. Sin ella, la herramienta dice que el sitio no los publica |
+- **¿`cinema` o `events`?** Una película en cartelera es `cinema`, aunque el sitio venda boletas para todo. Lo que tiene fechas propias en
+  un lugar es `events`: un concierto, una obra, un partido, una charla. Un sitio con ambos escribe las lecturas de los dos, y deja las
+  películas fuera de `event_dates` con `where`.
+- **Una fila es una fecha.** En `event_dates` y en `event`, un evento que se presenta tres veces son tres filas con el mismo `name`, `url`, `venue`
+- **`day` y `clock`** son los del lugar del evento: de `2026-12-31T20:00:00-05:00` toma `before(x, 'T')` y `cut(after(x, 'T'), 5)`. `day()` y
+  `hour()` darían los del motor. En `event`, una fila sin `day` todavía no tiene fecha.
+- **Precios.** `price_from` y `price_to` son por una boleta. En `event_tickets`, `price` va sin cargos, `fee` es lo que se le suma y `total` es
+- **`sold_out`** es `true` o `false`, y nada cuando el sitio no lo dice. En `event_tickets`, `left` es cuántas quedan.
 
 ## Datos de entrada
 
