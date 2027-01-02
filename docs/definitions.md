@@ -236,6 +236,39 @@ Two reads of the toolset `mobile`. [An example](../examples/definitions/ondaclar
 - **`conditions`**, a list, and `fine_print` and `terms_url` are of `plan`. `buy_url` and `port_url`, to bring a number, are addresses of the site or a fixed one; without
   `buy_url` it is `url`.
 
+### Banks and insurance
+
+Three reads of the toolset `finance`, for banks, lenders, fintechs and insurers. [An example](../examples/definitions/bancocaracola.example.json) has all of them.
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `finance_products` | `kind` and `query` | `name` | `list_financial_products` |
+| `finance_product` | `product` (its address) | `name` | `get_financial_product` |
+| `loan_examples` | `product`, `amount` and `months` | `payment` | `get_loan_example` |
+
+- **Only what is published to any visitor, without advice and with nothing of a person.** No read is given an income, a document, an age, a health
+  condition, a score or an account number. When a page or a simulator asks for any of that, leave it out, and never fill it in with an invented value.
+- **A row is one product.** `kind` is `account`, `card`, `loan` (mortgages too), `deposit` (savings too) or `insurance`, and `type` what the site calls it. A row
+  without `kind` is listed, and comes apart, by its name, when one is asked for.
+- **What is given can be empty**: a text is then `''` and a number `0`. An address takes no empty value, so write one request with `"when": "kind != ''"` and
+  another with `"when": "kind == ''"`. The tool filters again, so a list of everything works too. It finds `query` in `name`, `type`, `about` and `coverage`.
+- **`rates`** is a list, as `map(p.rates, {{percent: amount(before(.value, '%')), kind: 'effective', per: 'year', text: .value}})`. Each one has what the site says of:
+  `percent`, and `percent_to` when it is a range; `kind`, which is `nominal`, `effective` or `apr` (the yearly cost with its fees), or the words of the site; `type`, `fixed` or
+  `variable`; `per`, `year`, `month` or `day`; `for`, such as its term or amount; `text`, as the site writes it; `date`, the one it is stated for; and `until`. Write the two dates as `2026-12-31`.
+  Without its `date`, a rate takes the `stated_on` of the row. Do not convert a rate, and do not guess its kind or its period: the tool tells that they are not said, and that
+  rates of different kinds cannot be compared.
+- **`fees`** is a list too, each with `name`, `amount` or `percent`, `currency` when it is another one, `charged` (`once`, `weekly`, `monthly`, `yearly`, `per_use`, or the words of the site)
+  and `note`. The price that an insurer publishes goes here, with its name.
+- **A 0 is no data**, in rates, fees and amounts. When the site says that there is no fee, write `free: true`, and for a rate without interest `no_interest: true`.
+- **`min_amount` and `max_amount`** are numbers, in `currency` or in the one of the site. `terms`, `requirements`, `documents`, `coverage`, `exclusions` and `conditions` are a text or a
+  list of texts, as the site writes them, and `deductible` is a text.
+- **`url` and `apply_url`.** `url` is the source, and the only way to ask for one product: it cannot have 10 digits in a row, which may be the number of a person. `apply_url` is where the
+  person applies or gets a quote; without it, it is `url`. In `finance_product`, a row with the `url` of another product is not taken.
+- **`loan_examples`** is only what the site shows: the example that it publishes (`"source": "'published'"`), or the answer of its public simulator (`'simulator'`). Never work out `payment` or `total` in
+  an expression. Each row says its own `amount`, `months`, `charged`, `total`, `rates` and `includes`, what the payment has in it. A simulator needs both numbers, so ask it with
+  `"when": "amount > 0 && months > 0"`, and give its limits in [`inputs`](#inputs).
+- `description`, `conditions`, `fine_print` and `terms_url` are of `finance_product`.
+
 ## Inputs
 
 A toolset is for the sites of every country, so it does not know which cities a carrier goes to, how much a parcel can weigh

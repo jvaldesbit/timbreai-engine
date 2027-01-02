@@ -208,6 +208,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 | `restaurants` (restaurantes) | `get_menu`, `check_table_booking`; sus sedes y horarios son `find_offices` |
 | `health` (salud) | `search_health_services`, `get_health_service`, `get_appointment_slots`: profesionales, exámenes y horas libres. Nada de un paciente |
+| `finance` (bancos y seguros) | `list_financial_products`, `get_financial_product`, `get_loan_example`: tasas, cargos y condiciones que publican bancos y aseguradoras. Sin consejos, y nada de una persona |
 | `records` (registros) | `find_records`, para cualquier lista o tabla, y `browse_records`, para una que el propio sitio busca, filtra y pagina |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce**,
