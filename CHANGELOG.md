@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+## 0.10.0 — 2027-01-02
+
 - **A new platform needs no Go.** A platform file says in `learn` how the sites of its system are known by their home page and where they
   are searched, and the learner of `browser` takes it from the engine that uses it. The list it had in its code is gone. See
   [A platform](docs/definitions.md#a-platform). Carts are still code.
