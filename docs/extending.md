@@ -153,7 +153,8 @@ e, err := engine.New(engine.WithSender(mine))   // implements shop.Sender
 ```
 
 The default, `fetch.New()`, refuses private addresses and does not follow proxies. If you replace it, keep those
-guarantees, and give the `Body` in UTF-8: `fetch.Text(contentType, raw)` reads the encoding of an answer. In tests, a `Sender` that answers from a map keeps them off the network: see
+guarantees, and give the `Body` in UTF-8: `fetch.Text(contentType, raw)` reads the encoding of an answer. `Request.Max` says
+how many bytes an answer may need when a definition declares `max_mib`. A `fetch.Client` with a `Max` of its own keeps to that one. In tests, a `Sender` that answers from a map keeps them off the network: see
 [`engine_test.go`](../engine_test.go).
 
 ## Shops without a definition

@@ -84,6 +84,7 @@ lo fija su archivo de herramientas.
 | `when` | La consulta solo se hace si se cumple |
 | `request` | `url` y, si es POST, `body`. La respuesta se llama `root`. Sin ella, las filas salen de lo que la herramienta recibió, como el enlace de una página de rastreo |
 | `request.format` | `json` si no se dice; `script`, `state` y `next` sacan los datos incrustados en la página, y `key` dice cuáles; `jsonld` y `microdata` sacan lo que la página describe con schema.org; `tables` saca sus tablas; `html` con `marks` toma lo que escoge cada selector CSS; `lines` toma el texto de la página, línea por línea |
+| `request.max_mib` | Para una página que puede pasar de 2 MiB, que es lo que el motor lee de cualquier respuesta: cuántos, de 3 a 8. Solo con un `format` que lea una página; una respuesta con datos se queda en 2 MiB. Leer una página ocupa en memoria unas once veces lo que pesa, así que decláralo solo donde haga falta |
 | `request.watch` | Para páginas que solo muestran sus datos en un navegador: se abre como cualquier visitante y se escuchan sus consultas. Necesita `engine.WithWatcher` |
 | `absent` | `true` si una página que no existe significa «no hay», como una ruta que la transportadora no cubre |
 | `fallback` | `true` para otra forma de llegar a las filas de la lectura anterior: solo se consulta si esa falla o a sus filas les falta lo necesario. No tener filas es una respuesta. A un sitio que responde 429 no se le vuelve a preguntar |
