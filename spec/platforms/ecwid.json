@@ -1,0 +1,157 @@
+{
+  "name": "ecwid",
+  "title": "Ecwid",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "ec-instant-site"
+    ],
+    "search": [
+      "https://HOST/search?keyword={query}"
+    ]
+  },
+  "reads": {
+    "product": [
+      {
+        "request": {
+          "url": "https://HOST{product}",
+          "format": "jsonld"
+        },
+        "also": [
+          {
+            "as": "page",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{product}",
+              "format": "html",
+              "marks": [
+                "option = .details-product-option",
+                "title = .details-product-option__title",
+                "part = .ec-store__product-page, #productDescription, .breadcrumbs__link--last[data-category-id]:not([data-category-id=\"0\"]), .details-product-option option[value], .details-product-option input[value]"
+              ]
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "thing",
+            "value": "first(filter(root, 'Product' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "offer",
+            "value": "type(thing.offers) == 'array' ? first(thing.offers) : thing.offers"
+          },
+          {
+            "as": "picture",
+            "value": "type(thing.image) == 'array' ? first(thing.image) : thing.image"
+          },
+          {
+            "as": "options",
+            "value": "map(groups(filter(page.rows ?? [], .title != nil && (.part.attr.value ?? '') != ''), 'title.text'), let g = #; let kept = filter(g.items, .part.attr.readonly == nil); ({name: cut(clean(g['title.text']), 80), open: map(filter(kept, .part.attr.disabled == nil), clean(either(.part.text, .part.attr.value))), closed: map(filter(kept, .part.attr.disabled != nil), clean(either(.part.text, .part.attr.value))), chosen: map(filter(g.items, .part.attr.readonly != nil || .part.attr.checked != nil), clean(.part.attr.value))}))"
+          }
+        ],
+        "each": [
+          "[thing] as x"
+        ],
+        "where": [
+          "x != nil"
+        ],
+        "fields": {
+          "name": "cut(untag(x.name), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "brand": "cut(untag(x.brand.name ?? x.brand), 100)",
+          "description": "cut(either(clean(first(filter(page.rows ?? [], .part.attr.id == 'productDescription')).part.text), untag(x.description)), 1500)",
+          "category": "cut(clean(first(filter(page.rows ?? [], .part.attr.data_category_id != nil)).part.text), 100)",
+          "image": "picture.contentUrl ?? picture.url ?? picture",
+          "currency": "offer.priceCurrency",
+          "variants": "[{id: found(first(filter(page.rows ?? [], .part.attr.class contains 'ec-store__product-page--')).part.attr.class, 'ec-store__product-page--([0-9]{3,})')[1] ?? '', name: cut(join(flatten(map(options, uniq(.chosen))), ' / '), 160), price: plain(priced(offer.price ?? offer.lowPrice), offer.priceCurrency) ?? '', list_price: '', available: (offer.availability ?? '') matches '(^|/)InStock$'}]",
+          "attributes": "filter(flatten(map(options, [{name: .name, value: cut(join(uniq(.open), ' | '), 1500)}, {name: .name + ' (unavailable)', value: cut(join(uniq(.closed), ' | '), 1500)}])), .value != '')"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "request": {
+          "url": "https://HOST/",
+          "format": "html",
+          "marks": [
+            "link = .cat-name a[href], a.grid-category__title[href]"
+          ]
+        },
+        "also": [
+          {
+            "as": "store",
+            "when": "len(root.rows) == 0",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/products/",
+              "format": "html",
+              "marks": [
+                "link = .cat-name a[href], a.grid-category__title[href]"
+              ]
+            }
+          }
+        ],
+        "each": [
+          "groups(map(filter(concat(root.rows, store.rows ?? []), .link.attr.href startsWith 'https://HOST/' || .link.attr.href matches '^/[^/]'), ({at: unescape(trim(pathof(.link.attr.href), '/')), name: clean(.link.text)})), 'at') as g"
+        ],
+        "where": [
+          "g.at matches '^[^?#%&=]+$'"
+        ],
+        "fields": {
+          "id": "g.at",
+          "name": "cut(g.items[0].name, 100)",
+          "url": "own('https://HOST/' + g.at)"
+        }
+      }
+    ],
+    "goods": [
+      {
+        "request": {
+          "url": "https://HOST{category startsWith 'https://' ? category : '/' + category}",
+          "format": "html",
+          "marks": [
+            "card = .grid-product",
+            "part = a.grid-product__title[href], .grid-product__price-value, img.grid-product__picture[src]"
+          ]
+        },
+        "also": [
+          {
+            "as": "money",
+            "when": "let p = first(filter(root.rows, .part.attr.class contains 'grid-product__price-value')).part.text; p != nil && currency(p) == nil",
+            "optional": true,
+            "request": {
+              "url": "https://HOST{first(filter(root.rows, .card != nil && .part.attr.href != nil)).part.attr.href}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "offers",
+            "value": "first(filter(money ?? [], 'Product' in (#['@type'] ?? []))).offers"
+          },
+          {
+            "as": "code",
+            "value": "(type(offers) == 'array' ? first(offers) : offers).priceCurrency"
+          }
+        ],
+        "each": [
+          "groups(filter(root.rows, .card != nil), 'card.attr.class') as g",
+          "[first(filter(g.items, .part.attr.href != nil)).part] as link",
+          "[first(filter(g.items, .part.attr.class contains 'grid-product__price-value')).part.text ?? ''] as said"
+        ],
+        "where": [
+          "link != nil"
+        ],
+        "fields": {
+          "title": "cut(clean(either(link.attr.title, link.text)), 200)",
+          "url": "own('https://HOST' + pathof(link.attr.href))",
+          "price": "plain(priced(amount(said)), currency(said) ?? code)",
+          "currency": "said != '' ? currency(said) ?? code : nil",
+          "image": "first(filter(g.items, .part.attr.src != nil)).part.attr.src"
+        }
+      }
+    ]
+  }
+}
