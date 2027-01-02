@@ -38,6 +38,18 @@ func TestShopSystemComesBeforeItsCMS(t *testing.T) {
 	}
 }
 
+// Both keep their files in a folder whose name begins the same.
+func TestStaticFoldersTellTheirSystem(t *testing.T) {
+	for body, want := range map[string]string{
+		`<link href="https://static1.squarespace.com/static/versioned-site-css/1/site.css">`: "squarespace",
+		`<link href="/static/version1735689600/frontend/a/b/en_US/css/styles.css">`:          "magento",
+	} {
+		if got := Page(nil, []byte(body), nil); len(got) != 1 || got[0].ID != want {
+			t.Errorf("%s: %+v", want, got)
+		}
+	}
+}
+
 func TestNothingKnown(t *testing.T) {
 	if got := Page(nil, []byte(`<html><body>Hello</body></html>`), nil); len(got) != 0 {
 		t.Fatalf("got %+v", got)

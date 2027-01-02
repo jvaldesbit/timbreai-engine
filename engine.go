@@ -211,7 +211,7 @@ func (e *Engine) Tools(ctx context.Context, site string) ([]spec.SiteTool, error
 		return nil, e.core.explain(ctx, err)
 	}
 	names := e.core.Offers(r)
-	if !defined {
+	if !defined && !e.core.silent(r) {
 		names = append([]string{spec.ToolSearch}, names...)
 	}
 	return e.core.toolsOf(ctx, r, names), nil
