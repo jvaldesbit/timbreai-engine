@@ -408,6 +408,9 @@ func (t *Tools) readers(lang *dialect, site string, reads map[string][]spec.Read
 			return nil, fmt.Errorf("reads: there is no %q, or it does not have from 1 to 4 requests", kind)
 		}
 		for i, r := range reads[kind] {
+			if r.Fallback && i == 0 {
+				return nil, fmt.Errorf("reads.%s[0].fallback: there is no read before it", kind)
+			}
 			x, err := lang.compileRead(site, r, shape, as)
 			if err != nil {
 				return nil, fmt.Errorf("reads.%s[%d].%w", kind, i, err)
@@ -438,6 +441,9 @@ func (t *Tools) Own(s *Site, reads map[string][]spec.Read, does map[string]spec.
 			return nil, fmt.Errorf("does: %s needs %s, which undoes it", kind, shape.Undo)
 		}
 		r := does[kind]
+		if r.Fallback {
+			return nil, fmt.Errorf("does.%s.fallback: only for reads", kind)
+		}
 		if len(r.Each) == 0 {
 			r.Each = []string{"[true] as done_once"} // what was done is one row
 		}

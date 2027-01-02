@@ -86,6 +86,7 @@ lo fija su archivo de herramientas.
 | `request.format` | `json` si no se dice; `script`, `state` y `next` sacan los datos incrustados en la página, y `key` dice cuáles; `jsonld` y `microdata` sacan lo que la página describe con schema.org; `tables` saca sus tablas; `html` con `marks` toma lo que escoge cada selector CSS; `lines` toma el texto de la página, línea por línea |
 | `request.watch` | Para páginas que solo muestran sus datos en un navegador: se abre como cualquier visitante y se escuchan sus consultas. Necesita `engine.WithWatcher` |
 | `absent` | `true` si una página que no existe significa «no hay», como una ruta que la transportadora no cubre |
+| `fallback` | `true` para otra forma de llegar a las filas de la lectura anterior: solo se consulta si esa falla o a sus filas les falta lo necesario. No tener filas es una respuesta. A un sitio que responde 429 no se le vuelve a preguntar |
 | `also` | Hasta 3 consultas más, cada una con nombre (`as`); `optional` si puede fallar |
 | `let` | Valores con nombre que se calculan una vez |
 | `each` | Las listas que se abren, de afuera hacia adentro: `root.data as t`, `t.items as x`. `x_at` es la posición |
@@ -124,29 +125,41 @@ Dos lecturas del archivo de herramientas `pharmacy`. [Un ejemplo](../examples/de
 - **`opens` y `closes`** son horas como las escribe la gente. Un `closes` anterior a `opens` es del día siguiente, la misma hora en los dos son
   24 horas, y `24:00` es medianoche. Sin alguno de ellos, la farmacia sale de turno ese día, sin decir que está abierta.
 
-### Eventos y boletas
+### Precios por tienda y horarios de entrega
 
-Tres lecturas del archivo de herramientas `events`. [Un ejemplo](../examples/definitions/entradasdelsur.example.json) las tiene todas.
+Dos lecturas del archivo de herramientas `grocery`, para supermercados y para cualquier otra tienda cuyos precios o entregas cambian por tienda o
+zona. [Un ejemplo](../examples/definitions/mercadoarrayan.example.json) tiene ambas, en una tienda de una plataforma. Para saber qué tiendas de una
+ciudad tienen un producto, escribe [`branch_stock`](#existencias-por-sede-y-farmacias-de-turno).
 
 | Lectura | Recibe | Necesita | Su herramienta |
 |---|---|---|---|
+| `store_prices` | `product` (su dirección), `variant` (un id de `get_product`, o vacío), `store` y `area` | ningún campo fijo, pero sí un precio, `available` o `units` en alguna fila | `check_store_price` |
+| `delivery_windows` | `area`, `store`, `way` (`delivery`, `pickup` o vacío para las dos) y `day` | `way`, y uno de `day`, `days` y `from` | `get_delivery_windows` |
+
+- **`store`** es el `id` que la lectura `places` da a la tienda que nombró la persona, o su nombre ahí cuando no tiene `id`. Sin `places`, es lo que
+  escribió la persona. Está vacío cuando solo dio una zona.
+- **`area`** es un código postal, un barrio o una ciudad, como lo escribió la persona: un texto, sin `.value` ni `.label`. Sin ella y sin tienda, es la
+  ciudad habitual del sitio. Está vacía cuando solo dio una tienda. A nadie se le pide la dirección completa.
+- **Una fila sin `store`, `store_id` ni `area`** se toma como de la pedida. Cuando el sitio responde con varias, escríbelos: la herramienta deja fuera
+  las demás. Cuando su petición ya recibe la zona, no pongas `area` en la fila, o un código postal no coincidiría con un nombre.
+- **`price`**, `list_price`, `cost` y `minimum` (el pedido mínimo) son números, como `amount(x.price)`, en `currency` o en la moneda del sitio. `per` es
+  a qué corresponde el precio, cuando no es una unidad: `kg`.
+- **`cost`** es `0` solo cuando el sitio dice que es gratis. Sin él, la herramienta avisa que el sitio no lo da.
+- **`day`** es la fecha de un horario, como `2026-12-31`. La lectura recibe el día pedido, o el de hoy; las filas de cualquier otro día, o ya pasadas, quedan
+  fuera. Para un horario que es igual cada semana, escribe `days` en su lugar, como lo dice el sitio: `Lunes a viernes`.
+- **`available`** es `false` en un horario lleno, o en un producto que no se puede comprar en esa tienda.
+### Eventos y boletas
+Tres lecturas del archivo de herramientas `events`. [Un ejemplo](../examples/definitions/entradasdelsur.example.json) las tiene todas.
 | `event_dates` | `city`, `from`, `until` y `query` | `name` y `day` | `search_events` |
 | `event` | `event` (su dirección) | `name` | `get_event` |
 | `event_tickets` | `event`, el `id` y el `date_id` de la fila de `event`, `day` y `clock` | `name` | las localidades y los precios de `get_event`. Sin ella, la herramienta dice que el sitio no los publica |
-
 - **¿`cinema` o `events`?** Una película en cartelera es `cinema`, aunque el sitio venda boletas para todo. Lo que tiene fechas propias en
   un lugar es `events`: un concierto, una obra, un partido, una charla. Un sitio con ambos escribe las lecturas de los dos, y deja las
   películas fuera de `event_dates` con `where`.
 - **Una fila es una fecha.** En `event_dates` y en `event`, un evento que se presenta tres veces son tres filas con el mismo `name`, `url`, `venue`
-  y `city`, y las herramientas las juntan. Algo abierto durante semanas es una fila con `day` y `last_day`.
 - **`day` y `clock`** son los del lugar del evento: de `2026-12-31T20:00:00-05:00` toma `before(x, 'T')` y `cut(after(x, 'T'), 5)`. `day()` y
   `hour()` darían los del motor. En `event`, una fila sin `day` todavía no tiene fecha.
-- **`city` y `query` pueden venir vacías**, y una dirección no acepta un valor vacío: escribe una petición con `"when": "query != ''"` y otra con
-  `"when": "query == ''"`. La herramienta vuelve a mirar los días, la ciudad y las palabras, así que también sirve una lista de todo. Busca
-  las palabras en `name`, `kind`, `venue`, `area` y `about`, donde pones quién se presenta. Una fila sin `city` se toma como de la ciudad pedida.
 - **Precios.** `price_from` y `price_to` son por una boleta. En `event_tickets`, `price` va sin cargos, `fee` es lo que se le suma y `total` es
-  ambos; con los dos primeros, la herramienta los suma. Lo que el sitio dice de sus cargos con palabras va en `fees`. Un precio de 0 es no
-  tener precio: cuando es gratis, escribe `free_entry`.
 - **`sold_out`** es `true` o `false`, y nada cuando el sitio no lo dice. En `event_tickets`, `left` es cuántas quedan.
 
 ## Datos de entrada

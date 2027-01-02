@@ -48,6 +48,9 @@ the folder of `-rules`. To send us a platform, add its file to `spec/platforms` 
 - **Which tools it gives.** A platform file answers reads, and a site gets every tool whose reads it answers. The ones that come
   with the engine only answer reads of `shop`. Yours can answer the ones of another toolset: the engine takes any file that is
   enough for one tool.
+- **An entrance for agents goes first.** Some systems give every shop a public one that speaks MCP over HTTP and needs no key: write its
+  `tools/call` as the `body` of a read, as `shopify.json` and `jumpseller.json` do. A request with a body takes JSON or an event stream,
+  and `root` is the last JSON-RPC answer of the stream. The pages can follow as a [`fallback`](definitions.md), for the shops where it is closed or missing.
 - **How a site gets to it.** By the [recipe](#shops-without-a-definition) of a site without a definition, or of one whose definition has
   an `example`: its search address has a piece of `matches`, or it names the platform. The learner of `browser` writes that recipe for the platforms of the engine that
   uses it, as `learn` says in each file: the `signs` in a home page and the addresses that `search` it. See

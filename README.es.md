@@ -202,6 +202,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `events` (eventos) | `search_events`, `get_event`: conciertos, teatro, deportes y charlas. Las películas están en `cinema` |
 | `places` (sedes) | `find_offices` |
 | `pharmacy` (farmacias) | `check_branch_stock`, para cualquier tienda con sedes, y `find_pharmacies_on_duty` |
+| `grocery` (supermercados) | `check_store_price` y `get_delivery_windows`, para cualquier tienda cuyos precios o entregas cambian por tienda o zona |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 | `restaurants` (restaurantes) | `get_menu`, `check_table_booking`; sus sedes y horarios son `find_offices` |

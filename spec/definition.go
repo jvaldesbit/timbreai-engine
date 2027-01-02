@@ -86,15 +86,18 @@ func (d Definition) SameReading(o Definition) bool {
 // Read is one request and how its answer becomes rows. Its expressions name root, the answer; the values its caller
 // gives; and what the parts before them called something.
 type Read struct {
-	When    string             `json:"when,omitempty"`   // it is only asked when this holds
-	Absent  bool               `json:"absent,omitempty"` // a page that is not there means that there are no rows
-	Request DefinitionRequest  `json:"request,omitzero"` // without it, the rows come from what the caller gives
-	Also    []DefinitionDetail `json:"also,omitempty"`   // more requests the rows need, each one after the other
-	Let     []DefinitionLet    `json:"let,omitempty"`    // values worked out once, before the rows
-	Each    []string           `json:"each"`             // the lists to open, from the outside in: "root.data as m"
-	Where   []string           `json:"where,omitempty"`  // only the rows that meet all of these
-	Detail  *DefinitionDetail  `json:"detail,omitempty"` // one more request for each row
-	Fields  map[string]string  `json:"fields"`           // an expression or, after "=", a text with some inside braces
+	When   string `json:"when,omitempty"`   // it is only asked when this holds
+	Absent bool   `json:"absent,omitempty"` // a page that is not there means that there are no rows
+	// Fallback is another way to the rows of the read before it: it is only asked when that one could not be read. One that
+	// was read and has no rows is an answer, and a site that asks for fewer visits (Error.Wait) is left alone.
+	Fallback bool               `json:"fallback,omitempty"`
+	Request  DefinitionRequest  `json:"request,omitzero"` // without it, the rows come from what the caller gives
+	Also     []DefinitionDetail `json:"also,omitempty"`   // more requests the rows need, each one after the other
+	Let      []DefinitionLet    `json:"let,omitempty"`    // values worked out once, before the rows
+	Each     []string           `json:"each"`             // the lists to open, from the outside in: "root.data as m"
+	Where    []string           `json:"where,omitempty"`  // only the rows that meet all of these
+	Detail   *DefinitionDetail  `json:"detail,omitempty"` // one more request for each row
+	Fields   map[string]string  `json:"fields"`           // an expression or, after "=", a text with some inside braces
 }
 
 // DefinitionRequest is a GET, or a POST when it has a body.

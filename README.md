@@ -202,6 +202,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `events` | `search_events`, `get_event`: concerts, theater, sports and talks. Movies are in `cinema` |
 | `places` | `find_offices` |
 | `pharmacy` | `check_branch_stock`, for any shop with branches, and `find_pharmacies_on_duty` |
+| `grocery` | `check_store_price` and `get_delivery_windows`, for any shop whose prices or deliveries change by store or area |
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |

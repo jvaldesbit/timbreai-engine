@@ -14,6 +14,44 @@
     "found": [
       {
         "request": {
+          "url": "https://HOST/api/mcp",
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "search_products",
+              "arguments": {
+                "query": "{query}",
+                "limit": 20
+              }
+            }
+          }
+        },
+        "let": [
+          {
+            "as": "all",
+            "value": "fromJSON(root.result.content[0].text)"
+          }
+        ],
+        "each": [
+          "all as x",
+          "[x.product] as p",
+          "[first(filter(p.variants ?? [], .stock_available)) ?? first(p.variants ?? []) ?? p] as v"
+        ],
+        "fields": {
+          "title": "cut(clean(p.name), 200)",
+          "url": "=https://HOST/{escape(p.permalink)}",
+          "price": "priced(v.price)",
+          "currency": "p.currency",
+          "description": "cut(untag(p.description), 300)",
+          "image": "first(p.images)",
+          "available": "v.stock_available == true"
+        }
+      },
+      {
+        "fallback": true,
+        "request": {
           "url": "https://HOST/search?q={escape(query)}",
           "format": "html",
           "marks": [
@@ -54,6 +92,52 @@
     ],
     "product": [
       {
+        "when": "last(filter(split(pathof(product), '/'), # != '')) != nil",
+        "request": {
+          "url": "https://HOST/api/mcp",
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "get_product",
+              "arguments": {
+                "product": "{unescape(last(filter(split(pathof(product), '/'), # != '')))}"
+              }
+            }
+          }
+        },
+        "let": [
+          {
+            "as": "said",
+            "value": "root.result.content[0].text"
+          },
+          {
+            "as": "none",
+            "value": "root.result.isError == true and said matches '(?i)not found'"
+          },
+          {
+            "as": "one",
+            "value": "none ? nil : fromJSON(said)"
+          }
+        ],
+        "each": [
+          "none ? [] : [one.product] as p"
+        ],
+        "fields": {
+          "name": "cut(clean(p.name), 200)",
+          "url": "=https://HOST/{escape(p.permalink)}",
+          "brand": "cut(clean(p.brand), 80)",
+          "description": "cut(untag(p.description), 1500)",
+          "category": "cut(clean(join(p.categories, ', ')), 100)",
+          "image": "first(p.images)",
+          "currency": "p.currency",
+          "variants": "map(take(len(p.variants ?? []) > 0 ? p.variants : [p], 100), ({id: last(split(.id, '/')), name: cut(clean(join(map(.options ?? [], .value), ' / ')), 120), price: priced(.price), list_price: (num(.compare_at_price) ?? 0) > (num(.price) ?? 0) ? priced(.compare_at_price) : '', available: .stock_available == true}))",
+          "attributes": "map(take(groups(flatten(map(p.variants ?? [], .options ?? [])), 'name'), 20), ({name: cut(clean(.name), 80), value: cut(join(uniq(map(.items, .value)), ' | '), 1500)}))"
+        }
+      },
+      {
+        "fallback": true,
         "request": {
           "url": "https://HOST/{escape(unescape(last(filter(split(pathof(product), '/'), # != ''))))}",
           "format": "html",
@@ -128,6 +212,76 @@
           "currency": "first(filter(root.rows, .tag.attr.property == 'product:price:currency')).tag.attr.content",
           "variants": "len(kinds) > 0 ? map(take(kinds, 100), ({id: decimal(.variant.id), name: cut(clean(join(map(.values ?? [], .value.name), ' / ')), 120), price: priced((num(.price) ?? 0) - (num(.discount) ?? 0)), list_price: (num(.discount) ?? 0) > 0 ? priced(.price) : '', available: .status == 'available' and (.variant.stock_unlimited == true or (num(.variant.stock) ?? 0) > 0)})) : [{id: id, name: '', price: priced(now), list_price: (num(was) ?? 0) > (num(now) ?? 0) ? priced(was) : '', available: first(filter(root.rows, .tag.attr.property == 'product:availability')).tag.attr.content == 'instock'}]",
           "attributes": "map(take(filter(form.info.product.options ?? [], len(.values ?? []) > 0), 20), ({name: cut(clean(.name), 80), value: cut(join(map(.values, .name), ' | '), 1500)}))"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "request": {
+          "url": "https://HOST/api/mcp",
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "list_categories",
+              "arguments": {}
+            }
+          }
+        },
+        "let": [
+          {
+            "as": "all",
+            "value": "map(fromJSON(root.result.content[0].text), .category)"
+          }
+        ],
+        "each": [
+          "all as c"
+        ],
+        "fields": {
+          "id": "c.permalink",
+          "name": "cut(clean(c.name), 100)",
+          "parent": "let up = found(c.permalink, '^(.+)/[^/]+$')[1]; cut(clean(first(filter(all, .permalink == up)).name), 100)",
+          "url": "own(c.url)"
+        }
+      }
+    ],
+    "goods": [
+      {
+        "request": {
+          "url": "https://HOST/api/mcp",
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "list_products",
+              "arguments": {
+                "category": "{category}",
+                "limit": 40
+              }
+            }
+          }
+        },
+        "let": [
+          {
+            "as": "all",
+            "value": "fromJSON(root.result.content[0].text)"
+          }
+        ],
+        "each": [
+          "all as x",
+          "[x.product] as p",
+          "[first(filter(p.variants ?? [], .stock_available)) ?? first(p.variants ?? []) ?? p] as v"
+        ],
+        "fields": {
+          "title": "cut(clean(p.name), 200)",
+          "url": "=https://HOST/{escape(p.permalink)}",
+          "price": "priced(v.price)",
+          "currency": "p.currency",
+          "description": "cut(untag(p.description), 300)",
+          "image": "first(p.images)",
+          "available": "v.stock_available == true"
         }
       }
     ]

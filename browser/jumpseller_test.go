@@ -67,6 +67,7 @@ func jumpsellerPage(id, name, now, was, code, stock, more string) string {
 		`<article class="product-block product-block-recommended-products-1" data-product-id="14"><a href="/other" class="product-block__name">Another</a></article>`
 }
 
+// jumpsellerEngine is for a shop without the entrance for agents: everything is read in its pages.
 func jumpsellerEngine(t *testing.T, country string) (*engine.Engine, *[]string) {
 	t.Helper()
 	asked := &[]string{}
@@ -151,8 +152,8 @@ func TestJumpsellerSearch(t *testing.T) {
 		if got := res.Data["items"].([]spec.ResultItem); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: %+v", q, got)
 		}
-		if len(*asked) != 2 { // its home page, to know it, and the search
-			t.Error("one search is one request:", *asked)
+		if got := strings.Join(*asked, ", "); len(*asked) != 3 || !strings.HasPrefix(got, "GET /, POST /api/mcp, GET /search?") {
+			t.Error("its home page, to know it, the entrance, that is not there, and the page:", got)
 		}
 	}
 	e, _ := jumpsellerEngine(t, "CL")

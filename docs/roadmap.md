@@ -67,7 +67,7 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | Tiendanube / Nuvemshop | ✅ | ✅ |
 | Adobe Commerce (Magento) | ✅ | ✅ through its GraphQL |
 | PrestaShop | ✅ | ✅ version 1.7 and later; one combination at a time |
-| Jumpseller | ✅ | ✅ search and products, in the themes that mark them like the official ones |
+| Jumpseller | ✅ | ✅ through its public MCP entrance; without it, search and products by its pages, in the themes that mark them like the official ones |
 | BigCommerce | ✅ | planned |
 | Salesforce Commerce Cloud | ✅ | planned |
 | SAP Commerce | ✅ | planned |
@@ -105,7 +105,7 @@ What is planned is only what makes them different:
 | Trade | Works today with | Planned on top |
 |---|---|---|
 | Pharmacies | ✅ `shop`, and `pharmacy` for stock by branch and pharmacies on duty | nothing else for now |
-| Supermarkets | ✅ `shop` | price by store, delivery windows |
+| Supermarkets | ✅ `shop`, `grocery` for the price in a store or an area and the delivery and pickup windows, and `check_branch_stock` of `pharmacy` for stock by store | nothing else for now |
 
 ## Countries
 
