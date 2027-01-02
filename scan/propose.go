@@ -14,6 +14,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/jvaldesbit/timbreai-engine/browser"
 	"github.com/jvaldesbit/timbreai-engine/detect"
 	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/internal/money"
@@ -42,16 +43,19 @@ type Hints struct {
 
 // Hint tells when some rows can be the ones of a read.
 type Hint struct {
-	Read    string               `json:"read"`
-	Kind    string               `json:"kind"` // of the hints with the same one, only the first that fits is used. The one without it is for when nothing else fits
-	Like    string               `json:"like,omitempty"`
-	Tool    string               `json:"tool"`
-	Address string               `json:"address,omitempty"` // what of the address changes: search, part (its last part), page (all of it) or nothing
-	Given   string               `json:"given,omitempty"`   // what the read calls it
-	One     bool                 `json:"one,omitempty"`     // the page is about one thing
-	Types   []string             `json:"types,omitempty"`
-	Fields  []HintField          `json:"fields,omitempty"`
-	Beside  map[string]spec.Read `json:"beside,omitempty"` // other reads the tool goes with; $value and $title are those of the page
+	Read    string `json:"read"`
+	Kind    string `json:"kind"` // of the hints with the same one, only the first that fits is used. The one without it is for when nothing else fits
+	Like    string `json:"like,omitempty"`
+	Tool    string `json:"tool"`
+	Address string `json:"address,omitempty"` // what of the address changes: search, part (its last part), page (all of it), asked (only for an explored page: its calls) or nothing
+	Given   string `json:"given,omitempty"`   // what the read calls it
+	// Gives is what the read calls each thing that changes a call of an explored page, by its browser.ParameterKind: words, page (also
+	// for an offset), choice and date.
+	Gives  map[string]string    `json:"gives,omitempty"`
+	One    bool                 `json:"one,omitempty"` // the page is about one thing
+	Types  []string             `json:"types,omitempty"`
+	Fields []HintField          `json:"fields,omitempty"`
+	Beside map[string]spec.Read `json:"beside,omitempty"` // other reads the tool goes with; $value and $title are those of the page
 }
 
 // HintField is where one field of a read can come from.
@@ -131,6 +135,7 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 	}
 	words := settings.Vocabulary
 	w := writer{p, money.Of(settings.Country, ""), words, settings.Voice(context.Background())}
+	spent := map[*asked]map[browser.ParameterKind]bool{} // what the reads of the draft already take from each call
 	draft := &Draft{Definition: p.listing(settings)}
 	failed := ErrNothing
 	kinds := map[string]bool{}
@@ -139,16 +144,39 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 		if kinds[h.Kind] || h.Kind == "" && len(kinds) > 0 || !slices.ContainsFunc(sets, func(t spec.Toolset) bool { _, ok := t.Reads[h.Read]; return ok }) {
 			continue
 		}
-		for _, x := range w.fitting(h, from) {
+		rows := from
+		if h.Address == "asked" { // only for what the reads before it have no place for
+			rows = slices.DeleteFunc(slices.Clone(from), func(r Records) bool { return r.call == nil || !r.call.more(spent[r.call]) })
+		}
+		for _, x := range w.fitting(h, rows, needed(sets, h.Tool)) {
 			d := p.listing(settings)
-			d.Reads, d.Tries = x.reads, x.tries
-			if _, err := p.try(e, tools, d); err != nil {
+			d.Reads, d.Tries, d.Inputs = x.reads, x.tries, x.inputs
+			if x.call != nil {
+				err = w.prove(e, tools, h, d, &x, needed(sets, h.Tool))
+			} else {
+				_, err = p.try(e, tools, d, again{p})
+			}
+			if err != nil {
 				failed = fmt.Errorf("no draft passed: %w", err)
 				continue
 			}
 			kinds[h.Kind] = true
+			if x.call != nil {
+				if spent[x.call] == nil {
+					spent[x.call] = map[browser.ParameterKind]bool{}
+				}
+				for _, a := range x.used {
+					spent[x.call][a.kind] = true
+				}
+			}
 			maps.Copy(draft.Definition.Reads, x.reads)
 			maps.Copy(draft.Definition.Tries, x.tries)
+			if len(x.inputs) > 0 {
+				if draft.Definition.Inputs == nil {
+					draft.Definition.Inputs = map[string]map[string]spec.DefinitionInput{}
+				}
+				maps.Copy(draft.Definition.Inputs, x.inputs)
+			}
 			guesses = append(guesses, x.guesses...)
 			break
 		}
@@ -159,7 +187,11 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 	if len(draft.Definition.Tries) == 0 {
 		draft.Definition.Tries = nil
 	}
-	if draft.Answers, err = p.try(e, tools, draft.Definition); err != nil {
+	var site mapping.World = again{p}
+	if p.calls != nil {
+		site = &replay{calls: p.calls, loose: true}
+	}
+	if draft.Answers, err = p.try(e, tools, draft.Definition, site); err != nil {
 		return nil, err
 	}
 	d := draft.Definition
@@ -173,7 +205,11 @@ func (p *Page) Propose(e Engine, only ...Records) (*Draft, error) {
 			draft.Guesses = append(draft.Guesses, w.guess("platform", spec.Args{"platform": m.Name}))
 		}
 	}
-	draft.Guesses = append(draft.Guesses, w.guess("one_page", nil), w.guess("terms", nil))
+	about := "one_page"
+	if p.calls != nil {
+		about = "one_visit"
+	}
+	draft.Guesses = append(draft.Guesses, w.guess(about, nil), w.guess("terms", nil))
 	return draft, nil
 }
 
@@ -211,10 +247,14 @@ type proposal struct {
 	tries   map[string][]map[string]string
 	guesses []string
 	score   int
+
+	inputs map[string]map[string]spec.DefinitionInput
+	call   *asked // of an explored page
+	used   []*param
 }
 
 // fitting gives the best ways to answer a read with some of the rows.
-func (w writer) fitting(h Hint, from []Records) (out []proposal) {
+func (w writer) fitting(h Hint, from []Records, needs map[string]bool) (out []proposal) {
 	for _, r := range from {
 		typed := slices.Contains(h.Types, r.Type)
 		if h.One && (r.Count != 1 || !typed) || r.Count == 1 && !typed || slices.Contains(w.page.hints.Ignore, r.Type) {
@@ -229,11 +269,17 @@ func (w writer) fitting(h Hint, from []Records) (out []proposal) {
 			x.score *= 3
 		}
 		read := spec.Read{Request: r.Source, Each: r.Each, Where: r.Where, Fields: fields}
-		if !w.place(h, &x, &read) {
-			continue
+		if r.call != nil {
+			if x.reads[h.Read], ok = w.ask(h, r.call, &x, read, needs); !ok {
+				continue
+			}
+		} else {
+			if !w.place(h, &x, &read) {
+				continue
+			}
+			x.reads[h.Read] = []spec.Read{read}
 		}
-		x.reads[h.Read] = []spec.Read{read}
-		about := w.guess("rows", spec.Args{"read": h.Read, "n": r.Count, "place": strings.TrimSpace(called(r.Source) + " " + r.Type)})
+		about := w.guess("rows", spec.Args{"read": h.Read, "n": r.Count, "place": strings.Join(strings.Fields(called(r.Source)+" "+r.Type+" "+r.Call), " ")})
 		x.guesses = append(append([]string{about}, guesses...), x.guesses...)
 		out = append(out, x)
 	}
@@ -271,6 +317,8 @@ func (w writer) place(h Hint, x *proposal, read *spec.Read) bool {
 	}
 	read.Request.URL = whole(path, query)
 	switch h.Address {
+	case "asked":
+		return false
 	case "search":
 		for i, pair := range query {
 			k, v, _ := strings.Cut(pair, "=")
@@ -330,8 +378,8 @@ func (w writer) place(h Hint, x *proposal, read *spec.Read) bool {
 	return true
 }
 
-// try checks a definition and uses its tools on the page that was scanned.
-func (p *Page) try(e Engine, tools *mapping.Tools, d spec.Definition) ([]spec.ToolTrial, error) {
+// try checks a definition and uses its tools on what was scanned.
+func (p *Page) try(e Engine, tools *mapping.Tools, d spec.Definition, scanned mapping.World) ([]spec.ToolTrial, error) {
 	raw, err := json.Marshal(d)
 	if err != nil {
 		return nil, err
@@ -347,6 +395,9 @@ func (p *Page) try(e Engine, tools *mapping.Tools, d spec.Definition) ([]spec.To
 		return nil, err
 	}
 	site, err := tools.Site(d.Site, mapping.Scope{"site": d.Site, "name": d.Name, "home": d.Home, "note": d.Note, "near": false, "prices": nil}, d.Reads)
+	if err == nil {
+		site, err = tools.WithInputs(site, d.Inputs)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -355,7 +406,7 @@ func (p *Page) try(e Engine, tools *mapping.Tools, d spec.Definition) ([]spec.To
 	good := spec.TryTools(names, func(tool string, answers map[string]map[string]any) []map[string]string {
 		return tools.Tries(tool, d.Tries[tool], answers, now)
 	}, func(tool string, in map[string]string) (map[string]any, error) {
-		res, err := tools.Run(context.Background(), again{p}, site, tool, in, now)
+		res, err := tools.Run(context.Background(), scanned, site, tool, in, now)
 		if err == nil && spec.EmptyAnswer(res.Data) {
 			err = spec.ErrNotFound
 		}

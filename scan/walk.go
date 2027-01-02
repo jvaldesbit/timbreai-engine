@@ -59,8 +59,8 @@ func split(vals []any) (objects []map[string]any, lists [][]any) {
 }
 
 // visit looks for lists of things that have fields. vals are the values that expr has, one for each row of the lists
-// already open: the same list inside many rows is only one.
-func (w *walker) visit(vals []any, expr string, each []string, deep int) {
+// already open: the same list inside many rows is only one. path is where that is, as in browser.Verdict.
+func (w *walker) visit(vals []any, expr string, each, path []string, deep int) {
 	if deep > deepest || w.sets > mostSets {
 		return
 	}
@@ -73,7 +73,7 @@ func (w *walker) visit(vals []any, expr string, each []string, deep int) {
 				break
 			}
 		}
-		w.open(all, expr, each, deep)
+		w.open(all, expr, each, path, deep)
 		return
 	}
 	if len(objects) == 0 {
@@ -88,7 +88,7 @@ func (w *walker) visit(vals []any, expr string, each []string, deep int) {
 		}
 	}
 	if len(all) > 0 {
-		w.open(all, fmt.Sprintf("map(sort(keys(%s)), %s[#])", expr, expr), each, deep)
+		w.open(all, fmt.Sprintf("map(sort(keys(%s)), %s[#])", expr, expr), each, path, deep)
 		return
 	}
 	for _, k := range keysOf(objects) {
@@ -98,12 +98,12 @@ func (w *walker) visit(vals []any, expr string, each []string, deep int) {
 				inside = append(inside, v)
 			}
 		}
-		w.visit(inside, member(expr, k), each, deep+1)
+		w.visit(inside, member(expr, k), each, append(slices.Clone(path), k), deep+1)
 	}
 }
 
 // open takes a list as rows, and goes on inside them.
-func (w *walker) open(all []any, expr string, each []string, deep int) {
+func (w *walker) open(all []any, expr string, each, path []string, deep int) {
 	rows, _ := split(all)
 	if len(rows)*2 < len(all) || len(rows) == 0 || len(each) == mostEach {
 		return
@@ -112,16 +112,16 @@ func (w *walker) open(all []any, expr string, each []string, deep int) {
 	each = append(slices.Clone(each), expr+" as "+name)
 	w.sets++
 	if len(rows) > 1 {
-		w.add(rows, name, each)
+		w.add(rows, name, each, path)
 	}
 	inside := make([]any, len(rows))
 	for i, m := range rows {
 		inside[i] = m
 	}
-	w.within(inside, name, each, deep)
+	w.within(inside, name, each, append(slices.Clone(path), "*"), deep)
 }
 
-func (w *walker) within(rows []any, name string, each []string, deep int) {
+func (w *walker) within(rows []any, name string, each, path []string, deep int) {
 	objects, _ := split(rows)
 	for _, k := range keysOf(objects) {
 		var vals []any
@@ -130,12 +130,12 @@ func (w *walker) within(rows []any, name string, each []string, deep int) {
 				vals = append(vals, v)
 			}
 		}
-		w.visit(vals, member(name, k), each, deep+1)
+		w.visit(vals, member(name, k), each, append(slices.Clone(path), k), deep+1)
 	}
 }
 
 // add keeps the rows, apart by type when the data says that they are of several.
-func (w *walker) add(rows []map[string]any, name string, each []string) {
+func (w *walker) add(rows []map[string]any, name string, each, path []string) {
 	const mark = "__typename"
 	by := map[string][]map[string]any{}
 	for _, m := range rows {
@@ -146,7 +146,7 @@ func (w *walker) add(rows []map[string]any, name string, each []string) {
 		if len(by[kind]) < 2 {
 			continue
 		}
-		r := Records{Source: w.from, Type: kind, Each: each, Count: len(by[kind]), Fields: fieldsOf(by[kind], name)}
+		r := Records{Source: w.from, Type: kind, Each: each, Count: len(by[kind]), Fields: fieldsOf(by[kind], name), path: path}
 		if len(by) > 1 {
 			r.Where = []string{member(name, mark) + " == " + quote(kind)}
 			if kind == "" {
