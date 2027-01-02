@@ -26,6 +26,7 @@ type Step = spec.Step
 
 var (
 	errStatus = errors.New("the site refused")
+	errNoPage = fmt.Errorf("%w: HTTP 404", errStatus)
 	errEmpty  = errors.New("no results could be read")
 )
 
@@ -78,6 +79,9 @@ func (l Learner) ask(ctx context.Context, r spec.Recipe, word string) ([]spec.Re
 	res, err := l.Fetch.Send(ctx, q, jar)
 	if err != nil {
 		return nil, nil, err
+	}
+	if res.Status == 404 {
+		return nil, res, errNoPage
 	}
 	if res.Status != 200 {
 		return nil, res, fmt.Errorf("%w: HTTP %d", errStatus, res.Status)

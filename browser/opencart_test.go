@@ -201,7 +201,7 @@ func TestOpenCartProduct(t *testing.T) {
 			Attributes: []spec.Attribute{{Name: "Size", Value: "Small | Large (+$5.00)"}, {Name: "Extras", Value: "Lid (+$2.00) | Spoon"},
 				{Name: "Product Code", Value: "M-1"}, {Name: "Availability", Value: "In Stock"}, {Name: "Material", Value: "Clay Glaze"}}},
 		"/index.php?route=product/product&product_id=43&search=mug": {Name: "Red mug", URL: "https://shop.test/index.php?route=product/product&product_id=43", Currency: "EUR",
-			Variants:   []spec.Variant{{ID: "51", Name: "Matte", Price: "7.5", Available: new(false)}, {ID: "52", Name: "Gloss", Price: "10", Available: new(false)}},
+			Variants:   []spec.Variant{{ID: "51", Name: "Matte", Price: "7.5"}, {ID: "52", Name: "Gloss", Price: "10"}},
 			Attributes: []spec.Attribute{{Name: "Finish", Value: "Matte (-2,50 €) | Gloss"}, {Name: "Product Code", Value: "M-2"}, {Name: "Availability", Value: "2-3 Days"}}},
 		"/en-gb/product/lamp": {Name: "Lamp", URL: "https://shop.test/en-gb/product/lamp", Brand: "Invented", Description: "It lights", Image: "https://shop.test/image/cache/lamp-big.jpg", Currency: "USD",
 			Variants:   []spec.Variant{{ID: "91", Name: "White", Price: "40", ListPrice: "50", Available: new(true)}, {ID: "92", Name: "Brass", Price: "49.99", ListPrice: "59.99", Available: new(true)}},

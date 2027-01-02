@@ -1,8 +1,9 @@
 // Package detect tells what a website is built with, from one look at its home page: the shop system
 // (Shopify, VTEX, WooCommerce, Tiendanube, Magento...), the site builder, the CMS or the framework.
 //
-// Signatures are data, in signatures.json. A site built with a system the engine has a platform file
-// for is Readable: it can be searched without writing a definition.
+// Signatures are data, in signatures.json. They tell what a site is made with, which is not yet a shop: a site builder also
+// makes sites that sell nothing. A system the engine has a platform file for is Supported, and the site is Readable, without
+// writing a definition, when its page also has one of the signs of that file.
 package detect
 
 import (
@@ -16,6 +17,7 @@ import (
 	"strings"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
+	"github.com/jvaldesbit/timbreai-engine/internal/sight"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
@@ -38,8 +40,11 @@ type Match struct {
 	Name     string   `json:"name"`
 	Kind     string   `json:"kind"`
 	Evidence []string `json:"evidence"`
-	// Readable says that the engine has a platform file for it, so the site needs no definition, though one can add to
-	// it. The file has the same name.
+	// Supported says that the engine has a platform file for the system, with the same name. It says nothing of this site.
+	Supported bool `json:"supported"`
+	// Readable says that this site is one that file reads, so it needs no definition, though one can add to it: the page has one
+	// of the signs of its learn, which are the ones the learner goes by. Of a file without signs, every site of the system is.
+	// The signs are the ones of a home page: another page of the same shop may have none.
 	Readable bool `json:"readable"`
 }
 
@@ -80,23 +85,24 @@ func For(r spec.Rules, more ...Signature) Detector {
 	return Detector{Signatures: sigs, Platforms: append([]spec.Platform{}, r.Platforms...)}
 }
 
-// readable are the names of the platform files. An id can have hyphens, and the name of a rule cannot: there it has _ instead.
-func (d Detector) readable() map[string]bool {
-	list := d.Platforms
-	if list == nil {
-		list = spec.RuleFiles().Platforms
-	}
-	out := map[string]bool{}
-	for _, p := range list {
-		out[fileName(p.Name)] = true
+// supported are the platform files by their names. An id can have hyphens, and the name of a rule cannot: there it has _ instead.
+func (d Detector) supported() map[string]spec.Platform {
+	out := map[string]spec.Platform{}
+	for _, p := range sight.Platforms(d.Platforms) {
+		out[fileName(p.Name)] = p
 	}
 	return out
 }
 
+// reads tells whether a page is of a site that a platform file reads.
+func reads(p spec.Platform, page []byte) bool {
+	return p.Learn == nil || len(p.Learn.Signs) == 0 || p.Learn.In(page)
+}
+
 func fileName(id string) string { return strings.ReplaceAll(id, "-", "_") }
 
-// Page looks at one answer of a site. The systems with more evidence come first, shop systems before the rest. Readable are
-// the ones of the engine as it comes: a Detector knows the ones of others.
+// Page looks at one answer of a site. The systems with more evidence come first, shop systems before the rest. Supported
+// and Readable go by the platforms of the engine as it comes: a Detector knows the ones of others.
 func Page(header http.Header, body []byte, sigs []Signature) []Match {
 	return Detector{Signatures: sigs}.Page(header, body)
 }
@@ -108,10 +114,10 @@ func (d Detector) Page(header http.Header, body []byte) []Match {
 		sigs = Signatures()
 	}
 	page := strings.ToLower(string(body))
-	can := d.readable()
+	files := d.supported()
 	out := []Match{}
 	for _, s := range sigs {
-		m := Match{ID: s.ID, Name: s.Name, Kind: s.Kind, Readable: can[fileName(s.ID)]}
+		m := Match{ID: s.ID, Name: s.Name, Kind: s.Kind}
 		for _, w := range s.HTML {
 			if strings.Contains(page, strings.ToLower(w)) {
 				m.Evidence = append(m.Evidence, "page: "+w)
@@ -139,6 +145,9 @@ func (d Detector) Page(header http.Header, body []byte) []Match {
 			}
 		}
 		if len(m.Evidence) > 0 {
+			if p, ok := files[fileName(s.ID)]; ok {
+				m.Supported, m.Readable = true, reads(p, body)
+			}
 			out = append(out, m)
 		}
 	}
@@ -157,8 +166,8 @@ type Getter interface {
 	Get(ctx context.Context, url string) (*fetch.Response, error)
 }
 
-// Site opens the home page of a domain once and tells what it is built with. Readable are the ones of the engine as it comes: a
-// Detector knows the ones of others.
+// Site opens the home page of a domain once and tells what it is built with. Supported and Readable go by the platforms
+// of the engine as it comes: a Detector knows the ones of others.
 func Site(ctx context.Context, g Getter, domain string) ([]Match, error) {
 	return Detector{}.Site(ctx, g, domain)
 }

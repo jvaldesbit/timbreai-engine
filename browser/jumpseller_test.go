@@ -14,8 +14,7 @@ import (
 
 // The pages of an invented shop, written like the themes of the system write them.
 const (
-	jumpsellerHome = `<script src="https://files.jumpseller.com/common/packs/js/jumpseller-2.0.0.js"></script>
-		<form method="get" action="/search"><input type="search" name="q"></form>` + menu
+	jumpsellerHome = `<script src="https://files.jumpseller.com/common/packs/js/jumpseller-2.0.0.js"></script>` + menu
 
 	// A theme of today: the currency is in the data of the theme, and the price of what has no options in its form.
 	jumpsellerResults = `<script type="application/json" id="theme-data">{"template":"searchresults","currency_code":"EUR"}</script>
