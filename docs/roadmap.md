@@ -43,7 +43,7 @@ They combine. A pharmacy on VTEX is the platform `vtex` with the toolset `shop`:
 A site can have both: a shop on a platform with a file adds its branches with
 [a definition](definitions.md#a-shop-with-reads-of-its-own), and has the tools of the two.
 
-A draft is a definition that a person still has to review. Today the ten platform files serve the toolset `shop` and no other.
+A draft is a definition that a person still has to review. Today the eleven platform files serve the toolset `shop` and no other.
 
 Which one do I need?
 
@@ -74,7 +74,8 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | Salesforce Commerce Cloud | ✅ | planned |
 | SAP Commerce | ✅ | planned |
 | Mercado Shops, Ecwid, Odoo | ✅ | planned |
-| Wix, Squarespace, Webflow | ✅ | planned |
+| Squarespace | ✅ | ✅ products with their variants, and the products of a shop page, by its address. No search by words: nothing documents an answer with its results. The `robots.txt` of these sites asks programs not to open the JSON it reads |
+| Wix, Webflow | ✅ | planned |
 | VTEX FastStore and other headless shops | not yet | planned |
 
 
@@ -168,7 +169,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   `القاهرة`. `Muenchen` does not find `München` either.
 - **Seven languages.** In a page in another one, the engine does not know which fields of a form ask for personal data, nor
   which button pays. [Add its words](words.md) before you let an agent send forms there.
-- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads ten of them, and the ones you [add](extending.md#a-new-platform-technology).
+- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads eleven of them, and the ones you [add](extending.md#a-new-platform-technology).
 - **Carts are code.** The ones of VTEX, Shopify and WooCommerce, and the stores and deliveries of VTEX, are Go. A platform added as data
   has search, products and what else its file reads, without a cart.
 - **Tiendanube has search and products only.** Categories and carts are missing, a search gives the first page of results,
