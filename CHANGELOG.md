@@ -4,6 +4,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform: **Ecwid**, in its Instant Sites, read by their pages, without a key or a search: products with their options, price, currency and stock, categories, and the first products of each one. Stores drawn by scripts inside another site are recognized, not read ([#49](https://github.com/jvaldesbit/timbreai-engine/issues/49)).
 - New toolset `finance`: `list_financial_products` and `get_financial_product` read the accounts, cards, loans, deposits and insurance that a site publishes, with the kind and date of each rate, fees, requirements and coverage, and `get_loan_example` the payment example that the site itself shows. It gives no advice, applies for nothing and takes nothing of a person ([#62](https://github.com/jvaldesbit/timbreai-engine/issues/62)).
 - **Breaking**: `Available` of `spec.Variant` is a `*bool`, as the one of `spec.ResultItem`: nil, `null` in JSON, when the page does not tell. The tools and `ucp` say so
   instead of a yes, and Odoo 16 to 18 leaves it empty ([#103](https://github.com/jvaldesbit/timbreai-engine/issues/103)).
