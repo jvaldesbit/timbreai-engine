@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform: **Odoo** eCommerce, versions 16 to 19, read by its pages, without a key: search, and products with their options, price and currency, and with every variant and its stock in version 19 ([#52](https://github.com/jvaldesbit/timbreai-engine/issues/52)).
+
 ## 0.12.0 — 2027-01-02
 
 - New platform: **OpenCart**, read by its pages, without a key: search, and products with their options, price and currency ([#50](https://github.com/jvaldesbit/timbreai-engine/issues/50)).

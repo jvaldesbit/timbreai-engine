@@ -1,0 +1,217 @@
+{
+  "name": "odoo",
+  "title": "Odoo",
+  "matches": [],
+  "learn": {
+    "signs": [
+      "o_wsale_my_cart"
+    ],
+    "search": [
+      "https://HOST/shop?search={query}"
+    ]
+  },
+  "reads": {
+    "found": [
+      {
+        "request": {
+          "url": "https://HOST/shop?search={escape(query)}",
+          "format": "html",
+          "marks": [
+            "card = #products_grid .oe_product_cart",
+            "link = #products_grid .oe_product_cart a.oe_product_image_link[href]",
+            "part = #products_grid .oe_product_cart .oe_product_image_link img[src], #products_grid .oe_product_cart .o_wsale_products_item_title a[href]:not(.btn), #products_grid .oe_product_cart .oe_subdescription, #products_grid .oe_product_cart .product_price > span, #products_grid .oe_product_cart .product_price [itemprop^=\"price\"]"
+          ]
+        },
+        "each": [
+          "groups(filter(root.rows, .card != nil), 'link.attr.href', 'card.text') as g",
+          "[first(filter(g.items, .part.attr.href != nil)).part] as name",
+          "[first(filter(g.items, (.part.attr.class ?? '') contains 'mb-0' && .part.attr.itemprop == nil)).part.text] as shown",
+          "[first(filter(g.items, .part.attr.itemprop == 'priceCurrency')).part.text ?? currency(shown)] as code"
+        ],
+        "where": [
+          "name != nil"
+        ],
+        "fields": {
+          "title": "cut(clean(name.text), 200)",
+          "url": "own('https://HOST' + pathof(name.attr.href))",
+          "price": "let said = first(filter(g.items, .part.attr.itemprop == 'price')).part.text ?? shown; plain(priced(num(said) ?? (let s = found(said ?? '', '[0-9](?:[0-9., \\'’]*[0-9])?')[0] ?? ''; s matches '^[0-9]{1,3}[.,][0-9]{3}$' && plain(0.125, code) != '0.125' ? num(replace(replace(s, '.', ''), ',', '')) : amount(s))), code)",
+          "currency": "code",
+          "description": "cut(clean(first(filter(g.items, (.part.attr.class ?? '') contains 'oe_subdescription')).part.text), 300)",
+          "image": "let at = first(filter(g.items, .part.attr.src != nil)).part.attr.src; at startsWith '/' && !(at startsWith '//') ? 'https://HOST' + at : at"
+        }
+      }
+    ],
+    "product": [
+      {
+        "when": "pathof(product) matches '^/shop/([^/]+/)?[^/]+/?$'",
+        "request": {
+          "url": "https://HOST/shop/{escape(unescape(last(filter(split(pathof(product), '/'), # != ''))))}",
+          "format": "html",
+          "marks": [
+            "title = #product_details h1",
+            "group = #product_details .variant_attribute",
+            "pick = .variant_attribute option, .variant_attribute input[data-value_id], .variant_attribute input[data-value-id]",
+            "tag = meta[property=\"og:image\"], #product_detail .breadcrumb a[href*=\"/shop/category/\"], #product_details h1, #product_details [itemprop=\"image\"], #product_details p.text-muted.my-2, #product_details .oe_structure:not(#contact_us_wrapper), #product_details [itemprop=\"price\"], #product_details [itemprop=\"priceCurrency\"], #product_details .product_price .oe_price, #product_details .product_price .oe_default_price:not(.d-none), #product_details .product_price .css_editable_mode_hidden del bdi, #product_details input[name=\"product_id\"], #product_details label[for^=\"radio_variant_\"], .variant_attribute option, .variant_attribute input[data-value_id], .variant_attribute input[data-value-id], .variant_attribute .sign_badge_price_extra, .variant_attribute .variant_price_extra, #add_to_cart_wrap:not(.d-none) #add_to_cart, #product_attributes_simple td, #product_full_description"
+          ]
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/shop/{escape(unescape(last(filter(split(pathof(product), '/'), # != ''))))}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "page",
+            "value": "root.rows"
+          },
+          {
+            "as": "thing",
+            "value": "first(filter(things ?? [], 'Product' in (#['@type'] ?? []) || 'ProductGroup' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "every",
+            "value": "type(thing.hasVariant) == 'array' ? thing.hasVariant : []"
+          },
+          {
+            "as": "now",
+            "value": "first(filter(page, (.tag.attr.class ?? '') contains 'oe_price')).tag.text"
+          },
+          {
+            "as": "code",
+            "value": "first(filter(page, .tag.attr.itemprop == 'priceCurrency')).tag.text ?? thing.offers.priceCurrency ?? first(every).offers.priceCurrency ?? currency(now)"
+          },
+          {
+            "as": "price",
+            "value": "let said = first(filter(page, .tag.attr.itemprop == 'price')).tag.text ?? thing.offers.price ?? now; plain(priced(num(said) ?? (let s = found(said ?? '', '[0-9](?:[0-9., \\'’]*[0-9])?')[0] ?? ''; s matches '^[0-9]{1,3}[.,][0-9]{3}$' && plain(0.125, code) != '0.125' ? num(replace(replace(s, '.', ''), ',', '')) : amount(s))), code)"
+          },
+          {
+            "as": "was",
+            "value": "let old = plain(priced((let s = found(first(filter(page, (.tag.attr.class ?? '') contains 'oe_default_price' || .tag.attr.dir != nil)).tag.text ?? '', '[0-9](?:[0-9., \\'’]*[0-9])?')[0] ?? ''; s matches '^[0-9]{1,3}[.,][0-9]{3}$' && plain(0.125, code) != '0.125' ? num(replace(replace(s, '.', ''), ',', '')) : amount(s))), code); price != nil && (num(old) ?? 0) > (num(price) ?? 0) ? old : ''"
+          },
+          {
+            "as": "button",
+            "value": "any(page, .tag.attr.id == 'add_to_cart')"
+          },
+          {
+            "as": "picks",
+            "value": "map(groups(filter(page, .pick != nil && (.tag.attr.data_value_id != nil || (.tag.attr.class ?? '') contains 'price_extra')), 'pick.attr.data_value_id'), let g = #; let p = g.items[0]; let called = clean(p.pick.attr.data_value_name); ({group: clean(p.group.attr.data_attribute_name), of: p.pick.attr.data_attribute_value_id, name: called, chosen: p.pick.attr.selected != nil || p.pick.attr.checked != nil, more: clean(without(either(join(map(filter(g.items, .tag.attr.data_value_id == nil), .tag.text), ' '), trimPrefix(p.pick.text, called)), '[()]'))}))"
+          },
+          {
+            "as": "options",
+            "value": "groups(picks, 'group')"
+          },
+          {
+            "as": "list",
+            "value": "filter(page, .tag.attr.data_price != nil)"
+          }
+        ],
+        "each": [
+          "[first(filter(page, .title != nil)).title.text] as title"
+        ],
+        "where": [
+          "(title ?? '') != ''"
+        ],
+        "fields": {
+          "name": "cut(clean(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "description": "cut(either(clean(first(filter(page, (.tag.attr.class ?? '') matches '(^| )(text-muted my-2|my-2 text-muted)( |$)')).tag.text), clean(first(filter(page, .tag.attr.id == nil && (.tag.attr.class ?? '') matches '(^| )oe_structure( |$)')).tag.text), untag(thing.description), clean(first(filter(page, .tag.attr.id == 'product_full_description')).tag.text)), 1500)",
+          "category": "cut(last(filter(page, (.tag.attr.href ?? '') contains '/shop/category/')).tag.text, 100)",
+          "image": "first(filter(page, .tag.attr.itemprop == 'image')).tag.text ?? thing.image ?? first(filter(page, .tag.attr.property == 'og:image')).tag.attr.content",
+          "currency": "code",
+          "variants": "len(every) > 0 ? map(take(every, 100), let v = #; let ids = found(v.url, '[?&]attribute_values=([0-9,]+)')[1] ?? ''; ({id: ids, name: cut(v.name startsWith thing.name + ' (' ? trimSuffix(trimPrefix(v.name, thing.name + ' ('), ')') : v.name, 160), price: plain(priced(v.offers.price), code) ?? '', list_price: ids != '' && all(split(ids, ','), let id = #; any(picks, .chosen && .of == id)) ? was : '', available: button && (v.offers.availability == nil || v.offers.availability contains 'InStock')})) : len(list) > 0 ? map(take(list, 100), let v = #.tag.attr; let called = first(filter(page, .tag.attr.for == 'radio_variant_' + v.value)).tag.lines[0]; ({id: v.value, name: cut(found(called, '[(]([^()]*)[)]$')[1] ?? called, 160), price: plain(priced(v.data_price), code) ?? '', list_price: v.checked != nil ? was : '', available: button})) : [{id: first(filter(page, .tag.attr.name == 'product_id')).tag.attr.value ?? '', name: cut(join(map(filter(options, len(.items) > 1), join(map(filter(.items, .chosen), .name), ', ')), ' / '), 160), price: price ?? '', list_price: was, available: button && (thing.offers.availability == nil || thing.offers.availability contains 'InStock')}]",
+          "attributes": "take(concat(map(options, ({name: cut(.group, 80), value: cut(join(map(.items, .more != '' ? .name + ' (' + .more + ')' : .name), ' | '), 1500)})), map(filter(page, .tag.attr != nil && len(.tag.attr) == 0 && .tag.text matches '^[^:]+:.' && (let called = clean(before(.tag.text, ':')); none(options, .group == called))), ({name: cut(before(.tag.text, ':'), 80), value: cut(replace(after(.tag.text, ':'), ' , ', ', '), 1500)}))), 30)"
+        }
+      },
+      {
+        "when": "pathof(product) matches '^/[a-z]{2,3}(_[A-Za-z@]+)?/shop/([^/]+/)?[^/]+/?$'",
+        "request": {
+          "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/shop/{escape(unescape(last(filter(split(pathof(product), '/'), # != ''))))}",
+          "format": "html",
+          "marks": [
+            "title = #product_details h1",
+            "group = #product_details .variant_attribute",
+            "pick = .variant_attribute option, .variant_attribute input[data-value_id], .variant_attribute input[data-value-id]",
+            "tag = meta[property=\"og:image\"], #product_detail .breadcrumb a[href*=\"/shop/category/\"], #product_details h1, #product_details [itemprop=\"image\"], #product_details p.text-muted.my-2, #product_details .oe_structure:not(#contact_us_wrapper), #product_details [itemprop=\"price\"], #product_details [itemprop=\"priceCurrency\"], #product_details .product_price .oe_price, #product_details .product_price .oe_default_price:not(.d-none), #product_details .product_price .css_editable_mode_hidden del bdi, #product_details input[name=\"product_id\"], #product_details label[for^=\"radio_variant_\"], .variant_attribute option, .variant_attribute input[data-value_id], .variant_attribute input[data-value-id], .variant_attribute .sign_badge_price_extra, .variant_attribute .variant_price_extra, #add_to_cart_wrap:not(.d-none) #add_to_cart, #product_attributes_simple td, #product_full_description"
+          ]
+        },
+        "also": [
+          {
+            "as": "things",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/{escape(unescape(filter(split(pathof(product), '/'), # != '')[0]))}/shop/{escape(unescape(last(filter(split(pathof(product), '/'), # != ''))))}",
+              "format": "jsonld"
+            }
+          }
+        ],
+        "let": [
+          {
+            "as": "page",
+            "value": "root.rows"
+          },
+          {
+            "as": "thing",
+            "value": "first(filter(things ?? [], 'Product' in (#['@type'] ?? []) || 'ProductGroup' in (#['@type'] ?? [])))"
+          },
+          {
+            "as": "every",
+            "value": "type(thing.hasVariant) == 'array' ? thing.hasVariant : []"
+          },
+          {
+            "as": "now",
+            "value": "first(filter(page, (.tag.attr.class ?? '') contains 'oe_price')).tag.text"
+          },
+          {
+            "as": "code",
+            "value": "first(filter(page, .tag.attr.itemprop == 'priceCurrency')).tag.text ?? thing.offers.priceCurrency ?? first(every).offers.priceCurrency ?? currency(now)"
+          },
+          {
+            "as": "price",
+            "value": "let said = first(filter(page, .tag.attr.itemprop == 'price')).tag.text ?? thing.offers.price ?? now; plain(priced(num(said) ?? (let s = found(said ?? '', '[0-9](?:[0-9., \\'’]*[0-9])?')[0] ?? ''; s matches '^[0-9]{1,3}[.,][0-9]{3}$' && plain(0.125, code) != '0.125' ? num(replace(replace(s, '.', ''), ',', '')) : amount(s))), code)"
+          },
+          {
+            "as": "was",
+            "value": "let old = plain(priced((let s = found(first(filter(page, (.tag.attr.class ?? '') contains 'oe_default_price' || .tag.attr.dir != nil)).tag.text ?? '', '[0-9](?:[0-9., \\'’]*[0-9])?')[0] ?? ''; s matches '^[0-9]{1,3}[.,][0-9]{3}$' && plain(0.125, code) != '0.125' ? num(replace(replace(s, '.', ''), ',', '')) : amount(s))), code); price != nil && (num(old) ?? 0) > (num(price) ?? 0) ? old : ''"
+          },
+          {
+            "as": "button",
+            "value": "any(page, .tag.attr.id == 'add_to_cart')"
+          },
+          {
+            "as": "picks",
+            "value": "map(groups(filter(page, .pick != nil && (.tag.attr.data_value_id != nil || (.tag.attr.class ?? '') contains 'price_extra')), 'pick.attr.data_value_id'), let g = #; let p = g.items[0]; let called = clean(p.pick.attr.data_value_name); ({group: clean(p.group.attr.data_attribute_name), of: p.pick.attr.data_attribute_value_id, name: called, chosen: p.pick.attr.selected != nil || p.pick.attr.checked != nil, more: clean(without(either(join(map(filter(g.items, .tag.attr.data_value_id == nil), .tag.text), ' '), trimPrefix(p.pick.text, called)), '[()]'))}))"
+          },
+          {
+            "as": "options",
+            "value": "groups(picks, 'group')"
+          },
+          {
+            "as": "list",
+            "value": "filter(page, .tag.attr.data_price != nil)"
+          }
+        ],
+        "each": [
+          "[first(filter(page, .title != nil)).title.text] as title"
+        ],
+        "where": [
+          "(title ?? '') != ''"
+        ],
+        "fields": {
+          "name": "cut(clean(title), 200)",
+          "url": "own('https://HOST' + pathof(product))",
+          "description": "cut(either(clean(first(filter(page, (.tag.attr.class ?? '') matches '(^| )(text-muted my-2|my-2 text-muted)( |$)')).tag.text), clean(first(filter(page, .tag.attr.id == nil && (.tag.attr.class ?? '') matches '(^| )oe_structure( |$)')).tag.text), untag(thing.description), clean(first(filter(page, .tag.attr.id == 'product_full_description')).tag.text)), 1500)",
+          "category": "cut(last(filter(page, (.tag.attr.href ?? '') contains '/shop/category/')).tag.text, 100)",
+          "image": "first(filter(page, .tag.attr.itemprop == 'image')).tag.text ?? thing.image ?? first(filter(page, .tag.attr.property == 'og:image')).tag.attr.content",
+          "currency": "code",
+          "variants": "len(every) > 0 ? map(take(every, 100), let v = #; let ids = found(v.url, '[?&]attribute_values=([0-9,]+)')[1] ?? ''; ({id: ids, name: cut(v.name startsWith thing.name + ' (' ? trimSuffix(trimPrefix(v.name, thing.name + ' ('), ')') : v.name, 160), price: plain(priced(v.offers.price), code) ?? '', list_price: ids != '' && all(split(ids, ','), let id = #; any(picks, .chosen && .of == id)) ? was : '', available: button && (v.offers.availability == nil || v.offers.availability contains 'InStock')})) : len(list) > 0 ? map(take(list, 100), let v = #.tag.attr; let called = first(filter(page, .tag.attr.for == 'radio_variant_' + v.value)).tag.lines[0]; ({id: v.value, name: cut(found(called, '[(]([^()]*)[)]$')[1] ?? called, 160), price: plain(priced(v.data_price), code) ?? '', list_price: v.checked != nil ? was : '', available: button})) : [{id: first(filter(page, .tag.attr.name == 'product_id')).tag.attr.value ?? '', name: cut(join(map(filter(options, len(.items) > 1), join(map(filter(.items, .chosen), .name), ', ')), ' / '), 160), price: price ?? '', list_price: was, available: button && (thing.offers.availability == nil || thing.offers.availability contains 'InStock')}]",
+          "attributes": "take(concat(map(options, ({name: cut(.group, 80), value: cut(join(map(.items, .more != '' ? .name + ' (' + .more + ')' : .name), ' | '), 1500)})), map(filter(page, .tag.attr != nil && len(.tag.attr) == 0 && .tag.text matches '^[^:]+:.' && (let called = clean(before(.tag.text, ':')); none(options, .group == called))), ({name: cut(before(.tag.text, ':'), 80), value: cut(replace(after(.tag.text, ':'), ' , ', ', '), 1500)}))), 30)"
+        }
+      }
+    ]
+  }
+}

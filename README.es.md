@@ -55,7 +55,7 @@ extractor por sitio tampoco escala. El motor queda en el medio:
 - **Un sitio es un dato.** Un archivo JSON por sitio, que se interpreta y nunca se ejecuta.
 - **Las herramientas son datos.** Un archivo dice qué pide `track_shipment`, qué pasos sigue y qué devuelve. Un sitio
   recibe una herramienta cuando puede responder lo que esa herramienta necesita.
-- **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, BigCommerce, OpenCart o Shopware.
+- **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, BigCommerce, OpenCart, Shopware u Odoo.
 - **Solo lectura.** El motor no inicia sesión, no compra y no envía nada.
 
 Una plataforma es tecnología, cómo se lee un sitio; un archivo de herramientas es una industria, qué puede hacer un agente allí.
@@ -181,7 +181,7 @@ $ timbre detect www.alguna-tienda.com
 www.alguna-tienda.com: Shopify [commerce]  (readable without a definition)
 ```
 
-Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, Shopware…) y lee diez. Las
+Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, Shopware…) y lee once. Las
 plataformas, las industrias y los países crecen como datos, así que cada uno es un archivo JSON que alguien puede
 aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue y dónde se necesita ayuda.
 
@@ -209,7 +209,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `records` (registros) | `find_records`, para cualquier lista o tabla |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce**,
-**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (desde la 1.7), **Jumpseller**, **BigCommerce**, **OpenCart** y **Shopware** (6). El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
+**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (desde la 1.7), **Jumpseller**, **BigCommerce**, **OpenCart**, **Shopware** (6) y **Odoo** (de la 16 a la 19). El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
 plataforma lo permite.
 
 Formatos de página que una definición puede leer: JSON, datos incrustados en la página (`script`, `state`, `next`),
