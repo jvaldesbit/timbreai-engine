@@ -1,0 +1,1151 @@
+{
+  "kind": "mobile",
+  "rank": 1,
+  "guide": "These tools are for the plans of mobile phone carriers and resellers: postpaid, prepaid packs, eSIM and travel eSIM. They order, activate and port nothing: give the person buy_url or port_url, and do not ask for a phone number, an identity document or a card. Phones and other devices are products: where the site sells them, use search_site.",
+  "reads": {
+    "plans": {
+      "fields": [
+        "id",
+        "name",
+        "kind",
+        "esim",
+        "price",
+        "regular_price",
+        "price_note",
+        "taxes",
+        "currency",
+        "free",
+        "charged",
+        "data",
+        "data_gb",
+        "unlimited_data",
+        "after_data",
+        "minutes",
+        "unlimited_minutes",
+        "messages",
+        "unlimited_messages",
+        "valid_days",
+        "free_apps",
+        "included",
+        "roaming",
+        "network",
+        "contract",
+        "contract_months",
+        "destinations",
+        "url",
+        "buy_url",
+        "port_url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "kind",
+        "data_gb",
+        "max_price",
+        "destination",
+        "days"
+      ],
+      "unique": "id"
+    },
+    "plan": {
+      "fields": [
+        "id",
+        "name",
+        "kind",
+        "esim",
+        "price",
+        "regular_price",
+        "price_note",
+        "taxes",
+        "currency",
+        "free",
+        "charged",
+        "data",
+        "data_gb",
+        "unlimited_data",
+        "after_data",
+        "minutes",
+        "unlimited_minutes",
+        "messages",
+        "unlimited_messages",
+        "valid_days",
+        "free_apps",
+        "included",
+        "roaming",
+        "network",
+        "contract",
+        "contract_months",
+        "destinations",
+        "url",
+        "buy_url",
+        "port_url",
+        "description",
+        "extra_data",
+        "activation",
+        "conditions",
+        "fine_print",
+        "terms_url"
+      ],
+      "need": [
+        "name"
+      ],
+      "given": [
+        "plan"
+      ]
+    }
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "which_kind": "Choose postpaid, prepaid, esim or travel.",
+        "no_plans": "The site gave no plans: try without filters or on another site; do not guess.",
+        "none_of_kind": "The site has plans, but it says of none that it is of that kind.",
+        "kinds_there": "The kinds it has: {join(kinds, ', ')}.",
+        "none_there": "No plan of those names {asked.destination} among the places where it works.",
+        "places_there": "The places it names: {join(take(places, 40), ', ')}.",
+        "none_fit": "There are {len(there)} of those, but none that the site shows with that data, price and days: ask for less data or fewer days, or raise max_price.",
+        "plans_now": "Plans as the site publishes them now, the lowest price first and the ones without a price last. Nothing is ordered: the person buys on buy_url, or brings their number on port_url.",
+        "plan_now": "The plan as the site publishes it now. Nothing is ordered: the person buys on buy_url, or brings their number on port_url.",
+        "unknowns": "What is null or missing is not said by the site: tell it as unknown, never as unlimited, free, included or without a contract.",
+        "unsure": "Others may fit, but the site does not say enough of them (data, days, kind, places, or a price in {site.currency}): {join(take(map(unsure, .row.name), 10), ', ')}.",
+        "periods": "They are not all charged at the same rate: say charged and valid_days next to each price before comparing.",
+        "by_day": "price_for_days is worked out here: the daily price for {days} days.",
+        "currencies": "Some prices are in another currency: say the currency of each one, and do not compare them as they are.",
+        "limits": "Unlimited data can slow down after some use: give after_data, and where it is missing say that the site does not tell.",
+        "see_plan": "For the full conditions of one of them, use get_mobile_plan with its id.",
+        "more_plans": "These are {len(shown)} of {len(found)}: give kind, data_gb, max_price or destination to see others.",
+        "not_a_plan": "Use the id of a plan of this site, as list_mobile_plans returns it.",
+        "no_plan": "The site has no plan with that id: use list_mobile_plans.",
+        "not_said": "The site does not say here: {join(unsaid, ', ')}.",
+        "no_terms": "It gives no conditions or fine print here: the person should read them on the page of the site before buying.",
+        "read_terms": "Tell the person the conditions and the fine print that matter to them before they buy."
+      }
+    },
+    "es": {
+      "guide": "Estas herramientas son para los planes de operadores móviles y revendedores: pospago, paquetes prepago, eSIM y eSIM de viaje. No piden, activan ni portan nada: da a la persona buy_url o port_url, y no pidas un número de teléfono, un documento de identidad ni una tarjeta. Los teléfonos y otros equipos son productos: donde el sitio los venda, usa search_site.",
+      "say": {
+        "which_kind": "Elige postpaid (pospago), prepaid (prepago), esim o travel (viajes).",
+        "no_plans": "El sitio no dio planes: prueba sin filtros o en otro sitio; no adivines.",
+        "none_of_kind": "El sitio tiene planes, pero de ninguno dice que sea de ese tipo.",
+        "kinds_there": "Los tipos que tiene: {join(kinds, ', ')}.",
+        "none_there": "Ninguno de esos planes nombra {asked.destination} entre los lugares donde funciona.",
+        "places_there": "Los lugares que nombra: {join(take(places, 40), ', ')}.",
+        "none_fit": "Hay {len(there)} de esos, pero ninguno que el sitio muestre con esos datos, precio y días: pide menos datos o menos días, o sube max_price.",
+        "plans_now": "Planes como los publica el sitio ahora, primero el de menor precio y al final los que no lo tienen. No se pide nada: la persona compra en buy_url, o trae su número en port_url.",
+        "plan_now": "El plan como lo publica el sitio ahora. No se pide nada: la persona compra en buy_url, o trae su número en port_url.",
+        "unknowns": "Lo que está en null o falta no lo dice el sitio: dilo como desconocido, nunca como ilimitado, gratis, incluido o sin permanencia.",
+        "unsure": "Otros podrían servir, pero el sitio no dice lo suficiente de ellos (datos, días, tipo, lugares, o un precio en {site.currency}): {join(take(map(unsure, .row.name), 10), ', ')}.",
+        "periods": "No todos se cobran con la misma frecuencia: di charged y valid_days junto a cada precio antes de comparar.",
+        "by_day": "price_for_days se calculó aquí: el precio diario por {days} días.",
+        "currencies": "Algunos precios están en otra moneda: di la moneda de cada uno, y no los compares tal cual.",
+        "limits": "Los datos ilimitados pueden ir más lentos después de cierto uso: da after_data, y donde falte di que el sitio no lo cuenta.",
+        "see_plan": "Para ver las condiciones completas de uno, usa get_mobile_plan con su id.",
+        "more_plans": "Estos son {len(shown)} de {len(found)}: da kind, data_gb, max_price o destination para ver otros.",
+        "not_a_plan": "Usa el id de un plan de este sitio, como lo devuelve list_mobile_plans.",
+        "no_plan": "El sitio no tiene un plan con ese id: usa list_mobile_plans.",
+        "not_said": "El sitio no dice aquí: {join(unsaid, ', ')}.",
+        "no_terms": "No da aquí condiciones ni letra pequeña: la persona debe leerlas en la página del sitio antes de comprar.",
+        "read_terms": "Cuenta a la persona las condiciones y la letra pequeña que le importen antes de que compre."
+      }
+    },
+    "pt": {
+      "guide": "Estas ferramentas são para os planos de operadoras móveis e revendedores: pós-pago, pacotes pré-pagos, eSIM e eSIM de viagem. Não pedem, ativam nem portam nada: dê à pessoa buy_url ou port_url, e não peça número de telefone, documento de identidade nem cartão. Os celulares e outros aparelhos são produtos: onde o site os vender, use search_site.",
+      "say": {
+        "which_kind": "Escolha postpaid (pós-pago), prepaid (pré-pago), esim ou travel (viagens).",
+        "no_plans": "O site não deu planos: tente sem filtros ou em outro site; não adivinhe.",
+        "none_of_kind": "O site tem planos, mas não diz de nenhum que seja desse tipo.",
+        "kinds_there": "Os tipos que tem: {join(kinds, ', ')}.",
+        "none_there": "Nenhum desses planos cita {asked.destination} entre os lugares onde funciona.",
+        "places_there": "Os lugares que cita: {join(take(places, 40), ', ')}.",
+        "none_fit": "Há {len(there)} desses, mas nenhum que o site mostre com esses dados, preço e dias: peça menos dados ou menos dias, ou aumente max_price.",
+        "plans_now": "Planos como o site os publica agora, primeiro o de menor preço e por último os que não têm preço. Nada é pedido: a pessoa compra em buy_url, ou traz seu número em port_url.",
+        "plan_now": "O plano como o site o publica agora. Nada é pedido: a pessoa compra em buy_url, ou traz seu número em port_url.",
+        "unknowns": "O que está em null ou falta o site não diz: informe como desconhecido, nunca como ilimitado, grátis, incluído ou sem fidelidade.",
+        "unsure": "Outros podem servir, mas o site não diz o suficiente deles (dados, dias, tipo, lugares, ou um preço em {site.currency}): {join(take(map(unsure, .row.name), 10), ', ')}.",
+        "periods": "Nem todos são cobrados com a mesma frequência: diga charged e valid_days junto a cada preço antes de comparar.",
+        "by_day": "price_for_days foi calculado aqui: o preço diário por {days} dias.",
+        "currencies": "Alguns preços estão em outra moeda: diga a moeda de cada um, e não os compare como estão.",
+        "limits": "Os dados ilimitados podem ficar mais lentos depois de certo uso: informe after_data, e onde faltar diga que o site não conta.",
+        "see_plan": "Para ver as condições completas de um deles, use get_mobile_plan com o id dele.",
+        "more_plans": "Estes são {len(shown)} de {len(found)}: informe kind, data_gb, max_price ou destination para ver outros.",
+        "not_a_plan": "Use o id de um plano deste site, como list_mobile_plans o devolve.",
+        "no_plan": "O site não tem um plano com esse id: use list_mobile_plans.",
+        "not_said": "O site não diz aqui: {join(unsaid, ', ')}.",
+        "no_terms": "Não dá aqui condições nem letras miúdas: a pessoa deve lê-las na página do site antes de comprar.",
+        "read_terms": "Conte à pessoa as condições e as letras miúdas que importam para ela antes de comprar."
+      }
+    }
+  },
+  "blocks": {
+    "facts": [
+      {
+        "as": "facts",
+        "let": "map(rows, let x = #; let code = upper(either(x.currency, site.currency)); let price = x.free == true ? nil : num(priced(x.price)); {row: x, code: code, price: price, cost: x.free == true ? 0 : price == nil ? nil : x.charged == 'daily' && days > 0 ? price * days : price, gb: num(x.data_gb), renews: x.charged in ['daily', 'weekly', 'monthly', 'yearly'], valid: num(x.valid_days), places: type(x.destinations) == 'string' ? [x.destinations] : x.destinations ?? []})"
+      }
+    ],
+    "cards": [
+      {
+        "as": "cards",
+        "let": "map(shown, let f = #; let x = f.row; {id: either(texts(x.id), x.url), name: x.name, kind: x.kind in ['postpaid', 'prepaid', 'travel'] ? x.kind : nil, esim: x.esim, price: plain(f.price, f.code), regular_price: plain(num(priced(x.regular_price)), f.code), currency: f.code, charged: x.charged, price_for_days: f.price != nil && x.charged == 'daily' && days > 0 ? plain(f.cost, f.code) : nil, free: x.free == true ? true : nil, price_note: x.price_note, taxes: x.taxes, data: (x.data == nil ? nil : texts(x.data)), data_gb: f.gb, unlimited_data: x.unlimited_data, after_data: x.after_data, minutes: (x.minutes == nil ? nil : texts(x.minutes)), unlimited_minutes: x.unlimited_minutes, messages: (x.messages == nil ? nil : texts(x.messages)), unlimited_messages: x.unlimited_messages, valid_days: f.valid, free_apps: (type(x.free_apps) == 'string' ? (x.free_apps == '' ? nil : [x.free_apps]) : x.free_apps), included: (type(x.included) == 'string' ? (x.included == '' ? nil : [x.included]) : x.included), roaming: x.roaming, network: x.network, contract: x.contract, contract_months: num(x.contract_months), destinations: len(f.places) == 0 ? nil : take(f.hits ?? f.places, most), destinations_total: len(f.places) == 0 ? nil : len(f.places), buy_url: x.buy_url ?? x.url, port_url: x.port_url, url: x.url})"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "list_mobile_plans",
+      "title": "List mobile plans",
+      "description": "Mobile phone plans of a carrier or reseller: postpaid, prepaid packs, eSIM and travel eSIM, by kind, data, price and, for a trip, destination and days. Each with its price and how often it is charged, data and what happens after it, minutes, messages, validity, what it includes, contract, and the link to buy it or bring a number. It orders and ports nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "kind",
+          "label": "Kind",
+          "type": "select",
+          "required": false,
+          "description": "postpaid, prepaid, esim for any plan that comes as an eSIM, or travel for the ones to use abroad. Without it, all of them",
+          "options": [
+            {
+              "value": "postpaid",
+              "label": "postpaid"
+            },
+            {
+              "value": "prepaid",
+              "label": "prepaid"
+            },
+            {
+              "value": "esim",
+              "label": "eSIM"
+            },
+            {
+              "value": "travel",
+              "label": "travel"
+            }
+          ]
+        },
+        {
+          "name": "data_gb",
+          "label": "Least data",
+          "type": "number",
+          "required": false,
+          "description": "The least data they want, in gigabytes, such as 10. Unlimited plans fit too",
+          "options": []
+        },
+        {
+          "name": "max_price",
+          "label": "Highest price",
+          "type": "number",
+          "required": false,
+          "description": "The most they want to pay each time it is charged, in the currency of the site. With days, a daily price counts for all of them",
+          "options": []
+        },
+        {
+          "name": "destination",
+          "label": "Destination",
+          "type": "text",
+          "required": false,
+          "description": "For a trip: the country or region where they will use it, in the language of the site",
+          "options": []
+        },
+        {
+          "name": "days",
+          "label": "Days",
+          "type": "number",
+          "required": false,
+          "description": "For a trip or a pack: how many days it has to last",
+          "options": []
+        }
+      ],
+      "rules": {
+        "kind": {
+          "as": "option",
+          "say": "which_kind"
+        },
+        "data_gb": {
+          "as": "number",
+          "least": 0.01
+        },
+        "max_price": {
+          "as": "number",
+          "least": 0.01
+        },
+        "days": {
+          "as": "number",
+          "least": 1,
+          "most": 730,
+          "whole": true
+        }
+      },
+      "output": [
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "type": "text"
+        },
+        {
+          "name": "days",
+          "type": "number"
+        },
+        {
+          "name": "plans",
+          "type": "list",
+          "fields": [
+            {
+              "name": "id",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "esim",
+              "type": "boolean"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "regular_price",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "charged",
+              "type": "text"
+            },
+            {
+              "name": "price_for_days",
+              "type": "text"
+            },
+            {
+              "name": "free",
+              "type": "boolean"
+            },
+            {
+              "name": "price_note",
+              "type": "text"
+            },
+            {
+              "name": "taxes",
+              "type": "text"
+            },
+            {
+              "name": "data",
+              "type": "text"
+            },
+            {
+              "name": "data_gb",
+              "type": "number"
+            },
+            {
+              "name": "unlimited_data",
+              "type": "boolean"
+            },
+            {
+              "name": "after_data",
+              "type": "text"
+            },
+            {
+              "name": "minutes",
+              "type": "text"
+            },
+            {
+              "name": "unlimited_minutes",
+              "type": "boolean"
+            },
+            {
+              "name": "messages",
+              "type": "text"
+            },
+            {
+              "name": "unlimited_messages",
+              "type": "boolean"
+            },
+            {
+              "name": "valid_days",
+              "type": "number"
+            },
+            {
+              "name": "free_apps",
+              "type": "list"
+            },
+            {
+              "name": "included",
+              "type": "list"
+            },
+            {
+              "name": "roaming",
+              "type": "text"
+            },
+            {
+              "name": "network",
+              "type": "text"
+            },
+            {
+              "name": "contract",
+              "type": "text"
+            },
+            {
+              "name": "contract_months",
+              "type": "number"
+            },
+            {
+              "name": "destinations",
+              "type": "list"
+            },
+            {
+              "name": "destinations_total",
+              "type": "number"
+            },
+            {
+              "name": "buy_url",
+              "type": "text"
+            },
+            {
+              "name": "port_url",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "tries": "[{}]",
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "kind",
+              "let": "texts(asked.kind.value)"
+            },
+            {
+              "as": "days",
+              "let": "asked.days"
+            },
+            {
+              "as": "most",
+              "let": "12"
+            },
+            {
+              "as": "rows",
+              "read": "plans",
+              "with": {
+                "kind": "kind",
+                "data_gb": "asked.data_gb",
+                "max_price": "asked.max_price",
+                "destination": "asked.destination",
+                "days": "days"
+              }
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "of_kind",
+              "let": "filter(facts, kind == '' || (kind == 'esim' ? .row.esim == true : .row.kind == kind))"
+            },
+            {
+              "as": "no_kind",
+              "let": "filter(facts, kind == 'esim' ? .row.esim == nil : kind != '' && !(.row.kind in ['postpaid', 'prepaid', 'travel']))"
+            },
+            {
+              "as": "kinds",
+              "let": "len(of_kind) > 0 ? [] : concat(filter(['postpaid', 'prepaid', 'travel'], let k = #; any(facts, .row.kind == k)), any(facts, .row.esim == true) ? ['esim'] : [])"
+            },
+            {
+              "as": "places",
+              "let": "asked.destination == '' ? [] : uniq(flatten(map(of_kind, .places)))"
+            },
+            {
+              "as": "exact",
+              "let": "mentions('', asked.destination) || any(places, fold(#) == fold(asked.destination))"
+            },
+            {
+              "as": "placed",
+              "let": "map(of_kind, let f = #; {row: f.row, code: f.code, price: f.price, cost: f.cost, gb: f.gb, renews: f.renews, valid: f.valid, places: f.places, last: f.cost == nil ? 2 : f.row.free != true && f.code != site.currency ? 1 : 0, hits: asked.destination == '' ? nil : filter(f.places, exact ? fold(#) == fold(asked.destination) : mentionsWhole(#, asked.destination))})"
+            },
+            {
+              "as": "there",
+              "let": "filter(placed, asked.destination == '' || len(.hits) > 0)"
+            },
+            {
+              "as": "no_place",
+              "let": "filter(placed, asked.destination != '' && .row.kind == 'travel' && len(.places) == 0)"
+            },
+            {
+              "as": "judged",
+              "let": "map(there, let f = #; {fact: f, fits: [asked.data_gb == 0 || f.row.unlimited_data == true ? true : f.gb == nil ? nil : f.gb >= asked.data_gb, asked.max_price == 0 ? true : f.cost == nil || f.row.free != true && f.code != site.currency ? nil : f.cost <= asked.max_price, days == 0 || f.renews ? true : f.valid == nil ? nil : f.valid >= days]})"
+            },
+            {
+              "as": "found",
+              "let": "ordered(map(filter(judged, all(.fits, # == true)), .fact), 'last', 'cost')"
+            },
+            {
+              "as": "unsure",
+              "let": "concat(map(filter(judged, none(.fits, # == false) && any(.fits, # == nil)), .fact), no_place, no_kind)"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 30)"
+            },
+            {
+              "use": "cards"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(rows) == 0",
+              "say": "no_plans"
+            },
+            {
+              "when": "len(rows) > 0 && len(of_kind) == 0",
+              "say": "none_of_kind"
+            },
+            {
+              "when": "len(kinds) > 0",
+              "say": "kinds_there"
+            },
+            {
+              "when": "len(of_kind) > 0 && len(there) == 0",
+              "say": "none_there"
+            },
+            {
+              "when": "len(there) == 0 && len(places) > 0",
+              "say": "places_there"
+            },
+            {
+              "when": "len(there) > 0 && len(found) == 0",
+              "say": "none_fit"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "plans_now"
+            },
+            {
+              "when": "len(shown) > 0",
+              "say": "unknowns"
+            },
+            {
+              "when": "len(unsure) > 0",
+              "say": "unsure"
+            },
+            {
+              "when": "len(uniq(map(shown, .row.charged))) > 1",
+              "say": "periods"
+            },
+            {
+              "when": "any(cards, .price_for_days != nil)",
+              "say": "by_day"
+            },
+            {
+              "when": "any(shown, .price != nil && .code != site.currency)",
+              "say": "currencies"
+            },
+            {
+              "when": "any(shown, .row.unlimited_data == true)",
+              "say": "limits"
+            },
+            {
+              "when": "has.plan && len(shown) > 0",
+              "say": "see_plan"
+            },
+            {
+              "when": "len(found) > len(shown)",
+              "say": "more_plans"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "kind": "kind == '' ? nil : kind",
+            "destination": "asked.destination == '' ? nil : asked.destination",
+            "days": "days == 0 ? nil : days",
+            "plans": "cards"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See mobile plans",
+          "text": "Postpaid, prepaid, eSIM and travel plans, with price, data, minutes and validity. It orders nothing: you buy on the page of the site.",
+          "job": "See plans",
+          "fields": {
+            "kind": "Kind",
+            "data_gb": "Least data, in gigabytes",
+            "max_price": "Highest price",
+            "destination": "Destination",
+            "days": "Days"
+          },
+          "help": {
+            "kind": "Postpaid, prepaid, eSIM or travel. Optional: all of them without it",
+            "data_gb": "Such as 10. Optional",
+            "max_price": "In the currency of the site. Optional",
+            "destination": "For a trip: the country or region. Optional",
+            "days": "How many days it has to last. Optional"
+          },
+          "words": {
+            "postpaid": "Postpaid",
+            "prepaid": "Prepaid",
+            "travel": "Travel",
+            "esim": "eSIM",
+            "unlimited": "unlimited data",
+            "gigabytes": "gigabytes",
+            "minutes": "minutes",
+            "days": "days",
+            "months": "months of contract",
+            "free": "Free",
+            "once": "one payment",
+            "daily": "a day",
+            "weekly": "a week",
+            "monthly": "a month",
+            "yearly": "a year"
+          }
+        },
+        "es": {
+          "title": "Ver planes móviles",
+          "text": "Planes pospago, prepago, eSIM y de viaje, con precio, datos, minutos y vigencia. No pide nada: compras en la página del sitio.",
+          "job": "Ver planes",
+          "fields": {
+            "kind": "Tipo",
+            "data_gb": "Datos mínimos, en gigas",
+            "max_price": "Precio máximo",
+            "destination": "Destino",
+            "days": "Días"
+          },
+          "help": {
+            "kind": "Pospago, prepago, eSIM o de viaje. Es opcional: sin él, todos",
+            "data_gb": "Como 10. Es opcional",
+            "max_price": "En la moneda del sitio. Es opcional",
+            "destination": "Para un viaje: el país o la región. Es opcional",
+            "days": "Cuántos días tiene que durar. Es opcional"
+          },
+          "description": "Planes de telefonía móvil de un operador o revendedor: pospago, paquetes prepago, eSIM y eSIM de viaje, por tipo, datos, precio y, para un viaje, destino y días. Cada uno con su precio y cada cuánto se cobra, los datos y qué pasa cuando se acaban, minutos, mensajes, vigencia, lo que incluye, permanencia, y el enlace para comprarlo o traer un número. No pide ni porta nada.",
+          "inputs": {
+            "kind": "postpaid (pospago), prepaid (prepago), esim para cualquier plan que venga como eSIM, o travel para los de usar en el exterior. Sin él, todos",
+            "data_gb": "Los datos mínimos que quieren, en gigabytes, como 10. Los planes ilimitados también sirven",
+            "max_price": "Lo máximo que quieren pagar en cada cobro, en la moneda del sitio. Con days, un precio diario cuenta por todos ellos",
+            "destination": "Para un viaje: el país o la región donde lo van a usar, en el idioma del sitio",
+            "days": "Para un viaje o un paquete: cuántos días tiene que durar"
+          },
+          "words": {
+            "postpaid": "Pospago",
+            "prepaid": "Prepago",
+            "travel": "Viajes",
+            "esim": "eSIM",
+            "unlimited": "datos ilimitados",
+            "gigabytes": "gigas",
+            "minutes": "minutos",
+            "days": "días",
+            "months": "meses de permanencia",
+            "free": "Gratis",
+            "once": "un solo pago",
+            "daily": "al día",
+            "weekly": "a la semana",
+            "monthly": "al mes",
+            "yearly": "al año"
+          }
+        },
+        "pt": {
+          "title": "Ver planos móveis",
+          "text": "Planos pós-pagos, pré-pagos, eSIM e de viagem, com preço, dados, minutos e validade. Não pede nada: você compra na página do site.",
+          "job": "Ver planos",
+          "fields": {
+            "kind": "Tipo",
+            "data_gb": "Dados mínimos, em gigas",
+            "max_price": "Preço máximo",
+            "destination": "Destino",
+            "days": "Dias"
+          },
+          "help": {
+            "kind": "Pós-pago, pré-pago, eSIM ou de viagem. Opcional: sem ele, todos",
+            "data_gb": "Como 10. Opcional",
+            "max_price": "Na moeda do site. Opcional",
+            "destination": "Para uma viagem: o país ou a região. Opcional",
+            "days": "Quantos dias precisa durar. Opcional"
+          },
+          "description": "Planos de telefonia móvel de uma operadora ou revendedor: pós-pago, pacotes pré-pagos, eSIM e eSIM de viagem, por tipo, dados, preço e, para uma viagem, destino e dias. Cada um com seu preço e a frequência da cobrança, os dados e o que acontece quando acabam, minutos, mensagens, validade, o que inclui, fidelidade, e o link para comprar ou trazer um número. Não pede nem porta nada.",
+          "inputs": {
+            "kind": "postpaid (pós-pago), prepaid (pré-pago), esim para qualquer plano que venha como eSIM, ou travel para os de usar no exterior. Sem ele, todos",
+            "data_gb": "Os dados mínimos que querem, em gigabytes, como 10. Os planos ilimitados também servem",
+            "max_price": "O máximo que querem pagar em cada cobrança, na moeda do site. Com days, um preço diário conta por todos eles",
+            "destination": "Para uma viagem: o país ou a região onde vão usar, no idioma do site",
+            "days": "Para uma viagem ou um pacote: quantos dias precisa durar"
+          },
+          "words": {
+            "postpaid": "Pós-pago",
+            "prepaid": "Pré-pago",
+            "travel": "Viagem",
+            "esim": "eSIM",
+            "unlimited": "dados ilimitados",
+            "gigabytes": "gigas",
+            "minutes": "minutos",
+            "days": "dias",
+            "months": "meses de fidelidade",
+            "free": "Grátis",
+            "once": "pagamento único",
+            "daily": "por dia",
+            "weekly": "por semana",
+            "monthly": "por mês",
+            "yearly": "por ano"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.plans",
+          "title": "x.name",
+          "detail": "join([x.kind == nil ? '' : words[x.kind], x.esim == true ? words.esim : '', x.data ?? (x.unlimited_data == true ? words.unlimited : x.data_gb == nil ? '' : decimal(x.data_gb) + ' ' + words.gigabytes), x.minutes == nil ? '' : words.minutes + ': ' + x.minutes, x.valid_days == nil ? '' : decimal(x.valid_days) + ' ' + words.days, x.network, (x.contract_months ?? 0) > 0 ? decimal(x.contract_months) + ' ' + words.months : x.contract], ' · ')",
+          "side": "x.free == true ? words.free : x.price == nil ? '' : texts(money(x.price, x.currency), x.charged == nil ? '' : words[x.charged] ?? x.charged)",
+          "href": "x.buy_url"
+        }
+      ]
+    },
+    {
+      "name": "get_mobile_plan",
+      "title": "Get a mobile plan",
+      "description": "One mobile phone plan with its full conditions: price and how often it is charged, data and what happens after it, minutes, messages, validity, what it includes, roaming, contract, the conditions and the fine print that the site publishes, and the links to buy it or bring a number. It orders and ports nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "plan",
+          "label": "Plan",
+          "type": "text",
+          "required": true,
+          "description": "The id of a plan, as list_mobile_plans returns it",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "id",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "esim",
+          "type": "boolean"
+        },
+        {
+          "name": "price",
+          "type": "text"
+        },
+        {
+          "name": "regular_price",
+          "type": "text"
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "charged",
+          "type": "text"
+        },
+        {
+          "name": "price_for_days",
+          "type": "text"
+        },
+        {
+          "name": "free",
+          "type": "boolean"
+        },
+        {
+          "name": "price_note",
+          "type": "text"
+        },
+        {
+          "name": "taxes",
+          "type": "text"
+        },
+        {
+          "name": "data",
+          "type": "text"
+        },
+        {
+          "name": "data_gb",
+          "type": "number"
+        },
+        {
+          "name": "unlimited_data",
+          "type": "boolean"
+        },
+        {
+          "name": "after_data",
+          "type": "text"
+        },
+        {
+          "name": "minutes",
+          "type": "text"
+        },
+        {
+          "name": "unlimited_minutes",
+          "type": "boolean"
+        },
+        {
+          "name": "messages",
+          "type": "text"
+        },
+        {
+          "name": "unlimited_messages",
+          "type": "boolean"
+        },
+        {
+          "name": "valid_days",
+          "type": "number"
+        },
+        {
+          "name": "free_apps",
+          "type": "list"
+        },
+        {
+          "name": "included",
+          "type": "list"
+        },
+        {
+          "name": "roaming",
+          "type": "text"
+        },
+        {
+          "name": "network",
+          "type": "text"
+        },
+        {
+          "name": "contract",
+          "type": "text"
+        },
+        {
+          "name": "contract_months",
+          "type": "number"
+        },
+        {
+          "name": "destinations",
+          "type": "list"
+        },
+        {
+          "name": "destinations_total",
+          "type": "number"
+        },
+        {
+          "name": "buy_url",
+          "type": "text"
+        },
+        {
+          "name": "port_url",
+          "type": "text"
+        },
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "extra_data",
+          "type": "text"
+        },
+        {
+          "name": "activation",
+          "type": "text"
+        },
+        {
+          "name": "conditions",
+          "type": "list"
+        },
+        {
+          "name": "fine_print",
+          "type": "text"
+        },
+        {
+          "name": "terms_url",
+          "type": "text"
+        }
+      ],
+      "tries": "map(take(filter(answers.list_mobile_plans.plans ?? [], (.id ?? '') != ''), 4), {{plan: .id}})",
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "plan",
+              "when": "asked.plan == '' || asked.plan contains '/' && !within(asked.plan, site.site)",
+              "say": "not_a_plan"
+            },
+            {
+              "as": "days",
+              "let": "0"
+            },
+            {
+              "as": "most",
+              "let": "250"
+            },
+            {
+              "as": "read",
+              "read": "plan",
+              "with": {
+                "plan": "asked.plan"
+              }
+            },
+            {
+              "as": "named",
+              "let": "filter(read, texts(.id) == asked.plan || .url == asked.plan)"
+            },
+            {
+              "as": "rows",
+              "let": "len(named) > 0 ? take(named, 1) : len(read) == 1 && (texts(read[0].id) == '' || asked.plan contains '/') ? read : []"
+            },
+            {
+              "ask": "plan",
+              "when": "len(rows) == 0",
+              "say": "no_plan"
+            },
+            {
+              "use": "facts"
+            },
+            {
+              "as": "shown",
+              "let": "facts"
+            },
+            {
+              "use": "cards"
+            },
+            {
+              "as": "card",
+              "let": "cards[0]"
+            },
+            {
+              "as": "one",
+              "let": "rows[0]"
+            },
+            {
+              "as": "unsaid",
+              "let": "filter(['price', 'charged', 'data', 'after_data', 'minutes', 'messages', 'valid_days', 'roaming', 'contract', 'buy_url'], let k = #; card[k] == nil && !(k == 'price' && card.free == true || k == 'data' && (card.data_gb != nil || card.unlimited_data != nil) || k == 'minutes' && card.unlimited_minutes != nil || k == 'messages' && card.unlimited_messages != nil || k == 'contract' && card.contract_months != nil))"
+            }
+          ],
+          "message": [
+            {
+              "say": "plan_now"
+            },
+            {
+              "say": "unknowns"
+            },
+            {
+              "when": "len(unsaid) > 0",
+              "say": "not_said"
+            },
+            {
+              "when": "card.unlimited_data == true",
+              "say": "limits"
+            },
+            {
+              "when": "len(one.conditions ?? '') > 0 || (one.fine_print ?? '') != ''",
+              "say": "read_terms"
+            },
+            {
+              "when": "len(one.conditions ?? '') == 0 && (one.fine_print ?? '') == ''",
+              "say": "no_terms"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "id": "card.id",
+            "name": "card.name",
+            "kind": "card.kind",
+            "esim": "card.esim",
+            "price": "card.price",
+            "regular_price": "card.regular_price",
+            "currency": "card.currency",
+            "charged": "card.charged",
+            "price_for_days": "card.price_for_days",
+            "free": "card.free",
+            "price_note": "card.price_note",
+            "taxes": "card.taxes",
+            "data": "card.data",
+            "data_gb": "card.data_gb",
+            "unlimited_data": "card.unlimited_data",
+            "after_data": "card.after_data",
+            "minutes": "card.minutes",
+            "unlimited_minutes": "card.unlimited_minutes",
+            "messages": "card.messages",
+            "unlimited_messages": "card.unlimited_messages",
+            "valid_days": "card.valid_days",
+            "free_apps": "card.free_apps",
+            "included": "card.included",
+            "roaming": "card.roaming",
+            "network": "card.network",
+            "contract": "card.contract",
+            "contract_months": "card.contract_months",
+            "destinations": "card.destinations",
+            "destinations_total": "card.destinations_total",
+            "buy_url": "card.buy_url",
+            "port_url": "card.port_url",
+            "url": "card.url",
+            "description": "one.description",
+            "extra_data": "(one.extra_data == nil ? nil : texts(one.extra_data))",
+            "activation": "one.activation",
+            "conditions": "(type(one.conditions) == 'string' ? (one.conditions == '' ? nil : [one.conditions]) : one.conditions)",
+            "fine_print": "one.fine_print",
+            "terms_url": "one.terms_url"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See a mobile plan",
+          "text": "One plan with its price, data, validity, conditions and fine print. It orders nothing: you buy on the page of the site.",
+          "job": "See a plan",
+          "fields": {
+            "plan": "Plan"
+          },
+          "help": {
+            "plan": "The id that See mobile plans gives"
+          },
+          "words": {
+            "postpaid": "Postpaid",
+            "prepaid": "Prepaid",
+            "travel": "Travel",
+            "esim": "eSIM",
+            "unlimited": "unlimited data",
+            "gigabytes": "gigabytes",
+            "minutes": "minutes",
+            "days": "days",
+            "months": "months of contract",
+            "free": "Free",
+            "once": "one payment",
+            "daily": "a day",
+            "weekly": "a week",
+            "monthly": "a month",
+            "yearly": "a year",
+            "buy": "Buy it on the page of the site",
+            "port": "Bring your number",
+            "terms": "Terms and conditions"
+          }
+        },
+        "es": {
+          "title": "Ver un plan móvil",
+          "text": "Un plan con su precio, datos, vigencia, condiciones y letra pequeña. No pide nada: compras en la página del sitio.",
+          "job": "Ver un plan",
+          "fields": {
+            "plan": "Plan"
+          },
+          "help": {
+            "plan": "El id que da «Ver planes móviles»"
+          },
+          "description": "Un plan de telefonía móvil con sus condiciones completas: precio y cada cuánto se cobra, datos y qué pasa cuando se acaban, minutos, mensajes, vigencia, lo que incluye, roaming, permanencia, las condiciones y la letra pequeña que publica el sitio, y los enlaces para comprarlo o traer un número. No pide ni porta nada.",
+          "inputs": {
+            "plan": "El id de un plan, como lo devuelve list_mobile_plans"
+          },
+          "words": {
+            "postpaid": "Pospago",
+            "prepaid": "Prepago",
+            "travel": "Viajes",
+            "esim": "eSIM",
+            "unlimited": "datos ilimitados",
+            "gigabytes": "gigas",
+            "minutes": "minutos",
+            "days": "días",
+            "months": "meses de permanencia",
+            "free": "Gratis",
+            "once": "un solo pago",
+            "daily": "al día",
+            "weekly": "a la semana",
+            "monthly": "al mes",
+            "yearly": "al año",
+            "buy": "Comprarlo en la página del sitio",
+            "port": "Traer tu número",
+            "terms": "Términos y condiciones"
+          }
+        },
+        "pt": {
+          "title": "Ver um plano móvel",
+          "text": "Um plano com seu preço, dados, validade, condições e letras miúdas. Não pede nada: você compra na página do site.",
+          "job": "Ver um plano",
+          "fields": {
+            "plan": "Plano"
+          },
+          "help": {
+            "plan": "O id que «Ver planos móveis» dá"
+          },
+          "description": "Um plano de telefonia móvel com suas condições completas: preço e frequência da cobrança, dados e o que acontece quando acabam, minutos, mensagens, validade, o que inclui, roaming, fidelidade, as condições e as letras miúdas que o site publica, e os links para comprar ou trazer um número. Não pede nem porta nada.",
+          "inputs": {
+            "plan": "O id de um plano, como list_mobile_plans o devolve"
+          },
+          "words": {
+            "postpaid": "Pós-pago",
+            "prepaid": "Pré-pago",
+            "travel": "Viagem",
+            "esim": "eSIM",
+            "unlimited": "dados ilimitados",
+            "gigabytes": "gigas",
+            "minutes": "minutos",
+            "days": "dias",
+            "months": "meses de fidelidade",
+            "free": "Grátis",
+            "once": "pagamento único",
+            "daily": "por dia",
+            "weekly": "por semana",
+            "monthly": "por mês",
+            "yearly": "por ano",
+            "buy": "Comprar na página do site",
+            "port": "Trazer seu número",
+            "terms": "Termos e condições"
+          }
+        }
+      },
+      "show": [
+        {
+          "title": "data.name",
+          "detail": "join([data.kind == nil ? '' : words[data.kind], data.esim == true ? words.esim : '', data.data ?? (data.unlimited_data == true ? words.unlimited : data.data_gb == nil ? '' : decimal(data.data_gb) + ' ' + words.gigabytes), data.minutes == nil ? '' : words.minutes + ': ' + data.minutes, data.valid_days == nil ? '' : decimal(data.valid_days) + ' ' + words.days, data.network, (data.contract_months ?? 0) > 0 ? decimal(data.contract_months) + ' ' + words.months : data.contract], ' · ')",
+          "side": "data.free == true ? words.free : data.price == nil ? '' : texts(money(data.price, data.currency), data.charged == nil ? '' : words[data.charged] ?? data.charged)",
+          "href": "data.url"
+        },
+        {
+          "each": "data.conditions ?? []",
+          "title": "x"
+        },
+        {
+          "title": "data.fine_print ?? ''"
+        },
+        {
+          "title": "data.terms_url == nil ? '' : words.terms",
+          "href": "data.terms_url"
+        },
+        {
+          "title": "data.buy_url == nil ? '' : words.buy",
+          "detail": "data.name",
+          "href": "data.buy_url"
+        },
+        {
+          "title": "data.port_url == nil ? '' : words.port",
+          "href": "data.port_url"
+        }
+      ]
+    }
+  ]
+}

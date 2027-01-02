@@ -173,6 +173,34 @@ Tres lecturas del archivo de herramientas `events`. [Un ejemplo](../examples/def
   tener precio: cuando es gratis, escribe `free_entry`.
 - **`sold_out`** es `true` o `false`, y nada cuando el sitio no lo dice. En `event_tickets`, `left` es cuántas quedan.
 
+### Planes móviles y chips (SIM)
+
+Dos lecturas del archivo de herramientas `mobile`. [Un ejemplo](../examples/definitions/ondaclara.example.json) tiene ambas.
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `plans` | `kind`, `destination`, `data_gb`, `max_price` y `days` | `name` | `list_mobile_plans` |
+| `plan` | `plan`: el `id` que dio la lista, o la `url` cuando no dio `id` | `name` | `get_mobile_plan` |
+
+- **¿`mobile` o `shop`?** Lo que se paga por una línea o por datos es `mobile`: un plan, un paquete, una eSIM, un chip con sus datos. Los teléfonos, relojes y
+  otros productos siguen en `shop`, también cuando se venden con un plan. Un operador que vende ambos tiene los dos: mira
+  [Una tienda con lecturas propias](#una-tienda-con-lecturas-propias).
+- **`kind`** es `postpaid`, `prepaid` o `travel`, y `esim` es `true` o `false` en cualquiera de ellos. Quien pide `esim` recibe todas las filas con
+  `esim: true`. Una fila sin `kind` sale en la lista, y queda fuera cuando se pide uno.
+- **Lo que recibe puede venir vacío**: un texto es entonces `''` y un número `0`. Una dirección no acepta un valor vacío, así que escribe una petición con
+  `"when": "destination != ''"` y otra sin él. La herramienta vuelve a filtrar, así que también sirve una lista de todo.
+- **Datos.** `data` es lo que dice el sitio, y `data_gb` el número para comparar, en gigabytes, por todo el cobro o la vigencia: de 500 MB, `0.5`.
+  `unlimited_data` es `true` solo cuando el sitio lo dice, y `after_data` lo que pasa cuando se acaban los datos, o su velocidad completa.
+- **Precio.** `price` es lo que se paga cada vez, en `currency` o en la moneda del sitio, y `charged` cada cuánto: `once`, `daily`, `weekly`, `monthly`,
+  `yearly`, o las palabras del sitio. Solo se entienden los cinco primeros: los cuatro últimos se renuevan, así que el plan dura cualquier cantidad de días. `regular_price` y `price_note` cuentan una promoción. Un precio de 0 es no tener precio: cuando es gratis, escribe
+  `"free": "true"`. Un precio en otra moneda nunca se compara con el máximo.
+- **`valid_days`** es cuánto dura un paquete, y `contract_months` la permanencia: `0` solo cuando el sitio dice que no hay. `contract` es lo mismo en palabras.
+- **`destinations`** es una lista con un nombre por lugar, como los escribe el sitio. Un plan de viaje sin ella nunca responde por un lugar. Cuando la
+  petición ya lleva el lugar y la fila no lo nombra, escribe `"destinations": "destination"`.
+- **Deja fuera lo que el sitio no dice.** Las herramientas lo cuentan como desconocido, y un plan al que le falta lo que se pidió sale aparte, por su nombre.
+- **`conditions`**, una lista, y `fine_print` y `terms_url` son de `plan`. `buy_url` y `port_url`, para traer un número, son direcciones del sitio o una fija; sin
+  `buy_url` es la `url`.
+
 ## Datos de entrada
 
 Un archivo de herramientas sirve a los sitios de todos los países, así que no sabe a qué ciudades va una transportadora, cuánto

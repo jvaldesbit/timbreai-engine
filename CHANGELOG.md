@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New toolset `mobile`: `list_mobile_plans` compares postpaid, prepaid, eSIM and travel plans by data, price, destination and days, and `get_mobile_plan` reads one with its conditions and fine print. It orders and ports nothing ([#58](https://github.com/jvaldesbit/timbreai-engine/issues/58)).
+
 ## 0.12.0 — 2027-01-02
 
 - New platform: **OpenCart**, read by its pages, without a key: search, and products with their options, price and currency ([#50](https://github.com/jvaldesbit/timbreai-engine/issues/50)).

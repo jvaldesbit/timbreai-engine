@@ -173,6 +173,34 @@ Three reads of the toolset `events`. [An example](../examples/definitions/entrad
   free, write `free_entry`.
 - **`sold_out`** is `true` or `false`, and nothing when the site does not say. In `event_tickets`, `left` is how many are left.
 
+### Mobile plans and SIM cards
+
+Two reads of the toolset `mobile`. [An example](../examples/definitions/ondaclara.example.json) has both.
+
+| Read | It is given | It needs | Its tool |
+|---|---|---|---|
+| `plans` | `kind`, `destination`, `data_gb`, `max_price` and `days` | `name` | `list_mobile_plans` |
+| `plan` | `plan`: the `id` that the list gave, or the `url` when it gave no `id` | `name` | `get_mobile_plan` |
+
+- **`mobile` or `shop`?** What is paid for a line or for data is `mobile`: a plan, a pack, an eSIM, a SIM card with its data. Phones, watches and
+  other products stay in `shop`, also when they are sold with a plan. A carrier that sells both has both: see
+  [A shop with reads of its own](#a-shop-with-reads-of-its-own).
+- **`kind`** is `postpaid`, `prepaid` or `travel`, and `esim` is `true` or `false` in any of them. Who asks for `esim` gets every row with
+  `esim: true`. A row without a `kind` is listed, and is left out when one is asked for.
+- **What is given can be empty**: a text is then `''` and a number `0`. An address takes no empty value, so write one request with
+  `"when": "destination != ''"` and another without. The tool filters again, so a list of everything works too.
+- **Data.** `data` is what the site says, and `data_gb` the number to compare, in gigabytes, for the whole charge or validity: of 500 MB, `0.5`.
+  `unlimited_data` is `true` only when the site says so, and `after_data` what happens when the data, or its full speed, runs out.
+- **Price.** `price` is what is paid each time, in `currency` or in the one of the site, and `charged` how often: `once`, `daily`, `weekly`, `monthly`,
+  `yearly`, or the words of the site. Only the first five are understood: the last four renew, so the plan lasts any days. `regular_price` and `price_note` tell a promotion. A price of 0 is no price: when it is free, write
+  `"free": "true"`. A price in another currency is never compared with the ceiling.
+- **`valid_days`** is how long a pack lasts, and `contract_months` the permanence: `0` only when the site says that there is none. `contract` is the same in words.
+- **`destinations`** is a list with one name for each place, as the site writes them. A travel plan without it never answers for a place. When the
+  request already takes the place and the row does not name it, write `"destinations": "destination"`.
+- **Leave out what the site does not say.** The tools tell it as unknown, and a plan that lacks what was asked for comes apart, by its name.
+- **`conditions`**, a list, and `fine_print` and `terms_url` are of `plan`. `buy_url` and `port_url`, to bring a number, are addresses of the site or a fixed one; without
+  `buy_url` it is `url`.
+
 ## Inputs
 
 A toolset is for the sites of every country, so it does not know which cities a carrier goes to, how much a parcel can weigh
