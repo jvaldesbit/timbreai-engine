@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- **VTEX FastStore** shops are read as VTEX: `detect` knows the mark of their pages, and `get_product` takes their links, which end in the id of a variant ([#56](https://github.com/jvaldesbit/timbreai-engine/issues/56)).
+
 ## 0.14.0 — 2027-01-02
 
 To move from 0.13: `Available` of a `spec.Variant` is now a `*bool`. Write `new(true)` where you wrote `true`, read it with a nil check, and treat nil as "the page does not tell", not as sold out.

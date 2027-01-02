@@ -79,8 +79,25 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | Ecwid | ✅ | ✅ its Instant Sites, on `company.site` or a domain of their own: products with their options, price and stock, the categories that the site shows first, and the first products of each one. No search by words: their `robots.txt` closes it to programs. A store that scripts draw inside another site is recognized and not read |
 | Squarespace | ✅ | ✅ products with their variants, and the products of a shop page, by its address, in the themes that mark them like versions 7.0 (Brine) and 7.1. No search by words: its `robots.txt` closes it to programs |
 | Webflow Ecommerce | ✅ with any other Webflow site: `detect` does not tell its shops apart | ✅ products with their options and the price of their default variant, the products of any page that lists them, and the categories that the home page links. The prices of the other variants are not in the page. No search by words: where a site has one, it gives no prices |
-| VTEX FastStore and other headless shops | not yet | planned |
+| VTEX FastStore | ✅ as VTEX | ✅ as VTEX, in the shops whose own host answers its catalog; products also by the links of its pages, which end in the id of a variant, except translated ones |
+| Headless shops of other systems | by their framework at most, such as Next.js | no: [what works today](#headless-shops) |
 
+### Headless shops
+
+In a headless shop the window is an application of its own, and the system behind it may be any. There is no file for all of them, because
+nothing in their addresses or their data is common. What the engine can do today:
+
+- **When the window passes on the public API of its system**, and its home page has a sign of that system, the platform file reads it
+  as any other shop. FastStore is that case. Its `/api/graphql` is not used: it only takes queries registered when each shop is
+  built, by a hash that changes with them.
+- **Without a definition**, the learner can find the search, from a form or by watching the page in a browser, and read its results from
+  that call, or from the JSON-LD, the `__NEXT_DATA__` or the links of the page. Then there is only `search_site`.
+- **With a definition**, `jsonld` reads the products that a page describes for search engines, and `script` with the key `__NEXT_DATA__`
+  or `state` the data it carries for its own scripts. [`timbre scan`](scanning.md) writes the first draft, and
+  [`timbre scan -browser`](scanning.md#a-draft-from-a-browser) finds the calls for data that the page makes to its own host.
+
+What it cannot do: tell which system is behind a window that does not say it, call an API on another host or one that needs a key, or fill a cart
+there. JSON-LD often has one price and not every variant, and what `__NEXT_DATA__` holds changes when the shop changes its application.
 
 ## Industries
 
