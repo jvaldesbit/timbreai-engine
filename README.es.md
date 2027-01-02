@@ -198,6 +198,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `cinema` (cine) | `list_movies`, `get_showtimes`, `quote_tickets`, `get_free_seats` |
 | `procedures` (trámites) | `list_procedures`, `get_procedure`, `prepare_appointment` |
 | `trips` (viajes) | `search_trips` |
+| `hotels` (hoteles) | `search_stays`, `get_stay` |
 | `places` (sedes) | `find_offices` |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |

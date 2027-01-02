@@ -1,0 +1,93 @@
+{
+  "site": "posadasdelfaro.example",
+  "name": "Posadas del Faro",
+  "category": "travel",
+  "country": "ES",
+  "currency": "EUR",
+  "home": "https://posadasdelfaro.example/",
+  "note": "A made-up chain of inns of Spain.",
+  "inputs": {
+    "search_stays": {
+      "place": {
+        "options": [
+          { "value": "costa-norte", "label": "Costa Norte" },
+          { "value": "sierra-alta", "label": "Sierra Alta" }
+        ],
+        "example": "Costa Norte"
+      },
+      "guests": { "most": 6 }
+    },
+    "get_stay": {
+      "guests": { "most": 6 }
+    }
+  },
+  "reads": {
+    "stays": [
+      {
+        "request": {
+          "url": "https://posadasdelfaro.example/api/posadas?zona={escape(place)}&entrada={check_in}&salida={check_out}&personas={guests}"
+        },
+        "each": ["root.posadas as p"],
+        "fields": {
+          "id": "string(p.id)",
+          "name": "p.nombre",
+          "kind": "p.tipo",
+          "area": "p.zona",
+          "address": "p.direccion",
+          "score": "p.nota",
+          "reviews": "p.opiniones",
+          "night": "amount(p.desde)",
+          "taxes": "p.impuestos",
+          "cancellation": "p.cancelacion",
+          "free": "p.libres",
+          "url": "=https://posadasdelfaro.example/posada/{key(p.slug)}"
+        }
+      }
+    ],
+    "stay": [
+      {
+        "request": { "url": "https://posadasdelfaro.example/api/posada/{key(after(pathof(stay), '/posada/'))}" },
+        "absent": true,
+        "each": ["[root] as p"],
+        "fields": {
+          "id": "string(p.id)",
+          "name": "p.nombre",
+          "kind": "p.tipo",
+          "area": "p.zona",
+          "address": "p.direccion",
+          "phone": "p.telefono",
+          "services": "p.servicios",
+          "arrive_from": "ampm(p.entrada_desde)",
+          "leave_by": "ampm(p.salida_hasta)",
+          "rules": "p.normas",
+          "url": "=https://posadasdelfaro.example/posada/{key(p.slug)}?entrada={check_in}&salida={check_out}&personas={guests}"
+        }
+      }
+    ],
+    "stay_rooms": [
+      {
+        "request": {
+          "url": "https://posadasdelfaro.example/api/posada/{id}/tarifas?entrada={check_in}&salida={check_out}&personas={guests}"
+        },
+        "each": ["root.habitaciones as h", "h.tarifas as t"],
+        "fields": {
+          "id": "string(t.id)",
+          "name": "h.nombre",
+          "rate": "t.nombre",
+          "beds": "h.camas",
+          "sleeps": "h.plazas",
+          "total": "amount(t.total)",
+          "taxes": "t.impuestos",
+          "included": "t.incluye",
+          "cancellation": "t.cancelacion",
+          "free": "h.libres"
+        }
+      }
+    ]
+  },
+  "tries": {
+    "search_stays": [
+      { "place": "costa-norte", "check_in": "{nextdays(today, 31)[30].date}", "check_out": "{nextdays(nextdays(today, 31)[30].date, 3)[2].date}", "guests": "2" }
+    ]
+  }
+}
