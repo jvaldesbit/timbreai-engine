@@ -5,6 +5,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 ## Unreleased
 
 - New platform: **Squarespace**, read by its pages, without a key: products with their variants, price, currency and stock, and the products of a shop page. It has no search by words, and a platform without a search that can be read no longer offers `search_site`. For it, `state` also reads a dotted name without `window`, as `App.data = {…}` ([#54](https://github.com/jvaldesbit/timbreai-engine/issues/54)).
+- New platform: **Wix Stores**, read by the data its pages carry, without a key: products with their options, price and currency, and search where the site has the Wix Site Search app. Pages over 2 MiB need a client with a larger `Max` ([#53](https://github.com/jvaldesbit/timbreai-engine/issues/53)).
 - New: `timbre scan -browser`, step 4 of [#68](https://github.com/jvaldesbit/timbreai-engine/issues/68): a draft from what a page asks for once it is open,
   with `scan.Explored` from Go. The toolset `records` has a tool more, `browse_records`, for a list that the site itself searches, filters and
   pages. See [Scanning](docs/scanning.md#a-draft-from-a-browser).
