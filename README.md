@@ -201,6 +201,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `places` | `find_offices` |
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |
+| `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
 | `records` | `find_records`, for any list or table |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,

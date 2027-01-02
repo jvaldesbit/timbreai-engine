@@ -5,6 +5,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 ## Unreleased
 
 - New platform: **Jumpseller**, read by its pages, without a key: search, and products with their variants, price and currency.
+- New toolset `restaurants`: `get_menu` and `check_table_booking`, which books nothing. With a `places` read, `find_offices` gives the branches and opening hours.
 
 ## 0.10.0 — 2027-01-02
 

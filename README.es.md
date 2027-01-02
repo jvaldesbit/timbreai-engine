@@ -201,6 +201,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `places` (sedes) | `find_offices` |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
+| `restaurants` (restaurantes) | `get_menu`, `check_table_booking`; sus sedes y horarios son `find_offices` |
 | `records` (registros) | `find_records`, para cualquier lista o tabla |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce**,
