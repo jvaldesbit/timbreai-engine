@@ -16,7 +16,7 @@ Para eso tienen que crecer tres cosas, y cada una crece como dato, no como códi
 
 | Crece | Cómo | Un aporte es |
 |---|---|---|
-| **Plataformas**: los sistemas con que se hacen los sitios | Una firma para reconocerla, un archivo de plataforma para leerla | Dos archivos JSON |
+| **Plataformas**: los sistemas con que se hacen los sitios | Una firma para nombrarla, un archivo de plataforma para reconocer sus sitios y leerlos | Dos archivos JSON. Un carrito todavía es [código](extending.es.md#una-plataforma-nueva-tecnología) |
 | **Industrias**: lo que un tipo de sitio deja hacer | Un archivo de herramientas por sector | Un archivo JSON |
 | **Países**: idioma, moneda, direcciones, hora | Un archivo por país y ajustes por motor, nada fijo en el código | Un archivo JSON |
 
@@ -164,7 +164,9 @@ El motor se separó de un producto que atiende a Colombia. Para servir en todo e
   `القاهرة`. Tampoco `Muenchen` encuentra `München`.
 - **Siete idiomas.** En una página en otro, el motor no sabe qué campos de un formulario piden datos personales, ni qué botón
   paga. [Agrega sus palabras](words.es.md) antes de dejar que un agente envíe formularios allí.
-- **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee cuatro.
+- **Reconocer no es leer.** `detect` nombra más de veinte sistemas; el motor lee cuatro, y las que tú [agregues](extending.es.md#una-plataforma-nueva-tecnología).
+- **Los carritos son código.** Los de VTEX, Shopify y WooCommerce, y las sedes y los envíos de VTEX, son Go. Una plataforma agregada como
+  datos tiene búsqueda, productos y lo demás que lea su archivo, sin carrito.
 - **Tiendanube solo tiene búsqueda y productos.** Faltan las categorías y el carrito, una búsqueda da la primera página de
   resultados, y de una tienda que vende en varios países solo se lee el principal.
   Un tema que no marque sus productos como los demás parece una búsqueda sin resultados.

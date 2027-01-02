@@ -47,6 +47,23 @@ func (e *Engine) For(s spec.Settings) spec.Learner {
 	return e.With(s)
 }
 
+// WithPlatforms is the same one that knows at sight the sites of these platforms, and of no others. An engine.Engine gives its
+// own to a learner that has none. Who uses an engine.Core gives them here, again when its rules change:
+// WithPlatforms(core.Rules().Platforms).
+func (e *Engine) WithPlatforms(list []spec.Platform) *Engine {
+	out := *e
+	out.learner.Platforms = append([]spec.Platform{}, list...)
+	return &out
+}
+
+// ForPlatforms is the same one with the platforms of the engine that is going to use it, unless WithPlatforms gave it others.
+func (e *Engine) ForPlatforms(list []spec.Platform) spec.Learner {
+	if e.learner.Platforms != nil {
+		return e
+	}
+	return e.WithPlatforms(list)
+}
+
 // What the browser service is told of who asks, in every request.
 const (
 	headerCountry  = "Engine-Country"

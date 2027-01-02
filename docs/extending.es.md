@@ -33,16 +33,31 @@ e, err := engine.New(engine.WithRules(rules))
 ```
 
 Los archivos de [`spec/platforms`](../spec/platforms) son los mejores ejemplos, y [Una plataforma](definitions.es.md#una-plataforma)
-dice qué va en uno. Para que `detect` nombre el sistema, agrega su firma a
-[`detect/signatures.json`](../detect/signatures.json).
+dice qué va en uno. Para que `detect` nombre el sistema, escribe su firma como las de
+[`detect/signatures.json`](../detect/signatures.json), con el nombre del archivo de plataforma como `id` (un `-` en el `id` es un `_`
+en el nombre), y dale las dos cosas a un `Detector`:
+
+```go
+mine, err := detect.ParseSignatures(raw)          // tu JSON: una lista
+found, err := detect.For(e.Rules(), mine...).Site(ctx, fetch.New(), "some-shop.com")   // Readable, según las plataformas de e
+```
+
+`detect.Site` y `detect.Page` solo conocen los archivos de plataforma que trae el motor. Desde la línea de comandos:
+`timbre detect -rules ./mias -signatures signatures.json some-shop.com`, y `timbre scan` recibe los mismos dos; deja las firmas fuera de
+la carpeta de `-rules`. Para enviarnos una plataforma, agrega su archivo a `spec/platforms` y su firma a `signatures.json`.
 
 - **Qué herramientas da.** Un archivo de plataforma responde lecturas, y un sitio recibe cada herramienta cuyas lecturas
   responde. Los que trae el motor solo responden lecturas de `shop`. El tuyo puede responder las de otro archivo de herramientas:
   el motor acepta cualquiera que alcance para una herramienta.
 - **Cómo llega un sitio a ella.** Por la [receta](#tiendas-sin-definición) de un sitio sin definición: la dirección de su
-  búsqueda tiene un trozo de `matches`, o la receta nombra la plataforma. El aprendiz de `browser` aprende búsquedas, y los sistemas
-  que conoce a simple vista son una lista en su código. Para un sistema que no está en la lista y cuyos sitios no tienen una búsqueda
-  que pueda aprender, la receta tiene que venir de un aprendiz tuyo.
+  búsqueda tiene un trozo de `matches`, o la receta nombra la plataforma. El aprendiz de `browser` escribe esa receta para las
+  plataformas del motor que lo usa, según lo que dice `learn` en cada archivo: las señas (`signs`) en una página de inicio y las
+  direcciones que la buscan (`search`). Mira [Una plataforma](definitions.es.md#una-plataforma). Sin `learn`, solo llegan los sitios
+  cuya búsqueda puede aprender como la de cualquier otro.
+- **Qué sigue siendo código.** Los carritos, y las sedes y los envíos de VTEX, son Go en el paquete [`shop`](../shop), solo para VTEX,
+  Shopify y WooCommerce: cada una llena un carrito a su manera. Una plataforma nueva recibe las herramientas cuyas lecturas responde, y
+  ningún carrito. El aprendiz solo aprende búsquedas, así que una plataforma cuyos sitios no tienen necesita un aprendiz tuyo. Y una
+  respuesta que las [expresiones](definitions.es.md) no pueden leer necesita una [función](#una-función-nueva).
 - **Una definición con lecturas va primero.** En ese sitio no se usa el archivo de plataforma, ni siquiera para lo que la definición no dice.
 
 ## Un archivo de herramientas nuevo (industria)
@@ -147,7 +162,7 @@ e, err := engine.New(engine.WithLearner(browser.New("", "")))
 res, err := e.Use(ctx, "alguna-tienda.com", "search_site", map[string]string{"query": "café"})
 ```
 
-El aprendiz reconoce las plataformas de tiendas por sus propias direcciones y, si no, prueba con un formulario de
+El aprendiz reconoce las plataformas del motor por lo que dicen sus archivos en `learn` y, si no, prueba con un formulario de
 búsqueda sencillo. Lo que aprende es una `spec.Recipe` —un dato, revisado para que no salga del sitio— que el motor
 guarda en memoria.
 
@@ -310,7 +325,10 @@ usa, ponlas antes, por ejemplo en un `init`. `e.Settings()` da los que
 tiene. Un `Core` los recibe en sus tiendas: `engine.NewCore(shop.Shop{Fetch: web, Settings: who}, rules)`.
 
 Un aprendiz visita los sitios por su cuenta. El del paquete `browser` toma los ajustes del motor que lo usa, salvo que le hayas dado
-otros con `With`; uno tuyo los recibe si tiene el método `For` de `spec.LearnerFor`. El servicio de navegador es otro programa: cada
+otros con `With`; uno tuyo los recibe si tiene el método `For` de `spec.LearnerFor`. Del mismo modo toma las plataformas
+del motor, salvo que le hayas dado otras con `WithPlatforms`; uno tuyo las recibe con el método `ForPlatforms` de
+`spec.LearnerForPlatforms`. Si usas un `Core`, dáselas tú, y otra vez cuando cambien sus reglas:
+`learner.WithPlatforms(core.Rules().Platforms)`. El servicio de navegador es otro programa: cada
 petición le dice el país, el idioma y el nombre de quien pregunta, y allá `browser.Learner{…}.Asked(r)` trabaja con ellos.
 
 Una tienda sin definición puede decir dónde está en su receta: `spec.Recipe` tiene `Country`, `Currency` y `Channel`. Los de su

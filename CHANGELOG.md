@@ -4,6 +4,20 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- **A new platform needs no Go.** A platform file says in `learn` how the sites of its system are known by their home page and where they
+  are searched, and the learner of `browser` takes it from the engine that uses it. The list it had in its code is gone. See
+  [A platform](docs/definitions.md#a-platform). Carts are still code.
+- `detect.For(e.Rules())` gives a `Detector` whose `Site` and `Page` say `Readable` for the platforms of that engine, and takes signatures of
+  yours, which `detect.ParseSignatures` reads. `detect.Site` and `detect.Page` stay as they were. In `scan`, `Hints.Detector`. In the
+  command line, `detect` and `scan` say it for the files of `-rules`, and take `-signatures`.
+- New: `Engine.Rules`; `spec.LearnerForPlatforms`, for a learner of yours that wants the platforms; `WithPlatforms` in the one of `browser`.
+- **Changed:** with `engine.WithRules`, the learner only knows at sight the platforms of those rules. Rules without the ones that come with the
+  engine used to find their shops all the same: to keep that, start from `spec.RuleFiles()`, or give the learner
+  `browser.New("", "").WithPlatforms(spec.RuleFiles().Platforms)`. Your own copy of one of them, written before `learn`, needs no change.
+- A program that uses `Core` and changes its platforms has to tell its learner: `learner.WithPlatforms(core.Rules().Platforms)`. Without that,
+  it knows the ones that come with the engine, as before.
+- **Changed:** `spec.Platform` and `scan.Hints` have one more field: literals without field names no longer compile.
+
 ## 0.9.2 — 2027-01-02
 
 - Docs: platforms (technology, how a site is read) and toolsets (industry, what an agent can do there) are explained apart, and each has its issue template.

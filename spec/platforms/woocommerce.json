@@ -4,6 +4,14 @@
   "matches": [
     "/wp-json/wc/store/v1/products"
   ],
+  "learn": {
+    "signs": [
+      "woocommerce"
+    ],
+    "search": [
+      "https://HOST/wp-json/wc/store/v1/products?search={query}&per_page=20"
+    ]
+  },
   "reads": {
     "categories": [
       {

@@ -189,6 +189,26 @@ Cuando la dirección de la búsqueda es demasiado común para reconocerla, como 
 nombra la plataforma (`"platform": "tiendanube"`). La escribe quien aprende la tienda, cuando su página dice con qué está
 hecha.
 
+`learn` es como el aprendiz conoce un sitio que nadie describió:
+
+```json
+"matches": ["/finder/v1/search"],
+"learn": {
+  "signs": ["finder.boot("],
+  "search": ["https://HOST/finder/v1/search?text={query}"]
+}
+```
+
+- `signs` son trozos de la página de inicio, sin importar las mayúsculas, de al menos 4 letras. Con uno basta, así que elige lo que solo
+  ese sistema escribe.
+- `search` son las direcciones que responden una búsqueda, la mejor primero, con `{query}` donde van las palabras.
+- Una dirección que tiene un trozo de `matches` se prueba antes con unas palabras, y tiene que dar resultados sobre ellas que el
+  aprendiz pueda leer por su cuenta. Una que no lo tiene no se prueba: basta la seña, la receta nombra la plataforma y el archivo lee las
+  respuestas.
+
+Sin `learn` ningún sitio se conoce a simple vista. Un archivo con el nombre de uno que trae el motor toma el `learn` de ese, salvo que
+tenga el suyo; `"learn": {}` es ninguno.
+
 ## Lo que se rechaza
 
 Direcciones fuera del sitio, sin `https` o con puerto; encabezados y llaves; funciones, nombres o campos que no

@@ -2,6 +2,14 @@
   "name": "tiendanube",
   "title": "Tiendanube / Nuvemshop",
   "matches": [],
+  "learn": {
+    "signs": [
+      "LS.store = {"
+    ],
+    "search": [
+      "https://HOST/search/?q={query}"
+    ]
+  },
   "reads": {
     "found": [
       {

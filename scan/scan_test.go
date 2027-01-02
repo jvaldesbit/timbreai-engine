@@ -17,6 +17,7 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 
 	engine "github.com/jvaldesbit/timbreai-engine"
+	"github.com/jvaldesbit/timbreai-engine/detect"
 	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/scan"
@@ -358,6 +359,11 @@ func TestADraftIsForOneEngine(t *testing.T) {
 	p, err := scan.Site(t.Context(), s, "https://plants.example/")
 	if err != nil {
 		t.Fatal(err)
+	}
+	h := scan.DefaultHints()
+	h.Detector = detect.Detector{Signatures: []detect.Signature{{ID: "sys", Name: "Sys", Kind: "cms", HTML: []string{"<table"}}}, Platforms: []spec.Platform{{Name: "sys"}}}
+	if p, err := h.Site(t.Context(), s, "https://plants.example/"); err != nil || len(p.Built) != 1 || !p.Built[0].Readable {
+		t.Errorf("%v %+v", err, p)
 	}
 	if d, err := p.Propose(e); err != nil || d.Answers[0].Tool != "find_records" {
 		t.Errorf("%v %+v", err, d)

@@ -44,6 +44,9 @@ type Learner struct {
 	// Settings say how it names itself, the language its browser asks for and the country whose prices it reads. What is
 	// empty takes its default. See Engine.With.
 	Settings spec.Settings
+	// Platforms are the ones Shortcut knows at sight, as their files say in learn. Without any (nil), the ones that come with
+	// the engine. See Engine.WithPlatforms.
+	Platforms []spec.Platform
 }
 
 // With is the same learner with the settings of an engine.

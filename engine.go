@@ -75,7 +75,11 @@ func New(opts ...Option) (*Engine, error) {
 		return nil, err
 	}
 	core.Browser = o.watcher
-	return &Engine{core: core, learner: settled(o.learner, core.settings), rules: rules, learned: map[string]spec.Recipe{}}, nil
+	learner := settled(o.learner, core.settings)
+	if x, ok := learner.(spec.LearnerForPlatforms); ok {
+		learner = x.ForPlatforms(rules.Platforms)
+	}
+	return &Engine{core: core, learner: learner, rules: rules, learned: map[string]spec.Recipe{}}, nil
 }
 
 // Settings are the ones of this engine, with the defaults in what was left empty.
@@ -88,6 +92,9 @@ func (e *Engine) Voice(ctx context.Context) spec.Voice { return e.core.settings.
 
 // Toolsets are the ones of this engine, with the steps of each tool.
 func (e *Engine) Toolsets() []spec.Toolset { return e.core.Toolsets() }
+
+// Rules are the ones of this engine, as they are written in their files: detect.For takes them.
+func (e *Engine) Rules() spec.Rules { return e.core.Rules() }
 
 // Add checks definitions and starts using them, together with the ones added before. One that does not pass is left
 // out and named in the error; the others are used.

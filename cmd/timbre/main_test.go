@@ -50,3 +50,19 @@ func TestTheFlagsOfAProgram(t *testing.T) {
 		}
 	}
 }
+
+func TestTheSystemsOfAProgram(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "signatures.json")
+	if err := os.WriteFile(path, []byte(`[{"id":"sys","name":"Sys","kind":"cms","html":["made with sys"]}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f := flag.NewFlagSet("x", flag.ContinueOnError)
+	f.SetOutput(&strings.Builder{})
+	more := signatures(f)
+	if _, _, err := configure(f, []string{"-signatures", path}); err != nil || len(*more) != 1 || (*more)[0].ID != "sys" {
+		t.Error(*more, err)
+	}
+	if err := f.Parse([]string{"-signatures", "nowhere.json"}); err == nil {
+		t.Error("it took a file that is not there")
+	}
+}

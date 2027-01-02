@@ -32,16 +32,30 @@ e, err := engine.New(engine.WithRules(rules))
 ```
 
 The files in [`spec/platforms`](../spec/platforms) are the best examples, and [A platform](definitions.md#a-platform) says what
-goes in one. To make `detect` name the system, add its signature to
-[`detect/signatures.json`](../detect/signatures.json).
+goes in one. To make `detect` name the system, write its signature as the ones of
+[`detect/signatures.json`](../detect/signatures.json), with the name of the platform file as its `id` (a `-` in the `id` is a `_`
+in the name), and give both to a `Detector`:
+
+```go
+mine, err := detect.ParseSignatures(raw)          // your JSON: a list
+found, err := detect.For(e.Rules(), mine...).Site(ctx, fetch.New(), "some-shop.com")   // Readable, by the platforms of e
+```
+
+`detect.Site` and `detect.Page` only know the platform files that come with the engine. From the command line:
+`timbre detect -rules ./mine -signatures signatures.json some-shop.com`, and `timbre scan` takes the same two; keep the signatures out of
+the folder of `-rules`. To send us a platform, add its file to `spec/platforms` and its signature to `signatures.json`.
 
 - **Which tools it gives.** A platform file answers reads, and a site gets every tool whose reads it answers. The ones that come
   with the engine only answer reads of `shop`. Yours can answer the ones of another toolset: the engine takes any file that is
   enough for one tool.
 - **How a site gets to it.** By the [recipe](#shops-without-a-definition) of a site without a definition: its search address has
-  a piece of `matches`, or it names the platform. The learner of `browser` learns searches, and the systems it knows at
-  sight are a list in its code. For a system that is not in the list and whose sites have no search it can learn, the recipe has to
-  come from a learner of yours.
+  a piece of `matches`, or it names the platform. The learner of `browser` writes that recipe for the platforms of the engine that
+  uses it, as `learn` says in each file: the `signs` in a home page and the addresses that `search` it. See
+  [A platform](definitions.md#a-platform). Without `learn`, only the sites whose search it can learn like any other get there.
+- **What is still code.** The carts, and the stores and deliveries of VTEX, are Go in the package [`shop`](../shop), for VTEX, Shopify
+  and WooCommerce only: each one fills a cart in its own way. A new platform gets the tools whose reads it answers, and no cart.
+  The learner only learns searches, so a platform whose sites have none needs a learner of yours. And an answer that the
+  [expressions](definitions.md) cannot read needs a [function](#a-new-function).
 - **A definition with reads goes first.** The platform file is not used for that site, not even for what the definition leaves out.
 
 ## A new toolset (industry)
@@ -144,7 +158,7 @@ e, err := engine.New(engine.WithLearner(browser.New("", "")))
 res, err := e.Use(ctx, "some-shop.com", "search_site", map[string]string{"query": "coffee"})
 ```
 
-The learner recognises the shop platforms by their own addresses and falls back to a plain search form. What it
+The learner recognises the platforms of the engine by what their files say in `learn`, and falls back to a plain search form. What it
 learns is a `spec.Recipe` — data, checked to stay on the site — kept in memory by the engine.
 
 ## Fields of your own in a definition
@@ -308,7 +322,10 @@ uses them, set them before, such as in an `init`. `e.Settings()`
 gives the ones it has. A `Core` takes them in its shops: `engine.NewCore(shop.Shop{Fetch: web, Settings: who}, rules)`.
 
 A learner visits sites on its own. The one of the `browser` package takes the settings of the engine that uses it, unless you gave it
-others with `With`; one of yours gets them if it has the method `For` of `spec.LearnerFor`. The browser service is another program:
+others with `With`; one of yours gets them if it has the method `For` of `spec.LearnerFor`. In the same way it takes the platforms of
+the engine, unless you gave it others with `WithPlatforms`; one of yours gets them with the method `ForPlatforms` of
+`spec.LearnerForPlatforms`. If you use a `Core`, give them yourself, again when its rules change:
+`learner.WithPlatforms(core.Rules().Platforms)`. The browser service is another program:
 each request tells it the country, the language and the name of who asks, and there `browser.Learner{…}.Asked(r)` works with them.
 
 A shop without a definition can say where it is in its recipe: `spec.Recipe` has `Country`, `Currency` and `Channel`. The ones

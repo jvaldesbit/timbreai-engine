@@ -17,17 +17,20 @@ import (
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
-// Shops built on these platforms answer searches at an address everybody knows. The page says which one
-// it runs on, so no site is asked for what it does not have.
-//
-// file is for an address too common to tell the platform, such as /search/. The page is what tells, and its file knows how
-// to read the answers, so no words are tried: a shop that also gives what is only similar would not pass.
-var platforms = []struct{ sign, path, file string }{
-	{"vtex", "/api/io/_v/api/intelligent-search/product_search/?query=" + mark + "&count=10&page=1", ""},
-	{"vtex", "/api/catalog_system/pub/products/search?ft=" + mark + "&_from=0&_to=9", ""},
-	{"cdn.shopify.com", "/search/suggest.json?q=" + mark + "&resources[type]=product&resources[limit]=10", ""},
-	{"woocommerce", "/wp-json/wc/store/v1/products?search=" + mark + "&per_page=20", ""},
-	{"ls.store = {", "/search/?q=" + mark, "tiendanube"},
+// platforms are the ones the learner knows at sight. A file that says nothing of it and takes the place of one that comes
+// with the engine is known as that one is.
+func (l *Learner) platforms() []spec.Platform {
+	own := spec.RuleFiles().Platforms
+	if l.Platforms == nil {
+		return own
+	}
+	out := slices.Clone(l.Platforms)
+	for i, p := range out {
+		if j := slices.IndexFunc(own, func(o spec.Platform) bool { return o.Name == p.Name }); p.Learn == nil && j >= 0 {
+			out[i].Learn = own[j].Learn
+		}
+	}
+	return out
 }
 
 func hostOf(site string) string {
@@ -56,12 +59,17 @@ func (l *Learner) Shortcut(ctx context.Context, site string, words []string) (Ou
 		words = append(pickWords(v, labels, 3, res.URL.Host), trials(v, language, speaks)...)
 	}
 	steps := []Step{}
-	page := bytes.ToLower(res.Body)
-	for _, p := range platforms {
-		if bytes.Contains(page, []byte(p.sign)) {
-			s := Step{Method: "GET", URL: "https://" + res.URL.Host + p.path}
-			if p.file != "" {
-				return Outcome{Recipe: spec.Recipe{Site: site, Search: s, Probe: "-", Platform: p.file}}, nil
+	// The page says which platform it runs on, so no site is asked for what it does not have.
+	for _, p := range l.platforms() {
+		if !p.Learn.In(res.Body) {
+			continue
+		}
+		for _, at := range p.Learn.SearchAt(res.URL.Host) {
+			s := Step{Method: "GET", URL: at}
+			// An address too common to tell the platform, such as /search/: the page is what tells, and its file knows how to
+			// read the answers, so no words are tried: a shop that also gives what is only similar would not pass.
+			if u, err := url.Parse(strings.ReplaceAll(at, mark, "x")); err != nil || !p.Match(u.Path) {
+				return Outcome{Recipe: spec.Recipe{Site: site, Search: s, Probe: "-", Platform: p.Name}}, nil
 			}
 			steps = append(steps, s)
 		}

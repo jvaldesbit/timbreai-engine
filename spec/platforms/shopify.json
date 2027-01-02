@@ -4,6 +4,14 @@
   "matches": [
     "/search/suggest.json"
   ],
+  "learn": {
+    "signs": [
+      "cdn.shopify.com"
+    ],
+    "search": [
+      "https://HOST/search/suggest.json?q={query}&resources[type]=product&resources[limit]=10"
+    ]
+  },
   "reads": {
     "found": [
       {

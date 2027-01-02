@@ -16,7 +16,7 @@ Three things have to grow for that, and each one grows as data, not as code:
 
 | Grows | How | A contribution is |
 |---|---|---|
-| **Platforms**: the systems sites are built with | One signature to recognize it, one platform file to read it | Two JSON files |
+| **Platforms**: the systems sites are built with | One signature to name it, one platform file to recognize its sites and read them | Two JSON files. A cart is still [code](extending.md#a-new-platform-technology) |
 | **Industries**: what a kind of site lets you do | One toolset per trade | One JSON file |
 | **Countries**: language, currency, addresses, time | One file per country and settings per engine, nothing fixed in the code | One JSON file |
 
@@ -162,7 +162,9 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   `القاهرة`. `Muenchen` does not find `München` either.
 - **Seven languages.** In a page in another one, the engine does not know which fields of a form ask for personal data, nor
   which button pays. [Add its words](words.md) before you let an agent send forms there.
-- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads four of them.
+- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads four of them, and the ones you [add](extending.md#a-new-platform-technology).
+- **Carts are code.** The ones of VTEX, Shopify and WooCommerce, and the stores and deliveries of VTEX, are Go. A platform added as data
+  has search, products and what else its file reads, without a cart.
 - **Tiendanube has search and products only.** Categories and carts are missing, a search gives the first page of results,
   and of a shop that sells in several countries only the main one is read.
   A theme that does not mark its products like the others looks like a search without results.

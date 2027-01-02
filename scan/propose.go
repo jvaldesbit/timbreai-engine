@@ -14,6 +14,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/jvaldesbit/timbreai-engine/detect"
 	"github.com/jvaldesbit/timbreai-engine/internal/charset"
 	"github.com/jvaldesbit/timbreai-engine/internal/money"
 	script "github.com/jvaldesbit/timbreai-engine/internal/words"
@@ -35,6 +36,8 @@ type Hints struct {
 	Search   []string `json:"search"`   // inputs of an address that carry what somebody looks for, besides the ones of the vocabulary
 	Category string   `json:"category"` // when no word gives a better one
 	Hints    []Hint   `json:"hints"`    // in the order they are tried
+	// Detector tells what the page is built with. The zero one knows the platforms that come with the engine: see detect.For.
+	Detector detect.Detector `json:"-"`
 }
 
 // Hint tells when some rows can be the ones of a read.

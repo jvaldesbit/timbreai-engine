@@ -21,6 +21,9 @@ It takes the same flags as `check` and `try` (`-country`, `-language`, `-categor
 would, and the draft is written for it. The categories are the ones of that engine. A price such as `1.250` counts as over a
 thousand, unless the money of the country has three decimals.
 
+It also says what the page is built with, and if that can be read without a definition: with your platforms in `-rules` and your
+[signatures](extending.md#a-new-platform-technology) in `-signatures`, also for them.
+
 ## What it finds
 
 | In the page | Read with `format` |

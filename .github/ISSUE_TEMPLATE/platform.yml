@@ -11,7 +11,7 @@ body:
   - type: textarea
     attributes:
       label: How to recognize it
-      description: What every site built with it has, such as a text in the page, a header or the name of a cookie.
+      description: What every site built with it has, such as a text in its home page, a header or the name of a cookie.
     validations:
       required: true
   - type: textarea
