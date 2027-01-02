@@ -198,6 +198,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `cinema` | `list_movies`, `get_showtimes`, `quote_tickets`, `get_free_seats` |
 | `procedures` | `list_procedures`, `get_procedure`, `prepare_appointment` |
 | `trips` | `search_trips` |
+| `hotels` | `search_stays`, `get_stay` |
 | `places` | `find_offices` |
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |

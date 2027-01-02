@@ -4,6 +4,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New toolset `hotels`: `search_stays` finds places to stay by place and dates, and `get_stay` reads one with its rooms, rates and terms. It books nothing.
 - New toolset `restaurants`: `get_menu` and `check_table_booking`, which books nothing. With a `places` read, `find_offices` gives the branches and opening hours.
 
 ## 0.10.0 — 2027-01-02
