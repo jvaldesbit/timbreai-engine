@@ -41,12 +41,16 @@ Se combinan. Una farmacia en VTEX es la plataforma `vtex` con las herramientas `
 | Sedes y oficinas (`places`) | aún sin archivo de plataforma | ✅ | un borrador para `places` |
 | Cine (`cinema`) | aún sin archivo de plataforma | ✅ | solo como lista: un borrador para `records` |
 
+Un sitio puede tener las dos cosas: una tienda en una plataforma con archivo suma sus sedes con
+[una definición](definitions.es.md#una-tienda-con-lecturas-propias), y tiene las herramientas de ambas.
+
 Un borrador es una definición que una persona todavía tiene que revisar. Hoy los cuatro archivos de plataforma sirven a las
 herramientas `shop` y a ninguna otra.
 
 ¿Cuál necesito?
 
 - **Un sitio en un sistema que el motor lee:** nada. El motor solo necesita [un aprendiz](extending.es.md#tiendas-sin-definición).
+- **Un sitio en uno de esos sistemas, con algo que su plataforma no da:** [una definición](definitions.es.md#una-tienda-con-lecturas-propias) solo con eso.
 - **Otro sitio de un sector que ya conoce:** [una definición](definitions.es.md), un archivo pequeño para ese sitio.
 - **Un sistema que aún no lee:** [un archivo de plataforma](extending.es.md#una-plataforma-nueva-tecnología).
 - **Un sector que aún no conoce:** [un archivo de herramientas](extending.es.md#un-archivo-de-herramientas-nuevo-industria), y una definición por sitio.

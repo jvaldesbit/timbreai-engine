@@ -52,7 +52,7 @@
     "general": { "type": "boolean" },
     "example": {
       "type": "string",
-      "description": "A search that works for a shop. Leave empty for a site that defines its own tools."
+      "description": "A search that works, for a shop whose search is learned. With reads too, it has the tools of its platform and the ones of its reads. Leave it empty for a site that only has its own tools."
     },
     "sells": { "type": "string" },
     "login": {

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/jvaldesbit/timbreai-engine/fetch"
 	"github.com/jvaldesbit/timbreai-engine/shop"
@@ -27,6 +28,13 @@ type Engine struct {
 
 	mu      sync.Mutex
 	learned map[string]spec.Recipe
+	missed  map[string]missed
+}
+
+// missed is a shop that could not be learned. Its definition has tools that work all the same, and they do not wait for another try each time.
+type missed struct {
+	err   error
+	until time.Time
 }
 
 // Option changes how an Engine is made.
@@ -75,7 +83,7 @@ func New(opts ...Option) (*Engine, error) {
 		return nil, err
 	}
 	core.Browser = o.watcher
-	return &Engine{core: core, learner: settled(o.learner, core.settings), rules: rules, learned: map[string]spec.Recipe{}}, nil
+	return &Engine{core: core, learner: settled(o.learner, core.settings), rules: rules, learned: map[string]spec.Recipe{}, missed: map[string]missed{}}, nil
 }
 
 // Settings are the ones of this engine, with the defaults in what was left empty.
@@ -145,23 +153,39 @@ func hostOf(site string) string {
 	return strings.ToLower(strings.TrimSuffix(site, "/"))
 }
 
-// recipe is how a site is asked: by its definition, or by what the learner worked out.
+// recipe is how a site is asked: by its definition, by what the learner worked out, or by both when the definition has reads and
+// a search to learn. Then a shop that cannot be learned gives the recipe of its definition, and the error.
 func (e *Engine) recipe(ctx context.Context, site string) (r spec.Recipe, host string, defined bool, err error) {
 	host = hostOf(site)
-	if r, ok := e.core.Known(host); ok {
-		return r, host, true, nil
+	own, defined := e.core.Known(host)
+	if at, ok := e.core.shop(host); defined && ok && e.learner != nil {
+		host = at // whichever of its names people typed
+	} else if defined {
+		return own, host, true, nil
 	}
 	if e.learner == nil {
 		return r, host, false, spec.ErrNotFound
 	}
 	e.mu.Lock()
 	r, ok := e.learned[host]
+	last := e.missed[host]
 	e.mu.Unlock()
 	if ok {
 		return r, host, false, nil
 	}
+	if defined && time.Now().Before(last.until) {
+		return own, host, true, last.err
+	}
 	if r, err = e.learner.Learn(ctx, host); err != nil {
-		return r, host, false, err
+		if !defined {
+			return r, host, false, err
+		}
+		if ctx.Err() == nil {
+			e.mu.Lock()
+			e.missed[host] = missed{err, time.Now().Add(keep)}
+			e.mu.Unlock()
+		}
+		return own, host, true, err
 	}
 	e.mu.Lock()
 	e.learned[host] = r
@@ -171,9 +195,12 @@ func (e *Engine) recipe(ctx context.Context, site string) (r spec.Recipe, host s
 
 // Tools are the tools a site has, with their inputs and outputs, in the language of the engine or in the one that
 // spec.WithLanguage asked for. site is a domain or an address.
+//
+// A definition with reads and an example is of a shop that is also learned: it has the tools of its platform and the ones of its
+// definition. While it cannot be learned, it has only the ones of its definition.
 func (e *Engine) Tools(ctx context.Context, site string) ([]spec.SiteTool, error) {
 	r, _, defined, err := e.recipe(ctx, site)
-	if err != nil {
+	if err != nil && !defined {
 		return nil, e.core.explain(ctx, err)
 	}
 	names := e.core.Offers(r)
@@ -192,7 +219,7 @@ func (e *Engine) Use(ctx context.Context, site, tool string, in map[string]strin
 
 func (e *Engine) use(ctx context.Context, site, tool string, in map[string]string) (spec.ToolResult, error) {
 	r, host, defined, err := e.recipe(ctx, site)
-	if err != nil {
+	if err != nil && (!defined || !slices.Contains(e.core.Offers(r), tool)) {
 		return spec.ToolResult{}, err
 	}
 	if !defined && tool == spec.ToolSearch {

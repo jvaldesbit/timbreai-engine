@@ -108,6 +108,16 @@ func (r *rules) platform(x spec.Recipe) *mapping.Site {
 	return site
 }
 
+// joined is how the site of a recipe is read with its definition, if it has one: the definition goes first, read by read, and its
+// platform gives the others. It is nil when neither says anything.
+func (r *rules) joined(d defined, x spec.Recipe) *mapping.Site {
+	base := r.platform(d.placed(x))
+	if d.site == nil {
+		return base
+	}
+	return d.site.Over(base)
+}
+
 func (r *rules) offers(s *mapping.Site) []string {
 	if s == nil {
 		return nil
@@ -231,9 +241,9 @@ func (s Searcher) Search(ctx context.Context, host string, r spec.Recipe, word s
 }
 
 func (s Searcher) search(ctx context.Context, host string, r spec.Recipe, word string) (spec.ActionResult, error) {
-	now := s.Core.state.Load().rules
-	r = s.Core.placed(r)
-	if site := now.platform(r); site != nil && r.CheckWith(host, s.Core.settings.SearchHosts) == nil && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
+	now, d, site, r := s.Core.reading(r)
+	own := d.site != nil && slices.Contains(now.tools.Offers(d.site), spec.ToolSearch) // its definition says how it searches
+	if site != nil && (own || r.CheckWith(host, s.Core.settings.SearchHosts) == nil) && slices.Contains(now.tools.Offers(site), spec.ToolSearch) {
 		res, err := s.Core.usePlatform(ctx, now, site, spec.ToolSearch, map[string]string{"query": word})
 		if items, ok := res.Data["items"].([]spec.ResultItem); err == nil && ok && len(items) > 0 {
 			return spec.ActionResult{Message: cmp.Or(res.Message, s.Core.say(ctx, spec.Phrase{Key: "search.results", Args: spec.Args{"n": len(items)}})), Items: items}, nil
@@ -241,7 +251,7 @@ func (s Searcher) search(ctx context.Context, host string, r spec.Recipe, word s
 		if ctx.Err() != nil {
 			return spec.ActionResult{}, spec.ErrActionFailed
 		}
-		if r.Platform != "" { // nobody else knows how to read it: what the file says is the answer, also a refusal
+		if own || r.Platform != "" { // nobody else knows how to read it: what the file says is the answer, also a refusal
 			if err != nil {
 				return spec.ActionResult{}, err
 			}
@@ -288,19 +298,8 @@ func (g *Core) uses(r *rules, kind spec.RuleKind, name string, recipes map[strin
 	}
 	defs := g.state.Load().defined
 	for _, s := range g.Sites() {
-		if d := defs[s.Domain]; d.site != nil {
-			if mine(d.site) {
-				out = append(out, s.Domain)
-			}
-			continue
-		}
-		x, ok := recipes[s.Domain]
-		if !ok {
-			continue
-		}
-		x = defs[s.Domain].placed(x)
-		p := r.named(x)
-		if p != nil && (kind == spec.RulePlatform && p.Name == name || mine(r.platform(x))) {
+		d, x := defs[s.Domain], recipes[s.Domain] // without a recipe no platform is known
+		if p := r.named(x); kind == spec.RulePlatform && p != nil && p.Name == name || mine(r.joined(d, x)) {
 			out = append(out, s.Domain)
 		}
 	}
@@ -386,14 +385,14 @@ func (g *Core) TryRule(ctx context.Context, f spec.RuleFile, s spec.CatalogSite,
 
 func (g *Core) offered(r *rules, s spec.CatalogSite, x spec.Recipe) ([]string, *mapping.Site, error) {
 	d := g.state.Load().defined[s.Domain]
-	site := r.platform(d.placed(x))
 	if d.site != nil {
 		p, err := r.prepare(d.from)
 		if err != nil {
 			return nil, nil, spec.Invalid(map[string]string{"rule": err.Error()})
 		}
-		site = p.site
+		d = p
 	}
+	site := r.joined(d, x)
 	if site == nil {
 		return nil, nil, nil
 	}
