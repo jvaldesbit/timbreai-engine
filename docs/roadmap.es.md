@@ -70,7 +70,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | Adobe Commerce (Magento) | ✅ | ✅ por su GraphQL |
 | PrestaShop | ✅ | ✅ desde la versión 1.7; una combinación a la vez |
 | Jumpseller | ✅ | ✅ búsqueda y productos, en los temas que los marcan como los oficiales |
-| BigCommerce | ✅ | planeado |
+| BigCommerce | ✅ | ✅ productos con sus opciones, en sus temas Stencil; también la búsqueda, donde la tienda deja entrar visitas automáticas |
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | planeado |
 | Mercado Shops, Ecwid, OpenCart, Shopware, Odoo | ✅ | planeado |

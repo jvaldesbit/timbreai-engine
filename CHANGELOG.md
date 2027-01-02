@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform: **BigCommerce**, read by the pages of its Stencil themes, without a key: products with their options, price and currency, and search where the shop lets automated visits in ([#45](https://github.com/jvaldesbit/timbreai-engine/issues/45)).
+
 ## 0.11.0 — 2027-01-02
 
 - New platform: **Jumpseller**, read by its pages, without a key: search, and products with their variants, price and currency.
