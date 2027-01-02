@@ -181,7 +181,7 @@ $ timbre detect www.alguna-tienda.com
 www.alguna-tienda.com: Shopify [commerce]  (readable without a definition)
 ```
 
-Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) y lee cuatro. Las
+Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) y lee cinco. Las
 plataformas, las industrias y los países crecen como datos, así que cada uno es un archivo JSON que alguien puede
 aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue y dónde se necesita ayuda.
 

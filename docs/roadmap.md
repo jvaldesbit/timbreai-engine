@@ -65,7 +65,7 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | VTEX | ✅ | ✅ |
 | WooCommerce | ✅ | ✅ |
 | Tiendanube / Nuvemshop | ✅ | ✅ |
-| Adobe Commerce (Magento) | ✅ | next |
+| Adobe Commerce (Magento) | ✅ | ✅ through its GraphQL |
 | PrestaShop | ✅ | next |
 | Jumpseller | ✅ | planned |
 | BigCommerce | ✅ | planned |
