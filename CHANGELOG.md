@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New in `mobile`: `check_mobile_coverage` reads the coverage that an operator publishes for a city, a district or a postal code, by generation, and says `not_told` where the site does not tell. It takes no address, phone or location of a person ([#102](https://github.com/jvaldesbit/timbreai-engine/issues/102)).
+
 ## 0.14.0 — 2027-01-02
 
 To move from 0.13: `Available` of a `spec.Variant` is now a `*bool`. Write `new(true)` where you wrote `true`, read it with a nil check, and treat nil as "the page does not tell", not as sold out.

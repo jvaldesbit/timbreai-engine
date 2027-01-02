@@ -10,7 +10,8 @@
     "list_mobile_plans": {
       "max_price": { "example": "40" },
       "destination": { "example": "Chile" }
-    }
+    },
+    "check_mobile_coverage": { "place": { "example": "Arequipa" } }
   },
   "reads": {
     "plans": [
@@ -97,6 +98,22 @@
           "terms_url": "=https://ondaclara.example/planes/{key(p.slug)}/terminos",
           "url": "=https://ondaclara.example/planes/{key(p.slug)}",
           "port_url": "=https://ondaclara.example/portabilidad"
+        }
+      }
+    ],
+    "mobile_coverage": [
+      {
+        "request": { "url": "https://ondaclara.example/api/cobertura?lugar={escape(place)}" },
+        "each": ["root.lugares as c"],
+        "fields": {
+          "place": "c.distrito",
+          "region": "c.departamento",
+          "postal_code": "c.codigo_postal",
+          "covered": "c.con_senal",
+          "generations": "map(c.redes, {{name: .red, covered: .estado == 'total' ? true : .estado == 'sin' ? false : nil, partial: .estado == 'parcial', note: .detalle}})",
+          "note": "c.aviso",
+          "updated": "c.actualizado",
+          "map_url": "=https://ondaclara.example/cobertura"
         }
       }
     ]

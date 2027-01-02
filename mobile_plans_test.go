@@ -265,8 +265,8 @@ func TestTheExampleOfACarrier(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out, err := g.Try(t.Context(), engine.Plain{Definition: d}); err != nil || len(out.Answers) != 2 {
-		t.Error("both tools should answer:", out, err)
+	if out, err := g.Try(t.Context(), engine.Plain{Definition: d}); err != nil || len(out.Answers) != 3 {
+		t.Error("the three tools should answer:", out, err)
 	}
 	res, err := ask(t, g, "ondaclara.example", "list_mobile_plans", map[string]string{"destination": "chile", "days": "10"})
 	if err != nil {

@@ -98,7 +98,7 @@ What an agent can do on a site, whatever it is built with.
 | Car workshops | `workshops` | ✅ |
 | Wholesale prices | `wholesale` | ✅ |
 | Any list or table, whatever it is about | `records` | ✅ |
-| Mobile plans and SIM cards | `mobile`; the phones are `shop` | ✅ plans and prices; coverage of a place, planned |
+| Mobile plans and SIM cards | `mobile`; the phones are `shop` | ✅ plans, prices and the published coverage of a place, never of an address |
 | Restaurants | `restaurants`, with `places` for branches and opening hours | ✅ |
 | Health appointments | `health`: only what is public, and nothing of a patient | ✅ |
 | Events and tickets | `events` | ✅ |

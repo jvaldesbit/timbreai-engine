@@ -210,12 +210,13 @@ Three reads of the toolset `health`, for clinics, laboratories, dentists and dir
 
 ### Mobile plans and SIM cards
 
-Two reads of the toolset `mobile`. [An example](../examples/definitions/ondaclara.example.json) has both.
+Three reads of the toolset `mobile`. [An example](../examples/definitions/ondaclara.example.json) has all of them.
 
 | Read | It is given | It needs | Its tool |
 |---|---|---|---|
 | `plans` | `kind`, `destination`, `data_gb`, `max_price` and `days` | `name` | `list_mobile_plans` |
 | `plan` | `plan`: the `id` that the list gave, or the `url` when it gave no `id` | `name` | `get_mobile_plan` |
+| `mobile_coverage` | `place`: a city, a district or a postal code | nothing by name | `check_mobile_coverage` |
 
 - **`mobile` or `shop`?** What is paid for a line or for data is `mobile`: a plan, a pack, an eSIM, a SIM card with its data. Phones, watches and
   other products stay in `shop`, also when they are sold with a plan. A carrier that sells both has both: see
@@ -235,6 +236,14 @@ Two reads of the toolset `mobile`. [An example](../examples/definitions/ondaclar
 - **Leave out what the site does not say.** The tools tell it as unknown, and a plan that lacks what was asked for comes apart, by its name.
 - **`conditions`**, a list, and `fine_print` and `terms_url` are of `plan`. `buy_url` and `port_url`, to bring a number, are addresses of the site or a fixed one; without
   `buy_url` it is `url`.
+- **Coverage is of a public place, and never of a person.** `mobile_coverage` is given only `place`. What looks like an address with a number, an email, a phone, coordinates or a document is
+  refused before the site is visited, and so are codes of six digits or more in a row: there, people write the name. The values of `options` in [`inputs`](#inputs) go through the same filter,
+  so write names in them and turn them into the codes of the site in the read. When a site asks for an address, leave this read out.
+- **A row of `mobile_coverage` is one place**, with its `place`, `region` and `postal_code`. The tool looks for the one asked for, so a list of everything works too. A row without `place` and
+  without `postal_code` is taken as of the one asked for.
+- **`covered` and `partial`** are `true` or `false`, and nothing when the site does not say. `generations` is a list with the same two for each one, as
+  `map(c.nets, {{name: .name, covered: .ok, note: .text}})`; a plain text in it, such as `4G`, is one that covers the place. What is not there is answered as `not_told`, never as a no.
+- **`note`** is what the site says of it, such as only outdoors, `updated` its date, and `map_url` the map where the person looks at their address on their own.
 
 ### Banks and insurance
 
