@@ -69,7 +69,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | Tiendanube / Nuvemshop | ✅ | ✅ |
 | Adobe Commerce (Magento) | ✅ | siguiente |
 | PrestaShop | ✅ | siguiente |
-| Jumpseller | ✅ | planeado |
+| Jumpseller | ✅ | ✅ búsqueda y productos, en los temas que los marcan como los oficiales |
 | BigCommerce | ✅ | planeado |
 | Salesforce Commerce Cloud | ✅ | planeado |
 | SAP Commerce | ✅ | planeado |

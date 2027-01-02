@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform: **Jumpseller**, read by its pages, without a key: search, and products with their variants, price and currency.
+
 ## 0.10.0 — 2027-01-02
 
 - **A new platform needs no Go.** A platform file says in `learn` how the sites of its system are known by their home page and where they
