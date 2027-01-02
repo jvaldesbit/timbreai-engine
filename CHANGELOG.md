@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New platform file: Adobe Commerce (Magento), read through the `/graphql` that it opens to any visitor: search, products with their variants, and categories.
+
 ## 0.10.0 — 2027-01-02
 
 - **A new platform needs no Go.** A platform file says in `learn` how the sites of its system are known by their home page and where they

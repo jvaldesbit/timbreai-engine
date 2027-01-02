@@ -67,7 +67,7 @@ La tecnología: cómo se lee un sitio. El motor reconoce un sistema con `detect`
 | VTEX | ✅ | ✅ |
 | WooCommerce | ✅ | ✅ |
 | Tiendanube / Nuvemshop | ✅ | ✅ |
-| Adobe Commerce (Magento) | ✅ | siguiente |
+| Adobe Commerce (Magento) | ✅ | ✅ por su GraphQL |
 | PrestaShop | ✅ | siguiente |
 | Jumpseller | ✅ | planeado |
 | BigCommerce | ✅ | planeado |

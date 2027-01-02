@@ -182,7 +182,7 @@ www.some-shop.com: Shopify [commerce]  (readable without a definition)
 ```
 
 It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop…) and reads
-four. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
+five. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
 [roadmap](docs/roadmap.md) says what is done, what is next and where help is wanted.
 
 For a page nobody described, `timbre scan` finds the data in it (embedded JSON, JSON-LD, microdata, tables) and writes a
