@@ -4,6 +4,9 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- **Fixed:** learning a site with a browser could miss the call that gives its anonymous session, and end in "the search made no request we
+  could read". It happened when the browser told the cookies of that answer before the request itself.
+
 ## 0.9.1 — 2026-12-30
 
 - `ucp`, for the program that serves it, all optional:
