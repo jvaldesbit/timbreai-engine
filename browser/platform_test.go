@@ -181,6 +181,7 @@ func TestThePlatformsKnownAtSight(t *testing.T) {
 		"shopware":    {[]string{"window.saleschannelid", "frontend.cart.offcanvas"}, []string{"https://shop.test/search?search={query}"}, true},
 		"ecwid":       {[]string{"ec-instant-site"}, []string{"https://shop.test/search?keyword={query}"}, true},
 		"squarespace": {[]string{"static.squarespace_context"}, []string{"https://shop.test/search?q={query}"}, true},
+		"webflow":     {[]string{`data-node-type="commerce-`, "data-wf-sku-bindings=", "data-commerce-product-id="}, []string{"https://shop.test/search?query={query}"}, true},
 		"wix":         {[]string{"215238eb-22a5-4c36-9e7b-e7c08025e04e", "1380b703-ce81-ff05-f115-39571d94dfcd", "wixstores-client-"}, []string{"https://shop.test/search?q={query}&type=products"}, true},
 		"odoo":        {[]string{"o_wsale_my_cart"}, []string{"https://shop.test/shop?search={query}"}, true},
 		"tiendanube":  {[]string{"ls.store = {"}, []string{"https://shop.test/search/?q={query}"}, true},

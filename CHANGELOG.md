@@ -13,6 +13,7 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
   ([#101](https://github.com/jvaldesbit/timbreai-engine/issues/101)).
 - New platform: **Squarespace**, read by its pages, without a key: products with their variants, price, currency and stock, and the products of a shop page. It has no search by words, and a platform without a search that can be read no longer offers `search_site`. For it, `state` also reads a dotted name without `window`, as `App.data = {…}` ([#54](https://github.com/jvaldesbit/timbreai-engine/issues/54)).
 - New toolsets `jobs`, `homes` and `vehicles`, for the sites that list things posted by many: `search_jobs`, `search_homes` and `search_vehicles` filter and sort, and `get_job`, `get_home` and `get_vehicle` read one listing with its link. They apply to nothing, contact nobody and give no phone, email or name of a private advertiser. Areas have units: `m2`, `ft2`, `ha` and `acre` ([#63](https://github.com/jvaldesbit/timbreai-engine/issues/63)).
+- New platform: **Webflow Ecommerce**, read by its pages, without a key: products with their options, currency, and the price and stock of their default variant, the products of any page that lists them, and the categories that the home page links. It has no search by words, and a Webflow site without a shop is not taken for one ([#55](https://github.com/jvaldesbit/timbreai-engine/issues/55)).
 
 ## 0.13.0 — 2027-01-02
 

@@ -181,7 +181,7 @@ $ timbre detect www.alguna-tienda.com
 www.alguna-tienda.com: Shopify [commerce]  (readable without a definition)
 ```
 
-Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, Shopware…) y lee catorce. Las
+Hoy reconoce más de veinte sistemas (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, Shopware…) y lee quince. Las
 plataformas, las industrias y los países crecen como datos, así que cada uno es un archivo JSON que alguien puede
 aportar. La [hoja de ruta](docs/roadmap.es.md) dice qué está hecho, qué sigue y dónde se necesita ayuda.
 
@@ -215,7 +215,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `records` (registros) | `find_records`, para cualquier lista o tabla, y `browse_records`, para una que el propio sitio busca, filtra y pagina |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce**,
-**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (desde la 1.7), **Jumpseller**, **BigCommerce**, **OpenCart**, **Shopware** (6), **Wix Stores**, **Odoo** (de la 16 a la 19), **Squarespace** (productos y páginas de tienda, sin búsqueda) y **Ecwid** (sus Instant Sites, sin búsqueda). El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
+**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (desde la 1.7), **Jumpseller**, **BigCommerce**, **OpenCart**, **Shopware** (6), **Wix Stores**, **Odoo** (de la 16 a la 19), **Squarespace** (productos y páginas de tienda, sin búsqueda), **Ecwid** (sus Instant Sites, sin búsqueda) y **Webflow Ecommerce** (productos y páginas de tienda, sin búsqueda). El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
 plataforma lo permite.
 
 Formatos de página que una definición puede leer: JSON, datos incrustados en la página (`script`, `state`, `next`),
