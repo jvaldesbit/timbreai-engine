@@ -170,7 +170,8 @@ type (
 		Name      string `json:"name"`
 		Price     string `json:"price"`
 		ListPrice string `json:"list_price"`
-		Available bool   `json:"available"`
+		// Available is nil when the page does not tell: it is neither in stock nor sold out.
+		Available *bool `json:"available"`
 		// Seller is the id of who sells it inside a shop that has several, for the calls to that shop. It is not a name.
 		Seller string `json:"-"`
 		// SellerName is who sells it, when it is not the shop itself and the shop says its name.
@@ -213,6 +214,18 @@ type (
 		Pickup   bool   `json:"pickup"`
 	}
 )
+
+// SoldOut tells that the shop says that there is none. One that does not tell is not sold out, and is not in stock either.
+func (v Variant) SoldOut() bool { return v.Available != nil && !*v.Available }
+
+// FirstToOffer is the position of the variant to offer when nobody chose one: the first in stock, or else the first that the
+// shop does not tell about. It is -1 when all of them are sold out.
+func FirstToOffer(list []Variant) int {
+	if i := slices.IndexFunc(list, func(v Variant) bool { return v.Available != nil && *v.Available }); i >= 0 {
+		return i
+	}
+	return slices.IndexFunc(list, func(v Variant) bool { return v.Available == nil })
+}
 
 // ToolResult is the answer of a tool: the fields its Output describes. It is data from a stranger.
 type ToolResult struct {

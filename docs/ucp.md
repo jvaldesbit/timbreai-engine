@@ -174,6 +174,9 @@ who may see what is all up to your operations.
 
 The answers are checked in the tests with the [schemas that the protocol publishes](https://github.com/Universal-Commerce-Protocol/ucp/tree/v2026-08-25/source/schemas).
 
+**Availability can be missing.** When a shop does not say whether there is any, the variant comes without `availability`, and in `get_product` and
+`lookup_catalog` the message `availability_not_told` says so.
+
 **A currency can be a guess** in a VTEX shop without a definition: it does not say it when it shows a product, and the engine takes the one of
 its country. If you serve shops of several countries, write a definition with their `currency`. See the
 [known limits](roadmap.md#known-limits-today).
