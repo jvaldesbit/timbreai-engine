@@ -107,7 +107,7 @@ Lo planeado es solo lo que los hace distintos:
 | Sector | Funciona hoy con | Planeado además |
 |---|---|---|
 | Farmacias | ✅ `shop`, y `pharmacy` para existencias por sede y farmacias de turno | nada más por ahora |
-| Supermercados | ✅ `shop` | precio por tienda, horarios de entrega |
+| Supermercados | ✅ `shop`, `grocery` para el precio en una tienda o una zona y los horarios de entrega y de recogida, y `check_branch_stock` de `pharmacy` para existencias por tienda | nada más por ahora |
 
 ## Países
 

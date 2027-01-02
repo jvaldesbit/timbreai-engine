@@ -1,0 +1,845 @@
+{
+  "kind": "grocery",
+  "rank": 1,
+  "guide": "check_store_price gives what one product costs in a store or an area, and get_delivery_windows when an order is delivered or can be picked up there, and for how much. They buy and reserve nothing. Give a store as find_offices names it, when the site has that tool, or an area. A postal code, a neighborhood or a city is enough: do not ask for the full address of the person.",
+  "reads": {
+    "store_prices": {
+      "fields": [
+        "store_id",
+        "store",
+        "area",
+        "price",
+        "list_price",
+        "currency",
+        "per",
+        "available",
+        "units",
+        "url"
+      ],
+      "need": [],
+      "given": [
+        "product",
+        "variant",
+        "store",
+        "area"
+      ]
+    },
+    "delivery_windows": {
+      "fields": [
+        "id",
+        "way",
+        "store_id",
+        "store",
+        "area",
+        "day",
+        "days",
+        "from",
+        "until",
+        "cost",
+        "minimum",
+        "currency",
+        "available",
+        "note",
+        "url",
+        "source_url"
+      ],
+      "need": [
+        "way"
+      ],
+      "given": [
+        "area",
+        "store",
+        "way",
+        "day"
+      ],
+      "unique": "id"
+    }
+  },
+  "blocks": {
+    "where": [
+      {
+        "as": "stores",
+        "read": "places",
+        "optional": true,
+        "when": "asked.store != ''"
+      },
+      {
+        "as": "same",
+        "let": "asked.store == '' ? [] : filter(stores ?? [], texts(.id) == asked.store || fold(.name) == fold(asked.store))"
+      },
+      {
+        "as": "named",
+        "let": "asked.store == '' || len(same) > 0 ? same : filter(stores ?? [], mentionsAll(texts(.name, .area, .address), asked.store) && mentionsWhole(texts(.name, .area, .address), asked.store))"
+      },
+      {
+        "ask": "store",
+        "when": "asked.store != '' && len(stores ?? []) > 0 && len(named) != 1",
+        "say": "which_store"
+      },
+      {
+        "as": "store",
+        "let": "asked.store == '' ? nil : (len(named) == 1 ? {id: texts(named[0].id ?? named[0].name), name: named[0].name} : {id: asked.store, name: asked.store})"
+      },
+      {
+        "as": "place",
+        "let": "asked.store == '' ? either(asked.area, site.default_city) : asked.area"
+      },
+      {
+        "ask": "area",
+        "when": "store == nil && place == ''",
+        "say": "which_place"
+      }
+    ],
+    "of_store": [
+      {
+        "as": "own",
+        "let": "store == nil ? listed : filter(listed, .store_id == nil && .store == nil || texts(.store_id) == store.id || fold(.store) == fold(store.name))"
+      },
+      {
+        "as": "rows",
+        "let": "len(own) > 0 || len(named) > 0 ? own : filter(listed, mentionsAll(.store, store.name) && mentionsWhole(.store, store.name))"
+      }
+    ],
+    "in_area": [
+      {
+        "as": "exact",
+        "let": "place == '' ? rows : filter(rows, fold(.area ?? place) == fold(place))"
+      },
+      {
+        "as": "here",
+        "let": "len(exact) > 0 ? exact : filter(rows, mentionsAll(.area, place) && mentionsWhole(.area, place))"
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "not_here": "It must be the address of a product of this site.",
+        "no_product": "This site has no product at that address: search for it again.",
+        "choose_variant": "Give in variant the id of one of these: {join(map(take(variants, 40), texts(.id, '=', .name)), '; ')}",
+        "which_place": "Say which store, or which area: a postal code, a neighborhood or a city.",
+        "which_store": "Give in store one of these: {join(map(take(len(named) > 0 ? named : stores, 40), .id == nil ? .name : texts(.id, '=', .name)), '; ')}",
+        "day_passed": "That day has passed.",
+        "which_way": "Write delivery or pickup.",
+        "prices_now": "Prices as the site shows them now for that store or area, the lowest first. They can change, and the one of another store, or of get_product, can be different.",
+        "none_priced": "The site shows nothing for this product in that store or area: that does not mean that it is sold out.",
+        "elsewhere": "The site answers for: {join(take(elsewhere, 20), ', ')}",
+        "sold_out": "Where available is false it cannot be bought there now.",
+        "unconfirmed": "Where available is missing, the site does not say whether there is any: do not guess.",
+        "see_stock": "For the stores of a city that have it, use check_branch_stock.",
+        "no_price": "Where price is missing, the site does not show it: do not give the one of another store.",
+        "more_prices": "These are 30 of {len(here)}: give a store or a smaller area.",
+        "windows_now": "Windows as the site publishes them, in the local time of the place. None is reserved: the person chooses one when they buy, and by then it can be taken.",
+        "no_windows": "The site shows no window for that: it does not mean that it does not deliver there. Try another area, store or day.",
+        "all_full": "There are windows, but the site shows all of them as full: try another day.",
+        "some_full": "{len(full)} more are full and are not here.",
+        "weekly": "The ones with days are the same every week: see that the date the person wants is one of those days, and that it is not a holiday.",
+        "no_cost": "Where cost is missing, the site does not say it: do not say that it is free. A cost of 0 is free.",
+        "more_windows": "These are 40 of {len(free)}: give date or way to see fewer."
+      }
+    },
+    "es": {
+      "guide": "check_store_price da lo que cuesta un producto en una tienda o una zona, y get_delivery_windows cuándo se entrega o se recoge un pedido ahí, y por cuánto. No compran ni reservan nada. Da una tienda como la nombra find_offices, cuando el sitio tiene esa herramienta, o una zona. Basta un código postal, un barrio o una ciudad: no pidas la dirección completa de la persona.",
+      "say": {
+        "not_here": "Debe ser la dirección de un producto de este sitio.",
+        "no_product": "Este sitio no tiene un producto en esa dirección: búscalo de nuevo.",
+        "choose_variant": "Da en variant el id de una de estas: {join(map(take(variants, 40), texts(.id, '=', .name)), '; ')}",
+        "which_place": "Di en qué tienda, o en qué zona: un código postal, un barrio o una ciudad.",
+        "which_store": "Da en store una de estas: {join(map(take(len(named) > 0 ? named : stores, 40), .id == nil ? .name : texts(.id, '=', .name)), '; ')}",
+        "day_passed": "Ese día ya pasó.",
+        "which_way": "Escribe delivery o pickup.",
+        "prices_now": "Precios como los muestra el sitio ahora para esa tienda o zona, primero el más bajo. Pueden cambiar, y el de otra tienda, o el de get_product, puede ser distinto.",
+        "none_priced": "El sitio no muestra nada de este producto en esa tienda o zona: eso no quiere decir que esté agotado.",
+        "elsewhere": "El sitio responde para: {join(take(elsewhere, 20), ', ')}",
+        "sold_out": "Donde available es false, ahora no se puede comprar ahí.",
+        "unconfirmed": "Donde falta available, el sitio no dice si hay: no adivines.",
+        "see_stock": "Para las tiendas de una ciudad que lo tienen, usa check_branch_stock.",
+        "no_price": "Donde falta price, el sitio no lo muestra: no des el de otra tienda.",
+        "more_prices": "Estos son 30 de {len(here)}: da una tienda o una zona más pequeña.",
+        "windows_now": "Horarios como los publica el sitio, en la hora local del lugar. Ninguno queda reservado: la persona elige uno al comprar, y para entonces puede estar ocupado.",
+        "no_windows": "El sitio no muestra horarios para eso: no quiere decir que no entregue ahí. Prueba otra zona, otra tienda u otro día.",
+        "all_full": "Hay horarios, pero el sitio los muestra todos llenos: prueba otro día.",
+        "some_full": "Hay {len(full)} más que están llenos y no salen aquí.",
+        "weekly": "Los que tienen days son iguales cada semana: mira que la fecha que quiere la persona sea uno de esos días, y que no sea festivo.",
+        "no_cost": "Donde falta cost, el sitio no lo dice: no digas que es gratis. Un cost de 0 es gratis.",
+        "more_windows": "Estos son 40 de {len(free)}: da date o way para ver menos."
+      }
+    },
+    "pt": {
+      "guide": "check_store_price informa quanto custa um produto em uma loja ou uma região, e get_delivery_windows quando um pedido é entregue ou pode ser retirado ali, e por quanto. Não compram nem reservam nada. Informe uma loja como find_offices a chama, quando o site tem essa ferramenta, ou uma região. Basta um código postal, um bairro ou uma cidade: não peça o endereço completo da pessoa.",
+      "say": {
+        "not_here": "Deve ser o endereço de um produto deste site.",
+        "no_product": "Este site não tem um produto nesse endereço: busque-o de novo.",
+        "choose_variant": "Informe em variant o id de uma destas: {join(map(take(variants, 40), texts(.id, '=', .name)), '; ')}",
+        "which_place": "Diga em qual loja, ou em qual região: um código postal, um bairro ou uma cidade.",
+        "which_store": "Informe em store uma destas: {join(map(take(len(named) > 0 ? named : stores, 40), .id == nil ? .name : texts(.id, '=', .name)), '; ')}",
+        "day_passed": "Esse dia já passou.",
+        "which_way": "Escreva delivery ou pickup.",
+        "prices_now": "Preços como o site os mostra agora para essa loja ou região, primeiro o mais baixo. Podem mudar, e o de outra loja, ou o de get_product, pode ser diferente.",
+        "none_priced": "O site não mostra nada deste produto nessa loja ou região: isso não quer dizer que esteja esgotado.",
+        "elsewhere": "O site responde para: {join(take(elsewhere, 20), ', ')}",
+        "sold_out": "Onde available é false, agora não se pode comprar ali.",
+        "unconfirmed": "Onde falta available, o site não diz se há: não adivinhe.",
+        "see_stock": "Para as lojas de uma cidade que têm o produto, use check_branch_stock.",
+        "no_price": "Onde falta price, o site não o mostra: não informe o de outra loja.",
+        "more_prices": "Estes são 30 de {len(here)}: informe uma loja ou uma região menor.",
+        "windows_now": "Horários como o site os publica, na hora local do lugar. Nenhum fica reservado: a pessoa escolhe um ao comprar, e até lá pode estar ocupado.",
+        "no_windows": "O site não mostra horários para isso: não quer dizer que não entregue ali. Tente outra região, outra loja ou outro dia.",
+        "all_full": "Há horários, mas o site os mostra todos cheios: tente outro dia.",
+        "some_full": "Há mais {len(full)} que estão cheios e não aparecem aqui.",
+        "weekly": "Os que têm days são iguais toda semana: veja se a data que a pessoa quer é um desses dias, e se não é feriado.",
+        "no_cost": "Onde falta cost, o site não o diz: não diga que é grátis. Um cost de 0 é grátis.",
+        "more_windows": "Estes são 40 de {len(free)}: informe date ou way para ver menos."
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "check_store_price",
+      "title": "Check the price in a store",
+      "description": "What one product costs in one store, or in the stores that serve an area, and whether it is available there, for sites whose prices change from store to store. It buys and reserves nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "product",
+          "label": "Address of the product",
+          "type": "text",
+          "required": true,
+          "description": "The url of a product, as the other tools return it",
+          "options": []
+        },
+        {
+          "name": "store",
+          "label": "Store",
+          "type": "text",
+          "required": false,
+          "description": "A store, as find_offices or the site names it. Without it, the ones of the area",
+          "options": []
+        },
+        {
+          "name": "area",
+          "label": "Area",
+          "type": "text",
+          "required": false,
+          "description": "A postal code, a neighborhood or a city, not a full address. Without it and without store, the usual city of the site, if there is one",
+          "options": []
+        },
+        {
+          "name": "variant",
+          "label": "Variant",
+          "type": "text",
+          "required": false,
+          "description": "The id of one of the variants of get_product. Needed when there are several",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "product",
+          "type": "text"
+        },
+        {
+          "name": "variant",
+          "type": "text"
+        },
+        {
+          "name": "area",
+          "type": "text"
+        },
+        {
+          "name": "prices",
+          "type": "list",
+          "fields": [
+            {
+              "name": "store",
+              "type": "text"
+            },
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "price",
+              "type": "text"
+            },
+            {
+              "name": "list_price",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "per",
+              "type": "text"
+            },
+            {
+              "name": "available",
+              "type": "boolean"
+            },
+            {
+              "name": "units",
+              "type": "number"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "product",
+              "when": "!within(asked.product, site.site)",
+              "say": "not_here"
+            },
+            {
+              "use": "where"
+            },
+            {
+              "as": "found",
+              "read": "product",
+              "with": {
+                "product": "asked.product"
+              },
+              "optional": true
+            },
+            {
+              "ask": "product",
+              "when": "found != nil && len(found) == 0",
+              "say": "no_product"
+            },
+            {
+              "as": "variants",
+              "let": "first(found ?? []).variants ?? []"
+            },
+            {
+              "as": "chosen",
+              "let": "asked.variant == '' ? (len(variants) == 1 ? variants[0] : nil) : find(variants, texts(.id) == asked.variant)"
+            },
+            {
+              "ask": "variant",
+              "when": "len(variants) > 0 && chosen == nil",
+              "say": "choose_variant"
+            },
+            {
+              "as": "listed",
+              "read": "store_prices",
+              "with": {
+                "product": "asked.product",
+                "variant": "texts(chosen.id ?? asked.variant)",
+                "store": "texts(store.id)",
+                "area": "place"
+              }
+            },
+            {
+              "ask": "-",
+              "when": "len(listed) > 0 && all(listed, num(priced(.price)) == nil && .available == nil && .units == nil)"
+            },
+            {
+              "use": "of_store"
+            },
+            {
+              "use": "in_area"
+            },
+            {
+              "as": "here",
+              "let": "store == nil ? here : rows"
+            },
+            {
+              "as": "elsewhere",
+              "let": "len(here) > 0 ? [] : uniq(map(listed, either(.store, .area)))"
+            },
+            {
+              "as": "priced_rows",
+              "let": "map(here, {{row: #, price: num(priced(.price)), has: .available ?? (.units == nil ? nil : num(.units) > 0)}})"
+            },
+            {
+              "as": "shown",
+              "let": "take(concat(ordered(filter(priced_rows, .has != false && .price != nil), 'price'), filter(priced_rows, .has != false && .price == nil), ordered(filter(priced_rows, .has == false), 'price')), 30)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(shown) > 0",
+              "say": "prices_now"
+            },
+            {
+              "when": "len(here) > 30",
+              "say": "more_prices"
+            },
+            {
+              "when": "len(here) == 0",
+              "say": "none_priced"
+            },
+            {
+              "when": "len(elsewhere) > 0",
+              "say": "elsewhere"
+            },
+            {
+              "when": "any(shown, .has == false)",
+              "say": "sold_out"
+            },
+            {
+              "when": "any(shown, .has == nil)",
+              "say": "unconfirmed"
+            },
+            {
+              "when": "has.branch_stock && (len(here) == 0 || any(shown, .has != true))",
+              "say": "see_stock"
+            },
+            {
+              "when": "any(shown, .price == nil)",
+              "say": "no_price"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "product": "first(found ?? []).name",
+            "variant": "chosen.id",
+            "area": "place == '' ? nil : place",
+            "prices": "map(shown, let x = #; let code = x.row.currency ?? first(found ?? []).currency ?? site.currency; let usual = num(priced(x.row.list_price)); {store: x.row.store ?? store.name, area: x.row.area, price: plain(x.price, code), list_price: x.price != nil && usual != nil && usual > x.price ? plain(usual, code) : nil, currency: code, per: x.row.per, available: x.has, units: num(x.row.units), url: x.row.url})"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See the price in a store",
+          "text": "What a product costs in one store or area, and whether there is any, when the prices change from store to store. It reserves nothing.",
+          "job": "Price in a store",
+          "fields": {
+            "product": "Product",
+            "store": "Store",
+            "area": "Area",
+            "variant": "Option"
+          },
+          "help": {
+            "product": "The address of its page in the shop",
+            "store": "Its name. Optional",
+            "area": "Postal code, neighborhood or city. Optional with a store",
+            "variant": "When it comes in several, such as sizes. Optional"
+          },
+          "words": {
+            "units": "units",
+            "out": "Not available",
+            "per": "per"
+          }
+        },
+        "es": {
+          "title": "Ver el precio en una tienda",
+          "text": "Cuánto cuesta un producto en una tienda o una zona, y si hay, cuando los precios cambian de una tienda a otra. No reserva nada.",
+          "job": "Precio en una tienda",
+          "fields": {
+            "product": "Producto",
+            "store": "Tienda",
+            "area": "Zona",
+            "variant": "Opción"
+          },
+          "help": {
+            "product": "La dirección de su página en la tienda",
+            "store": "Su nombre. Es opcional",
+            "area": "Código postal, barrio o ciudad. Es opcional con una tienda",
+            "variant": "Cuando viene en varias, como tamaños. Es opcional"
+          },
+          "words": {
+            "units": "unidades",
+            "out": "No disponible",
+            "per": "por"
+          },
+          "description": "Cuánto cuesta un producto en una tienda, o en las que atienden una zona, y si está disponible ahí, en sitios cuyos precios cambian de una tienda a otra. No compra ni reserva nada.",
+          "inputs": {
+            "product": "La url de un producto, como la devuelven las otras herramientas",
+            "store": "Una tienda, como la nombra find_offices o el sitio. Sin ella, las de la zona",
+            "area": "Un código postal, un barrio o una ciudad, no una dirección completa. Sin ella y sin store, la ciudad habitual del sitio, si la tiene",
+            "variant": "El id de una de las variants de get_product. Hace falta cuando hay varias"
+          }
+        },
+        "pt": {
+          "title": "Ver o preço em uma loja",
+          "text": "Quanto custa um produto em uma loja ou uma região, e se há, quando os preços mudam de uma loja para outra. Não reserva nada.",
+          "job": "Preço em uma loja",
+          "fields": {
+            "product": "Produto",
+            "store": "Loja",
+            "area": "Região",
+            "variant": "Opção"
+          },
+          "help": {
+            "product": "O endereço de sua página na loja",
+            "store": "Seu nome. Opcional",
+            "area": "Código postal, bairro ou cidade. Opcional com uma loja",
+            "variant": "Quando vem em várias, como tamanhos. Opcional"
+          },
+          "words": {
+            "units": "em estoque",
+            "out": "Indisponível",
+            "per": "por"
+          },
+          "description": "Quanto custa um produto em uma loja, ou nas que atendem uma região, e se está disponível ali, em sites cujos preços mudam de uma loja para outra. Não compra nem reserva nada.",
+          "inputs": {
+            "product": "A url de um produto, como as outras ferramentas a devolvem",
+            "store": "Uma loja, como find_offices ou o site a chama. Sem ela, as da região",
+            "area": "Um código postal, um bairro ou uma cidade, não um endereço completo. Sem ela e sem store, a cidade habitual do site, se houver",
+            "variant": "O id de uma das variants de get_product. É preciso quando há várias"
+          }
+        }
+      },
+      "tries": "let some = map(take(filter(concat(answers.search_site.items ?? [], answers.browse_category.items ?? []), (.url ?? '') != ''), 3), .url); len(some) == 0 ? [] : concat(map(some, ({product: #})), map(take(answers.find_offices.offices ?? [], 4), ({product: first(some), store: .name})), map(take(cities, 4), ({product: first(some), area: .label})))",
+      "show": [
+        {
+          "each": "data.prices",
+          "title": "either(x.store, x.area, data.area)",
+          "detail": "join([x.store == nil ? '' : x.area, x.units == nil ? '' : string(x.units) + ' ' + words.units, x.available == false ? words.out : ''], ' · ')",
+          "side": "x.price == nil ? '' : money(x.price, x.currency) + (x.per == nil ? '' : ' ' + words.per + ' ' + x.per)",
+          "href": "x.url"
+        }
+      ]
+    },
+    {
+      "name": "get_delivery_windows",
+      "title": "Get delivery and pickup windows",
+      "description": "When a site delivers in an area or has orders ready in a store: days, hours, cost and minimum order, as it publishes them to any visitor. It reserves nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "area",
+          "label": "Area",
+          "type": "text",
+          "required": false,
+          "description": "A postal code, a neighborhood or a city, not a full address. Without it and without store, the usual city of the site, if there is one",
+          "options": []
+        },
+        {
+          "name": "store",
+          "label": "Store",
+          "type": "text",
+          "required": false,
+          "description": "A store, as find_offices or the site names it. Without it, the ones of the area",
+          "options": []
+        },
+        {
+          "name": "way",
+          "label": "Delivery or pickup",
+          "type": "select",
+          "required": false,
+          "description": "delivery or pickup. Without it, both",
+          "options": [
+            {
+              "value": "delivery",
+              "label": "delivery"
+            },
+            {
+              "value": "pickup",
+              "label": "pickup"
+            }
+          ]
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text",
+          "required": false,
+          "description": "As 2026-12-31. Without it, all the ones it publishes from today on",
+          "options": []
+        }
+      ],
+      "rules": {
+        "way": {
+          "as": "option",
+          "say": "which_way"
+        },
+        "date": {
+          "as": "date"
+        }
+      },
+      "output": [
+        {
+          "name": "area",
+          "type": "text"
+        },
+        {
+          "name": "store",
+          "type": "text"
+        },
+        {
+          "name": "windows",
+          "type": "list",
+          "fields": [
+            {
+              "name": "way",
+              "type": "text"
+            },
+            {
+              "name": "store",
+              "type": "text"
+            },
+            {
+              "name": "area",
+              "type": "text"
+            },
+            {
+              "name": "day",
+              "type": "text"
+            },
+            {
+              "name": "days",
+              "type": "text"
+            },
+            {
+              "name": "from",
+              "type": "text"
+            },
+            {
+              "name": "until",
+              "type": "text"
+            },
+            {
+              "name": "cost",
+              "type": "text"
+            },
+            {
+              "name": "minimum_order",
+              "type": "text"
+            },
+            {
+              "name": "currency",
+              "type": "text"
+            },
+            {
+              "name": "note",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "name": "source_url",
+          "type": "text"
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "ask": "date",
+              "when": "asked.date != '' && asked.date < today",
+              "say": "day_passed"
+            },
+            {
+              "use": "where"
+            },
+            {
+              "as": "way",
+              "let": "texts(asked.way.value)"
+            },
+            {
+              "as": "read",
+              "read": "delivery_windows",
+              "with": {
+                "area": "place",
+                "store": "texts(store.id)",
+                "way": "way",
+                "day": "either(asked.date, today)"
+              }
+            },
+            {
+              "as": "listed",
+              "let": "filter(read, .way in ['delivery', 'pickup'] && (.day != nil || .days != nil || .from != nil))"
+            },
+            {
+              "ask": "-",
+              "when": "len(read) > 0 && len(listed) == 0"
+            },
+            {
+              "use": "of_store"
+            },
+            {
+              "as": "at_store",
+              "let": "store == nil ? [] : filter(rows, .way == 'pickup')"
+            },
+            {
+              "as": "rows",
+              "let": "store == nil ? rows : filter(rows, .way == 'delivery')"
+            },
+            {
+              "use": "in_area"
+            },
+            {
+              "as": "near",
+              "let": "concat(here, at_store)"
+            },
+            {
+              "as": "elsewhere",
+              "let": "len(near) > 0 ? [] : uniq(map(listed, either(.area, .store)))"
+            },
+            {
+              "as": "wanted",
+              "let": "filter(near, (way == '' || .way == way) && (.day == nil || (asked.date == '' ? .day >= today : .day == asked.date)))"
+            },
+            {
+              "as": "full",
+              "let": "filter(wanted, .available == false)"
+            },
+            {
+              "as": "free",
+              "let": "ordered(map(filter(wanted, .available != false), {{row: #, day: .day ?? '9999', at: clock(.from) ?? 0}}), 'day', 'at')"
+            },
+            {
+              "as": "shown",
+              "let": "take(free, 40)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(shown) > 0",
+              "say": "windows_now"
+            },
+            {
+              "when": "len(wanted) == 0",
+              "say": "no_windows"
+            },
+            {
+              "when": "len(elsewhere) > 0",
+              "say": "elsewhere"
+            },
+            {
+              "when": "len(wanted) > 0 && len(shown) == 0",
+              "say": "all_full"
+            },
+            {
+              "when": "len(shown) > 0 && len(full) > 0",
+              "say": "some_full"
+            },
+            {
+              "when": "any(shown, .row.day == nil)",
+              "say": "weekly"
+            },
+            {
+              "when": "any(shown, num(.row.cost) == nil)",
+              "say": "no_cost"
+            },
+            {
+              "when": "len(free) > 40",
+              "say": "more_windows"
+            },
+            {
+              "say": "={site.note}"
+            }
+          ],
+          "return": {
+            "area": "place == '' ? nil : place",
+            "store": "store.name",
+            "windows": "map(shown, let x = #; let code = x.row.currency ?? site.currency; {way: x.row.way, store: x.row.store ?? (x.row.way == 'pickup' ? store.name : nil), area: x.row.area, day: x.row.day, days: x.row.days, from: x.row.from == nil ? nil : string(x.row.from) startsWith '24' ? ampm('00:00') : either(ampm(x.row.from), x.row.from), until: x.row.until == nil ? nil : string(x.row.until) startsWith '24' ? ampm('00:00') : either(ampm(x.row.until), x.row.until), cost: plain(x.row.cost, code), minimum_order: plain(x.row.minimum, code), currency: code, note: x.row.note, url: x.row.url})",
+            "source_url": "first(read).source_url"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See delivery and pickup times",
+          "text": "Days, hours and cost of delivery in an area, or of pickup in a store, as the site publishes them. It reserves nothing.",
+          "job": "Delivery times",
+          "fields": {
+            "area": "Area",
+            "store": "Store",
+            "way": "Delivery or pickup",
+            "date": "Date"
+          },
+          "help": {
+            "area": "Postal code, neighborhood or city. Optional with a store",
+            "store": "Its name. Optional",
+            "way": "Optional: both without it",
+            "date": "As 2026-12-31. Optional: from today on without it"
+          },
+          "words": {
+            "delivery": "Delivery",
+            "pickup": "Pickup",
+            "free": "Free",
+            "minimum": "minimum order"
+          }
+        },
+        "es": {
+          "title": "Ver horarios de entrega y de recogida",
+          "text": "Días, horas y costo de la entrega en una zona, o de la recogida en una tienda, como los publica el sitio. No reserva nada.",
+          "job": "Horarios de entrega",
+          "fields": {
+            "area": "Zona",
+            "store": "Tienda",
+            "way": "Entrega o recogida",
+            "date": "Fecha"
+          },
+          "help": {
+            "area": "Código postal, barrio o ciudad. Es opcional con una tienda",
+            "store": "Su nombre. Es opcional",
+            "way": "Es opcional: sin ella, las dos",
+            "date": "Como 2026-12-31. Es opcional: sin ella, desde hoy"
+          },
+          "words": {
+            "delivery": "Entrega",
+            "pickup": "Recogida",
+            "free": "Gratis",
+            "minimum": "pedido mínimo"
+          },
+          "description": "Cuándo entrega un sitio en una zona o tiene listos los pedidos en una tienda: días, horas, costo y pedido mínimo, como los publica para cualquier visitante. No reserva nada.",
+          "inputs": {
+            "area": "Un código postal, un barrio o una ciudad, no una dirección completa. Sin ella y sin store, la ciudad habitual del sitio, si la tiene",
+            "store": "Una tienda, como la nombra find_offices o el sitio. Sin ella, las de la zona",
+            "way": "delivery, a domicilio, o pickup, para recoger. Sin ella, las dos",
+            "date": "Como 2026-12-31. Sin ella, todos los que publica desde hoy"
+          }
+        },
+        "pt": {
+          "title": "Ver horários de entrega e de retirada",
+          "text": "Dias, horas e custo da entrega em uma região, ou da retirada em uma loja, como o site os publica. Não reserva nada.",
+          "job": "Horários de entrega",
+          "fields": {
+            "area": "Região",
+            "store": "Loja",
+            "way": "Entrega ou retirada",
+            "date": "Data"
+          },
+          "help": {
+            "area": "Código postal, bairro ou cidade. Opcional com uma loja",
+            "store": "Seu nome. Opcional",
+            "way": "Opcional: sem ela, as duas",
+            "date": "Como 2026-12-31. Opcional: sem ela, a partir de hoje"
+          },
+          "words": {
+            "delivery": "Entrega",
+            "pickup": "Retirada",
+            "free": "Grátis",
+            "minimum": "pedido mínimo"
+          },
+          "description": "Quando um site entrega em uma região ou tem os pedidos prontos em uma loja: dias, horas, custo e pedido mínimo, como os publica para qualquer visitante. Não reserva nada.",
+          "inputs": {
+            "area": "Um código postal, um bairro ou uma cidade, não um endereço completo. Sem ela e sem store, a cidade habitual do site, se houver",
+            "store": "Uma loja, como find_offices ou o site a chama. Sem ela, as da região",
+            "way": "delivery, em casa, ou pickup, para retirar. Sem ela, as duas",
+            "date": "Como 2026-12-31. Sem ela, todos os que publica a partir de hoje"
+          }
+        }
+      },
+      "tries": "concat([{}], map(take(cities, 4), ({area: .label})), map(take(answers.find_offices.offices ?? [], 4), ({store: .name})))",
+      "show": [
+        {
+          "each": "data.windows",
+          "title": "texts(x.day ?? x.days, join([x.from, x.until], ' – '))",
+          "detail": "join([words[x.way], x.store, x.area, x.minimum_order == nil ? '' : words.minimum + ' ' + money(x.minimum_order, x.currency), x.note], ' · ')",
+          "side": "x.cost == nil ? '' : num(x.cost) == 0 ? words.free : money(x.cost, x.currency)",
+          "href": "x.url"
+        }
+      ]
+    }
+  ]
+}

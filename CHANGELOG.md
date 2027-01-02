@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New toolset `grocery`, next to `shop`: `check_store_price`, what a product costs in one store or area, and `get_delivery_windows`, when an order is delivered or picked up and for how much ([#57](https://github.com/jvaldesbit/timbreai-engine/issues/57)).
+
 ## 0.11.0 — 2027-01-02
 
 - New platform: **Jumpseller**, read by its pages, without a key: search, and products with their variants, price and currency.
