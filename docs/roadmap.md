@@ -70,7 +70,7 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | Jumpseller | ✅ | ✅ through its public MCP entrance; without it, search and products by its pages, in the themes that mark them like the official ones |
 | BigCommerce | ✅ | ✅ products with their options, in its Stencil themes; search too, where the shop lets automated visits in |
 | OpenCart | ✅ | ✅ search and products, in the default theme of versions 2.3 to 4.1 and the ones that mark them like it |
-| Shopware | ✅ | ✅ version 6, in the shops that keep its own storefront; one variant at a time |
+| Shopware | ✅ | ✅ version 6, in the shops that keep its own storefront; one variant at a time, and up to 100 with their price and stock, by its public [Store API](https://developer.shopware.com/docs/concepts/api/store-api.html), where the page prints the `sw-access-key` of the shop. The default storefront has not printed it since 6.1.6, so it is there when a theme or a plugin adds it |
 | Wix Stores | ✅ | ✅ products with their options, on a domain of their own; search only where the site has the Wix Site Search app at `/search`, and often just its first three products. Its pages are read up to 8 MiB, because its server writes the data of the whole page in them |
 | Odoo | ✅ | ✅ search and products, in versions 16 to 19; every variant in 19, and the one shown in the others, whose pages do not say whether there is any: its `available` comes empty |
 | Salesforce Commerce Cloud | ✅ | planned |

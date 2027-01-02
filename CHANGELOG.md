@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New in platform files and definitions: `header`, for a request that carries a value which the site prints in its own page for any visitor, to that same host and only under a name of a closed list. Shopware uses it to read every variant by its Store API, where the page prints the `sw-access-key`; the default storefront does not, and its themes and plugins can. Products of a Shopware theme whose groups of options have no title are read too ([#90](https://github.com/jvaldesbit/timbreai-engine/issues/90)).
+
 ## 0.14.0 — 2027-01-02
 
 To move from 0.13: `Available` of a `spec.Variant` is now a `*bool`. Write `new(true)` where you wrote `true`, read it with a nil check, and treat nil as "the page does not tell", not as sold out.

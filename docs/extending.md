@@ -199,6 +199,7 @@ res, err := tools.Run(ctx, w, site.Inside(), names[0], input, time.Now())
 
 `w` is your `mapping.World`. The requests that `Own` added reach it with `Request.Own` set, and it is up to you to send
 them with the session of that person, once. The one of the engine refuses them.
+A request with a [`Header`](definitions.md#a-header-that-the-page-gives) goes only to its own host: send `Header.Value()`, and follow no redirect.
 
 The rules of the interpreter stay: a tool changes something only after a `confirm` that the person answered, every
 change needs another one that undoes it, and what was done is taken back when a later step fails.

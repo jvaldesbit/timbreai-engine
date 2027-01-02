@@ -100,7 +100,7 @@ las que no son. Lo que la página solo envía después de usarla va en una segun
 - Lo que cambió sin una razón. Se deja por fuera.
 - Dónde empieza la página siguiente, cuando solo lo dice la respuesta anterior. Se deja por fuera: solo está la primera página.
 - Lo que puede ser una llave o un token de esa visita. Se deja por fuera, y su valor nunca se dice.
-- Los encabezados de la página que no son los normales de un navegador, por su nombre. Una definición no envía ninguno.
+- Los encabezados de la página que no son los normales de un navegador, por su nombre. Una definición no envía ninguno, salvo [uno que traiga la página](definitions.es.md#un-encabezado-que-da-la-página).
 
 Usa `timbre try`: dice si el sitio responde sin lo que se dejó por fuera.
 

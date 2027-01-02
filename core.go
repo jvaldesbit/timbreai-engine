@@ -3,11 +3,13 @@ package engine
 import (
 	"cmp"
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"maps"
 	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -255,8 +257,11 @@ func (n named) Send(ctx context.Context, r fetch.Request, jar http.CookieJar) (*
 }
 
 // askFor keeps each answer a while, so many people asking do not become many visits.
-func (g *Core) askFor(ctx context.Context, r fetch.Request, keep time.Duration) ([]byte, error) {
+func (g *Core) askFor(ctx context.Context, r fetch.Request, h mapping.Header, keep time.Duration) ([]byte, error) {
 	address, key := r.URL, r.URL+" "+string(r.Body)
+	if h.Name != "" { // one host can have several shops, each with its value, and what is kept does not name it
+		key += fmt.Sprintf(" %s %x", h.Name, sha256.Sum256([]byte(h.Value())))
+	}
 	if body, ok := g.kept(key); ok {
 		return body, nil
 	}
@@ -271,6 +276,8 @@ func (g *Core) askFor(ctx context.Context, r fetch.Request, keep time.Duration) 
 	asked, err := url.Parse(address)
 	switch {
 	case err != nil || !spec.OwnHost(spec.BareDomain(asked.Hostname()), res.URL.Hostname()):
+		return nil, spec.ErrActionFailed
+	case h.Name != "" && !strings.EqualFold(res.URL.Host, asked.Host):
 		return nil, spec.ErrActionFailed
 	case res.Status == 404:
 		return nil, spec.ErrNotFound

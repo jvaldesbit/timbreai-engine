@@ -43,6 +43,8 @@ type Request struct {
 	// that has no permission of a person must refuse it.
 	Own    bool
 	Method string // only for what changes something; otherwise a GET, or a POST when there is a body
+	// Header is empty in most. What keeps an answer that had one must not give it to a request with another value.
+	Header Header
 }
 
 type reader struct {
@@ -62,6 +64,7 @@ type (
 	extra struct {
 		request
 		when     value
+		header   *printed
 		except   []string
 		as       string
 		optional bool
@@ -127,6 +130,9 @@ func (lang *dialect) compileRequest(site string, r spec.DefinitionRequest, names
 	}
 	if r.MaxMiB != 0 && (r.MaxMiB <= fetch.MaxBody>>20 || r.MaxMiB > fetch.MaxPage>>20) {
 		return out, fmt.Errorf("max_mib: from %d to %d, and without it %d", fetch.MaxBody>>20+1, fetch.MaxPage>>20, fetch.MaxBody>>20)
+	}
+	if r.Header != nil {
+		return out, errors.New("header: only for the requests of also, after the page that prints its value")
 	}
 	if r.URL == "" && r.Body == nil && r.Watch == nil && r.Format == "" {
 		return out, nil
@@ -222,39 +228,44 @@ func (lang *dialect) filler(fixed map[string]any, names []string) (func(Scope) (
 }
 
 func (r request) ask(ctx context.Context, w World, sc Scope) (any, error) {
+	out, _, err := r.carry(ctx, w, sc, Header{})
+	return out, err
+}
+
+// carry asks with a header, and also gives what the site answered as it came.
+func (r request) carry(ctx context.Context, w World, sc Scope, h Header) (out any, raw []byte, err error) {
 	if r.address == nil {
-		return nil, nil // it works with what it was given
+		return nil, nil, nil // it works with what it was given
 	}
 	v, err := r.address(sc)
 	if err != nil || Text(v) == "" {
-		return nil, spec.ErrActionFailed
+		return nil, nil, spec.ErrActionFailed
 	}
 	if r.answers != "" {
-		return r.watch(ctx, w, Text(v), sc)
+		out, err = r.watch(ctx, w, Text(v), sc)
+		return out, nil, err
 	}
-	q := Request{URL: Text(v), Page: r.page, Keep: r.keep, Max: r.max, Own: r.own, Method: r.method}
+	q := Request{Header: h, URL: Text(v), Page: r.page, Keep: r.keep, Max: r.max, Own: r.own, Method: r.method}
 	if r.body != nil {
 		if q.Body, err = r.body(sc); err != nil {
-			return nil, spec.ErrActionFailed
+			return nil, nil, spec.ErrActionFailed
 		}
 	}
-	raw, err := w.Ask(ctx, q)
-	if err != nil {
-		return nil, err
+	if raw, err = w.Ask(ctx, q); err != nil {
+		return nil, nil, err
 	}
 	if len(raw) > fetch.MaxBody {
 		select {
 		case opening <- struct{}{}:
 			defer func() { <-opening }()
 		case <-ctx.Done():
-			return nil, spec.ErrActionFailed
+			return nil, nil, spec.ErrActionFailed
 		}
 	}
-	out, err := r.read(raw)
-	if err != nil {
-		return nil, spec.ErrActionFailed
+	if out, err = r.read(raw); err != nil {
+		return nil, nil, spec.ErrActionFailed
 	}
-	return out, nil
+	return out, raw, nil
 }
 
 // opening is for the pages over fetch.MaxBody: only two are parsed at once in the whole program, because the tree of a page
@@ -514,11 +525,26 @@ func (lang *dialect) compileRead(site string, r spec.Read, shape spec.ReadShape,
 	if len(r.Also) > 3 || len(r.Let) > 12 {
 		return out, errors.New("also or let: too many")
 	}
+	pages := map[string]string{} // the hosts of the plain pages of this read, by their names
+	page := func(as string, q spec.DefinitionRequest, x request) {
+		if x.page && x.body == nil && !x.own {
+			pages[as] = hostOf(q.URL)
+		}
+	}
+	page("root", r.Request, out.request)
 	for _, d := range r.Also {
+		h := d.Request.Header
+		d.Request.Header = nil
 		x, err := more(d)
+		if err == nil && h != nil {
+			if x.header, err = headerOf(*h, d.Request, pages); err != nil {
+				err = fmt.Errorf("header: %w", err)
+			}
+		}
 		if err != nil {
 			return out, fmt.Errorf("also: %w", err)
 		}
+		page(d.As, d.Request, x.request)
 		out.also = append(out.also, x)
 	}
 	for _, l := range r.Let {
@@ -613,7 +639,7 @@ func (r reader) read(ctx context.Context, w World, given Scope) ([]any, error) {
 			return nil, nil
 		}
 	}
-	root, err := r.request.ask(ctx, w, sc)
+	root, raw, err := r.request.carry(ctx, w, sc, Header{})
 	if r.absent && spec.ErrNotFound.Is(err) {
 		return nil, nil
 	}
@@ -621,6 +647,7 @@ func (r reader) read(ctx context.Context, w World, given Scope) ([]any, error) {
 		return nil, err
 	}
 	sc["root"] = root
+	came, carried := map[string][]byte{"root": raw}, []string(nil)
 	for _, x := range r.also {
 		if x.when != nil {
 			sc[x.as] = nil
@@ -630,7 +657,19 @@ func (r reader) read(ctx context.Context, w World, given Scope) ([]any, error) {
 				continue
 			}
 		}
-		if sc[x.as], err = x.ask(ctx, w, sc); err != nil {
+		var h Header
+		if x.header != nil {
+			var ok bool
+			if h, ok = x.header.in(came[x.header.from], given); !ok {
+				if !x.optional {
+					return nil, spec.ErrActionFailed
+				}
+				sc[x.as] = nil
+				continue
+			}
+			carried = append(carried, h.value)
+		}
+		if sc[x.as], came[x.as], err = x.carry(ctx, w, sc, h); err != nil {
 			var no Refused
 			none := errors.As(err, &no) && slices.Contains(x.except, no.Code)
 			if !none && !x.optional || ctx.Err() != nil {
@@ -663,7 +702,7 @@ func (r reader) read(ctx context.Context, w World, given Scope) ([]any, error) {
 				if s, ok := v.(string); ok {
 					v = spec.CleanLine(s)
 				}
-				if err == nil && v != nil && v != "" {
+				if err == nil && v != nil && v != "" && !shows(v, carried...) {
 					row[k] = v
 				}
 			}

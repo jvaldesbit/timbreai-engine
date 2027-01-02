@@ -171,7 +171,19 @@
         "marks": { "$ref": "#/$defs/stringList" },
         "keep": { "anyOf": [{ "const": 0 }, { "type": "integer", "minimum": 5, "maximum": 600 }] },
         "max_mib": { "anyOf": [{ "const": 0 }, { "type": "integer", "minimum": 3, "maximum": 8 }] },
+        "header": { "$ref": "#/$defs/header" },
         "watch": { "$ref": "#/$defs/watch" }
+      }
+    },
+    "header": {
+      "description": "Only in the requests of also that have a body: a value that the site prints for any visitor in a page of the same read. Never a key that a person was given",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "from", "like"],
+      "properties": {
+        "name": { "enum": ["sw-access-key"] },
+        "from": { "type": "string", "minLength": 1, "description": "root, or the name of an earlier page of also" },
+        "like": { "type": "string", "minLength": 3, "maxLength": 100, "description": "A regular expression for the whole value, which begins with 3 fixed letters or more" }
       }
     },
     "watch": {

@@ -57,9 +57,37 @@
           "marks": [
             "group = .product-detail-configurator-group",
             "title = .product-detail-configurator-group-title, .properties-label",
-            "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value"
+            "tag = meta[property], .product-detail-name, .product-detail-ordernumber, .breadcrumb-title, .product-detail-description-text, [class*=\"product-detail-buy\"] [itemprop=\"price\"], .product-block-prices-body td, .product-detail-list-price-wrapper > span:not([class=\"list-price-percentage\"]):not([class=\"regulation-price\"]), #productDetailPageBuyProductForm input[name$=\"[referencedId]\"], #productDetailPageBuyProductForm .btn-buy, [itemprop=\"productID\"], .product-detail-configurator-group option, .product-detail-configurator-option-input, .product-detail-configurator-option-label, .properties-value, form[data-variant-switch-options]"
           ]
         },
+        "also": [
+          {
+            "as": "api",
+            "when": "any(root.rows, (.tag.attr.data_variant_switch_options ?? '') matches 'detail[^0-9A-Za-z]+[0-9a-f]{32}[^0-9A-Za-z]+switch')",
+            "optional": true,
+            "request": {
+              "url": "https://HOST/store-api/product",
+              "header": {
+                "name": "sw-access-key",
+                "from": "root",
+                "like": "SWSC[A-Z0-9_-]{22}"
+              },
+              "body": {
+                "limit": 100,
+                "filter": "{[{type: 'equals', field: 'parentId', value: found(first(filter(root.rows, .tag.attr.data_variant_switch_options != nil)).tag.attr.data_variant_switch_options, 'detail[^0-9A-Za-z]+([0-9a-f]{32})[^0-9A-Za-z]+switch')[1]}]}",
+                "sort": [
+                  {
+                    "field": "productNumber",
+                    "order": "ASC"
+                  }
+                ],
+                "includes": {
+                  "product": ["id", "optionIds", "available", "calculatedPrice", "calculatedPrices"]
+                }
+              }
+            }
+          }
+        ],
         "let": [
           {
             "as": "page",
@@ -83,7 +111,19 @@
           },
           {
             "as": "options",
-            "value": "map(filter(page, .group != nil && (.tag.attr.class ?? '') contains 'product-detail-configurator-option-label' || .group != nil && .tag.attr.value != nil && .tag.attr.type == nil), ({group: clean(trimSuffix(replace(.title.text, first(.title.lines) ?? '\\n', ''), ':')), value: clean(.tag.attr.for != nil ? .tag.attr.title : .tag.attr.title != nil ? without(.tag.text, ' [(][^()]*[)]$') : .tag.text), chosen: .tag.attr.for != nil ? .tag.attr.for in picked : .tag.attr.selected != nil}))"
+            "value": "map(filter(page, .group != nil && (.tag.attr.class ?? '') contains 'product-detail-configurator-option-label' || .group != nil && .tag.attr.value != nil && .tag.attr.type == nil), ({id: .tag.attr.for != nil ? (let at = .tag.attr.for; first(filter(page, .tag.attr.id == at)).tag.attr.value) : .tag.attr.value, group: clean(trimSuffix(replace(.title.text ?? '', first(.title.lines) ?? '\\n', ''), ':')), value: clean(.tag.attr.for != nil ? .tag.attr.title : .tag.attr.title != nil ? without(.tag.text, ' [(][^()]*[)]$') : .tag.text), chosen: .tag.attr.for != nil ? .tag.attr.for in picked : .tag.attr.selected != nil}))"
+          },
+          {
+            "as": "shown",
+            "value": "{id: either(first(filter(page, (.tag.attr.name ?? '') endsWith '[referencedId]')).tag.attr.value, first(filter(page, .tag.attr.itemprop == 'productID')).tag.attr.content, first(filter(page, (.tag.attr.class ?? '') contains 'product-detail-ordernumber')).tag.text), name: cut(join(map(filter(options, .chosen), .value), ' / '), 160), price: now ?? '', list_price: (num(was) ?? 0) > (num(now) ?? 0) && now != nil ? was : '', available: any(page, (.tag.attr.class ?? '') contains 'btn-buy')}"
+          },
+          {
+            "as": "all",
+            "value": "map(groups(api.elements, 'id'), let v = .items[0]; let p = len(v.calculatedPrices ?? []) > 0 ? v.calculatedPrices[0] : v.calculatedPrice; ({id: v.id, name: cut(join(map(filter(options, .id in (v.optionIds ?? [])), .value), ' / '), 160), price: plain(priced(p.unitPrice), code) ?? '', list_price: (num(p.listPrice.price) ?? 0) > (num(p.unitPrice) ?? 0) ? plain(p.listPrice.price, code) : '', available: v.available}))"
+          },
+          {
+            "as": "others",
+            "value": "any(all, .id == shown.id && .price != '' && .price == shown.price) ? filter(all, .id != shown.id && .name != '') : []"
           }
         ],
         "each": [
@@ -101,8 +141,8 @@
           "category": "cut(last(filter(page, (.tag.attr.class ?? '') contains 'breadcrumb-title')).tag.text, 100)",
           "image": "first(filter(page, .tag.attr.property == 'og:image')).tag.attr.content",
           "currency": "code",
-          "variants": "[{id: either(first(filter(page, (.tag.attr.name ?? '') endsWith '[referencedId]')).tag.attr.value, first(filter(page, .tag.attr.itemprop == 'productID')).tag.attr.content, first(filter(page, (.tag.attr.class ?? '') contains 'product-detail-ordernumber')).tag.text), name: cut(join(map(filter(options, .chosen), .value), ' / '), 160), price: now ?? '', list_price: (num(was) ?? 0) > (num(now) ?? 0) && now != nil ? was : '', available: any(page, (.tag.attr.class ?? '') contains 'btn-buy')}]",
-          "attributes": "take(concat(map(groups(options, 'group'), ({name: cut(.group, 80), value: cut(join(uniq(map(.items, .value)), ' | '), 1500)})), map(groups(filter(page, (.tag.attr.class ?? '') contains 'properties-value'), 'title.text'), ({name: cut(trimSuffix(.items[0].title.text, ':'), 80), value: cut(.items[0].tag.text, 1500)}))), 30)"
+          "variants": "concat([shown], others)",
+          "attributes": "take(concat(map(groups(filter(options, .group != ''), 'group'), ({name: cut(.group, 80), value: cut(join(uniq(map(.items, .value)), ' | '), 1500)})), map(groups(filter(page, (.tag.attr.class ?? '') contains 'properties-value'), 'title.text'), ({name: cut(trimSuffix(.items[0].title.text, ':'), 80), value: cut(.items[0].tag.text, 1500)}))), 30)"
         }
       }
     ]

@@ -85,6 +85,7 @@ is set by its toolset.
 | `request` | `url` and, for a POST, `body`. The answer is called `root`. Without it, the rows come from what the tool was given, such as the link of a tracking page |
 | `request.format` | `json` by default; `script`, `state` and `next` take data embedded in the page, and `key` says which; `jsonld` and `microdata` take what the page describes with schema.org; `tables` takes its tables; `html` with `marks` takes what each CSS selector picks; `lines` takes the text of the page, line by line |
 | `request.max_mib` | For a page that can have more than 2 MiB, which is what the engine reads of any answer: how many, from 3 to 8. Only with a `format` that reads a page; an answer with data keeps 2 MiB. Reading a page takes about eleven times its size in memory, so declare it only where it is needed |
+| `request.header` | In a request of `also` with a body: a header whose value the site prints in a page of the same read, for any visitor. See [A header that the page gives](#a-header-that-the-page-gives) |
 | `request.watch` | For pages that only show their data in a browser: the page is opened as any visitor and its requests are listened to. Needs `engine.WithWatcher` |
 | `absent` | `true` when a missing page means "there is none", such as a route a carrier does not cover |
 | `fallback` | `true` for another way to the rows of the read before it: it is only asked when that one fails or its rows lack what they need. No rows is an answer. A site that answers 429 is not asked again |
@@ -107,6 +108,36 @@ is set by its toolset.
 | `tables` | | Each table: `title`, `columns` and `rows`. A row has `of` (its cells by column: `y.of['City']`), `cells` and `links`, by position |
 
 [`timbre scan`](scanning.md) tells which of these a page has.
+
+### A header that the page gives
+
+The public API of some storefronts asks for an identifier of the shop, which its pages can print. A request can carry it without
+the file knowing it:
+
+```json
+"request": { "url": "https://shop.example/product/{product}", "format": "html", "marks": ["name = h1"] },
+"also": [{
+  "as": "api",
+  "optional": true,
+  "request": {
+    "url": "https://shop.example/store-api/product",
+    "header": { "name": "sw-access-key", "from": "root", "like": "SWSC[A-Z0-9_-]{22}" },
+    "body": { "limit": 100 }
+  }
+}]
+```
+
+- **Only a value that the site publishes to every visitor.** A key that a person was given, in an email, a panel or an account, is not for this,
+  and there is nowhere to write one.
+- **`name`** is one of a closed list, `spec.PageHeader`, which has only `sw-access-key` today. `Authorization`, `Cookie`, `Host`, the ones of
+  a proxy and the ones of a session are never in it. To add one, show where its system says that it identifies the site and is no secret.
+- **`from`** is the page that prints it: `root`, or an earlier one of `also`. It is a plain page with a `format` that reads pages: not data, nor one with
+  a `body` or `watch`. No expression works the value out, so it cannot come from what the person wrote or from a setting.
+- **`like`** is a regular expression for the whole value, which begins with 3 fixed letters or more. The value has 8 to 200 letters, digits, `-` and `_`.
+- **Without exactly one value, the request is not made**: when the page prints none, when it prints two different ones, or when the person wrote it. It is then
+  a request that failed: with `optional` the rows come from the page, and without it from the `fallback`.
+- **It goes to the host of that page and to no other.** The addresses must have the same host, and a redirect is not followed.
+- The expressions do not get the value under any name, a field that has it is left out of the answer, and no error or log has it. What the API answers is kept apart for each value.
 
 ### When the page does not say whether there is any
 
@@ -444,7 +475,7 @@ it has its own; `"learn": {}` is none.
 
 ## What is refused
 
-Addresses outside the site, without `https` or with a port; headers and keys; functions, names or fields that do not
+Addresses outside the site, without `https` or with a port; keys, and headers other than [the one that a page gives](#a-header-that-the-page-gives); functions, names or fields that do not
 exist; and a value from the site that tries to change the address of a request.
 
 ## Checking your work
