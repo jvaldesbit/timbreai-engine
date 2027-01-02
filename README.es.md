@@ -200,6 +200,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `trips` (viajes) | `search_trips` |
 | `hotels` (hoteles) | `search_stays`, `get_stay` |
 | `places` (sedes) | `find_offices` |
+| `pharmacy` (farmacias) | `check_branch_stock`, para cualquier tienda con sedes, y `find_pharmacies_on_duty` |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
 | `restaurants` (restaurantes) | `get_menu`, `check_table_booking`; sus sedes y horarios son `find_offices` |
