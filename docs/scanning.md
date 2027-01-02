@@ -72,10 +72,47 @@ The scan lists what it guessed. Look at least at:
 - A page without rows: one thing is only read when structured data says what it is.
 - Pages over 2 MB, behind a sign-in, or that refuse automated visits.
 
-`timbre scan` does not open a browser yet. For a program, `Learner.Record` of the package `browser` opens a page in one and
-gives the calls for data it makes: address, method, what it sends, and how the answer begins. It repeats none and signs in
-nowhere. Of cookies and of the headers that could carry a secret it keeps no value, but an address or an answer can have a token
-of that visit: do not publish a recording.
+## What a page asks for
+
+`timbre scan` does not open a browser yet. A program can, with the package `browser`:
+
+| | What it does |
+|---|---|
+| `Learner.Record` | Opens a page and gives the calls for data it makes: address, method, what it sends, and how the answer begins. It repeats none |
+| `Recording.Judge` | Tells which of those calls bring the data that a visitor sees, and why each one of the others does not |
+| `Learner.Explore` | Both things, and then uses the page to find what changes the calls that bring data |
+
+```go
+l := browser.Learner{Proxy: browser.NewProxy()}
+x, err := l.Explore(ctx, "/usr/bin/google-chrome", "https://www.some-site.example/offices")
+for _, d := range x.Data {
+	fmt.Println(d.Order, d.Path, d.Parameters)
+}
+```
+
+**Which calls bring data.** A call is kept when the page shows what its answer says: several of its records, each by a value that the
+others do not have, or most of the texts of one record. The address alone never drops a call; when it looks like the one of a
+tracker, a call that is kept says so in `Doubts`. The others have a `Reason` and, in `Why`, the evidence: `failed`, `refused`, `held`, `moved`,
+`format`, `unread`, `empty`, `frame`, `tracking`, `session`, `settings`, `around` (only the menus show it), `shell` (the page
+without its data) or `unseen`.
+
+**What changes them.** It goes to the next page, chooses in up to two lists, changes a date and searches for words of the
+records, and compares each call with the one before. It does at most ten things, with a pause after each. A parameter is `Confirmed`
+when two values brought different records. Without that, `Note` says what is missing: it is a guess.
+
+It makes no call of its own. While it tries, it stops what could be something else than a read: only `GET` gets out, and a
+`POST` that already brought data or that carries the words of the search to the same site. When a call for data is answered with 401, 403
+or 429 it stops at once, with `ErrRefused` and what it found until then.
+
+It does not see:
+
+- A next page that is known only by a word in another language, such as a button *Siguiente* without a number, `rel="next"` or a `next`
+  in its code. It looks for the number of the page, for what code calls it, and goes down to the end of the page.
+- Lists to choose from that are not a `select` or radio buttons, and calendars that are not an `input` of dates.
+- Values that the page writes in another way than its answer: `2027-01-02` as *January 2*.
+
+Of cookies and of the headers that could carry a secret a recording keeps no value, but an address or an answer can have a token
+of that visit: do not publish one.
 
 ## From Go
 

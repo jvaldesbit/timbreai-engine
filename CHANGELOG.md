@@ -10,6 +10,9 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
   before it. Jumpseller is now read by its entrance, also its categories, and by its pages where there is none
   ([#80](https://github.com/jvaldesbit/timbreai-engine/issues/80)).
 - New toolset `grocery`, next to `shop`: `check_store_price`, what a product costs in one store or area, and `get_delivery_windows`, when an order is delivered or picked up and for how much ([#57](https://github.com/jvaldesbit/timbreai-engine/issues/57)).
+- New in `browser`, steps 2 and 3 of [#68](https://github.com/jvaldesbit/timbreai-engine/issues/68): `Recording.Judge` tells which calls
+  bring the data that a visitor sees, and why the others do not. `Learner.Explore` uses the page a few times to find what changes those
+  calls: the words of a search, a page, a choice, a date. See [Scanning](docs/scanning.md#what-a-page-asks-for).
 
 ## 0.11.0 — 2027-01-02
 

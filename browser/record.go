@@ -187,17 +187,25 @@ func (r *Recorder) start() error {
 
 // Settle waits until the page is quiet: nothing on its way, and nothing new for a moment. A page that never is, because it
 // asks again and again, is waited for some seconds and no more; that is not an error.
-func (r *Recorder) Settle(ctx context.Context) error {
+func (r *Recorder) Settle(ctx context.Context) error { return r.settle(ctx, recordTime, nil) }
+
+// settle is Settle with a limit, and with something more to look at while it waits, whose error ends it.
+func (r *Recorder) settle(ctx context.Context, most time.Duration, also func() error) error {
 	r.mu.Lock()
 	r.last = time.Now() // what was just done in the page may take a moment to ask
 	r.mu.Unlock()
-	end := time.NewTimer(recordTime)
+	end := time.NewTimer(most)
 	defer end.Stop()
 	look := time.NewTicker(100 * time.Millisecond)
 	defer look.Stop()
 	for {
 		if err := refused(r.home()); err != nil {
 			return err
+		}
+		if also != nil {
+			if err := also(); err != nil {
+				return err
+			}
 		}
 		if r.quiet() {
 			return nil
@@ -217,11 +225,13 @@ func (r *Recorder) Settle(ctx context.Context) error {
 func (r *Recorder) quiet() bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.busy == 0 && time.Since(r.last) >= quietTime &&
-		!slices.ContainsFunc(r.all, func(s *seen) bool {
-			apart := s.inner && s.kind == network.ResourceTypeDocument && s.status != 0 // its end may be told elsewhere
-			return !s.ended && !s.moved && !apart
-		})
+	return r.busy == 0 && time.Since(r.last) >= quietTime && !slices.ContainsFunc(r.all, (*seen).going)
+}
+
+// going tells whether its answer is still on its way.
+func (s *seen) going() bool {
+	apart := s.inner && s.kind == network.ResourceTypeDocument && s.status != 0 // its end may be told elsewhere
+	return !s.ended && !s.moved && !apart
 }
 
 // Recording is what there is until now. It can be asked for more than once, and does not change afterwards.
@@ -272,6 +282,20 @@ func refused(status int64) error {
 		return fmt.Errorf("%w: HTTP %d", ErrRefused, status)
 	}
 	return nil
+}
+
+// since tells whether there are calls for data after the one of that order.
+func (r *Recorder) since(order int) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return len(r.all) > 0 && r.all[len(r.all)-1].order > order
+}
+
+// pending tells whether the answer of some call after the one of that order is still on its way, or being read.
+func (r *Recorder) pending(order int) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.busy > 0 || slices.ContainsFunc(r.all, func(s *seen) bool { return s.order > order && s.going() })
 }
 
 func (r *Recorder) home() int64 { r.mu.Lock(); defer r.mu.Unlock(); return r.first }
