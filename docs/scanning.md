@@ -12,6 +12,7 @@ timbre scan https://www.some-site.example/offices              # what is there, 
 timbre scan -o draft.json https://www.some-site.example/offices  # writes the draft in a new file
 timbre scan -use 2 https://www.some-site.example/offices       # the draft reads the second rows listed
 timbre scan -json https://www.some-site.example/offices        # everything as JSON
+timbre scan -browser https://www.some-site.example/offices     # what the page asks for once it is open, in a browser
 ```
 
 **A draft is for a person to review.** It passes `timbre check` and it reads the page it came from, but whether each field
@@ -38,7 +39,7 @@ It also says what the page is built with, and if that can be read without a defi
 For each group of rows it gives how many there are, how to open them (`each`, `where`) and, for each field, the expression
 that reads it, what kind of value it is, how many rows have it and one example.
 
-It uses no browser and no language model: the same page always gives the same answer.
+Without `-browser` it opens no browser. It never uses a language model: the same page always gives the same answer.
 
 ## How it writes the draft
 
@@ -65,16 +66,49 @@ The scan lists what it guessed. Look at least at:
 
 ## What it does not see
 
-- Data that a page only shows after its scripts run. If the page asks an address for it, scan that address, or use
-  `request.watch` in the definition.
+- Data that a page only shows after its scripts run. Use [`-browser`](#a-draft-from-a-browser), or `request.watch` in the
+  definition.
 - Lists written only with plain HTML, such as cards. Read them with `html` and `marks`.
 - JSON packed by a framework, where each value is the position of another. The scan says when it finds it.
 - A page without rows: one thing is only read when structured data says what it is.
 - Pages over 2 MB, behind a sign-in, or that refuse automated visits.
 
+## A draft from a browser
+
+`timbre scan -browser ADDRESS` opens the page in the Chrome or Chromium of your machine, or the one in `BROWSER_PATH`, and uses it
+[as a visitor would](#what-a-page-asks-for), for up to two minutes. The draft makes the calls that bring what is seen. It is tried on the
+answers that the page got, without asking the site again. `-o`, `-use` and `-json` work the same, and it is also only for a person to
+review. When the site says no there is no draft: leave it alone.
+
+What changes a call becomes an input when [it is confirmed](#what-a-page-asks-for):
+
+| In the page | In the draft |
+|---|---|
+| The words of a search | `query` of `search_site` or `browse_records` |
+| A page, or how many rows go before | `page` of `browse_records`, from 1 |
+| A list to choose from | `choice` of `browse_records`, or `category` of `browse_category`, with its options |
+| A date | `date` of `browse_records`, as `2026-12-31`, written as the site does |
+
+`browse_records` is for any list that the site itself searches, filters and pages. It goes with the tools of a shop or of `places`
+when they have no input for something that changes the rows. An input that the site does not take gives no rows, and not the
+wrong ones. What the page sends only after it is used goes in a second request, with `when`.
+
+**What to review**, besides [the rest](#what-to-review). The guesses name:
+
+- What nobody confirmed, a second list to choose from, and what a tool has no input for: they stay as the page had them.
+- What changed without a reason. It is left out.
+- Where the next page starts, when only the answer before it says so. It is left out: there is only the first page.
+- What may be a key or a token of that visit. It is left out, and its value is never told.
+- The headers of the page that are not the usual ones of a browser, by name. A definition sends none.
+
+Run `timbre try`: it tells if the site answers without what was left out.
+
+It writes no draft of a call to another site, which is for `request.watch`; of one that sends a form or a list instead of an object of JSON; or of an
+answer that is not plain JSON, unless it is a page with data that [a scan finds](#what-it-finds).
+
 ## What a page asks for
 
-`timbre scan` does not open a browser yet. A program can, with the package `browser`:
+This is what `-browser` does, with the package `browser`:
 
 | | What it does |
 |---|---|
@@ -127,6 +161,6 @@ draft, err = p.Propose(e, p.Found[1])   // from the rows you choose
 fmt.Println(draft.Guesses)
 ```
 
-`scan.Read` does the same with a page you already have. Names of a field in one more language go
+`scan.Explored` takes what `Learner.Explore` gives, and its page proposes the same way. `scan.Read` does it with a page you already have. Names of a field in one more language go
 in the [vocabulary](words.md) of the engine that proposes the draft. For a new toolset, take `scan.DefaultHints()` or write
 yours, read it with `scan.ParseHints`, and use its `Site` and `Read` instead of the ones of the package.
