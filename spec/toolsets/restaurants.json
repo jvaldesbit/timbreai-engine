@@ -1,0 +1,450 @@
+{
+  "kind": "restaurants",
+  "rank": 1,
+  "guide": "A restaurant can have get_menu, check_table_booking and find_offices, which has its branches and opening hours. None of them books or orders: give the person booking_url or the phone. Never say that a dish is free of an allergen because the site does not name it.",
+  "reads": {
+    "dishes": {
+      "fields": [
+        "menu",
+        "section",
+        "name",
+        "size",
+        "description",
+        "price",
+        "dietary",
+        "allergens",
+        "available",
+        "url",
+        "menu_url"
+      ],
+      "need": [
+        "name"
+      ]
+    },
+    "table_booking": {
+      "fields": [
+        "branch",
+        "bookable",
+        "booking_url",
+        "phone",
+        "least_people",
+        "most_people",
+        "note"
+      ],
+      "need": [
+        "bookable"
+      ]
+    }
+  },
+  "texts": {
+    "en": {
+      "say": {
+        "choose_section": "Choose one of these: {join(take(names, 60), '; ')}.",
+        "no_sections": "The site does not divide its menu into sections: leave it empty, or use query.",
+        "no_dishes": "No dish has those words in its name, its description or its dietary notes: ask with fewer, or without query.",
+        "more_dishes": "These are 100 of {len(found)}: use section or query to see the others.{len(names) == 0 ? '' : ' Sections: ' + join(take(names, 60), '; ') + '.'}",
+        "no_prices": "The site does not publish the price of the ones without it: say so instead of guessing it.",
+        "no_allergens": "Where allergens is missing the site publishes none for that dish, which does not mean that it has none: say so, and that the person asks the restaurant.",
+        "hours_tool": "For the branches and their opening hours use find_offices.",
+        "choose_branch": "Choose one of these: {join(take(uniq(map(tables, .branch)), 60), '; ')}.",
+        "nothing_booked": "Nothing is booked, and the site was not asked which tables are free: the person chooses the day, the time and how many they are, and books on booking_url or by phone.",
+        "no_booking_way": "Some take bookings without saying here where: say so instead of guessing a link.",
+        "no_bookings": "Where bookable is false, the restaurant says that it takes no bookings."
+      }
+    },
+    "es": {
+      "guide": "Un restaurante puede tener get_menu, check_table_booking y find_offices, que tiene sus sedes y sus horarios. Ninguna reserva ni pide: dale a la persona booking_url o el teléfono. Nunca digas que un plato no tiene un alérgeno porque el sitio no lo nombra.",
+      "say": {
+        "choose_section": "Elige una de estas: {join(take(names, 60), '; ')}.",
+        "no_sections": "El sitio no divide su menú en secciones: déjala vacía, o usa query.",
+        "no_dishes": "Ningún plato tiene esas palabras en su nombre, su descripción o sus notas de dieta: pregunta con menos, o sin query.",
+        "more_dishes": "Estos son 100 de {len(found)}: usa section o query para ver los demás.{len(names) == 0 ? '' : ' Secciones: ' + join(take(names, 60), '; ') + '.'}",
+        "no_prices": "El sitio no publica el precio de los que no lo tienen aquí: dilo en vez de adivinarlo.",
+        "no_allergens": "Donde falta allergens, el sitio no publica ninguno para ese plato, y eso no quiere decir que no los tenga: dilo, y que la persona le pregunte al restaurante.",
+        "hours_tool": "Para las sedes y sus horarios usa find_offices.",
+        "choose_branch": "Elige una de estas: {join(take(uniq(map(tables, .branch)), 60), '; ')}.",
+        "nothing_booked": "No hay nada reservado, y no se le preguntó al sitio qué mesas están libres: la persona elige el día, la hora y cuántos son, y reserva en booking_url o por teléfono.",
+        "no_booking_way": "Algunas reciben reservas sin decir aquí dónde: dilo en vez de adivinar un enlace.",
+        "no_bookings": "Donde bookable es false, el restaurante dice que no recibe reservas."
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "get_menu",
+      "title": "Get the menu",
+      "description": "The dishes of a restaurant by section, with price, description and, only when the site publishes them, dietary notes and allergens. It orders nothing.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "section",
+          "label": "Section",
+          "type": "text",
+          "required": false,
+          "description": "A section or one of its menus, as the site names them. Without it, all of them",
+          "options": []
+        },
+        {
+          "name": "query",
+          "label": "Words to look for",
+          "type": "text",
+          "required": false,
+          "description": "Only the dishes that have all of these words in their name, description or dietary notes, in the language of the site. It does not look in the allergens",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "sections",
+          "type": "list",
+          "fields": [
+            {
+              "name": "menu",
+              "type": "text"
+            },
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "dishes",
+              "type": "list",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "text"
+                },
+                {
+                  "name": "size",
+                  "type": "text"
+                },
+                {
+                  "name": "description",
+                  "type": "text"
+                },
+                {
+                  "name": "price",
+                  "type": "text"
+                },
+                {
+                  "name": "dietary",
+                  "type": "list"
+                },
+                {
+                  "name": "allergens",
+                  "type": "list"
+                },
+                {
+                  "name": "available",
+                  "type": "boolean"
+                },
+                {
+                  "name": "url",
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "currency",
+          "type": "text"
+        },
+        {
+          "name": "menu_url",
+          "type": "text"
+        },
+        {
+          "name": "total",
+          "type": "number"
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "dishes",
+              "read": "dishes"
+            },
+            {
+              "ask": "-",
+              "when": "len(dishes) == 0"
+            },
+            {
+              "as": "names",
+              "let": "uniq(map(dishes, texts(.menu, .section)))"
+            },
+            {
+              "ask": "section",
+              "when": "asked.section != '' && len(names) == 0",
+              "say": "no_sections"
+            },
+            {
+              "as": "exact",
+              "let": "asked.section == '' ? dishes : filter(dishes, fold(asked.section) in [fold(.section), fold(.menu), fold(texts(.menu, .section))])"
+            },
+            {
+              "as": "inside",
+              "let": "len(exact) > 0 ? exact : filter(dishes, mentionsAll(texts(.menu, .section), asked.section))"
+            },
+            {
+              "ask": "section",
+              "when": "len(inside) == 0",
+              "say": "choose_section"
+            },
+            {
+              "as": "all",
+              "let": "map(inside, let d = #; let diet = (type(d.dietary) == 'array' ? uniq(d.dietary) : type(d.dietary) == 'string' ? [d.dietary] : []); let allergens = (type(d.allergens) == 'array' ? uniq(d.allergens) : type(d.allergens) == 'string' ? [d.allergens] : []); {menu: d.menu ?? '', section: d.section ?? '', name: d.name, size: d.size ?? '', description: d.description ?? '', price: plain(d.price, site.currency), dietary: len(diet) == 0 ? nil : diet, allergens: len(allergens) == 0 ? nil : allergens, available: d.available, url: d.url})"
+            },
+            {
+              "as": "found",
+              "let": "filter(all, mentionsAll(texts(.name, .size, .description, join(.dietary, ' ')), asked.query))"
+            },
+            {
+              "as": "shown",
+              "let": "take(found, 100)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(found) == 0",
+              "say": "no_dishes"
+            },
+            {
+              "when": "len(found) > 100",
+              "say": "more_dishes"
+            },
+            {
+              "when": "any(shown, .price == nil)",
+              "say": "no_prices"
+            },
+            {
+              "when": "any(shown, .allergens == nil)",
+              "say": "no_allergens"
+            },
+            {
+              "when": "has.places == true",
+              "say": "hours_tool"
+            },
+            {
+              "say": "{site.note}"
+            }
+          ],
+          "return": {
+            "sections": "map(groups(shown, 'menu', 'section'), {{menu: .menu, name: .section, dishes: map(.items, {{name: .name, size: .size, description: .description, price: .price, dietary: .dietary, allergens: .allergens, available: .available, url: .url}})}})",
+            "currency": "site.currency",
+            "menu_url": "first(dishes).menu_url",
+            "total": "len(found)"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See the menu",
+          "text": "The dishes of a restaurant by section, with the prices and the notes that it publishes.",
+          "job": "See the menu",
+          "fields": {
+            "section": "Section",
+            "query": "Words"
+          },
+          "help": {
+            "section": "Such as starters or desserts, as the restaurant calls it. Optional",
+            "query": "Of a dish, an ingredient or a diet. Optional"
+          },
+          "words": {
+            "allergens": "Allergens",
+            "unavailable": "Not available now",
+            "page": "See the menu on the official page"
+          }
+        },
+        "es": {
+          "title": "Ver el menú",
+          "text": "Los platos de un restaurante por sección, con los precios y las notas que publica.",
+          "job": "Ver el menú",
+          "fields": {
+            "section": "Sección",
+            "query": "Palabras"
+          },
+          "help": {
+            "section": "Como entradas o postres, según la llame el restaurante. Es opcional",
+            "query": "De un plato, un ingrediente o una dieta. Es opcional"
+          },
+          "words": {
+            "allergens": "Alérgenos",
+            "unavailable": "No disponible ahora",
+            "page": "Ver el menú en la página oficial"
+          },
+          "description": "Los platos de un restaurante por sección, con precio, descripción y, solo cuando el sitio los publica, notas de dieta y alérgenos. No pide nada.",
+          "inputs": {
+            "section": "Una sección o uno de sus menús, como los nombra el sitio. Sin ella, todas",
+            "query": "Solo los platos que tienen todas estas palabras en su nombre, su descripción o sus notas de dieta, en el idioma del sitio. No busca en los alérgenos"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "flatten(map(data.sections, let s = #; map(s.dishes, {{section: texts(s.menu, s.name), dish: #}})))",
+          "title": "texts(x.dish.name, x.dish.size)",
+          "detail": "join([x.section, x.dish.description, join(x.dish.dietary, ', '), x.dish.allergens == nil ? '' : words.allergens + ': ' + join(x.dish.allergens, ', '), x.dish.available == false ? words.unavailable : ''], ' · ')",
+          "side": "money(x.dish.price, data.currency)",
+          "href": "x.dish.url"
+        },
+        {
+          "title": "data.menu_url == nil ? '' : words.page",
+          "href": "data.menu_url"
+        }
+      ]
+    },
+    {
+      "name": "check_table_booking",
+      "title": "Check whether a table can be booked",
+      "description": "Whether a table can be booked, at each branch, and the link or the phone where the person does it. It books nothing and does not know which tables are free.",
+      "effect": "read",
+      "login": false,
+      "input": [
+        {
+          "name": "branch",
+          "label": "Branch",
+          "type": "text",
+          "required": false,
+          "description": "Part of the name of a branch. Without it, all of them",
+          "options": []
+        }
+      ],
+      "output": [
+        {
+          "name": "branches",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "bookable",
+              "type": "boolean"
+            },
+            {
+              "name": "booking_url",
+              "type": "text"
+            },
+            {
+              "name": "phone",
+              "type": "text"
+            },
+            {
+              "name": "least_people",
+              "type": "number"
+            },
+            {
+              "name": "most_people",
+              "type": "number"
+            },
+            {
+              "name": "note",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "ways": [
+        {
+          "steps": [
+            {
+              "as": "tables",
+              "read": "table_booking"
+            },
+            {
+              "ask": "-",
+              "when": "len(tables) == 0"
+            },
+            {
+              "as": "near",
+              "let": "filter(tables, .branch == nil || mentionsAll(.branch, asked.branch))"
+            },
+            {
+              "ask": "branch",
+              "when": "len(near) == 0",
+              "say": "choose_branch"
+            },
+            {
+              "as": "open",
+              "let": "filter(near, .bookable == true)"
+            }
+          ],
+          "message": [
+            {
+              "when": "len(open) > 0",
+              "say": "nothing_booked"
+            },
+            {
+              "when": "any(open, .booking_url == nil && .phone == nil)",
+              "say": "no_booking_way"
+            },
+            {
+              "when": "len(open) < len(near)",
+              "say": "no_bookings"
+            },
+            {
+              "when": "has.places == true",
+              "say": "hours_tool"
+            },
+            {
+              "say": "{site.note}"
+            }
+          ],
+          "return": {
+            "branches": "map(near, {{name: .branch ?? '', bookable: .bookable == true, booking_url: .bookable == true ? .booking_url : nil, phone: .phone, least_people: num(.least_people), most_people: num(.most_people), note: .note ?? ''}})"
+          }
+        }
+      ],
+      "texts": {
+        "en": {
+          "title": "See how to book a table",
+          "text": "Whether the restaurant takes bookings, and where the person makes one. It books nothing.",
+          "job": "See how to book",
+          "fields": {
+            "branch": "Branch"
+          },
+          "help": {
+            "branch": "Part of its name. Optional"
+          },
+          "words": {
+            "book": "Book on the official page",
+            "bookable": "Takes bookings",
+            "not_bookable": "Takes no bookings"
+          }
+        },
+        "es": {
+          "title": "Ver cómo reservar una mesa",
+          "text": "Si el restaurante recibe reservas, y dónde las hace la persona. No reserva nada.",
+          "job": "Ver cómo reservar",
+          "fields": {
+            "branch": "Sede"
+          },
+          "help": {
+            "branch": "Parte de su nombre. Es opcional"
+          },
+          "words": {
+            "book": "Reservar en la página oficial",
+            "bookable": "Recibe reservas",
+            "not_bookable": "No recibe reservas"
+          },
+          "description": "Si se puede reservar una mesa, en cada sede, y el enlace o el teléfono donde la persona lo hace. No reserva nada ni sabe qué mesas están libres.",
+          "inputs": {
+            "branch": "Parte del nombre de una sede. Sin ella, todas"
+          }
+        }
+      },
+      "show": [
+        {
+          "each": "data.branches",
+          "title": "either(x.name, x.bookable ? words.bookable : words.not_bookable)",
+          "detail": "join([x.name == '' ? '' : x.bookable ? words.bookable : words.not_bookable, x.phone, x.note, x.booking_url == nil ? '' : words.book], ' · ')",
+          "href": "x.booking_url"
+        }
+      ]
+    }
+  ]
+}

@@ -96,7 +96,7 @@ Lo que un agente puede hacer en un sitio, sin importar con qué esté hecho.
 | Precios mayoristas | `wholesale` | ✅ |
 | Cualquier lista o tabla, sin importar el tema | `records` | ✅ |
 | Planes móviles y chips (SIM) | planes, cobertura, precios | planeado |
-| Restaurantes | menú, horarios, reservas | planeado |
+| Restaurantes | `restaurants`, con `places` para las sedes y los horarios | ✅ |
 | Citas de salud | especialidades, turnos libres | planeado |
 | Eventos y boletas | fechas, lugares, precios | planeado |
 | Bancos y seguros | tasas y productos públicos | planeado |
