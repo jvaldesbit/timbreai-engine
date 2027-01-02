@@ -124,6 +124,31 @@ Dos lecturas del archivo de herramientas `pharmacy`. [Un ejemplo](../examples/de
 - **`opens` y `closes`** son horas como las escribe la gente. Un `closes` anterior a `opens` es del día siguiente, la misma hora en los dos son
   24 horas, y `24:00` es medianoche. Sin alguno de ellos, la farmacia sale de turno ese día, sin decir que está abierta.
 
+### Eventos y boletas
+
+Tres lecturas del archivo de herramientas `events`. [Un ejemplo](../examples/definitions/entradasdelsur.example.json) las tiene todas.
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `event_dates` | `city`, `from`, `until` y `query` | `name` y `day` | `search_events` |
+| `event` | `event` (su dirección) | `name` | `get_event` |
+| `event_tickets` | `event`, el `id` y el `date_id` de la fila de `event`, `day` y `clock` | `name` | las localidades y los precios de `get_event`. Sin ella, la herramienta dice que el sitio no los publica |
+
+- **¿`cinema` o `events`?** Una película en cartelera es `cinema`, aunque el sitio venda boletas para todo. Lo que tiene fechas propias en
+  un lugar es `events`: un concierto, una obra, un partido, una charla. Un sitio con ambos escribe las lecturas de los dos, y deja las
+  películas fuera de `event_dates` con `where`.
+- **Una fila es una fecha.** En `event_dates` y en `event`, un evento que se presenta tres veces son tres filas con el mismo `name`, `url`, `venue`
+  y `city`, y las herramientas las juntan. Algo abierto durante semanas es una fila con `day` y `last_day`.
+- **`day` y `clock`** son los del lugar del evento: de `2026-12-31T20:00:00-05:00` toma `before(x, 'T')` y `cut(after(x, 'T'), 5)`. `day()` y
+  `hour()` darían los del motor. En `event`, una fila sin `day` todavía no tiene fecha.
+- **`city` y `query` pueden venir vacías**, y una dirección no acepta un valor vacío: escribe una petición con `"when": "query != ''"` y otra con
+  `"when": "query == ''"`. La herramienta vuelve a mirar los días, la ciudad y las palabras, así que también sirve una lista de todo. Busca
+  las palabras en `name`, `kind`, `venue`, `area` y `about`, donde pones quién se presenta. Una fila sin `city` se toma como de la ciudad pedida.
+- **Precios.** `price_from` y `price_to` son por una boleta. En `event_tickets`, `price` va sin cargos, `fee` es lo que se le suma y `total` es
+  ambos; con los dos primeros, la herramienta los suma. Lo que el sitio dice de sus cargos con palabras va en `fees`. Un precio de 0 es no
+  tener precio: cuando es gratis, escribe `free_entry`.
+- **`sold_out`** es `true` o `false`, y nada cuando el sitio no lo dice. En `event_tickets`, `left` es cuántas quedan.
+
 ## Datos de entrada
 
 Un archivo de herramientas sirve a los sitios de todos los países, así que no sabe a qué ciudades va una transportadora, cuánto

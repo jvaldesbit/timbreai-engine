@@ -199,6 +199,7 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `procedures` | `list_procedures`, `get_procedure`, `prepare_appointment` |
 | `trips` | `search_trips` |
 | `hotels` | `search_stays`, `get_stay` |
+| `events` | `search_events`, `get_event`: concerts, theater, sports and talks. Movies are in `cinema` |
 | `places` | `find_offices` |
 | `pharmacy` | `check_branch_stock`, for any shop with branches, and `find_pharmacies_on_duty` |
 | `workshops` | `quote_car_service` |

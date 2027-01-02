@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Before 1.0, mino
 
 ## Unreleased
 
+- New toolset `events`: `search_events` finds concerts, theater, sports and talks by city, days and words, and `get_event` reads one with its dates, venue, tickets and fees. It holds and pays nothing ([#61](https://github.com/jvaldesbit/timbreai-engine/issues/61)).
+
 ## 0.11.0 — 2027-01-02
 
 - New platform: **Jumpseller**, read by its pages, without a key: search, and products with their variants, price and currency.
