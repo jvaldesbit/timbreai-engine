@@ -1,0 +1,65 @@
+{
+  "site": "lanternablu.example",
+  "name": "Lanterna Blu",
+  "category": "restaurants",
+  "serves": ["firenze"],
+  "country": "IT",
+  "currency": "EUR",
+  "home": "https://lanternablu.example/",
+  "note": "A made-up restaurant of Italy.",
+  "inputs": {
+    "get_menu": {
+      "section": { "example": "Primi" },
+      "query": { "example": "vegano" }
+    },
+    "check_table_booking": {
+      "branch": { "example": "Centro" }
+    }
+  },
+  "reads": {
+    "dishes": [
+      {
+        "request": { "url": "https://lanternablu.example/api/menu" },
+        "each": ["root.sezioni as s", "s.piatti as p", "p.formati ?? [{}] as f"],
+        "fields": {
+          "menu": "s.carta",
+          "section": "s.nome",
+          "name": "p.nome",
+          "size": "f.nome",
+          "description": "p.descrizione",
+          "price": "amount(f.prezzo ?? p.prezzo)",
+          "dietary": "p.diete",
+          "allergens": "p.allergeni",
+          "available": "p.esaurito == nil ? nil : !p.esaurito",
+          "menu_url": "=https://lanternablu.example/menu"
+        }
+      }
+    ],
+    "places": [
+      {
+        "request": { "url": "https://lanternablu.example/api/sedi" },
+        "each": ["root.sedi as s"],
+        "fields": {
+          "id": "s.id",
+          "name": "s.nome",
+          "address": "s.indirizzo",
+          "hours": "s.orari",
+          "phone": "s.telefono"
+        }
+      }
+    ],
+    "table_booking": [
+      {
+        "request": { "url": "https://lanternablu.example/api/sedi" },
+        "each": ["root.sedi as s"],
+        "fields": {
+          "branch": "s.nome",
+          "bookable": "s.prenotazioni",
+          "booking_url": "=https://lanternablu.example/prenota/{key(s.id)}",
+          "phone": "s.telefono",
+          "most_people": "s.massimo"
+        }
+      }
+    ]
+  }
+}

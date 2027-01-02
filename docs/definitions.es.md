@@ -106,6 +106,24 @@ lo fija su archivo de herramientas.
 
 [`timbre scan`](scanning.es.md) dice cuáles de estos tiene una página.
 
+### Existencias por sede y farmacias de turno
+
+Dos lecturas del archivo de herramientas `pharmacy`. [Un ejemplo](../examples/definitions/boticadelpuerto.example.json) tiene ambas.
+
+| Lectura | Recibe | Necesita | Su herramienta |
+|---|---|---|---|
+| `branch_stock` | `product` (su dirección), `variant` (un id de `get_product`, o vacío) y `city` | `branch` | `check_branch_stock`, para cualquier tienda con sedes |
+| `duty_shifts` | `city` y `day` | `name` y `day` | `find_pharmacies_on_duty` |
+
+- **`city`** es el nombre como lo escribió la persona, o la ciudad habitual del sitio: un texto, sin `.value` ni `.label`. En ambas, una fila sin
+  `city` se toma como de la ciudad pedida, así que escríbela cuando el sitio responde con varias.
+- **`branch_stock`** dice quién tiene el producto en `available` (`true` o `false`) o en `units`. Una sede sin ninguno de los dos sale como no
+  confirmada, y cuando ninguna los tiene la herramienta falla.
+- **`day`** de un turno es el día en que empieza, como `2026-12-31`. La herramienta lee el día pedido y el anterior, y deja fuera las filas de
+  cualquier otro, así que sirve una lista de todo el mes. Cuando el sitio responde por un solo día, escribe `"day": "day"`.
+- **`opens` y `closes`** son horas como las escribe la gente. Un `closes` anterior a `opens` es del día siguiente, la misma hora en los dos son
+  24 horas, y `24:00` es medianoche. Sin alguno de ellos, la farmacia sale de turno ese día, sin decir que está abierta.
+
 ## Datos de entrada
 
 Un archivo de herramientas sirve a los sitios de todos los países, así que no sabe a qué ciudades va una transportadora, cuánto

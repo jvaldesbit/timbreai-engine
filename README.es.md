@@ -202,6 +202,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 | `pharmacy` (farmacias) | `check_branch_stock`, para cualquier tienda con sedes, y `find_pharmacies_on_duty` |
 | `workshops` (talleres) | `quote_car_service` |
 | `wholesale` (mayoristas) | `get_wholesale_prices` |
+| `restaurants` (restaurantes) | `get_menu`, `check_table_booking`; sus sedes y horarios son `find_offices` |
 | `records` (registros) | `find_records`, para cualquier lista o tabla |
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce** y
