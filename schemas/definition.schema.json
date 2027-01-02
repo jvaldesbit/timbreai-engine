@@ -170,6 +170,7 @@
         "key": { "type": "string" },
         "marks": { "$ref": "#/$defs/stringList" },
         "keep": { "anyOf": [{ "const": 0 }, { "type": "integer", "minimum": 5, "maximum": 600 }] },
+        "max_mib": { "anyOf": [{ "const": 0 }, { "type": "integer", "minimum": 3, "maximum": 8 }] },
         "watch": { "$ref": "#/$defs/watch" }
       }
     },

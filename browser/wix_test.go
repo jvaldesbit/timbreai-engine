@@ -104,7 +104,6 @@ func wixEngine(t *testing.T) (*engine.Engine, *[]string) {
 			fmt.Fprint(w, page)
 		}
 	})
-	web.Max = 2 * fetch.MaxBody // many of these pages are longer than what a client reads on its own
 	l := New("", "")
 	l.learner.Fetch = web
 	e, err := engine.New(engine.WithSender(web), engine.WithLearner(l), engine.WithSettings(spec.Settings{Country: "US"}))
