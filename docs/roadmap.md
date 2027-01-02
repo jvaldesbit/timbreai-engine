@@ -43,7 +43,7 @@ They combine. A pharmacy on VTEX is the platform `vtex` with the toolset `shop`:
 A site can have both: a shop on a platform with a file adds its branches with
 [a definition](definitions.md#a-shop-with-reads-of-its-own), and has the tools of the two.
 
-A draft is a definition that a person still has to review. Today the eleven platform files serve the toolset `shop` and no other.
+A draft is a definition that a person still has to review. Today the twelve platform files serve the toolset `shop` and no other.
 
 Which one do I need?
 
@@ -72,9 +72,10 @@ The technology: how a site is read. The engine recognizes a system with `detect`
 | OpenCart | ✅ | ✅ search and products, in the default theme of versions 2.3 to 4.1 and the ones that mark them like it |
 | Shopware | ✅ | ✅ version 6, in the shops that keep its own storefront; one variant at a time |
 | Wix Stores | ✅ | ✅ products with their options, on a domain of their own; search only where the site has the Wix Site Search app at `/search`, and often just its first three products. Many of its pages are over the 2 MiB that the engine reads: for those, give the engine [a client](extending.md#your-own-http-client) with a larger `Max` |
+| Odoo | ✅ | ✅ search and products, in versions 16 to 19; every variant in 19, and the one shown in the others, whose pages do not say when it is out of stock |
 | Salesforce Commerce Cloud | ✅ | planned |
 | SAP Commerce | ✅ | planned |
-| Mercado Shops, Ecwid, Odoo | ✅ | planned |
+| Mercado Shops, Ecwid | ✅ | planned |
 | Squarespace, Webflow | ✅ | planned |
 | VTEX FastStore and other headless shops | not yet | planned |
 
@@ -169,7 +170,7 @@ The engine was extracted from a product that serves Colombia. To work everywhere
   `القاهرة`. `Muenchen` does not find `München` either.
 - **Seven languages.** In a page in another one, the engine does not know which fields of a form ask for personal data, nor
   which button pays. [Add its words](words.md) before you let an agent send forms there.
-- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads eleven of them, and the ones you [add](extending.md#a-new-platform-technology).
+- **Recognizing is not reading.** `detect` names more than twenty systems; the engine reads twelve of them, and the ones you [add](extending.md#a-new-platform-technology).
 - **Carts are code.** The ones of VTEX, Shopify and WooCommerce, and the stores and deliveries of VTEX, are Go. A platform added as data
   has search, products and what else its file reads, without a cart.
 - **Tiendanube has search and products only.** Categories and carts are missing, a search gives the first page of results,
