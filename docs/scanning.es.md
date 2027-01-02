@@ -21,6 +21,9 @@ Recibe las mismas opciones que `check` y `try` (`-country`, `-language`, `-categ
 motor, y el borrador se escribe para él. Las categorías son las de ese motor. Un precio como `1.250` se toma como mayor que
 mil, salvo que la moneda del país tenga tres decimales.
 
+También dice con qué está hecha la página, y si eso se puede leer sin una definición: con tus plataformas en `-rules` y tus
+[firmas](extending.es.md#una-plataforma-nueva-tecnología) en `-signatures`, también para ellas.
+
 ## Qué encuentra
 
 | En la página | Se lee con `format` |

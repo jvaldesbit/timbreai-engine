@@ -9,15 +9,18 @@ import (
 	"time"
 
 	engine "github.com/jvaldesbit/timbreai-engine"
+	"github.com/jvaldesbit/timbreai-engine/detect"
 	"github.com/jvaldesbit/timbreai-engine/scan"
 	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
 // scanPage tells what a page publishes and writes a draft of its definition, for a person to review.
-func scanPage(e *engine.Engine, address, file string, use int, whole bool) error {
+func scanPage(e *engine.Engine, systems detect.Detector, address, file string, use int, whole bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	p, err := scan.Site(ctx, scan.Client(e.Settings()), address)
+	hints := scan.DefaultHints()
+	hints.Detector = systems
+	p, err := hints.Site(ctx, scan.Client(e.Settings()), address)
 	if err != nil {
 		return err
 	}

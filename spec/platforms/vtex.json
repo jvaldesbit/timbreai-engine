@@ -5,6 +5,15 @@
     "/api/catalog_system/",
     "/api/intelligent-search/"
   ],
+  "learn": {
+    "signs": [
+      "vtex"
+    ],
+    "search": [
+      "https://HOST/api/io/_v/api/intelligent-search/product_search/?query={query}&count=10&page=1",
+      "https://HOST/api/catalog_system/pub/products/search?ft={query}&_from=0&_to=9"
+    ]
+  },
   "reads": {
     "categories": [
       {

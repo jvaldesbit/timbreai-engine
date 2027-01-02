@@ -43,18 +43,17 @@ const (
 	WooCommerce Platform = "woocommerce"
 )
 
-// PlatformOf tells what a shop is built on, by the address that already answered a search. It is empty when it is none of
-// the above.
+// PlatformOf tells what a shop is built on, by the address that already answered a search, as the files of spec say. It is
+// empty when it is none of the above, which are the ones with code to fill a cart.
 func PlatformOf(r spec.Recipe) Platform {
 	_, path, ok := At(r)
-	switch {
-	case !ok:
-	case strings.Contains(path, "/api/catalog_system/") || strings.Contains(path, "/api/intelligent-search/"):
-		return VTEX
-	case strings.HasSuffix(path, "/search/suggest.json"):
-		return Shopify
-	case strings.HasSuffix(path, wooAPI):
-		return WooCommerce
+	if !ok {
+		return ""
+	}
+	for _, p := range spec.PlatformFiles() {
+		if name := Platform(p.Name); p.Match(path) && slices.Contains([]Platform{VTEX, Shopify, WooCommerce}, name) {
+			return name
+		}
 	}
 	return ""
 }

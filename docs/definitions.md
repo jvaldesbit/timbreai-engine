@@ -220,6 +220,25 @@ publish your own UCP profile and put its address in the `AgentProfile` of the [s
 When the address of the search is too common to tell, as `/search/` is, `matches` stays empty and the recipe names the
 platform (`"platform": "tiendanube"`). The learner writes it when the page of the shop says what it is built with.
 
+`learn` is how the learner knows a site with no definition, or with one that has an `example`:
+
+```json
+"matches": ["/finder/v1/search"],
+"learn": {
+  "signs": ["finder.boot("],
+  "search": ["https://HOST/finder/v1/search?text={query}"]
+}
+```
+
+- `signs` are pieces of the home page, whatever their capitals, of at least 4 letters. One is enough, so choose what only that system
+  writes.
+- `search` are the addresses that answer a search, the best first, with `{query}` where the words go.
+- An address that has a piece of `matches` is tried with a few words first, and has to give results about them that the learner can
+  read on its own. One that has none is not tried: the sign is enough, the recipe names the platform and the file reads the answers.
+
+Without `learn` no site is known at sight. A file with the name of one that comes with the engine takes the `learn` of that one, unless
+it has its own; `"learn": {}` is none.
+
 ## What is refused
 
 Addresses outside the site, without `https` or with a port; headers and keys; functions, names or fields that do not

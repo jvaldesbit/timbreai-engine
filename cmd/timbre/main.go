@@ -7,6 +7,7 @@
 //
 // They take flags that say who asks and from where, before the files: -country, -language, -timezone, -agent,
 // -ucp-profile, -categories, -cities, -default-city, -units and -search-hosts; and -rules, for your own toolsets and platforms.
+// detect and scan also take -signatures, to recognize more systems.
 package main
 
 import (
@@ -91,14 +92,15 @@ func main() {
 		log.Fatal(srv.ListenAndServe())
 	case "detect":
 		f := flag.NewFlagSet("detect", flag.ExitOnError)
-		who, _, err := configure(f, os.Args[2:])
+		more := signatures(f)
+		who, rules, err := configure(f, os.Args[2:])
 		if err != nil {
 			log.Fatal(err)
 		}
-		web := scan.Client(who)
+		web, systems := scan.Client(who), detect.For(rules, *more...)
 		for _, site := range f.Args() {
 			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-			found, err := detect.Site(ctx, web, site)
+			found, err := systems.Site(ctx, web, site)
 			cancel()
 			if err != nil {
 				fmt.Printf("%s: could not be opened\n", site)
@@ -120,11 +122,12 @@ func main() {
 		out := f.String("o", "", "file to write the draft in; it must not exist")
 		use := f.Int("use", 0, "number of the rows to write the draft from, as they are listed; without it, the best ones")
 		whole := f.Bool("json", false, "print everything as JSON")
+		more := signatures(f)
 		e := start(f)
 		if f.NArg() != 1 {
 			usage()
 		}
-		if err := scanPage(e, f.Arg(0), *out, *use, *whole); err != nil {
+		if err := scanPage(e, detect.For(e.Rules(), *more...), f.Arg(0), *out, *use, *whole); err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %v\n", f.Arg(0), err)
 			os.Exit(1)
 		}
@@ -253,6 +256,20 @@ func places(s *spec.Settings, file string) error {
 	return nil
 }
 
+// signatures adds the flag with the systems that detect does not know yet.
+func signatures(f *flag.FlagSet) *[]detect.Signature {
+	out := new([]detect.Signature)
+	f.Func("signatures", "file with more systems to recognize, written as detect/signatures.json. One with the id of another takes its place", func(path string) error {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		*out, err = detect.ParseSignatures(raw)
+		return err
+	})
+	return out
+}
+
 // ruleFiles are the rules of the engine with the ones of some files or folders.
 func ruleFiles(paths []string) (spec.Rules, error) {
 	rules := spec.RuleFiles()
@@ -319,7 +336,7 @@ func reason(err error) string {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] [-shops shop.example,...] | detect [-agent NAME] SITE... | scan [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
+	fmt.Fprintln(os.Stderr, "usage: timbre serve [-dir definitions] [-addr 127.0.0.1:8080] [-domain example.com] [-shops shop.example,...] | detect [-agent NAME] [-signatures FILE] SITE... | scan [-signatures FILE] [-o draft.json] [-use N] [-json] ADDRESS | check FILE... | try FILE... | version")
 	fmt.Fprintln(os.Stderr, "all but version take -country, -language, -timezone, -agent, -ucp-profile, -categories, -cities, -default-city, -units, -search-hosts and -rules")
 	os.Exit(2)
 }

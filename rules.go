@@ -41,6 +41,9 @@ func compileRules(from spec.Rules, s spec.Settings) (*rules, error) {
 		if slices.ContainsFunc(from.Platforms[:i], func(o spec.Platform) bool { return o.Name == p.Name }) {
 			return nil, fmt.Errorf("%s: there are two", p.Name)
 		}
+		if err := p.Learn.Check(); err != nil {
+			return nil, fmt.Errorf("%s: %w", p.Name, err)
+		}
 		x, err := r.at(p, "www.example.com", spec.Recipe{})
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", p.Name, err)

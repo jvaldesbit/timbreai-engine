@@ -9,7 +9,9 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 
@@ -36,7 +38,8 @@ type Match struct {
 	Name     string   `json:"name"`
 	Kind     string   `json:"kind"`
 	Evidence []string `json:"evidence"`
-	// Readable says that the engine has a platform file for it, so the site needs no definition.
+	// Readable says that the engine has a platform file for it, so the site needs no definition, though one can add to
+	// it. The file has the same name.
 	Readable bool `json:"readable"`
 }
 
@@ -47,24 +50,68 @@ func Signatures() []Signature {
 	return out
 }
 
-func readable() map[string]bool {
+// ParseSignatures reads a file such as signatures.json: a list of them.
+func ParseSignatures(raw []byte) ([]Signature, error) {
+	var out []Signature
+	if err := spec.Decode(raw, spec.MaxRule, &out); err != nil {
+		return nil, err
+	}
+	for i, s := range out {
+		if s.ID == "" || s.Name == "" || s.Kind == "" || len(s.HTML)+len(s.Headers)+len(s.Cookies) == 0 || slices.Contains(slices.Concat(s.HTML, s.Headers, s.Cookies), "") {
+			return nil, fmt.Errorf("signature %d: it needs id, name, kind and something to recognize it by", i+1)
+		}
+	}
+	return out, nil
+}
+
+// Detector tells systems apart for an engine with rules of its own. The zero one is the engine as it comes.
+type Detector struct {
+	Signatures []Signature     // without any (nil), the ones of Signatures
+	Platforms  []spec.Platform // the ones that can be read; without any (nil), the ones that come with the engine
+}
+
+// For is the Detector of an engine with these rules, as engine.Engine.Rules gives them. It also names the systems of more: one
+// with the id of another takes its place.
+func For(r spec.Rules, more ...Signature) Detector {
+	sigs := Signatures()
+	for _, s := range more {
+		sigs = append(slices.DeleteFunc(sigs, func(o Signature) bool { return o.ID == s.ID }), s)
+	}
+	return Detector{Signatures: sigs, Platforms: append([]spec.Platform{}, r.Platforms...)}
+}
+
+// readable are the names of the platform files. An id can have hyphens, and the name of a rule cannot: there it has _ instead.
+func (d Detector) readable() map[string]bool {
+	list := d.Platforms
+	if list == nil {
+		list = spec.RuleFiles().Platforms
+	}
 	out := map[string]bool{}
-	for _, p := range spec.RuleFiles().Platforms {
-		out[p.Name] = true
+	for _, p := range list {
+		out[fileName(p.Name)] = true
 	}
 	return out
 }
 
-// Page looks at one answer of a site. The systems with more evidence come first, shop systems before the rest.
+func fileName(id string) string { return strings.ReplaceAll(id, "-", "_") }
+
+// Page looks at one answer of a site. The systems with more evidence come first, shop systems before the rest. Readable are
+// the ones of the engine as it comes: a Detector knows the ones of others.
 func Page(header http.Header, body []byte, sigs []Signature) []Match {
+	return Detector{Signatures: sigs}.Page(header, body)
+}
+
+// Page is the function Page for the engine of this Detector.
+func (d Detector) Page(header http.Header, body []byte) []Match {
+	sigs := d.Signatures
 	if sigs == nil {
 		sigs = Signatures()
 	}
 	page := strings.ToLower(string(body))
-	can := readable()
+	can := d.readable()
 	out := []Match{}
 	for _, s := range sigs {
-		m := Match{ID: s.ID, Name: s.Name, Kind: s.Kind, Readable: can[s.ID]}
+		m := Match{ID: s.ID, Name: s.Name, Kind: s.Kind, Readable: can[fileName(s.ID)]}
 		for _, w := range s.HTML {
 			if strings.Contains(page, strings.ToLower(w)) {
 				m.Evidence = append(m.Evidence, "page: "+w)
@@ -110,12 +157,18 @@ type Getter interface {
 	Get(ctx context.Context, url string) (*fetch.Response, error)
 }
 
-// Site opens the home page of a domain once and tells what it is built with.
+// Site opens the home page of a domain once and tells what it is built with. Readable are the ones of the engine as it comes: a
+// Detector knows the ones of others.
 func Site(ctx context.Context, g Getter, domain string) ([]Match, error) {
+	return Detector{}.Site(ctx, g, domain)
+}
+
+// Site is the function Site for the engine of this Detector.
+func (d Detector) Site(ctx context.Context, g Getter, domain string) ([]Match, error) {
 	domain = strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(domain), "https://"), "http://"), "/")
 	res, err := g.Get(ctx, "https://"+domain+"/")
 	if err != nil {
 		return nil, err
 	}
-	return Page(res.Header, res.Body, nil), nil
+	return d.Page(res.Header, res.Body), nil
 }

@@ -138,7 +138,7 @@ func (h *Hints) Read(at *url.URL, header http.Header, body []byte) (*Page, error
 	if err != nil {
 		return nil, err
 	}
-	p := &Page{Address: at.String(), Built: detect.Page(header, body, nil), Found: []Records{}, Notes: []string{}, hints: h, at: at, body: body}
+	p := &Page{Address: at.String(), Built: h.Detector.Page(header, body), Found: []Records{}, Notes: []string{}, hints: h, at: at, body: body}
 	p.about(doc)
 
 	sources := mapping.Sources(body)

@@ -14,3 +14,10 @@ type LearnerFor interface {
 	Learner
 	For(Settings) Learner
 }
+
+// LearnerForPlatforms is a Learner that knows at sight the sites of some platforms: see Platform.Learn. The engine calls
+// ForPlatforms with its own, and one that already has some gives itself.
+type LearnerForPlatforms interface {
+	Learner
+	ForPlatforms([]Platform) Learner
+}

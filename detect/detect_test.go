@@ -2,7 +2,10 @@ package detect
 
 import (
 	"net/http"
+	"slices"
 	"testing"
+
+	"github.com/jvaldesbit/timbreai-engine/spec"
 )
 
 func TestPageNamesTheSystem(t *testing.T) {
@@ -51,5 +54,50 @@ func TestSignaturesAreWellFormed(t *testing.T) {
 	}
 	if len(seen) < 20 {
 		t.Fatalf("only %d signatures were read", len(seen))
+	}
+}
+
+func TestReadableIsWhatTheEngineReads(t *testing.T) {
+	page := []byte(`<link href="/wp-content/plugins/woocommerce/a.css"><script>demandware.static</script>`)
+	read := func(d Detector) (out []string) {
+		for _, m := range d.Page(nil, page) {
+			if m.Readable {
+				out = append(out, m.ID)
+			}
+		}
+		return out
+	}
+	rules := spec.RuleFiles()
+	mine := spec.Platform{Name: "salesforce_commerce"} // the name of a rule has no hyphens
+	for name, c := range map[string]struct {
+		d    Detector
+		want []string
+	}{
+		"as it comes":  {Detector{}, []string{"woocommerce"}},
+		"no platforms": {For(spec.Rules{}), nil},
+		"one more":     {For(spec.Rules{Platforms: append(slices.Clone(rules.Platforms), mine)}), []string{"woocommerce", "salesforce-commerce"}},
+	} {
+		if got := read(c.d); !slices.Equal(got, c.want) {
+			t.Errorf("%s: %v", name, got)
+		}
+	}
+}
+
+func TestSignaturesOfYours(t *testing.T) {
+	for _, raw := range []string{`{}`, `[{"id":"x","name":"X","kind":"cms"}]`, `[{"id":"x","name":"X","kind":"cms","html":[""]}]`, `[{"id":"x","name":"X","html":["x-made"]}]`, `[{"other":1}]`} {
+		if _, err := ParseSignatures([]byte(raw)); err == nil {
+			t.Error("accepted", raw)
+		}
+	}
+	mine, err := ParseSignatures([]byte(`[{"id":"shopify","name":"Mine","kind":"commerce","html":["made-by-me"]}]`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := For(spec.RuleFiles(), mine...)
+	if got := d.Page(nil, []byte("made-by-me")); len(got) != 1 || got[0].Name != "Mine" || !got[0].Readable || len(d.Signatures) != len(Signatures()) {
+		t.Errorf("%+v", got)
+	}
+	if _, err := ParseSignatures(builtin); err != nil {
+		t.Error(err)
 	}
 }
