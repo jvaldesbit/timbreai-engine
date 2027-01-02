@@ -56,6 +56,7 @@ extractor por sitio tampoco escala. El motor queda en el medio:
 - **Las herramientas son datos.** Un archivo dice qué pide `track_shipment`, qué pasos sigue y qué devuelve. Un sitio
   recibe una herramienta cuando puede responder lo que esa herramienta necesita.
 - **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX, WooCommerce, Tiendanube o PrestaShop.
+- **Las plataformas son datos.** Un solo archivo lee todas las tiendas Shopify, VTEX, WooCommerce, Tiendanube o Jumpseller.
 - **Solo lectura.** El motor no inicia sesión, no compra y no envía nada.
 
 Una plataforma es tecnología, cómo se lee un sitio; un archivo de herramientas es una industria, qué puede hacer un agente allí.
@@ -208,6 +209,7 @@ pone en uso por su cuenta. Mira [Escanear una página](docs/scanning.es.md).
 
 Archivos de plataforma para **Shopify** (por su entrada UCP), **VTEX**, **WooCommerce**,
 **Tiendanube / Nuvemshop** y **PrestaShop** (desde la 1.7). El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
+**Tiendanube / Nuvemshop** y **Jumpseller**. El paquete `shop` también ofrece `make_cart_link`, `find_stores` y `estimate_delivery` donde la
 plataforma lo permite.
 
 Formatos de página que una definición puede leer: JSON, datos incrustados en la página (`script`, `state`, `next`),
