@@ -92,6 +92,9 @@ var secret = regexp.MustCompile(`(?i)api[-_]?key|token|secret|passw|authorizatio
 
 // OwnAddress refuses an address that is not a plain page of the site.
 func OwnAddress(site, s string) error {
+	if m := whole.FindStringSubmatch(s); m != nil { // the whole path: what it says is checked when it is filled
+		s = "https://" + m[1] + "/" + s[len(m[0])-1:]
+	}
 	u, err := url.Parse(hole.ReplaceAllString(s, "x"))
 	if err != nil || u.Scheme != "https" || u.User != nil || u.Port() != "" || u.Fragment != "" {
 		return errors.New("it must be a plain https address")

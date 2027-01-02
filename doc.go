@@ -6,8 +6,8 @@
 //
 // What a site can do comes from toolsets, also JSON: a carrier that can answer "tracking" gets track_shipment, a
 // cinema that can answer "showtimes" gets get_showtimes. Shops built on Shopify, VTEX, WooCommerce, Tiendanube,
-// Magento, PrestaShop, Jumpseller, BigCommerce, OpenCart, Shopware or Odoo need no definition at all: a platform file
-// says how every one of them is read.
+// Magento, PrestaShop, Jumpseller, BigCommerce, OpenCart, Shopware, Wix Stores or Odoo need no definition at all: a
+// platform file says how every one of them is read.
 //
 //	e, err := engine.New()
 //	err = e.AddJSON(definition)

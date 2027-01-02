@@ -27,6 +27,11 @@
     "names": ["busca", "buscar", "busqueda", "buscador"],
     "not": ["ciudad", "direcci", "barrio", "departamento", "codigo postal", "correo", "boletin"]
   },
+  "paging": {
+    "next": ["^siguiente$", "^siguientes$", "pagina siguiente", "siguiente pagina", "^proxima$", "proxima pagina", "pagina proxima"],
+    "previous": [" anterior ", " anteriores "],
+    "more": ["cargar mas", "mostrar mas", "^ver mas$", "ver mas resultados", "ver mas productos", "^mas resultados$"]
+  },
   "shop": {
     "try": ["negro", "agua", "cafe", "libro"],
     "skip": [

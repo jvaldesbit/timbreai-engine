@@ -12,6 +12,7 @@ timbre scan https://www.algun-sitio.example/sedes              # qué hay, y el 
 timbre scan -o borrador.json https://www.algun-sitio.example/sedes  # escribe el borrador en un archivo nuevo
 timbre scan -use 2 https://www.algun-sitio.example/sedes       # el borrador lee las segundas filas de la lista
 timbre scan -json https://www.algun-sitio.example/sedes        # todo como JSON
+timbre scan -browser https://www.algun-sitio.example/sedes     # lo que la página pide cuando ya está abierta, en un navegador
 ```
 
 **Un borrador es para que lo revise una persona.** Pasa `timbre check` y lee la página de la que salió, pero que cada campo
@@ -38,7 +39,7 @@ También dice con qué está hecha la página, y si eso se puede leer sin una de
 De cada grupo de filas dice cuántas hay, cómo abrirlas (`each`, `where`) y, de cada campo, la expresión que lo lee, qué
 clase de valor es, cuántas filas lo tienen y un ejemplo.
 
-No usa navegador ni modelo de lenguaje: la misma página siempre da la misma respuesta.
+Sin `-browser` no abre un navegador. Nunca usa un modelo de lenguaje: la misma página siempre da la misma respuesta.
 
 ## Cómo escribe el borrador
 
@@ -66,16 +67,49 @@ El escaneo dice qué supuso. Mira por lo menos:
 
 ## Qué no ve
 
-- Los datos que una página solo muestra cuando corren sus scripts. Si la página los pide a una dirección, escanea esa
-  dirección, o usa `request.watch` en la definición.
+- Los datos que una página solo muestra cuando corren sus scripts. Usa [`-browser`](#un-borrador-desde-un-navegador), o
+  `request.watch` en la definición.
 - Las listas escritas solo con HTML, como las de tarjetas. Léelas con `html` y `marks`.
 - El JSON empacado por un framework, donde cada valor es la posición de otro. El escaneo avisa cuando lo encuentra.
 - Una página sin filas: una sola cosa se lee únicamente cuando los datos estructurados dicen qué es.
 - Páginas de más de 2 MB, que piden iniciar sesión o que rechazan visitas automáticas.
 
+## Un borrador desde un navegador
+
+`timbre scan -browser DIRECCIÓN` abre la página en el Chrome o el Chromium de tu máquina, o en el de `BROWSER_PATH`, y la usa
+[como lo haría un visitante](#lo-que-pide-una-página), durante dos minutos como mucho. El borrador hace las llamadas que traen lo que se ve. Se
+prueba con las respuestas que recibió la página, sin volver a preguntarle al sitio. `-o`, `-use` y `-json` funcionan igual, y también es solo
+para que lo revise una persona. Cuando el sitio dice que no, no hay borrador: déjalo en paz.
+
+Lo que cambia una llamada se vuelve una entrada cuando [está confirmado](#lo-que-pide-una-página):
+
+| En la página | En el borrador |
+|---|---|
+| Las palabras de una búsqueda | `query` de `search_site` o de `browse_records` |
+| Una página, o cuántas filas van antes | `page` de `browse_records`, desde 1 |
+| Una lista para escoger | `choice` de `browse_records`, o `category` de `browse_category`, con sus opciones |
+| Una fecha | `date` de `browse_records`, como `2026-12-31`, escrita como lo hace el sitio |
+
+`browse_records` es para cualquier lista que el propio sitio busca, filtra y pagina. Acompaña a las herramientas de una tienda o de
+`places` cuando ellas no tienen una entrada para algo que cambia las filas. Una entrada que el sitio no recibe no da filas, en vez de dar
+las que no son. Lo que la página solo envía después de usarla va en una segunda petición, con `when`.
+
+**Qué revisar**, además de [lo otro](#qué-revisar). Las suposiciones nombran:
+
+- Lo que nadie confirmó, una segunda lista para escoger y aquello para lo que la herramienta no tiene una entrada: se quedan como los tenía la página.
+- Lo que cambió sin una razón. Se deja por fuera.
+- Dónde empieza la página siguiente, cuando solo lo dice la respuesta anterior. Se deja por fuera: solo está la primera página.
+- Lo que puede ser una llave o un token de esa visita. Se deja por fuera, y su valor nunca se dice.
+- Los encabezados de la página que no son los normales de un navegador, por su nombre. Una definición no envía ninguno.
+
+Usa `timbre try`: dice si el sitio responde sin lo que se dejó por fuera.
+
+No escribe un borrador de una llamada a otro sitio, que es para `request.watch`; de una que envía un formulario, o una lista en vez de un objeto de
+JSON; ni de una respuesta que no es JSON puro, salvo que sea una página con datos de los que [encuentra un escaneo](#qué-encuentra).
+
 ## Lo que pide una página
 
-`timbre scan` todavía no abre un navegador. Un programa sí puede, con el paquete `browser`:
+Esto es lo que hace `-browser`, con el paquete `browser`:
 
 | | Qué hace |
 |---|---|
@@ -107,8 +141,8 @@ detiene de inmediato, con `ErrRefused` y lo que encontró hasta ahí.
 
 No ve:
 
-- Una página siguiente que solo se reconoce por una palabra en otro idioma, como un botón *Siguiente* sin número, sin `rel="next"` y sin
-  un `next` en su código. Busca el número de la página, cómo la llama el código, y baja hasta el final de la página.
+- Una página siguiente que solo se reconoce por una palabra de un idioma sin archivo en [`spec/words`](words.es.md). Busca `rel="next"`,
+  el número de la página y las palabras de todos los idiomas que tiene, como *Siguiente* o *Weiter*, y baja hasta el final de la página.
 - Las listas para escoger que no son un `select` ni botones de opción, y los calendarios que no son un `input` de fechas.
 - Los valores que la página escribe distinto que su respuesta: `2027-01-02` como *2 de enero*.
 
@@ -128,6 +162,6 @@ draft, err = p.Propose(e, p.Found[1])   // con las filas que escojas
 fmt.Println(draft.Guesses)
 ```
 
-`scan.Read` hace lo mismo con una página que ya tienes. Los nombres de un campo en un idioma más van
+`scan.Explored` recibe lo que entrega `Learner.Explore`, y su página propone igual. `scan.Read` lo hace con una página que ya tienes. Los nombres de un campo en un idioma más van
 en el [vocabulario](words.es.md) del motor que propone el borrador. Para un conjunto de herramientas nuevo, toma
 `scan.DefaultHints()` o escribe el tuyo, léelo con `scan.ParseHints`, y usa sus `Site` y `Read` en vez de los del paquete.

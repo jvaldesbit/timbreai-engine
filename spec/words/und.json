@@ -11,6 +11,11 @@
     "says": ["query"],
     "not": ["mail", "newsletter"]
   },
+  "paging": {
+    "next": [" next "],
+    "previous": [" prev "],
+    "more": ["load more"]
+  },
   "shop": {
     "skip": ["online", "blog", "cookies", "whatsapp", "home", "outlet", "menu", "html", "login", "account"]
   },

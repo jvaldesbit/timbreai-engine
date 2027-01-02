@@ -55,7 +55,7 @@ scale either. The engine sits in between:
 - **A site is data.** One JSON file per site, interpreted — never executed.
 - **Tools are data.** A toolset says what `track_shipment` asks, which steps it follows and what it returns. A site
   gets a tool when it can answer the reads that tool needs.
-- **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, BigCommerce, OpenCart, Shopware or Odoo shop.
+- **Platforms are data.** One file reads every Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, BigCommerce, OpenCart, Shopware, Wix Stores or Odoo shop.
 - **Read only.** The engine signs in nowhere, buys nothing and sends nothing.
 
 A platform is technology, how a site is read; a toolset is an industry, what an agent can do there. A pharmacy on VTEX uses one of
@@ -182,7 +182,7 @@ www.some-shop.com: Shopify [commerce]  (readable without a definition)
 ```
 
 It recognizes more than twenty systems today (Shopify, VTEX, WooCommerce, Tiendanube, Magento, PrestaShop, Jumpseller, Shopware…) and reads
-eleven. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
+twelve. Platforms, industries and countries all grow as data, so each one is a JSON file somebody can contribute. The
 [roadmap](docs/roadmap.md) says what is done, what is next and where help is wanted.
 
 For a page nobody described, `timbre scan` finds the data in it (embedded JSON, JSON-LD, microdata, tables) and writes a
@@ -200,16 +200,18 @@ draft of the definition, with notes on what is a guess. A person reviews it: not
 | `trips` | `search_trips` |
 | `hotels` | `search_stays`, `get_stay` |
 | `events` | `search_events`, `get_event`: concerts, theater, sports and talks. Movies are in `cinema` |
+| `mobile` | `list_mobile_plans`, `get_mobile_plan`: postpaid, prepaid, eSIM and travel plans. Phones are in `shop` |
 | `places` | `find_offices` |
 | `pharmacy` | `check_branch_stock`, for any shop with branches, and `find_pharmacies_on_duty` |
 | `grocery` | `check_store_price` and `get_delivery_windows`, for any shop whose prices or deliveries change by store or area |
 | `workshops` | `quote_car_service` |
 | `wholesale` | `get_wholesale_prices` |
 | `restaurants` | `get_menu`, `check_table_booking`; its branches and opening hours are `find_offices` |
+| `health` | `search_health_services`, `get_health_service`, `get_appointment_slots`: professionals, exams and free times. Nothing of a patient |
 | `records` | `find_records`, for any list or table |
 
 Platform files for **Shopify** (through its UCP endpoint), **VTEX**, **WooCommerce**,
-**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (1.7 and later), **Jumpseller**, **BigCommerce**, **OpenCart**, **Shopware** (6) and **Odoo** (16 to 19). The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
+**Tiendanube / Nuvemshop**, **Adobe Commerce (Magento)**, **PrestaShop** (1.7 and later), **Jumpseller**, **BigCommerce**, **OpenCart**, **Shopware** (6), **Wix Stores** and **Odoo** (16 to 19). The `shop` package also offers `make_cart_link`, `find_stores` and `estimate_delivery` where
 the platform allows it.
 
 Page formats a definition can read: JSON, data embedded in a page (`script`, `state`, `next`), structured data (`jsonld`,
